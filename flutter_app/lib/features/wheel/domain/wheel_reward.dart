@@ -144,17 +144,6 @@ final wheelSegments = [
 
 double get totalWeight => wheelSegments.fold<num>(0, (sum, s) => sum + s.weight).toDouble();
 
-WheelReward pickWeightedReward() {
-  final rng = dart_math.Random();
-  final roll = rng.nextDouble() * totalWeight;
-  var cumulative = 0.0;
-  for (final segment in wheelSegments) {
-    cumulative += segment.weight;
-    if (roll < cumulative) return segment.reward;
-  }
-  return wheelSegments.last.reward;
-}
-
 int pickWeightedIndex() {
   final rng = dart_math.Random();
   final roll = rng.nextDouble() * totalWeight;

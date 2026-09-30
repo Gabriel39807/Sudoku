@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../domain/sudoku_variant.dart';
 
-enum TutorialStep { rows, columns, blocks }
-
 class TutorialScreen extends StatefulWidget {
   final int level;
   final SudokuVariant variant;

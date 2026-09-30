@@ -386,16 +386,6 @@ class FragmentProgress {
   );
 }
 
-List<AstralFragment> fragmentsForStage(CampaignStage stage) {
-  final start = stage.levelStart;
-  final total = stage.levelCount;
-  final step = total ~/ 8;
-  return List.generate(8, (i) => AstralFragment(
-    fragmentIndex: i,
-    level: start + (step * i).clamp(0, total - 1),
-  ));
-}
-
 // ═══════════════════════════════════════════════════════════════════════════
 // F7 — Perfect Streak
 // ═══════════════════════════════════════════════════════════════════════════
