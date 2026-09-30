@@ -6,11 +6,11 @@ from tools.master_generator.variants.intermediate_9x9 import generate_intermedia
 
 OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "intermediate"
+    "flutter_app", "assets", "boards", "intermediate"
 )
 CHECKPOINT_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "intermediate", ".checkpoint.json"
+    "tools", "master_generator", "checkpoints", "intermediate.checkpoint.json"
 )
 
 print("Generating Intermediate Dataset — 1000 puzzles")

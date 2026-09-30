@@ -6,11 +6,11 @@ from tools.master_generator.variants.evil_9x9 import generate_evil_dataset, _res
 
 OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "evil"
+    "flutter_app", "assets", "boards", "evil"
 )
 CHECKPOINT_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "evil", ".checkpoint.json"
+    "tools", "master_generator", "checkpoints", "evil.checkpoint.json"
 )
 
 print("Generating Evil Dataset — 1000 puzzles")

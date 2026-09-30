@@ -6,11 +6,11 @@ from tools.master_generator.variants.mythic_9x9 import generate_mythic_dataset, 
 
 OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "mythic"
+    "flutter_app", "assets", "boards", "mythic"
 )
 CHECKPOINT_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "mythic", ".checkpoint.json"
+    "tools", "master_generator", "checkpoints", "mythic.checkpoint.json"
 )
 
 print("Generating Mythic Dataset — 500 puzzles")

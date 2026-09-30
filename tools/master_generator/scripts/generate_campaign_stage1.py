@@ -6,7 +6,7 @@ from tools.master_generator.variants.mini_4x4 import generate_stage1
 
 OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "campaign", "stage_01"
+    "flutter_app", "assets", "boards", "campaign", "stage_01"
 )
 
 print("Generating Campaign Stage 1 — Mini 4x4")

@@ -6,11 +6,11 @@ from tools.master_generator.variants.easy_9x9 import generate_easy_dataset, _res
 
 OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "easy"
+    "flutter_app", "assets", "boards", "easy"
 )
 CHECKPOINT_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "easy", ".checkpoint.json"
+    "tools", "master_generator", "checkpoints", "easy.checkpoint.json"
 )
 
 print("Generating Easy Dataset — 1000 puzzles")

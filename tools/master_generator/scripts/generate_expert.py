@@ -6,11 +6,11 @@ from tools.master_generator.variants.expert_9x9 import generate_expert_dataset, 
 
 OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "expert"
+    "flutter_app", "assets", "boards", "expert"
 )
 CHECKPOINT_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "expert", ".checkpoint.json"
+    "tools", "master_generator", "checkpoints", "expert.checkpoint.json"
 )
 
 print("Generating Expert Dataset — 1000 puzzles")

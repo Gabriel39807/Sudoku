@@ -90,7 +90,64 @@ Verificación de fase: `flutter analyze` 35 issues (igual que la línea base, ni
 se verificó la lógica con tests y `flutter analyze`.
 
 ## Fase 2 — Código muerto
-_(pendiente)_
+
+Método: `tools/dead_code_report.py` (nuevo, solo lectura) lista archivos de `lib/` que nadie importa y
+símbolos de primer nivel con una sola aparición; cada candidato se verificó además por importación y
+por símbolo con búsqueda de texto en `lib/` y `test/`. `flutter analyze` con las reglas por defecto.
+
+### Eliminado (evidencia: cero referencias fuera del propio archivo)
+| Elemento | Evidencia |
+| --- | --- |
+| `campaign/presentation/world_map_screen.dart` (1034 líneas) | Sin importadores; el router usa `campaign_screen.dart`. Símbolos (`WorldMapScreen`, `_MapHeader`, …) sin uso externo |
+| `campaign/presentation/boss_victory_card.dart` | `BossVictoryCard`: 0 referencias |
+| `challenge/presentation/streak_flame.dart` | `StreakFlame`, `StreakFlameHero`: 0 referencias |
+| `core/audio/audio_helper.dart` | `Audio`: 0 referencias |
+| `core/theme/theme_manager.dart` | `themeBackgroundProvider`, `themePaletteProvider`: 0 referencias |
+| `WorldMusicProfile` (`adventure_content.dart`) | Solo se usaba a sí misma; decisión 2 del dueño |
+| `SudokuVariantType` (`adventure_content.dart`) y `VariantBossType` (`campaign_level.dart`) | Solo se usaban a sí mismas; apuntaban a `assets/cosmetics/variants/`, que no existe; decisión 2 |
+| `fragmentsForStage`, `TutorialStep`, `pickWeightedReward` | Una sola aparición (su declaración). `pickWeightedReward` duplicaba `pickWeightedIndex` |
+| `campaign/data/campaign_board_repository.dart` | Wrapper de una función; se reemplazó por `BoardRepository.campaignStageForLevel/levelIndexInStage` (mapeo verificado por test contra `CampaignStage`) |
+| Dependencia `animations` | 0 imports en `lib/` y `test/` |
+| Import `dart:convert` en `frame_catalog.dart` | Warning `unused_import` del analizador |
+| `debugPrint` de trazas en `video_frame_widget.dart`, comentario `// FUTURE` en `board_theme.dart` | Ruido de depuración; se conserva el `debugPrint` de errores |
+| `exports/puzzles.json` (585 bytes) | Salida generada por `master_generator export`; nadie la consume. `exports/` queda en `.gitignore` |
+| `generator_checkpoint_*.json` (6) | Estado transitorio; se dejaron de versionar y están en `.gitignore` |
+
+### Renombrado / unificado
+- `BoardRepositoryV2` → `BoardRepository` (`board_repository_v2.dart` → `board_repository.dart`, `git mv`).
+- `tools/generator/*.json|*.md` (informes) → `tools/generator/reports/`; los scripts que los escriben
+  ya apuntan a esa carpeta.
+- Los scripts `tools/master_generator/scripts/generate_*.py` escribían en el `assets/boards/` **antiguo** de
+  la raíz y dejaban su checkpoint dentro de los assets; ahora escriben en `flutter_app/assets/boards/` y
+  guardan el checkpoint en `tools/master_generator/checkpoints/`.
+
+### Corregido de paso
+- Carpeta `assets/cosmetics/backgrounds/premium/` declarada en `pubspec.yaml` pero vacía: git no versiona
+  carpetas vacías, así que en un clon limpio el build falla. Se quitó la declaración y se añadió un test
+  (`test/game/asset_declarations_test.dart`) que exige que toda carpeta declarada exista y tenga archivos.
+- README: comandos reales (el anterior citaba `create_mock_boards.py`, que no existe) y aviso de que los
+  generadores de `easy` a `evil` sobrescriben tableros si no hay checkpoint.
+
+### Se decidió NO tocar (y por qué)
+- **`legacy_archive/`**: decisión 1 sin responder; ya está en `.gitignore`.
+- **`chest_modal.dart`, `codex_unlock_screen.dart`, `world_background.dart`, `world_completion_screen.dart`**:
+  quedaron sin importadores al borrar `world_map_screen.dart` (eran su única entrada), es decir, las pantallas de
+  cofres, códice y mundo completado **no son alcanzables desde el router hoy**. Son contenido planificado y la
+  economía de cofres (Fase 4) depende de su lógica de dominio (`WorldChest`), así que se conservan a la espera
+  de decisión del dueño.
+- **`gameplay_overlay_guard.dart`**: la auditoría previa lo daba por muerto; sí se usa (`game_exit_dialog.dart`).
+- **Lectura de la clave `souls`** en `wallet.dart`: compatibilidad con partidas guardadas (regla 8).
+- **Assets**: los 24 audios, 20 cosméticos, 5 vídeos y 6 imágenes de dificultad están referenciados por
+  ruta o por nombre; no se borró ninguno. Las carpetas `assets/cosmetics/avatars/` y `avatar_frames/` están
+  vacías y sin declarar (las rutas de avatares se arman con `rarity.assetDirectory`, sin archivos aún).
+- **`tools/generator/target_generator.py`**: no funciona para evil/mythic (`KeyError: 'min_clues'`); no se usa
+  para los datasets actuales. Se deja documentado; su retirada queda como pendiente.
+- **`wheel_provider.dart:211`**: el premio «notas avanzadas» da 3 gemas. Es comportamiento, no código muerto: se
+  corrige en la Fase 4 (ruleta).
+
+Verificación de fase: `flutter analyze` 28 issues (0 errores, 0 warnings; bajó de 35 al quitar código muerto);
+`flutter test`: solo fallan los 9 tests «objetivo de diseño»; `audit_boards.py` 6 FALLA (mundos 5–10) y 0 avisos;
+`check_duplicates.py`: 5500 puzzles únicos.
 
 ## Fase 3 — Orden de la arquitectura
 _(pendiente)_

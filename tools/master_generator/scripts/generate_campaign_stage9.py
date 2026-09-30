@@ -5,7 +5,7 @@ from tools.master_generator.variants.classic_9x9 import generate_stage9
 
 OUTPUT_DIR = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
-    "assets", "boards", "campaign", "stage_09"
+    "flutter_app", "assets", "boards", "campaign", "stage_09"
 )
 print("Generating Campaign Stage 9 — Malvado")
 print("=" * 50)
