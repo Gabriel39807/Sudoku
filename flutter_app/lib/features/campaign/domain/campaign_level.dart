@@ -1,8 +1,5 @@
 import 'sudoku_variant.dart';
 
-/// Future variant types — only [classic] is active now.
-enum VariantBossType { classic, jigsaw, hyper, windoku, xSudoku }
-
 /// Boss mechanics for special levels.
 enum BossType {
   perfect,    // 0 errors or lose perfect star
