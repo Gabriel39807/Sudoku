@@ -1,13 +1,28 @@
 {
   "id": "hard_0087",
+  "puzzle": "207060109180079356000043278592836014700000002410927563841350000926780035305090801",
+  "solution": "237568149184279356659143278592836714763415982418927563841352697926781435375694821",
   "difficulty": "hard",
-  "puzzle": "143009507675130900829500130007201050001300072082040019958403001214056093736910045",
-  "solution": "143869527675132984829574136367291458491385672582647319958423761214756893736918245",
+  "clues": 52,
+  "fill_percent": 64.2,
+  "symmetry": "rotational",
   "techniques": [
-    "pointing_pair",
-    "naked_single",
-    "hidden_single"
+    "LastBlank",
+    "FullHouse",
+    "NakedSingle",
+    "HiddenSingle",
+    "PointingPair",
+    "PointingTriple",
+    "BoxLineReduction"
   ],
-  "steps": 3,
-  "checksum": "74de5d2bf2f99ec6d385157e61b0d471172224d5a648cac88472d612ca2d425b"
+  "steps": 29,
+  "hash": "6cfb94cd2a254308",
+  "checksum": "6cfb94cd2a254308",
+  "human_score": 2,
+  "visual_score": 0.642,
+  "tier_max": 2,
+  "estimated_time_minutes": 5,
+  "tramo": 1,
+  "level_index": 87,
+  "difficulty_label": "Hard"
 }

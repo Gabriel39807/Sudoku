@@ -1,13 +1,25 @@
 {
   "id": "intermediate_0087",
+  "puzzle": "795814263216379458040000070021000930079030840638090527967285314382040695104903702",
+  "solution": "795814263216379458843526179421758936579632841638491527967285314382147695154963782",
   "difficulty": "intermediate",
-  "puzzle": "570100200123000090048207100300061002012375046060802310730510028000023571251708630",
-  "solution": "576139284123684795948257163397461852812375946465892317739516428684923571251748639",
+  "clues": 58,
+  "fill_percent": 71.6,
+  "symmetry": "mirror",
   "techniques": [
-    "naked_pair",
-    "hidden_single",
-    "naked_single"
+    "LastBlank",
+    "FullHouse",
+    "NakedSingle",
+    "HiddenSingle"
   ],
-  "steps": 3,
-  "checksum": "af511b9d829516b702ee0054cbc7bed54204ea0ab58c8a434d01e3f0bd466655"
+  "steps": 23,
+  "hash": "ba736f3a433018cf",
+  "checksum": "ba736f3a433018cf",
+  "human_score": 1,
+  "visual_score": 0.716,
+  "tier_max": 1,
+  "estimated_time_minutes": 3,
+  "tramo": 1,
+  "level_index": 87,
+  "difficulty_label": "Intermediate"
 }
