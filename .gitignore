@@ -33,3 +33,7 @@ local.properties
 venv/
 env/
 
+
+# Generator checkpoints (never bundle in the app)
+.checkpoint.json
+generator_checkpoint_*.json
