@@ -1,5 +1,5 @@
 import 'dart:math';
-import '../../game/data/board_repository_v2.dart';
+import '../../game/data/board_repository.dart';
 
 class DailyChallengeService {
   DailyChallengeService._();
@@ -11,14 +11,14 @@ class DailyChallengeService {
   static String? get currentBoardId => _lastBoardId;
 
   static Future<BoardData> loadDailyBoard() async {
-    final board = await BoardRepositoryV2.loadDailyBoard(DateTime.now().toUtc());
+    final board = await BoardRepository.loadDailyBoard(DateTime.now().toUtc());
     _lastDifficulty = board.raw['difficulty'] as String? ?? 'easy';
     _lastBoardId = board.id;
     return board;
   }
 
   static Future<BoardData> loadDailyBoardForDate(DateTime date) async {
-    final board = await BoardRepositoryV2.loadDailyBoard(date.toUtc());
+    final board = await BoardRepository.loadDailyBoard(date.toUtc());
     _lastDifficulty = board.raw['difficulty'] as String? ?? 'easy';
     _lastBoardId = board.id;
     return board;
@@ -33,7 +33,7 @@ class DailyChallengeService {
     final d = date.toUtc();
     final seed = d.year * 10000 + d.month * 100 + d.day;
     final rng = Random(seed);
-    return BoardRepositoryV2.pickDailyDifficulty(rng);
+    return BoardRepository.pickDailyDifficulty(rng);
   }
 
   static String rewardForDifficulty(String difficulty) {

@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../game/data/board_repository_v2.dart';
+import '../../game/data/board_repository.dart';
 import '../../stats/application/stats_provider.dart';
 import '../../unlock/application/unlock_service.dart';
 import '../domain/difficulty_model.dart';
@@ -22,7 +22,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
       subtitle: _subtitleMap['easy']!,
       description: 'Learn the basics',
       state: DifficultyState.unlocked,
-      totalCount: BoardRepositoryV2.boardCount['easy']!,
+      totalCount: BoardRepository.boardCount['easy']!,
       completedCount: stats.playedBoardsByDifficulty['easy'] ?? 0,
     ),
     DifficultyModel(
@@ -31,7 +31,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
       subtitle: _subtitleMap['intermediate']!,
       description: 'Think ahead',
       state: DifficultyState.unlocked,
-      totalCount: BoardRepositoryV2.boardCount['intermediate']!,
+      totalCount: BoardRepository.boardCount['intermediate']!,
       completedCount: stats.playedBoardsByDifficulty['intermediate'] ?? 0,
     ),
     DifficultyModel(
@@ -40,7 +40,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
       subtitle: _subtitleMap['hard']!,
       description: 'Advanced logic',
       state: DifficultyState.unlocked,
-      totalCount: BoardRepositoryV2.boardCount['hard']!,
+      totalCount: BoardRepository.boardCount['hard']!,
       completedCount: stats.playedBoardsByDifficulty['hard'] ?? 0,
     ),
     DifficultyModel(
@@ -52,7 +52,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
           ? DifficultyState.unlocked
           : DifficultyState.locked,
       unlockRequirement: _progressText(stats, 'expert'),
-      totalCount: BoardRepositoryV2.boardCount['expert']!,
+      totalCount: BoardRepository.boardCount['expert']!,
       completedCount: stats.playedBoardsByDifficulty['expert'] ?? 0,
     ),
     DifficultyModel(
@@ -64,7 +64,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
           ? DifficultyState.unlocked
           : DifficultyState.locked,
       unlockRequirement: _progressText(stats, 'evil'),
-      totalCount: BoardRepositoryV2.boardCount['evil']!,
+      totalCount: BoardRepository.boardCount['evil']!,
       completedCount: stats.playedBoardsByDifficulty['evil'] ?? 0,
     ),
     DifficultyModel(
@@ -76,7 +76,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
           ? DifficultyState.unlocked
           : DifficultyState.hidden,
       unlockRequirement: _progressText(stats, 'mythic'),
-      totalCount: BoardRepositoryV2.boardCount['mythic']!,
+      totalCount: BoardRepository.boardCount['mythic']!,
       completedCount: stats.playedBoardsByDifficulty['mythic'] ?? 0,
     ),
   ];

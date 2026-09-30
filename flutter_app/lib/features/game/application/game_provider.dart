@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/game_state.dart';
 import '../domain/game_session_context.dart';
 import '../domain/note_helpers.dart';
-import '../data/board_repository_v2.dart';
+import '../data/board_repository.dart';
 import '../data/game_autosave.dart';
 import '../../hint/data/hint_service.dart';
 import '../../settings/domain/settings_model.dart';
@@ -29,7 +29,6 @@ import '../../../shared/vibration_helper.dart';
 import '../../economy/application/wallet_provider.dart';
 import '../../campaign/domain/sudoku_variant.dart';
 import '../../campaign/domain/campaign_level.dart';
-import '../../campaign/data/campaign_board_repository.dart';
 import '../../campaign/application/campaign_provider.dart';
 import '../../campaign/application/adventure_provider.dart';
 import '../../campaign/data/campaign_autosave.dart';
@@ -143,7 +142,7 @@ class GameNotifier extends Notifier<GameState> {
     state = const GameState(isLoading: true);
 
     try {
-      final boardData = await BoardRepositoryV2.loadRandomBoard(diff);
+      final boardData = await BoardRepository.loadRandomBoard(diff);
       final session = GameSession.create(
         boardId: boardData.id,
         difficulty: diff,
@@ -187,7 +186,10 @@ class GameNotifier extends Notifier<GameState> {
     await CampaignAutosave.clear();
 
     try {
-      final boardData = await CampaignBoardRepository.loadBoard(level, variant);
+      final boardData = await BoardRepository.loadCampaignBoard(
+        BoardRepository.campaignStageForLevel(level),
+        BoardRepository.levelIndexInStage(level),
+      );
       final session = GameSession.create(
         boardId: boardData.id,
         difficulty: 'campaign_$level',

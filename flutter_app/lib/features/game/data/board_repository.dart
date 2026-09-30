@@ -27,8 +27,8 @@ class BoardData {
 }
 
 /// Unified board repository.
-class BoardRepositoryV2 {
-  BoardRepositoryV2._();
+class BoardRepository {
+  BoardRepository._();
 
   static const Map<String, int> boardCount = {
     'easy': 1000,
