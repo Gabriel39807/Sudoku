@@ -8,8 +8,6 @@ class BoardTheme {
   final bool locked;
   final String rarity;
 
-  // FUTURE: coins, gems, unlockCost, shopCategory
-
   const BoardTheme({
     required this.id,
     required this.name,

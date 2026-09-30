@@ -21,13 +21,11 @@ class _VideoFrameWidgetState extends State<VideoFrameWidget> {
   }
 
   void _initController() {
-    debugPrint('[VFW] initController: ${widget.assetPath}');
     _controller = VideoPlayerController.asset(widget.assetPath);
     _controller!.setLooping(true);
     _controller!.setVolume(0);
     _controller!.initialize().then((_) {
       if (!mounted) return;
-      debugPrint('[VFW] initialized OK: ${widget.assetPath}');
       _controller!.play();
       setState(() {});
     }).catchError((Object error, StackTrace stack) {
