@@ -64,13 +64,16 @@ class CampaignStageHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                '$completedInStage/$totalInStage',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.white54,
+              if (stage.comingSoon)
+                const _ComingSoonBadge()
+              else
+                Text(
+                  '$completedInStage/$totalInStage',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.white54,
+                  ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: 6),
@@ -81,8 +84,8 @@ class CampaignStageHeader extends StatelessWidget {
               color: Colors.white54,
             ),
           ),
-          const SizedBox(height: 10),
-          ClipRRect(
+          if (!stage.comingSoon) const SizedBox(height: 10),
+          if (!stage.comingSoon) ClipRRect(
             borderRadius: BorderRadius.circular(99),
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: progress),
@@ -98,6 +101,37 @@ class CampaignStageHeader extends StatelessWidget {
                       : Theme.of(context).primaryColor,
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ComingSoonBadge extends StatelessWidget {
+  const _ComingSoonBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.lock_outline, size: 12, color: Colors.white54),
+          SizedBox(width: 4),
+          Text(
+            'PRÓXIMAMENTE',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1,
+              color: Colors.white54,
             ),
           ),
         ],

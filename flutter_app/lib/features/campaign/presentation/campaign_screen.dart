@@ -96,7 +96,8 @@ class CampaignScreen extends ConsumerWidget {
           completedInStage: completedInStage,
           totalInStage: levels.length,
         ),
-        ...levels.map((level) {
+        // Coming soon worlds have no boards: header only, no level tiles.
+        ...(stage.comingSoon ? const <int>[] : levels).map((level) {
           final unlocked = progress.isUnlocked(level);
           final result = progress.resultFor(level);
           final needsTutorial = stage == CampaignStage.miniSudoku && level <= 3 && result == null;

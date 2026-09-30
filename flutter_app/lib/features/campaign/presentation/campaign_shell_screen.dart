@@ -52,7 +52,7 @@ class _CampaignShellScreenState extends ConsumerState<CampaignShellScreen> {
     }
 
     final stage = CampaignStage.fromLevel(nextLevel);
-    if (nextLevel > stage.levelEnd) {
+    if (nextLevel > stage.levelEnd || stage.comingSoon) {
       context.go('/');
       return;
     }

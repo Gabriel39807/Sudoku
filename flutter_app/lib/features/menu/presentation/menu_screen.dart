@@ -143,6 +143,18 @@ class _HeroContinueButton extends ConsumerWidget {
       );
     }
 
+    // All available worlds finished: the next ones are coming soon
+    if (campaign.reachedAvailableContent) {
+      return _HeroButton(
+        label: '🏆  CAMPAÑA AL DÍA',
+        subtitle: 'Nuevos mundos · Próximamente',
+        color: Colors.amber.shade700,
+        glowColor: Colors.amber,
+        icon: Icons.map,
+        onTap: () => context.push('/campaign'),
+      );
+    }
+
     // Regular progress — next level
     final nextLevel = campaign.currentLevel;
     final stage = CampaignStage.fromLevel(nextLevel);

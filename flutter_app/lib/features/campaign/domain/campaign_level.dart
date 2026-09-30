@@ -285,6 +285,17 @@ enum CampaignStage {
     required this.bossConfig,
   });
 
+  /// Worlds up to this dataset stage ship with boards; later ones are planned
+  /// content that is defined here but cannot be entered yet.
+  static const int availableDatasetStages = 4;
+
+  /// Last level that can actually be played (end of the last available world).
+  static int get lastPlayableLevel => values
+      .where((s) => !s.comingSoon)
+      .fold(0, (last, s) => s.levelEnd > last ? s.levelEnd : last);
+
+  bool get comingSoon => datasetStage > availableDatasetStages;
+
   bool contains(int level) => level >= levelStart && level <= levelEnd;
   int get levelCount => levelEnd - levelStart + 1;
   bool get hasBosses => bossConfig != null;

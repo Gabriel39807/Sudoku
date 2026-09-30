@@ -124,7 +124,13 @@ class CampaignProgress {
 
   bool get hasActiveRun => activeRunLevel > 0;
 
-  bool isUnlocked(int level) => level <= currentLevel;
+  bool isUnlocked(int level) =>
+      level <= currentLevel && !CampaignStage.fromLevel(level).comingSoon;
+
+  /// True when every available world is finished and only "coming soon"
+  /// worlds remain.
+  bool get reachedAvailableContent =>
+      currentLevel > CampaignStage.lastPlayableLevel;
   bool isCompleted(int level) => results[level]?.completed ?? false;
 
   CampaignLevelResult? resultFor(int level) => results[level];
