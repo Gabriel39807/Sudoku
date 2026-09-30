@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/cosmetic_inventory.dart';
+import '../domain/cosmetic_inventory.dart';
 import '../../progression/application/progression_provider.dart';
 
 class CosmeticInventoryNotifier extends Notifier<CosmeticInventory> {

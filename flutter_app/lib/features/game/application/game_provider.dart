@@ -8,24 +8,22 @@ import '../domain/game_session_context.dart';
 import '../domain/note_helpers.dart';
 import '../data/board_repository_v2.dart';
 import '../data/game_autosave.dart';
-import '../../hint/hint_service.dart';
+import '../../hint/data/hint_service.dart';
 import '../../settings/domain/settings_model.dart';
 import '../../settings/application/settings_provider.dart';
 import '../../stats/application/stats_provider.dart';
 import '../../stats/data/stats_service.dart';
-import '../../stats/data/stats_storage.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/xp_calculator.dart';
 import '../../progression/domain/achievement.dart';
-import '../../progression/domain/level_rewards.dart' hide RewardType;
+import '../../progression/domain/level_rewards.dart';
 import '../../progression/data/progression_storage.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
 import '../../cosmetics/domain/avatar_def.dart';
 import '../../cosmetics/domain/unlock_reward.dart';
-import '../../cosmetics/models/background_catalog.dart';
+import '../../cosmetics/domain/background_catalog.dart';
 import '../../rewards/application/reward_queue_provider.dart';
 import '../../stats/domain/game_result.dart';
-import '../../stats/data/stats_service.dart';
 import '../data/save/global_saved_game.dart';
 import '../../../shared/vibration_helper.dart';
 import '../../economy/application/wallet_provider.dart';
@@ -35,6 +33,8 @@ import '../../campaign/data/campaign_board_repository.dart';
 import '../../campaign/application/campaign_provider.dart';
 import '../../campaign/application/adventure_provider.dart';
 import '../../campaign/data/campaign_autosave.dart';
+import '../../../core/audio/audio_service.dart';
+import '../../../core/audio/audio_events.dart';
 
 class GameNotifier extends Notifier<GameState> {
   Timer? _timer;
@@ -450,11 +450,27 @@ class GameNotifier extends Notifier<GameState> {
     for (var d = 1; d <= config.digits; d++) {
       if ((oldDigits[d] ?? 0) < config.boardSize && (newDigits[d] ?? 0) >= config.boardSize) {
         eventId++; _digitCompleted.add(d);
+        unawaited(ref.read(audioServiceProvider).play(AudioEvent.digitCompleted));
       }
     }
-    for (final r in newRows) { if (!oldRows.contains(r)) { eventId++; _rowCompleted.add(r); } }
-    for (final c in newCols) { if (!oldCols.contains(c)) { eventId++; _colCompleted.add(c); } }
-    for (final b in newBlocks) { if (!oldBlocks.contains(b)) { eventId++; _blockCompleted.add(b); } }
+    for (final r in newRows) {
+      if (!oldRows.contains(r)) {
+        eventId++; _rowCompleted.add(r);
+        unawaited(ref.read(audioServiceProvider).play(AudioEvent.rowCompleted));
+      }
+    }
+    for (final c in newCols) {
+      if (!oldCols.contains(c)) {
+        eventId++; _colCompleted.add(c);
+        unawaited(ref.read(audioServiceProvider).play(AudioEvent.columnCompleted));
+      }
+    }
+    for (final b in newBlocks) {
+      if (!oldBlocks.contains(b)) {
+        eventId++; _blockCompleted.add(b);
+        unawaited(ref.read(audioServiceProvider).play(AudioEvent.subgridCompleted));
+      }
+    }
 
     state = oldState.copyWith(
       session: session,
@@ -548,8 +564,10 @@ class GameNotifier extends Notifier<GameState> {
     final cellNotes = Set<int>.from(newNotes[idx] ?? {});
     if (cellNotes.contains(number)) {
       cellNotes.remove(number);
+      unawaited(ref.read(audioServiceProvider).play(AudioEvent.noteRemoved));
     } else if (_isNoteAllowed(session.currentBoard, idx, number, session.config)) {
       cellNotes.add(number);
+      unawaited(ref.read(audioServiceProvider).play(AudioEvent.notePlaced));
     } else {
       return;
     }
@@ -601,12 +619,14 @@ class GameNotifier extends Notifier<GameState> {
         newStreak++; newCorrect++;
         if (newStreak > newMaxCombo) newMaxCombo = newStreak;
         _comboEvent.add(newStreak);
+        unawaited(ref.read(audioServiceProvider).play(AudioEvent.numberPlaced));
         updatedNotes = NoteHelpers.afterNumberPlacement(
           updatedNotes, idx, newValue, oldState.advancedNotesEnabled, newBoard, session.solution, config: session.config,
         );
       } else {
         newStreak = 0; _comboEvent.add(0);
         _vibrateOnError(settings);
+        unawaited(ref.read(audioServiceProvider).play(AudioEvent.numberWrong));
         final newMistakes = session.mistakes + 1;
         if (newMistakes >= _maxMistakes) {
           _endGame(false, session.copyWith(mistakes: newMistakes, status: GameStatus.lost, currentBoard: newBoard), oldState, idx, r, c, oldValue, newValue);
@@ -917,6 +937,7 @@ class GameNotifier extends Notifier<GameState> {
     newBoard[idx] = session.solution[idx];
     newNotes.remove(idx);
     final move = _makeMove(r, c, session.currentBoard[idx], session.solution[idx], session, oldNotes);
+    unawaited(ref.read(audioServiceProvider).play(AudioEvent.hintShown));
     final used = oldState.usedHints + 1;
     state = oldState.copyWith(usedHints: used, remainingHints: oldState.remainingHints - 1);
     _applyBoardChange(session.copyWith(currentBoard: newBoard, notes: newNotes), state, undoStack: [...oldState.undoStack, move]);
@@ -966,6 +987,7 @@ class GameNotifier extends Notifier<GameState> {
     _overlayPauseCount = 0;
     await GameAutosave.clear();
     state = state.copyWith(session: session.copyWith(status: GameStatus.won), clearLockedNumber: true);
+    unawaited(ref.read(audioServiceProvider).play(AudioEvent.puzzleCompleted));
 
     // Compute base XP (shared by normal, daily, and campaign)
     var earnedXp = XpCalculator.compute(state).total;
@@ -1015,7 +1037,7 @@ class GameNotifier extends Notifier<GameState> {
         campaignStars: campaignResult.stars,
         isCampaignBoss: campaignResult.isBoss,
       );
-      unawaited(StatsService.recordGameResult(campResult));
+      await StatsService.recordGameResult(campResult);
 
       _gameOverEvent.add(true);
       return;
@@ -1025,6 +1047,7 @@ class GameNotifier extends Notifier<GameState> {
     _enqueueLevelUpRewards(levelUps);
     _awardCoins(session.difficulty);
     if (levelUps > 0) {
+      unawaited(ref.read(audioServiceProvider).play(AudioEvent.levelUp));
       final newLevel = ref.read(playerLevelProvider).level;
       final newBgIds = ref.read(cosmeticInventoryProvider.notifier).checkNewUnlocksAtLevel(newLevel);
       _enqueueBackgroundUnlocks(newBgIds);
@@ -1032,6 +1055,9 @@ class GameNotifier extends Notifier<GameState> {
     }
     final achievementsToCheck = await _computeAchievements(state);
     final newlyUnlocked = await ref.read(achievementsProvider.notifier).checkBatch(achievementsToCheck);
+    if (newlyUnlocked.isNotEmpty) {
+      unawaited(ref.read(audioServiceProvider).play(AudioEvent.achievementUnlocked));
+    }
     _enqueueAchievements(newlyUnlocked);
     for (final id in newlyUnlocked) _achievementEvent.add(id);
     await _updateMissions(state);
@@ -1051,7 +1077,7 @@ class GameNotifier extends Notifier<GameState> {
       xpEarned: _lastEarnedXp,
       boardId: session.boardId,
     );
-    unawaited(StatsService.recordGameResult(winResult));
+    await StatsService.recordGameResult(winResult);
     _gameOverEvent.add(true);
   }
 
@@ -1205,38 +1231,6 @@ class GameNotifier extends Notifier<GameState> {
       final current = await ProgressionStorage.loadTotalMissionsCompleted();
       await ProgressionStorage.saveTotalMissionsCompleted(current + newlyCompleted);
     }
-  }
-
-  void _onLost(String diff, String boardId) {
-    _timer?.cancel(); _overlayPauseCount = 0;
-    GameAutosave.clear();
-    unawaited(GlobalSaveStorage.delete());
-    ref.invalidate(globalSavedGameProvider);
-    unawaited(_recordLost(diff, boardId));
-    unawaited(ref.read(missionsProvider.notifier).updateProgress('play_three', 1));
-    _gameOverEvent.add(false);
-  }
-
-  void _onWon(String diff, int elapsed, String boardId) {
-    unawaited(GlobalSaveStorage.delete());
-    ref.invalidate(globalSavedGameProvider);
-    unawaited(_recordWon(diff, elapsed, boardId));
-  }
-
-  Future<void> _recordWon(String diff, int elapsed, String boardId) async {
-    await StatsStorage.markBoardPlayed(diff, boardId);
-    final session = state.session;
-    await StatsService.onVictory(diff, elapsed,
-      mistakes: session?.mistakes ?? 0, hintsUsed: state.usedHints,
-      completedWithAutocomplete: state.completedWithAutocomplete ? 1 : 0,
-      maxCombo: state.maxCombo, totalNoteUsage: state.noteUsageCount,
-    );
-  }
-
-  Future<void> _recordLost(String diff, String boardId) async {
-    final session = state.session;
-    await StatsStorage.markBoardPlayed(diff, boardId);
-    await StatsService.onDefeat(diff, session?.elapsed.inSeconds ?? 0);
   }
 
   Future<void> _recordHintUsed(String diff) async {

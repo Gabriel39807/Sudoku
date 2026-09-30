@@ -50,62 +50,81 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: Listenable.merge([_glowCtrl, _breathCtrl]),
-      builder: (context, _) {
-        final glow = _glowCtrl.value;
-        final breath = _breathCtrl.value;
+    return SizedBox(
+      width: 50,
+      height: 50,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          if (_hasLife)
+            StreakGlowRing(
+              tier: _tier,
+              radius: 28,
+              active: true,
+            ),
+          StreakParticles(
+            active: _hasLife,
+            tier: _tier,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_glowCtrl, _breathCtrl]),
+              builder: (context, _) {
+                final glow = _glowCtrl.value;
+                final breath = _breathCtrl.value;
 
-        final glowOpacity = _hasLife
-            ? _tier.glowIntensity * (0.4 + glow * 0.4)
-            : 0.05 + glow * 0.05;
+                final glowOpacity = _hasLife
+                    ? _tier.glowIntensity * (0.5 + glow * 0.5)
+                    : 0.05 + glow * 0.05;
 
-        return Tooltip(
-          message: _hasLife
-              ? 'Racha activa: ${widget.streak} día${widget.streak == 1 ? '' : 's'}'
-              : 'Sin racha activa',
-          child: InkWell(
-            onTap: widget.onTap,
-            borderRadius: BorderRadius.circular(26),
-            child: Container(
-              width: 50,
-              height: 50,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _hasLife
-                    ? const Color(0xFF1A1A2E).withValues(alpha: 0.85)
-                    : const Color(0xFF121212).withValues(alpha: 0.85),
-                border: Border.all(
-                  color: _hasLife
-                      ? _tier.accentColor.withValues(alpha: 0.3 + glow * 0.2)
-                      : Colors.white.withValues(alpha: 0.06),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: _tier.glowColor.withValues(alpha: glowOpacity * 0.6),
-                    blurRadius: 8 + breath * 4,
-                    spreadRadius: 1 + glow * 1.5,
+                return Tooltip(
+                  message: _hasLife
+                      ? 'Racha activa: ${widget.streak} día${widget.streak == 1 ? '' : 's'}'
+                      : 'Sin racha activa',
+                  child: InkWell(
+                    onTap: widget.onTap,
+                    borderRadius: BorderRadius.circular(26),
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _hasLife
+                            ? const Color(0xFF1A1A2E).withValues(alpha: 0.85)
+                            : const Color(0xFF121212).withValues(alpha: 0.85),
+                        border: Border.all(
+                          color: _hasLife
+                              ? _tier.accentColor.withValues(alpha: 0.3 + glow * 0.2)
+                              : Colors.white.withValues(alpha: 0.06),
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _tier.glowColor.withValues(alpha: glowOpacity * 0.6),
+                            blurRadius: 10 + breath * 5,
+                            spreadRadius: 1.5 + glow * 2,
+                          ),
+                          BoxShadow(
+                            color: _tier.flameColor.withValues(alpha: glowOpacity * 0.3),
+                            blurRadius: 20 + breath * 4,
+                            spreadRadius: 0.5,
+                          ),
+                        ],
+                      ),
+                      child: _buildButtonContent(breath),
+                    ),
                   ),
-                  BoxShadow(
-                    color: _tier.flameColor.withValues(alpha: glowOpacity * 0.3),
-                    blurRadius: 16 + breath * 4,
-                    spreadRadius: 0.5,
-                  ),
-                ],
-              ),
-              child: _buildButtonContent(breath),
+                );
+              },
             ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
   Widget _buildButtonContent(double breath) {
     if (!_hasLife) {
       return const Center(
-        child: Text('🔥', style: TextStyle(fontSize: 18, color: Colors.white24)),
+        child: Text('\u{1F525}', style: TextStyle(fontSize: 18, color: Colors.white24)),
       );
     }
 
@@ -115,7 +134,7 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
         SizedBox(
           height: 20,
           child: Center(
-            child: Text('🔥', style: TextStyle(
+            child: Text('\u{1F525}', style: TextStyle(
               fontSize: 14 * _tier.flameScale,
             )),
           ),
@@ -123,7 +142,7 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
         Text(
           '${widget.streak}',
           style: TextStyle(
-            fontSize: _tier.label == 'Mítico' ? 12 : 11,
+            fontSize: _tier.label == 'M\u00edtico' ? 12 : 11,
             fontWeight: FontWeight.w900,
             color: _tier.textColor,
             letterSpacing: -0.5,
@@ -138,6 +157,124 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
       ],
     );
   }
+}
+
+class StreakParticles extends StatefulWidget {
+  final bool active;
+  final StreakTier tier;
+  final Widget child;
+
+  const StreakParticles({
+    super.key,
+    required this.active,
+    required this.tier,
+    required this.child,
+  });
+
+  @override
+  State<StreakParticles> createState() => _StreakParticlesState();
+}
+
+class _StreakParticlesState extends State<StreakParticles>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  final _particles = List.generate(4, (_) => _ParticleData());
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))
+      ..repeat();
+    _resetParticles();
+  }
+
+  void _resetParticles() {
+    final rng = Random(42);
+    for (final p in _particles) {
+      p.x = rng.nextDouble();
+      p.y = rng.nextDouble();
+      p.speed = 0.2 + rng.nextDouble() * 0.6;
+      p.size = 1.5 + rng.nextDouble() * 2.0;
+      p.delay = rng.nextDouble();
+      p.opacity = 0.3 + rng.nextDouble() * 0.5;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (context, child) {
+        return CustomPaint(
+          painter: _ParticlePainter(
+            particles: _particles,
+            progress: _ctrl.value,
+            color: _hasSparkles
+                ? widget.tier.glowColor
+                : widget.tier.flameColor,
+            active: widget.active,
+          ),
+          child: child,
+        );
+      },
+      child: widget.child,
+    );
+  }
+
+  bool get _hasSparkles => widget.tier.min >= 15;
+}
+
+class _ParticleData {
+  double x = 0, y = 0, speed = 0.3, size = 2, delay = 0, opacity = 0.5;
+}
+
+class _ParticlePainter extends CustomPainter {
+  final List<_ParticleData> particles;
+  final double progress;
+  final Color color;
+  final bool active;
+
+  _ParticlePainter({
+    required this.particles,
+    required this.progress,
+    required this.color,
+    required this.active,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!active) return;
+
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+
+    for (final p in particles) {
+      final t = (progress + p.delay) % 1.0;
+      final yOffset = -t * size.height * 0.7;
+      final drift = sin(t * 4 * pi) * 6;
+
+      final alpha = (1.0 - t) * p.opacity;
+      final r = p.size * (1.0 - t * 0.5);
+
+      canvas.drawCircle(
+        Offset(cx + drift, cy + yOffset - 8),
+        r,
+        Paint()
+          ..color = color.withValues(alpha: alpha)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ParticlePainter old) =>
+      old.progress != progress || old.active != active;
 }
 
 class StreakGlowRing extends StatefulWidget {
@@ -175,7 +312,7 @@ class _StreakGlowRingState extends State<StreakGlowRing>
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.active || widget.tier.glowIntensity < 0.3) {
+    if (!widget.active) {
       return const SizedBox.shrink();
     }
 
@@ -183,15 +320,19 @@ class _StreakGlowRingState extends State<StreakGlowRing>
       animation: _ctrl,
       builder: (context, _) {
         final rot = _ctrl.value * 2 * pi;
-        final opacity = 0.12 + 0.08 * sin(_ctrl.value * 2 * pi);
+        final opacity = 0.15 + 0.12 * sin(_ctrl.value * 2 * pi);
 
-        return Transform.rotate(
-          angle: rot,
-          child: CustomPaint(
-            size: Size(widget.radius * 2, widget.radius * 2),
-            painter: _GlowRingPainter(
-              color: widget.tier.accentColor,
-              opacity: opacity,
+        return Positioned(
+          left: -3,
+          top: -3,
+          child: Transform.rotate(
+            angle: rot,
+            child: CustomPaint(
+              size: Size(widget.radius * 2 + 6, widget.radius * 2 + 6),
+              painter: _GlowRingPainter(
+                color: widget.tier.accentColor,
+                opacity: opacity,
+              ),
             ),
           ),
         );
@@ -211,7 +352,7 @@ class _GlowRingPainter extends CustomPainter {
     final paint = Paint()
       ..color = color.withValues(alpha: opacity)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
+      ..strokeWidth = 2
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
 
     final rect = RRect.fromRectAndRadius(
@@ -223,7 +364,7 @@ class _GlowRingPainter extends CustomPainter {
     final dashPaint = Paint()
       ..color = color.withValues(alpha: opacity * 1.5)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
+      ..strokeWidth = 3
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
 
     canvas.drawCircle(size.center(Offset.zero), size.width / 2 - 4, dashPaint);

@@ -136,21 +136,28 @@ class _DifficultyCardState extends State<DifficultyCard>
           ),
         ),
         // Full overlay for locked/hidden
-        if (_isHidden)
-          Container(
-            color: Colors.black.withValues(alpha: 0.7),
-            child: const Center(
-              child: Text(
-                '???',
-                style: TextStyle(
-                  fontSize: 42,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white24,
-                  letterSpacing: 4,
-                ),
+        if (_isHidden) ...[
+          Container(color: Colors.black.withValues(alpha: 0.85)),
+          Positioned.fill(
+            child: ClipRRect(
+              child: BackdropFilter(
+                filter: _blurFilter,
+                child: Container(color: Colors.transparent),
               ),
             ),
           ),
+          const Center(
+            child: Text(
+              '???',
+              style: TextStyle(
+                fontSize: 42,
+                fontWeight: FontWeight.bold,
+                color: Colors.white24,
+                letterSpacing: 4,
+              ),
+            ),
+          ),
+        ],
         if (_isLocked) ...[
           Container(
             color: Colors.black.withValues(alpha: 0.65),

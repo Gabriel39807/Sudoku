@@ -107,4 +107,9 @@ class ShopCatalog {
     ShopConsumable(id: 'adv_note_1', name: 'Nota Avanzada', description: '1 activación de notas avanzadas', tokenCost: 2, quantity: 1),
     ShopConsumable(id: 'adv_note_10', name: 'Pack x10 Notas', description: '10 activaciones con descuento', tokenCost: 15, quantity: 10),
   ];
+
+  static const List<ShopConsumable> streakShields = [
+    ShopConsumable(id: 'streak_shield', name: 'Protector de Racha', description: 'Evita perder tu racha durante 1 día de ausencia. Se consume automáticamente.', tokenCost: 50, quantity: 1),
+    ShopConsumable(id: 'streak_shield_3', name: 'Pack x3 Protectores', description: '3 protectores con descuento para no perder tu racha.', tokenCost: 120, quantity: 3),
+  ];
 }

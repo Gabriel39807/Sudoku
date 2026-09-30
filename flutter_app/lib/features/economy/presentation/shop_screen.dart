@@ -83,6 +83,16 @@ class ShopScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 24),
+                      _SectionTitle(title: 'PROTECTORES DE RACHA'),
+                      const SizedBox(height: 8),
+                      ...ShopCatalog.streakShields.map(
+                        (item) => _StreakShieldCard(
+                          item: item,
+                          wallet: wallet,
+                          onBuy: () => _buyStreakShield(context, ref, item),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
                       _InventorySection(wallet: wallet),
                     ],
                   ),
@@ -207,6 +217,25 @@ class ShopScreen extends ConsumerWidget {
     } else if (item.id.startsWith('adv_note')) {
       await notifier.addAdvancedNotes(item.quantity);
     }
+  }
+
+  Future<void> _buyStreakShield(BuildContext context, WidgetRef ref, ShopConsumable item) async {
+    final wallet = ref.read(walletProvider);
+    if (wallet.streakShields >= Wallet.maxStreakShields) {
+      _showInventoryFullDialog(context, 'Protectores de Racha', wallet.streakShields, Wallet.maxStreakShields);
+      return;
+    }
+
+    final notifier = ref.read(walletProvider.notifier);
+    final ok = await notifier.spendTokens(item.tokenCost);
+    if (!ok) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No tienes suficientes TOKENS')),
+      );
+      return;
+    }
+    await notifier.addStreakShield(item.quantity);
   }
 
   void _showInventoryFullDialog(BuildContext context, String name, int current, int max) {
@@ -467,6 +496,78 @@ class _ConsumableCard extends StatelessWidget {
   }
 }
 
+class _StreakShieldCard extends StatelessWidget {
+  final ShopConsumable item;
+  final Wallet wallet;
+  final VoidCallback onBuy;
+
+  const _StreakShieldCard({
+    required this.item,
+    required this.wallet,
+    required this.onBuy,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final canAfford = wallet.tokens >= item.tokenCost;
+    final atMax = wallet.streakShields >= Wallet.maxStreakShields;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: atMax
+              ? Colors.greenAccent.withValues(alpha: 0.2)
+              : Colors.white.withValues(alpha: 0.06),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE91E63).withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.shield_outlined, size: 24, color: Color(0xFFE91E63)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(item.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                const SizedBox(height: 2),
+                Text(item.description,
+                    style: const TextStyle(fontSize: 11, color: Colors.white54)),
+              ],
+            ),
+          ),
+          if (atMax)
+            const Text('MÁXIMO',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.greenAccent,
+                ))
+          else
+            _PriceButton(
+              icon: CurrencyAssets.iconFor(CurrencyType.tokens),
+              iconColor: CurrencyAssets.colorFor(CurrencyType.tokens),
+              price: item.tokenCost,
+              canAfford: canAfford,
+              onTap: onBuy,
+            ),
+        ],
+      ),
+    ).animate().fade(duration: 300.ms).slideX(begin: 0.05);
+  }
+}
+
 class _InventorySection extends StatelessWidget {
   final Wallet wallet;
   const _InventorySection({required this.wallet});
@@ -490,6 +591,13 @@ class _InventorySection extends StatelessWidget {
           current: wallet.advancedNoteConsumables,
           max: Wallet.maxAdvancedNotes,
           color: const Color(0xFF3498DB),
+        ),
+        const SizedBox(height: 12),
+        _InventoryRow(
+          label: 'Protectores de Racha',
+          current: wallet.streakShields,
+          max: Wallet.maxStreakShields,
+          color: const Color(0xFFE91E63),
         ),
       ],
     ).animate().fade(duration: 300.ms);

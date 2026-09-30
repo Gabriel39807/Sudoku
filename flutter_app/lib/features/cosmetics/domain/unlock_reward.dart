@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'avatar_def.dart';
-import '../models/background_cosmetic.dart';
+import 'background_cosmetic.dart';
+import 'background_catalog.dart';
 import '../presentation/widgets/player_profile_avatar.dart';
 
 // ── Reward Model ──────────────────────────────────────────────────────────
@@ -630,7 +631,7 @@ class CosmeticUnlockModalContentState
                   top: 8,
                   left: 8,
                   child: Image.asset(
-                    'assets/cosmetics/frames/${reward.cosmeticId}/tl.webp',
+                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/tl.webp',
                     width: 40,
                     height: 40,
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -640,7 +641,7 @@ class CosmeticUnlockModalContentState
                   top: 8,
                   right: 8,
                   child: Image.asset(
-                    'assets/cosmetics/frames/${reward.cosmeticId}/tr.webp',
+                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/tr.webp',
                     width: 40,
                     height: 40,
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -650,7 +651,7 @@ class CosmeticUnlockModalContentState
                   bottom: 8,
                   left: 8,
                   child: Image.asset(
-                    'assets/cosmetics/frames/${reward.cosmeticId}/bl.webp',
+                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/bl.webp',
                     width: 40,
                     height: 40,
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -660,7 +661,7 @@ class CosmeticUnlockModalContentState
                   bottom: 8,
                   right: 8,
                   child: Image.asset(
-                    'assets/cosmetics/frames/${reward.cosmeticId}/br.webp',
+                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/br.webp',
                     width: 40,
                     height: 40,
                     errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -741,12 +742,21 @@ class CosmeticUnlockModalContentState
     }
   }
 
+  String _frameRarity(String id) {
+    const rarityMap = {
+      'default': 'common',
+      'gold': 'rare',
+      'crystal': 'rare',
+      'crystal_reference_v2': 'rare',
+      'shadow': 'rare',
+    };
+    return rarityMap[id] ?? 'common';
+  }
+
   String _assetPathFor(String bgId) {
-    try {
-      return 'assets/cosmetics/backgrounds/$bgId/bg.webp';
-    } catch (_) {
-      return '';
-    }
+    final bg = BackgroundCatalog.byId(bgId);
+    if (bg != null) return bg.assetPath;
+    return 'assets/cosmetics/backgrounds/rare/default_board.webp';
   }
 
   Widget _buildItemName() {

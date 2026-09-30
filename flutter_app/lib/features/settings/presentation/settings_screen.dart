@@ -68,6 +68,14 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.highlightSameNumbers,
             onChanged: (v) => ref.read(settingsProvider.notifier).setHighlightSameNumbers(v),
           ),
+          if (settings.highlightSameNumbers) ...[
+            const SizedBox(height: 4),
+            _OpacitySlider(
+              value: settings.similarNumberOpacity,
+              active: settings.highlightSameNumbers,
+              onChanged: (v) => ref.read(settingsProvider.notifier).setSimilarNumberOpacity(v),
+            ),
+          ],
           const Divider(color: Colors.white12),
           _SettingsSwitch(
             icon: Icons.animation,
@@ -251,6 +259,74 @@ class _SettingsTile extends StatelessWidget {
       subtitle: Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 12)),
       trailing: const Icon(Icons.chevron_right, color: Colors.white24),
       onTap: onTap,
+    );
+  }
+}
+
+class _OpacitySlider extends StatelessWidget {
+  final double value;
+  final bool active;
+  final ValueChanged<double> onChanged;
+
+  const _OpacitySlider({
+    required this.value,
+    required this.active,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 8, right: 8),
+      child: Row(
+        children: [
+          const SizedBox(width: 44),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Intensidad',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.white.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: Colors.tealAccent.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: Text(
+                        '${(value * 100).round()}%',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.tealAccent,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Slider(
+                  value: value,
+                  min: 0.0,
+                  max: 1.0,
+                  divisions: 20,
+                  activeColor: Colors.tealAccent,
+                  inactiveColor: Colors.white.withValues(alpha: 0.1),
+                  onChanged: active ? onChanged : null,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

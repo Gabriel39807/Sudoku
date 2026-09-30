@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../onboarding/difficulty_intro_service.dart';
-import '../../onboarding/difficulty_unlock_dialog.dart';
+import '../../onboarding/data/difficulty_intro_service.dart';
+import '../../onboarding/presentation/difficulty_unlock_dialog.dart';
 import '../../settings/application/settings_provider.dart';
 import '../../settings/domain/settings_model.dart';
 import '../../stats/data/stats_service.dart';
@@ -17,9 +17,7 @@ import '../data/game_autosave.dart';
 import 'widgets/sudoku_board.dart';
 import 'widgets/keypad_widget.dart';
 import 'widgets/actions_widget.dart';
-import '../../../shared/widgets/gameplay_overlay_guard.dart';
 import '../data/save/global_saved_game.dart';
-import '../../../shared/widgets/game_modal_card.dart';
 import '../../../shared/widgets/game_exit_dialog.dart';
 import '../../../shared/widgets/pause_dialog.dart';
 import '../../smart_hints/domain/hint_target_keys.dart';
@@ -43,6 +41,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   final _hintKeys = HintTargetKeys();
   final _hintOverlayManager = HintOverlayManager();
   int _lastMistakeCount = 0;
+  bool _exiting = false;
   StreamSubscription<int>? _digitSub;
 
   @override
@@ -79,52 +78,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
     final globalSave = await GlobalSaveStorage.load();
     if (globalSave != null && globalSave.difficulty == diff && mounted) {
-      final shouldContinue = await showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => GameplayOverlayGuard(
-          child: GameModalCard(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.save, size: 40, color: Colors.amber.shade300)
-                    .animate().fade().scale(begin: Offset(0, 0)),
-                const SizedBox(height: 16),
-                Text('PARTIDA GUARDADA',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2,
-                        color: Colors.amber.shade200)),
-                const SizedBox(height: 12),
-                Text('Tienes una partida guardada en ${diff.toUpperCase()} del ${_fmtDate(globalSave.savedAt)}.',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13, color: Colors.white70)),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                    child: const Text('CONTINUAR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                    child: const Text('NUEVA PARTIDA', style: TextStyle(fontSize: 13, color: Colors.white54)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      final shouldContinue = await showSavedGameDialog(
+        context,
+        difficulty: diff,
+        savedAt: globalSave.savedAt,
       );
 
       if (shouldContinue == true && mounted) {
@@ -169,52 +126,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final saved = await GameAutosave.restoreForDifficulty(diff);
 
     if (saved != null && mounted) {
-      final shouldContinue = await showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => GameplayOverlayGuard(
-          child: GameModalCard(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.autorenew, size: 40, color: Colors.blue.shade300)
-                    .animate().fade().scale(begin: Offset(0, 0)),
-                const SizedBox(height: 16),
-                Text('PARTIDA ENCONTRADA',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2,
-                        color: Colors.blue.shade200)),
-                const SizedBox(height: 12),
-                Text('Tienes una partida sin terminar en ${diff.toUpperCase()}.',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13, color: Colors.white70)),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => Navigator.pop(ctx, true),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                    child: const Text('CONTINUAR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                    child: const Text('NUEVA PARTIDA', style: TextStyle(fontSize: 13, color: Colors.white54)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+      final shouldContinue = await showUnsavedGameDialog(
+        context,
+        difficulty: diff,
       );
 
       if (shouldContinue == true && mounted) {
@@ -228,12 +142,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     }
   }
 
-  String _fmtDate(DateTime dt) {
-    return '${dt.day.toString().padLeft(2, '0')}/'
-        '${dt.month.toString().padLeft(2, '0')}/'
-        '${dt.year} ${dt.hour.toString().padLeft(2, '0')}:'
-        '${dt.minute.toString().padLeft(2, '0')}';
-  }
 
   void _listenToDigitCompleted() {
     final notifier = ref.read(gameProvider.notifier);
@@ -412,9 +320,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       barrierDismissible: false,
       builder: (context) => DifficultyUnlockDialog(
         difficulty: difficulty,
-        onPlay: () {
-          if (mounted) context.pop();
-        },
+        onPlay: () {},
         onBack: () {
           if (mounted) context.pop();
           if (mounted) context.pop();
@@ -446,12 +352,18 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         !isExpert && !isExtreme &&
         remainingCells > 0 && remainingCells <= 8;
 
-    return Scaffold(
-      body: MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(1),
-        ),
-        child: SafeArea(
+    return PopScope(
+      canPop: _exiting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || !mounted || _exiting) return;
+        _showExitDialog(context);
+      },
+      child: Scaffold(
+        body: MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(1),
+          ),
+          child: SafeArea(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 700),
@@ -498,6 +410,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -510,13 +423,21 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       case GameExitAction.save:
         ref.read(gameProvider.notifier).saveToGlobalSlot();
         ref.read(gameProvider.notifier).abandonGame();
-        if (mounted) context.pop();
+        _exitAndPop();
       case GameExitAction.abandon:
         ref.read(gameProvider.notifier).abandonGame();
-        if (mounted) context.pop();
+        _exitAndPop();
       case GameExitAction.cancel:
         break;
     }
+  }
+
+  void _exitAndPop() {
+    if (!mounted) return;
+    setState(() => _exiting = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.pop();
+    });
   }
 }
 

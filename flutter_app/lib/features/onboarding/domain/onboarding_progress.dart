@@ -10,6 +10,7 @@ class OnboardingProgress {
   final bool unlockedShop;
   final bool unlockedCustomization;
   final bool claimedRewards;
+  final String? installDate;
 
   const OnboardingProgress({
     this.hasSeenIntro = false,
@@ -18,6 +19,7 @@ class OnboardingProgress {
     this.unlockedShop = false,
     this.unlockedCustomization = false,
     this.claimedRewards = false,
+    this.installDate,
   });
 
   bool get isFirstLaunch => !hasSeenIntro;
@@ -29,6 +31,7 @@ class OnboardingProgress {
     bool? unlockedShop,
     bool? unlockedCustomization,
     bool? claimedRewards,
+    String? installDate,
   }) {
     return OnboardingProgress(
       hasSeenIntro: hasSeenIntro ?? this.hasSeenIntro,
@@ -37,6 +40,7 @@ class OnboardingProgress {
       unlockedShop: unlockedShop ?? this.unlockedShop,
       unlockedCustomization: unlockedCustomization ?? this.unlockedCustomization,
       claimedRewards: claimedRewards ?? this.claimedRewards,
+      installDate: installDate ?? this.installDate,
     );
   }
 
@@ -47,6 +51,7 @@ class OnboardingProgress {
     'unlockedShop': unlockedShop,
     'unlockedCustomization': unlockedCustomization,
     'claimedRewards': claimedRewards,
+    if (installDate != null) 'installDate': installDate,
   };
 
   factory OnboardingProgress.fromJson(Map<String, dynamic> json) => OnboardingProgress(
@@ -56,6 +61,7 @@ class OnboardingProgress {
     unlockedShop: json['unlockedShop'] as bool? ?? false,
     unlockedCustomization: json['unlockedCustomization'] as bool? ?? false,
     claimedRewards: json['claimedRewards'] as bool? ?? false,
+    installDate: json['installDate'] as String?,
   );
 
   static Future<OnboardingProgress> load() async {

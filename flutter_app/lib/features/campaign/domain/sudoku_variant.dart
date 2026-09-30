@@ -58,8 +58,8 @@ class BoardConfig {
 
   static const mini6 = BoardConfig(
     boardSize: 6,
-    subgridWidth: 2,
-    subgridHeight: 3,
+    subgridWidth: 3,
+    subgridHeight: 2,
     digits: 6,
   );
 

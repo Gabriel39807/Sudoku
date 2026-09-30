@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/difficulty_stats.dart';
 import '../domain/game_result.dart';
 import '../domain/stats_model.dart';
-import '../../unlock/unlock_service.dart';
+import '../../unlock/application/unlock_service.dart';
 
 class StatsStorage {
   static const _difficulties = [

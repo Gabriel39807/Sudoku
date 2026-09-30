@@ -1,26 +1,40 @@
 import 'package:flutter/material.dart';
 import 'avatar_def.dart';
 
+enum AvatarFrameSource {
+  generated,
+  asset,
+}
+
 class AvatarFrameDef {
   final String id;
   final String name;
   final int gemCost;
   final AvatarRarity rarity;
+  final AvatarFrameSource source;
   final Color primaryColor;
   final Color secondaryColor;
   final double thickness;
   final double glowRadius;
+  final String? assetPath;
 
   const AvatarFrameDef({
     required this.id,
     required this.name,
     required this.gemCost,
     required this.rarity,
-    required this.primaryColor,
-    required this.secondaryColor,
+    this.source = AvatarFrameSource.generated,
+    this.primaryColor = Colors.white,
+    this.secondaryColor = Colors.grey,
     this.thickness = 3.0,
     this.glowRadius = 0.0,
+    this.assetPath,
   });
+
+  String? get displayAssetPath {
+    if (source != AvatarFrameSource.asset) return null;
+    return assetPath ?? 'assets/cosmetics/avatar_frames/${rarity.assetDirectory}/$id.webp';
+  }
 
   bool get isAnimated =>
       rarity == AvatarRarity.mythic || rarity == AvatarRarity.legendary;

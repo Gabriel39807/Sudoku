@@ -10,6 +10,7 @@ class CurrencyWidget extends StatefulWidget {
   final bool animated;
   final bool compact;
   final bool glow;
+  final VoidCallback? onTap;
 
   const CurrencyWidget({
     super.key,
@@ -20,6 +21,7 @@ class CurrencyWidget extends StatefulWidget {
     this.animated = true,
     this.compact = false,
     this.glow = false,
+    this.onTap,
   });
 
   @override
@@ -86,6 +88,13 @@ class _CurrencyWidgetState extends State<CurrencyWidget>
       );
     }
 
+    final tapContent = widget.onTap != null
+        ? GestureDetector(
+            onTap: widget.onTap,
+            child: content,
+          )
+        : content;
+
     return AnimatedBuilder(
       animation: _popCtrl,
       builder: (context, child) {
@@ -97,7 +106,7 @@ class _CurrencyWidgetState extends State<CurrencyWidget>
             : 1.0;
         return Transform.scale(scale: scale, child: child);
       },
-      child: content,
+      child: tapContent,
     );
   }
 

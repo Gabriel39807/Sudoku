@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../ui/currency/currency_assets.dart';
-import '../../ui/currency/currency_type.dart';
+import '../../../ui/currency/currency_assets.dart';
+import '../../../ui/currency/currency_type.dart';
 
 class DifficultyUnlockDialog extends StatefulWidget {
   final String difficulty;

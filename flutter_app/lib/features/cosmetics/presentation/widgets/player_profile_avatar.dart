@@ -80,8 +80,11 @@ class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
         ? AvatarFrameCatalog.byId(widget.frameId!)
         : null;
 
-    final frameThickness = frame?.thickness ?? 0;
-    final glowRadius = (widget.showGlow ? frame?.glowRadius ?? 0 : 0);
+    final isGenFrame = frame != null && frame.source == AvatarFrameSource.generated;
+    final isAssetFrame = frame != null && frame.source == AvatarFrameSource.asset && frame.displayAssetPath != null;
+
+    final frameThickness = isGenFrame ? frame.thickness : 0;
+    final glowRadius = (widget.showGlow && isGenFrame ? frame.glowRadius : 0);
     final totalSize = widget.size + frameThickness * 2 + glowRadius;
 
     return AnimatedBuilder(
@@ -102,7 +105,7 @@ class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
               alignment: Alignment.center,
               clipBehavior: Clip.none,
               children: [
-                if (frame != null && frameThickness > 0)
+                if (isGenFrame)
                   _buildFrameRing(
                     frame,
                     totalSize,
@@ -111,6 +114,8 @@ class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
                     glowPulse,
                   ),
                 _buildAvatarDisk(avatar),
+                if (isAssetFrame)
+                  _buildAssetFrameOverlay(frame, widget.size),
               ],
             ),
           ),
@@ -190,6 +195,20 @@ class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
   }
 
   Widget _buildAvatarDisk(AvatarDef avatar) {
+    if (avatar.source == AvatarSource.asset && avatar.displayAssetPath != null) {
+      return Container(
+        width: widget.size,
+        height: widget.size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          image: DecorationImage(
+            image: AssetImage(avatar.displayAssetPath!),
+            fit: BoxFit.cover,
+          ),
+        ),
+      );
+    }
+
     final diskSize = widget.size;
     final isMythic = avatar.rarity == AvatarRarity.mythic;
     final isLegendary = avatar.rarity == AvatarRarity.legendary;
@@ -231,6 +250,17 @@ class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
           size: diskSize * 0.45,
           color: Colors.white.withValues(alpha: 0.9),
         ),
+      ),
+    );
+  }
+
+  Widget _buildAssetFrameOverlay(AvatarFrameDef frame, double size) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Image.asset(
+        frame.displayAssetPath!,
+        fit: BoxFit.contain,
       ),
     );
   }

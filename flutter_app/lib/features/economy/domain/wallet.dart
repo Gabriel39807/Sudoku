@@ -1,11 +1,13 @@
 class Wallet {
   static const maxHints = 20;
   static const maxAdvancedNotes = 10;
+  static const maxStreakShields = 3;
 
   final int gems;
   final int tokens;
   final int hintConsumables;
   final int advancedNoteConsumables;
+  final int streakShields;
   final List<String> ownedPremiumCosmetics;
 
   const Wallet({
@@ -13,6 +15,7 @@ class Wallet {
     this.tokens = 0,
     this.hintConsumables = 0,
     this.advancedNoteConsumables = 0,
+    this.streakShields = 0,
     this.ownedPremiumCosmetics = const [],
   });
 
@@ -21,6 +24,7 @@ class Wallet {
     int? tokens,
     int? hintConsumables,
     int? advancedNoteConsumables,
+    int? streakShields,
     List<String>? ownedPremiumCosmetics,
   }) =>
       Wallet(
@@ -28,22 +32,25 @@ class Wallet {
         tokens: tokens ?? this.tokens,
         hintConsumables: hintConsumables ?? this.hintConsumables,
         advancedNoteConsumables: advancedNoteConsumables ?? this.advancedNoteConsumables,
+        streakShields: streakShields ?? this.streakShields,
         ownedPremiumCosmetics: ownedPremiumCosmetics ?? this.ownedPremiumCosmetics,
       );
 
   Map<String, dynamic> toJson() => {
-        'souls': gems,
+        'gems': gems,
         'tokens': tokens,
         'hintConsumables': hintConsumables,
         'advancedNoteConsumables': advancedNoteConsumables,
+        'streakShields': streakShields,
         'ownedPremiumCosmetics': ownedPremiumCosmetics,
       };
 
   factory Wallet.fromJson(Map<String, dynamic> json) => Wallet(
-        gems: json['souls'] as int? ?? 0,
+        gems: json['gems'] as int? ?? json['souls'] as int? ?? 0,
         tokens: json['tokens'] as int? ?? 0,
         hintConsumables: json['hintConsumables'] as int? ?? 0,
         advancedNoteConsumables: json['advancedNoteConsumables'] as int? ?? 0,
+        streakShields: json['streakShields'] as int? ?? 0,
         ownedPremiumCosmetics: (json['ownedPremiumCosmetics'] as List<dynamic>?)
                 ?.map((e) => e as String)
                 .toList() ??

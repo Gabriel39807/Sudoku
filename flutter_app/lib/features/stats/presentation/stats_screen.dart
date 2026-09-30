@@ -1,11 +1,10 @@
-import 'dart:developer' as dev;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../campaign/application/campaign_provider.dart';
 import '../../campaign/domain/campaign_level.dart';
 import '../../campaign/domain/campaign_progress.dart';
 import '../../challenge/application/streak_provider.dart';
-import '../../unlock/unlock_service.dart';
+import '../../unlock/application/unlock_service.dart';
 import '../application/stats_provider.dart';
 import '../data/stats_storage.dart';
 import '../domain/difficulty_stats.dart';

@@ -1,12 +1,15 @@
 import 'dart:math' as math;
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/campaign_level.dart';
 import '../domain/campaign_progress.dart';
 import '../data/campaign_storage.dart';
-import '../../economy/application/wallet_provider.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
+import '../../economy/application/wallet_provider.dart';
 import '../../challenge/application/streak_provider.dart';
+import '../../../core/audio/audio_service.dart';
+import '../../../core/audio/audio_events.dart';
 
 class CampaignReward {
   final int playerXp;
@@ -92,6 +95,7 @@ class CampaignNotifier extends Notifier<CampaignProgress> {
     state = updated;
     await CampaignStorage.save(updated);
     await ref.read(streakProvider.notifier).onDailyWin();
+    unawaited(ref.read(audioServiceProvider).play(AudioEvent.campaignAdvance));
 
     return CampaignResult(levelsGained: levelsGained, unlockedBgIds: unlockedBgIds, stars: stars, isBoss: isBoss);
   }

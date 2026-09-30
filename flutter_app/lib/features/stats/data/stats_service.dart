@@ -23,32 +23,6 @@ class StatsService {
     _emit();
   }
 
-  static Future<void> onVictory(
-    String difficulty,
-    int elapsedSeconds, {
-    required int mistakes,
-    required int hintsUsed,
-    int completedWithAutocomplete = 0,
-    int maxCombo = 0,
-    int totalNoteUsage = 0,
-  }) async {
-    await StatsStorage.recordWin(
-      difficulty,
-      elapsedSeconds,
-      mistakes: mistakes,
-      hintsUsed: hintsUsed,
-      completedWithAutocomplete: completedWithAutocomplete,
-      maxCombo: maxCombo,
-      totalNoteUsage: totalNoteUsage,
-    );
-    await onUnlockProgress();
-  }
-
-  static Future<void> onDefeat(String difficulty, int elapsedSeconds) async {
-    await StatsStorage.recordLoss(difficulty, elapsedSeconds);
-    _emit();
-  }
-
   static Future<void> onHintUsed(String difficulty) async {
     await StatsStorage.recordHintUsed(difficulty);
     _emit();

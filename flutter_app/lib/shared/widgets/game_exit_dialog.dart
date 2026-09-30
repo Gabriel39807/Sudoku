@@ -8,7 +8,10 @@ import 'gameplay_overlay_guard.dart';
 
 enum GameExitAction { save, abandon, cancel }
 
-Future<GameExitAction?> showGameExitDialog(BuildContext context, WidgetRef ref, String difficulty) async {
+Future<GameExitAction?> showGameExitDialog(
+  BuildContext context, WidgetRef ref, String difficulty,
+  {String? modeLabel}
+) async {
   final state = ref.read(gameProvider);
 
   return showDialog<GameExitAction>(
@@ -19,6 +22,7 @@ Future<GameExitAction?> showGameExitDialog(BuildContext context, WidgetRef ref, 
         onClose: () => Navigator.pop(ctx, GameExitAction.cancel),
         child: _GameExitBody(
           state: state,
+          modeLabel: modeLabel,
           onSave: () => Navigator.pop(ctx, GameExitAction.save),
           onAbandon: () => Navigator.pop(ctx, GameExitAction.abandon),
         ),
@@ -27,13 +31,70 @@ Future<GameExitAction?> showGameExitDialog(BuildContext context, WidgetRef ref, 
   );
 }
 
+Future<bool?> showSavedGameDialog(
+  BuildContext context, {
+  required String difficulty,
+  String? modeLabel,
+  DateTime? savedAt,
+}) async {
+  return showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => GameplayOverlayGuard(
+      child: GameModalCard(
+        child: _GameResumeBody(
+          icon: Icons.save,
+          iconColor: Colors.amber.shade300,
+          title: 'PARTIDA GUARDADA',
+          titleColor: Colors.amber.shade200,
+          subtitle: 'Tienes una partida guardada en '
+              '${(modeLabel ?? difficulty).toUpperCase()}'
+              '${savedAt != null ? ' del ${_fmtDate(savedAt)}' : ''}.',
+        ),
+      ),
+    ),
+  );
+}
+
+Future<bool?> showUnsavedGameDialog(
+  BuildContext context, {
+  required String difficulty,
+  String? modeLabel,
+}) async {
+  return showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => GameplayOverlayGuard(
+      child: GameModalCard(
+        child: _GameResumeBody(
+          icon: Icons.autorenew,
+          iconColor: Colors.blue.shade300,
+          title: 'PARTIDA ENCONTRADA',
+          titleColor: Colors.blue.shade200,
+          subtitle: 'Tienes una partida sin terminar en '
+              '${(modeLabel ?? difficulty).toUpperCase()}.',
+        ),
+      ),
+    ),
+  );
+}
+
+String _fmtDate(DateTime dt) {
+  return '${dt.day.toString().padLeft(2, '0')}/'
+      '${dt.month.toString().padLeft(2, '0')}/'
+      '${dt.year} ${dt.hour.toString().padLeft(2, '0')}:'
+      '${dt.minute.toString().padLeft(2, '0')}';
+}
+
 class _GameExitBody extends StatelessWidget {
   final GameState state;
+  final String? modeLabel;
   final VoidCallback onSave;
   final VoidCallback onAbandon;
 
   const _GameExitBody({
     required this.state,
+    this.modeLabel,
     required this.onSave,
     required this.onAbandon,
   });
@@ -41,7 +102,7 @@ class _GameExitBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = state.session;
-    final diff = session?.difficulty ?? '';
+    final diff = modeLabel ?? session?.difficulty ?? '';
     final elapsed = state.elapsedSeconds;
     final errors = state.errors;
     final hintsUsed = state.usedHints;
@@ -125,6 +186,65 @@ class _GameExitBody extends StatelessWidget {
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white54)),
           ),
         ).animate().fade(delay: 450.ms, duration: 300.ms),
+      ],
+    );
+  }
+}
+
+class _GameResumeBody extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final Color titleColor;
+  final String subtitle;
+
+  const _GameResumeBody({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.titleColor,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 40, color: iconColor)
+            .animate().fade().scale(begin: const Offset(0, 0)),
+        const SizedBox(height: 16),
+        Text(title,
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2,
+                color: titleColor)),
+        const SizedBox(height: 12),
+        Text(subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: Colors.white70)),
+        const SizedBox(height: 24),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            child: const Text('CONTINUAR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+          ),
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          width: double.infinity,
+          child: OutlinedButton(
+            onPressed: () => Navigator.pop(context, false),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            ),
+            child: const Text('NUEVA PARTIDA', style: TextStyle(fontSize: 13, color: Colors.white54)),
+          ),
+        ),
       ],
     );
   }

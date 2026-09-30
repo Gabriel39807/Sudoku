@@ -105,13 +105,19 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
     final state = ref.watch(gameProvider);
     final showTimer = widget.level > 25;
 
-    return Scaffold(
-      body: MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1)),
-        child: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 700),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || !mounted) return;
+        _showExitDialog(context);
+      },
+      child: Scaffold(
+        body: MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1)),
+          child: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 700),
               child: state.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : state.session == null
@@ -218,6 +224,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

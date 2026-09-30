@@ -13,7 +13,7 @@ class BackgroundCatalog {
     }
   }
 
-  static String get defaultAssetPath => 'assets/cosmetics/backgrounds/default_board.webp';
+  static String get defaultAssetPath => 'assets/cosmetics/backgrounds/rare/default_board.webp';
 
   static bool hasAssetPath(String path) {
     return all.any((b) => b.assetPath == path);
@@ -38,17 +38,17 @@ class BackgroundCatalog {
   }
 
   static const List<_BackgroundEntry> _entries = [
-    _BackgroundEntry('ember_forge', 'Ember Forge', 'Bridge.webp', null, Rarity.common),
+    _BackgroundEntry('ember_forge', 'Ember Forge', 'ember_forge.webp', null, Rarity.common),
     _BackgroundEntry('lava_core', 'Lava Core', 'crystal_board.webp', null, Rarity.common),
     _BackgroundEntry('obsidian_flare', 'Obsidian Flare', 'default_board.webp', 2, Rarity.rare),
-    _BackgroundEntry('crimson_rift', 'Crimson Rift', 'descarga (1).webp', 4, Rarity.rare),
-    _BackgroundEntry('shadow_glass', 'Shadow Glass', 'descarga (2).webp', 6, Rarity.epic),
-    _BackgroundEntry('void_ember', 'Void Ember', 'descarga (3).webp', 8, Rarity.epic),
-    _BackgroundEntry('infernal_crystal', 'Infernal Crystal', 'Fresh iPad Wallpapers.webp', 10, Rarity.epic),
-    _BackgroundEntry('molten_depths', 'Molten Depths', 'Gerhard Richter, 1024 Colours, 1974,Catalogue Raisonn\u00e9_ 353-5,  Enamel on canvas, 299 cm x 299 cm.webp', 15, Rarity.legendary),
-    _BackgroundEntry('abyss_core', 'Abyss Core', 'Let it snow.webp', 20, Rarity.legendary),
+    _BackgroundEntry('crimson_rift', 'Crimson Rift', 'crimson_rift.webp', 4, Rarity.rare),
+    _BackgroundEntry('shadow_glass', 'Shadow Glass', 'shadow_glass.webp', 6, Rarity.epic),
+    _BackgroundEntry('void_ember', 'Void Ember', 'void_ember.webp', 8, Rarity.epic),
+    _BackgroundEntry('infernal_crystal', 'Infernal Crystal', 'infernal_crystal.webp', 10, Rarity.epic),
+    _BackgroundEntry('molten_depths', 'Molten Depths', 'molten_depths.webp', 15, Rarity.legendary),
+    _BackgroundEntry('abyss_core', 'Abyss Core', 'abyss_core.webp', 20, Rarity.legendary),
     _BackgroundEntry('shadow_veil', 'Shadow Veil', 'night_board.webp', 25, Rarity.legendary),
-    _BackgroundEntry('pagoda', 'Pagoda', 'Pagoda.webp', 30, Rarity.legendary),
+    _BackgroundEntry('pagoda', 'Pagoda', 'pagoda.webp', 30, Rarity.legendary),
   ];
 
   static List<BackgroundCosmetic> _buildCatalog() {
@@ -57,7 +57,7 @@ class BackgroundCatalog {
         BackgroundCosmetic(
           id: e.id,
           name: e.name,
-          assetPath: 'assets/cosmetics/backgrounds/${e.file}',
+          assetPath: 'assets/cosmetics/backgrounds/${e.rarity.name}/${e.file}',
           unlockLevel: e.unlockLevel,
           rarity: e.rarity,
         ),

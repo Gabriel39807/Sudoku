@@ -31,11 +31,11 @@ class BoardRepositoryV2 {
   BoardRepositoryV2._();
 
   static const Map<String, int> boardCount = {
-    'easy': 100,
-    'intermediate': 100,
-    'hard': 100,
-    'expert': 500,
-    'evil': 500,
+    'easy': 1000,
+    'intermediate': 1000,
+    'hard': 1000,
+    'expert': 1000,
+    'evil': 1000,
     'mythic': 500,
   };
 
@@ -95,7 +95,7 @@ class BoardRepositoryV2 {
     final seed = d.year * 10000 + d.month * 100 + d.day;
     final rng = Random(seed);
 
-    final diff = _pickDailyDifficulty(rng);
+    final diff = pickDailyDifficulty(rng);
     final count = boardCount[diff]!;
     final idx = rng.nextInt(count) + 1;
     final boardId = '${diff}_${idx.toString().padLeft(4, '0')}';
@@ -167,7 +167,7 @@ class BoardRepositoryV2 {
     _WeightedDifficulty('evil', 1),
   ];
 
-  static String _pickDailyDifficulty(Random rng) {
+  static String pickDailyDifficulty(Random rng) {
     if (rng.nextInt(366) == 0) return 'mythic';
 
     final total = _dailyWeights.fold(0, (s, w) => s + w.weight);

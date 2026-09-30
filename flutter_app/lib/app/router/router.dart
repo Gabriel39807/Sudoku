@@ -1,6 +1,6 @@
 import 'package:go_router/go_router.dart';
 import '../../core/theme/game_background_wrapper.dart';
-import '../../features/menu/menu_screen.dart';
+import '../../features/menu/presentation/menu_screen.dart';
 import '../../features/difficulty/presentation/difficulty_screen.dart';
 import '../../features/game/presentation/game_screen.dart';
 import '../../features/game/presentation/victory_screen.dart';
@@ -16,6 +16,8 @@ import '../../features/wheel/presentation/lucky_wheel_screen.dart';
 import '../../features/campaign/presentation/campaign_screen.dart';
 import '../../features/campaign/presentation/campaign_shell_screen.dart';
 import '../../features/campaign/domain/sudoku_variant.dart';
+import '../../features/learning/presentation/academy_screen.dart';
+import '../../features/learning/presentation/lesson_screen.dart';
 import '../../features/onboarding/presentation/intro_screen.dart';
 import '../../features/onboarding/presentation/gradual_unlock_screen.dart';
 
@@ -71,11 +73,19 @@ final goRouter = GoRouter(
         ),
         GoRoute(
           path: '/daily',
-          builder: (context, state) => const DailyChallengeScreen(),
+          builder: (context, state) => DailyChallengeScreen(recoveryDate: state.extra as String?),
         ),
         GoRoute(
           path: '/campaign',
           builder: (context, state) => const CampaignScreen(),
+        ),
+        GoRoute(
+          path: '/academy',
+          builder: (context, state) => const AcademyScreen(),
+        ),
+        GoRoute(
+          path: '/academy/lesson',
+          builder: (context, state) => const LessonScreen(),
         ),
       ],
     ),

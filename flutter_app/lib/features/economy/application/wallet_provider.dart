@@ -71,6 +71,21 @@ class WalletNotifier extends Notifier<Wallet> {
     return true;
   }
 
+  Future<void> addStreakShield(int amount) async {
+    final available = Wallet.maxStreakShields - state.streakShields;
+    if (available <= 0) return;
+    final actual = amount > available ? available : amount;
+    state = state.copyWith(streakShields: state.streakShields + actual);
+    await WalletStorage.save(state);
+  }
+
+  Future<bool> consumeStreakShield() async {
+    if (state.streakShields <= 0) return false;
+    state = state.copyWith(streakShields: state.streakShields - 1);
+    await WalletStorage.save(state);
+    return true;
+  }
+
   Future<bool> ownsPremiumCosmetic(String id) async {
     return state.ownedPremiumCosmetics.contains(id);
   }

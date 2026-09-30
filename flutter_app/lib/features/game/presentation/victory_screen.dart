@@ -562,6 +562,25 @@ class _ActionButtons extends ConsumerWidget {
     final isDaily = ctx?.mode == GameMode.daily;
     final isCampaignOrDaily = isCampaign || isDaily;
 
+    if (isDaily) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 48),
+        child: SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.emoji_events, size: 18),
+            label: const Text('CONTINUAR',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              side: BorderSide(color: Colors.amber.withValues(alpha: 0.5)),
+            ),
+            onPressed: () => context.go('/'),
+          ),
+        ),
+      );
+    }
+
     return Row(
       children: [
         Expanded(

@@ -145,6 +145,19 @@ class AchievementRegistry {
     Achievement(id: 'expert_no_errors', title: 'Expert sin Errores', description: 'Completa Expert sin cometer errores', target: 1, xpReward: 200),
     Achievement(id: 'mythic_no_errors', title: '???', description: '???', target: 1, xpReward: 500, hidden: true),
 
+    // ── Learning ────────────────────────────────────────────────────────────
+    Achievement(id: 'lesson_1', title: 'Primera Lección', description: 'Completa tu primera técnica en la Academia', target: 1, xpReward: 50),
+    Achievement(id: 'lesson_10', title: 'Estudiante', description: 'Completa 10 técnicas en la Academia', target: 10, xpReward: 150),
+    Achievement(id: 'lesson_25', title: 'Conocimiento', description: 'Completa 25 técnicas en la Academia', target: 25, xpReward: 300),
+    Achievement(id: 'lesson_40', title: 'Erudito', description: 'Completa 40 técnicas en la Academia', target: 40, xpReward: 500),
+    Achievement(id: 'lesson_55', title: 'Maestro Teórico', description: 'Completa 55 técnicas en la Academia', target: 55, xpReward: 750),
+    Achievement(id: 'all_lessons', title: 'Sabio Supremo', description: 'Domina TODAS las técnicas de la Academia', target: 60, xpReward: 1500),
+    Achievement(id: 'category_beginner', title: 'Principiante Superado', description: 'Completa todas las técnicas Principiante', target: 10, xpReward: 100),
+    Achievement(id: 'category_intermediate', title: 'Intermedio Superado', description: 'Completa todas las técnicas Intermedio', target: 15, xpReward: 200),
+    Achievement(id: 'category_advanced', title: 'Avanzado Superado', description: 'Completa todas las técnicas Avanzado', target: 15, xpReward: 300),
+    Achievement(id: 'category_expert', title: 'Experto Superado', description: 'Completa todas las técnicas Experto', target: 10, xpReward: 500),
+    Achievement(id: 'category_master', title: 'Maestro Superado', description: 'Completa todas las técnicas Maestro', target: 10, xpReward: 1000),
+
     // ── Missions ────────────────────────────────────────────────────────────
     Achievement(id: 'missions_1', title: 'Primera Misión', description: 'Completa tu primera misión diaria', target: 1, xpReward: 50),
     Achievement(id: 'missions_25', title: '25 Misiones', description: 'Completa 25 misiones diarias', target: 25, xpReward: 200),

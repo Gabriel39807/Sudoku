@@ -1,302 +1,219 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/streak_provider.dart';
 import '../domain/streak_tier.dart';
-import '../../../shared/widgets/game_modal_card.dart';
-import 'streak_flame.dart';
-import 'streak_timeline.dart';
+import '../../economy/application/wallet_provider.dart';
+import '../../cosmetics/application/cosmetic_inventory_provider.dart';
 import 'streak_rewards.dart';
+import 'streak_timeline.dart';
 
 void showStreakHub(BuildContext context) {
-  final ref = ProviderScope.containerOf(context);
-  final streak = ref.read(streakProvider);
-  final tier = StreakTier.forStreak(streak.currentStreak);
-  final nextTier = tier.next;
-
   showDialog(
     context: context,
-    builder: (ctx) => GameModalCard(
-      onClose: () => Navigator.pop(ctx),
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-      child: StreakHubModal(
-        streak: streak.currentStreak,
-        bestStreak: streak.bestStreak,
-        completedToday: streak.completedToday,
-        tier: tier,
-        nextTier: nextTier,
-        onClose: () => Navigator.pop(ctx),
-      ),
-    ),
+    builder: (_) => const _StreakPremiumModal(),
+    useSafeArea: false,
   );
 }
 
-class StreakHubModal extends StatefulWidget {
-  final int streak;
-  final int bestStreak;
-  final bool completedToday;
-  final StreakTier tier;
-  final StreakTier? nextTier;
-  final VoidCallback onClose;
-
-  const StreakHubModal({
-    super.key,
-    required this.streak,
-    required this.bestStreak,
-    required this.completedToday,
-    required this.tier,
-    this.nextTier,
-    required this.onClose,
-  });
+class _StreakPremiumModal extends ConsumerStatefulWidget {
+  const _StreakPremiumModal();
 
   @override
-  State<StreakHubModal> createState() => _StreakHubModalState();
+  ConsumerState<_StreakPremiumModal> createState() => _StreakPremiumModalState();
 }
 
-class _StreakHubModalState extends State<StreakHubModal>
-    with SingleTickerProviderStateMixin {
+class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
+    with TickerProviderStateMixin {
   late AnimationController _entryCtrl;
+  late AnimationController _borderPulseCtrl;
 
   @override
   void initState() {
     super.initState();
-    _entryCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))
-      ..forward();
+    _entryCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..forward();
+
+    _borderPulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000),
+    )..repeat(reverse: true);
   }
 
   @override
   void dispose() {
     _entryCtrl.dispose();
+    _borderPulseCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasLife = widget.streak > 0 || widget.completedToday;
+    final streak = ref.watch(streakProvider);
+    final currentStreak = streak.currentStreak;
+    final bestStreak = streak.bestStreak;
+    final completedToday = streak.completedToday;
+    final tier = StreakTier.forStreak(currentStreak);
+    final nextTier = tier.next;
+    final shields = ref.watch(walletProvider).streakShields;
+    final cosmetics = ref.watch(cosmeticInventoryProvider);
+    final bgPath = cosmetics.equippedAssetPath;
+
+    final hasLife = currentStreak > 0 || completedToday;
     final isLost = !hasLife;
 
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Hero flame
-          _buildHeroSection(hasLife, isLost),
-          const SizedBox(height: 12),
-
-          if (hasLife) ...[
-            _buildActiveBadge(),
-            const SizedBox(height: 8),
-          ],
-
-          // Streak count
-          _buildStreakNumber(hasLife),
-          const SizedBox(height: 4),
-
-          // Label
-          Text(
-            hasLife ? 'día${widget.streak == 1 ? '' : 's'} consecutivo${widget.streak == 1 ? '' : 's'}' : 'Comienza tu racha hoy',
-            style: TextStyle(
-              fontSize: 13,
-              color: Colors.white.withValues(alpha: 0.45),
-              letterSpacing: 0.5,
-            ),
-          ),
-
-          if (isLost) ...[
-            const SizedBox(height: 6),
-            _buildLostMessage(),
-          ],
-
-          const SizedBox(height: 16),
-
-          // Best streak + tier info
-          _buildInfoRow(),
-          const SizedBox(height: 16),
-
-          // Progress timeline
-          if (hasLife || widget.nextTier != null) ...[
-            StreakTimeline(
-              currentStreak: widget.streak,
-              currentTier: widget.tier,
-              nextTier: widget.nextTier,
-            ),
-            const SizedBox(height: 16),
-          ],
-
-          // Rewards
-          StreakRewards(
-            currentStreak: widget.streak,
-            currentTier: widget.tier,
-          ),
-
-          const SizedBox(height: 12),
-
-          // Close
-          SizedBox(
-            width: double.infinity,
-            child: TextButton(
-              onPressed: widget.onClose,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: _PremiumCard(
+        entryCtrl: _entryCtrl,
+        borderPulseCtrl: _borderPulseCtrl,
+        tier: tier,
+        bgPath: bgPath,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              _buildHeader(),
+              _buildHeroSection(tier, currentStreak, hasLife, isLost),
+              const SizedBox(height: 6),
+              _buildStreakNumber(tier, currentStreak, hasLife),
+              const SizedBox(height: 6),
+              _TierBadge(tier: tier, hasLife: hasLife),
+              const SizedBox(height: 14),
+              _StatsRow(
+                currentStreak: currentStreak,
+                bestStreak: bestStreak,
+                tier: tier,
+                nextTier: nextTier,
+                shields: shields,
+                entryCtrl: _entryCtrl,
               ),
-              child: Text(
-                'CERRAR',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontWeight: FontWeight.bold,
+              const SizedBox(height: 6),
+              _ShieldRow(shields: shields, entryCtrl: _entryCtrl),
+              const SizedBox(height: 12),
+              if (hasLife || nextTier != null)
+                _AnimatedSection(
+                  entryCtrl: _entryCtrl,
+                  threshold: 0.35,
+                  child: StreakTimeline(
+                    currentStreak: currentStreak,
+                    currentTier: tier,
+                    nextTier: nextTier,
+                  ),
+                ),
+              const SizedBox(height: 8),
+              _AnimatedSection(
+                entryCtrl: _entryCtrl,
+                threshold: 0.50,
+                child: StreakRewards(
+                  currentStreak: currentStreak,
+                  currentTier: tier,
                 ),
               ),
-            ),
+              const SizedBox(height: 8),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeroSection(bool hasLife, bool isLost) {
+  Widget _buildHeader() {
     return AnimatedBuilder(
       animation: _entryCtrl,
-      builder: (context, _) {
-        final entry = _entryCtrl.value;
+      builder: (_, _) {
+        final delay = (_entryCtrl.value - 0.10).clamp(0.0, 0.90) / 0.90;
         return Opacity(
-          opacity: entry,
+          opacity: delay,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: IconButton(
+                icon: const Icon(Icons.close, size: 22, color: Colors.white54),
+                onPressed: () => Navigator.pop(context),
+                splashRadius: 18,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildHeroSection(StreakTier tier, int streak, bool hasLife, bool isLost) {
+    return AnimatedBuilder(
+      animation: _entryCtrl,
+      builder: (_, _) {
+        final flameD = (_entryCtrl.value - 0.12).clamp(0.0, 0.88) / 0.88;
+        return Opacity(
+          opacity: flameD,
           child: Transform.scale(
-            scale: 0.6 + entry * 0.4,
+            scale: 0.5 + flameD * 0.5,
             child: isLost
                 ? SizedBox(
-                    width: 100,
-                    height: 100,
+                    width: 80,
+                    height: 80,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         Container(
-                          width: 80,
-                          height: 80,
+                          width: 64, height: 64,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Colors.white.withValues(alpha: 0.03),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.06),
-                            ),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
                           ),
                         ),
-                        Text('🔥', style: TextStyle(
-                          fontSize: 36,
-                          color: Colors.white.withValues(alpha: 0.3),
-                        )),
-                        Container(
-                          width: 100,
-                          height: 100,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.3),
-                                blurRadius: 20,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                        ),
+                        const Text('🔥', style: TextStyle(fontSize: 28, color: Colors.white38)),
                       ],
                     ),
                   )
-                : StreakFlameHero(
-                    tier: widget.tier,
-                    streak: widget.streak,
-                    completedToday: widget.completedToday,
-                  ),
+                : _HeroFlame(tier: tier, streak: streak, completedToday: false),
           ),
         );
       },
     );
   }
 
-  Widget _buildActiveBadge() {
+  Widget _buildStreakNumber(StreakTier tier, int streak, bool hasLife) {
     return AnimatedBuilder(
       animation: _entryCtrl,
-      builder: (context, _) {
-        final delay = _entryCtrl.value > 0.3 ? (_entryCtrl.value - 0.3) / 0.7 : 0.0;
+      builder: (_, _) {
+        final delay = (_entryCtrl.value - 0.20).clamp(0.0, 0.80) / 0.80;
         return Opacity(
           opacity: delay,
           child: Transform.scale(
-            scale: 0.7 + delay * 0.3,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    widget.tier.flameColor,
-                    widget.tier.glowColor,
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(99),
-                boxShadow: [
-                  BoxShadow(
-                    color: widget.tier.glowColor.withValues(alpha: 0.3),
-                    blurRadius: 12,
-                    spreadRadius: 1,
-                  ),
-                ],
-              ),
-              child: Text(
-                'RACHA ACTIVA',
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2.5,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildStreakNumber(bool hasLife) {
-    return AnimatedBuilder(
-      animation: _entryCtrl,
-      builder: (context, _) {
-        final delay = _entryCtrl.value > 0.15 ? (_entryCtrl.value - 0.15) / 0.85 : 0.0;
-        return Opacity(
-          opacity: delay,
-          child: Transform.scale(
-            scale: 0.5 + delay * 0.5,
+            scale: 0.3 + delay * 0.7,
             child: Column(
               children: [
                 Text(
-                  '${widget.streak}',
+                  'DÍA $streak',
                   style: TextStyle(
-                    fontSize: 48,
+                    fontSize: 40,
                     fontWeight: FontWeight.w900,
-                    color: hasLife ? widget.tier.textColor : Colors.white24,
+                    color: hasLife ? tier.textColor : Colors.white24,
                     letterSpacing: -2,
+                    height: 1.1,
                     shadows: hasLife
                         ? [
-                            Shadow(
-                              color: widget.tier.glowColor.withValues(alpha: 0.3),
-                              blurRadius: 20,
-                            ),
-                            Shadow(
-                              color: widget.tier.flameColor.withValues(alpha: 0.15),
-                              blurRadius: 40,
-                            ),
+                            Shadow(color: tier.glowColor.withValues(alpha: 0.4), blurRadius: 25),
+                            Shadow(color: tier.flameColor.withValues(alpha: 0.2), blurRadius: 50),
                           ]
                         : null,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
-                  widget.tier.label.toUpperCase(),
+                  '$streak día${streak == 1 ? '' : 's'} consecutivo${streak == 1 ? '' : 's'}',
                   style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 2.5,
-                    color: hasLife
-                        ? widget.tier.textColor.withValues(alpha: 0.6)
-                        : Colors.white24,
+                    fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.4),
                   ),
                 ),
               ],
@@ -306,36 +223,251 @@ class _StreakHubModalState extends State<StreakHubModal>
       },
     );
   }
+}
 
-  Widget _buildInfoRow() {
+// ── Premium Card ───────────────────────────────────────────────────────
+
+class _PremiumCard extends StatelessWidget {
+  final AnimationController entryCtrl;
+  final AnimationController borderPulseCtrl;
+  final StreakTier tier;
+  final String? bgPath;
+  final Widget child;
+
+  const _PremiumCard({
+    required this.entryCtrl,
+    required this.borderPulseCtrl,
+    required this.tier,
+    required this.bgPath,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: _entryCtrl,
-      builder: (context, _) {
-        final delay = _entryCtrl.value > 0.5 ? (_entryCtrl.value - 0.5) / 0.5 : 0.0;
+      animation: Listenable.merge([entryCtrl, borderPulseCtrl]),
+      builder: (_, _) {
+        final entry = entryCtrl.value;
+        final pulse = borderPulseCtrl.value;
+
         return Opacity(
-          opacity: delay,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildInfoChip(
-                icon: Icons.emoji_events,
-                label: 'Mejor: ${widget.bestStreak}',
-                color: Colors.amber,
+          opacity: entry,
+          child: Transform.scale(
+            scale: 0.92 + entry * 0.08,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: tier.glowColor.withValues(alpha: 0.2 + pulse * 0.15),
+                    blurRadius: 30 + pulse * 15,
+                    spreadRadius: 2 + pulse * 3,
+                  ),
+                  BoxShadow(
+                    color: tier.flameColor.withValues(alpha: 0.1 + pulse * 0.1),
+                    blurRadius: 50 + pulse * 20,
+                    spreadRadius: 4,
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.3),
+                    blurRadius: 20,
+                    spreadRadius: 0,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              _buildInfoChip(
-                icon: Icons.local_fire_department,
-                label: widget.tier.label,
-                color: widget.tier.textColor,
-              ),
-              if (widget.nextTier != null) ...[
-                const SizedBox(width: 8),
-                _buildInfoChip(
-                  icon: Icons.arrow_upward,
-                  label: '${widget.nextTier!.min - widget.streak} para ${widget.nextTier!.label}',
-                  color: widget.nextTier!.textColor,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Stack(
+                  children: [
+                    _buildBackground(),
+                    _buildBorderOverlay(pulse),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                      child: child,
+                    ),
+                  ],
                 ),
-              ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBackground() {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            const Color(0xFF3D1A00),
+            const Color(0xFF1A1A1A),
+            const Color(0xFF2A0A0A),
+          ],
+          stops: const [0.0, 0.5, 1.0],
+        ),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white.withValues(alpha: 0.03),
+              Colors.transparent,
+              Colors.white.withValues(alpha: 0.015),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBorderOverlay(double pulse) {
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: tier.flameColor
+                  .withValues(alpha: 0.3 + pulse * 0.2),
+              width: 1.5,
+            ),
+          ),
+          child: Container(
+            margin: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: tier.glowColor
+                    .withValues(alpha: 0.15 + pulse * 0.15),
+                width: 1,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Hero Flame ─────────────────────────────────────────────────────────
+
+class _HeroFlame extends StatefulWidget {
+  final StreakTier tier;
+  final int streak;
+  final bool completedToday;
+
+  const _HeroFlame({
+    required this.tier,
+    required this.streak,
+    this.completedToday = false,
+  });
+
+  @override
+  State<_HeroFlame> createState() => _HeroFlameState();
+}
+
+class _HeroFlameState extends State<_HeroFlame>
+    with TickerProviderStateMixin {
+  late AnimationController _breathCtrl;
+  late AnimationController _flickerCtrl;
+  late AnimationController _auraCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _breathCtrl = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2500),
+    )..repeat(reverse: true);
+    _flickerCtrl = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 800),
+    )..repeat(reverse: true);
+    _auraCtrl = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 3000),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _breathCtrl.dispose();
+    _flickerCtrl.dispose();
+    _auraCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final showGlow = widget.tier.min > 0 || widget.completedToday;
+
+    return AnimatedBuilder(
+      animation: Listenable.merge([_breathCtrl, _flickerCtrl, _auraCtrl]),
+      builder: (_, _) {
+        final breath = _breathCtrl.value;
+        final flicker = _flickerCtrl.value;
+        final aura = _auraCtrl.value;
+        final glowOpacity = showGlow
+            ? widget.tier.glowIntensity * (0.65 + breath * 0.35)
+            : 0.0;
+
+        return SizedBox(
+          width: 120,
+          height: 120,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              // Rotating aura ring
+              if (widget.tier.hasAura && showGlow)
+                Positioned.fill(
+                  child: Center(
+                    child: Transform.rotate(
+                      angle: aura * 2 * math.pi + flicker * 0.1,
+                      child: Container(
+                        width: 110 + breath * 8,
+                        height: 110 + breath * 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: widget.tier.accentColor.withValues(
+                              alpha: 0.12 + 0.08 * math.sin(aura * 2 * math.pi),
+                            ),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: widget.tier.glowColor.withValues(
+                                alpha: 0.08 * (0.5 + breath * 0.5),
+                              ),
+                              blurRadius: 40,
+                              spreadRadius: 8,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              // Glow layers
+              if (showGlow)
+                ..._buildGlow(glowOpacity, breath, flicker),
+              // Flame + count
+              Transform.scale(
+                scale: 1.0 + breath * widget.tier.pulseSpeed * 0.025,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('🔥', style: TextStyle(fontSize: 48 * widget.tier.flameScale)),
+                  ],
+                ),
+              ),
+              // Sparkles
+              if (widget.tier.hasSparkles && showGlow)
+                ..._buildSparkles(breath, flicker),
             ],
           ),
         );
@@ -343,13 +475,196 @@ class _StreakHubModalState extends State<StreakHubModal>
     );
   }
 
-  Widget _buildInfoChip({
-    required IconData icon,
-    required String label,
-    required Color color,
-  }) {
+  List<Widget> _buildGlow(double opacity, double breath, double flicker) {
+    return [
+      Positioned.fill(
+        child: Center(
+          child: Container(
+            width: 100,
+            height: 100,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: widget.tier.glowColor.withValues(alpha: opacity * 0.12),
+                  blurRadius: 50 + breath * 10,
+                  spreadRadius: 10,
+                ),
+                BoxShadow(
+                  color: widget.tier.flameColor.withValues(alpha: opacity * 0.18),
+                  blurRadius: 30 + breath * 8 + flicker * 4,
+                  spreadRadius: 4,
+                ),
+                BoxShadow(
+                  color: widget.tier.glowColor.withValues(alpha: opacity * 0.25),
+                  blurRadius: 16 + breath * 5,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _buildSparkles(double breath, double flicker) {
+    final rng = math.Random(widget.streak);
+    return List.generate(5, (i) {
+      final angle = rng.nextDouble() * 2 * math.pi + flicker * 0.3;
+      final dist = 44 + rng.nextDouble() * 20 + breath * 6;
+      final dx = math.cos(angle) * dist;
+      final dy = math.sin(angle) * dist;
+      final sparkleOpacity = (0.25 + rng.nextDouble() * 0.45) * (0.5 + breath * 0.5);
+      final size = 2.0 + rng.nextDouble() * 2.5;
+
+      return Positioned(
+        left: 60 + dx,
+        top: 60 + dy,
+        child: Opacity(
+          opacity: sparkleOpacity.clamp(0.0, 1.0),
+          child: Container(
+            width: size,
+            height: size * 1.4,
+            decoration: BoxDecoration(
+              color: widget.tier.accentColor,
+              borderRadius: BorderRadius.circular(1),
+              boxShadow: [
+                BoxShadow(
+                  color: widget.tier.accentColor.withValues(alpha: 0.5),
+                  blurRadius: 4,
+                  spreadRadius: 1,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
+  }
+}
+
+// ── Tier Badge ─────────────────────────────────────────────────────────
+
+class _TierBadge extends StatelessWidget {
+  final StreakTier tier;
+  final bool hasLife;
+
+  const _TierBadge({required this.tier, required this.hasLife});
+
+  @override
+  Widget build(BuildContext context) {
+    final flameCount = math.max(tier.index - 1, 1);
+
+    if (!hasLife) return const SizedBox.shrink();
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [tier.flameColor, tier.glowColor]),
+        borderRadius: BorderRadius.circular(99),
+        boxShadow: [
+          BoxShadow(
+            color: tier.glowColor.withValues(alpha: 0.3),
+            blurRadius: 10,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('🔥' * flameCount, style: const TextStyle(fontSize: 9)),
+          const SizedBox(width: 5),
+          Text(
+            tier.label.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 2.5,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Stats Row ──────────────────────────────────────────────────────────
+
+class _StatsRow extends StatelessWidget {
+  final int currentStreak;
+  final int bestStreak;
+  final StreakTier tier;
+  final StreakTier? nextTier;
+  final int shields;
+  final AnimationController entryCtrl;
+
+  const _StatsRow({
+    required this.currentStreak,
+    required this.bestStreak,
+    required this.tier,
+    required this.nextTier,
+    required this.shields,
+    required this.entryCtrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: entryCtrl,
+      builder: (_, _) {
+        final delay = (entryCtrl.value - 0.25).clamp(0.0, 0.75) / 0.75;
+        return Opacity(
+          opacity: delay,
+          child: Transform.translate(
+            offset: Offset(0, 8 * (1 - delay)),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              alignment: WrapAlignment.center,
+              children: [
+                _StatChip(
+                  icon: Icons.emoji_events,
+                  label: 'Mejor: $bestStreak',
+                  color: Colors.amber,
+                ),
+                _StatChip(
+                  icon: Icons.local_fire_department,
+                  label: tier.label,
+                  color: tier.textColor,
+                ),
+                if (nextTier != null)
+                  _StatChip(
+                    icon: Icons.arrow_upward,
+                    label: '${nextTier!.min - currentStreak} para ${nextTier!.label}',
+                    color: nextTier!.textColor,
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _StatChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _StatChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(99),
@@ -358,12 +673,12 @@ class _StreakHubModalState extends State<StreakHubModal>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
+          Icon(icon, size: 11, color: color),
           const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 9,
               fontWeight: FontWeight.bold,
               color: color,
             ),
@@ -372,33 +687,98 @@ class _StreakHubModalState extends State<StreakHubModal>
       ),
     );
   }
+}
 
-  Widget _buildLostMessage() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.06),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text('💨', style: TextStyle(fontSize: 16)),
-          const SizedBox(width: 8),
-          Text(
-            'La llama se apagó...\nVuelve mañana para reavivarla.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.white.withValues(alpha: 0.5),
-              height: 1.4,
+// ── Shield Row ─────────────────────────────────────────────────────────
+
+class _ShieldRow extends StatelessWidget {
+  final int shields;
+  final AnimationController entryCtrl;
+
+  const _ShieldRow({
+    required this.shields,
+    required this.entryCtrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: entryCtrl,
+      builder: (_, _) {
+        final delay = (entryCtrl.value - 0.25).clamp(0.0, 0.75) / 0.75;
+        return Opacity(
+          opacity: delay,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.03),
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('🛡', style: TextStyle(fontSize: 12)),
+                const SizedBox(width: 4),
+                ...List.generate(3, (i) {
+                  final filled = i < shields;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 3),
+                    child: Text(
+                      filled ? '🛡' : '🛡',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: filled
+                            ? const Color(0xFFE91E63)
+                            : Colors.white.withValues(alpha: 0.15),
+                      ),
+                    ),
+                  );
+                }),
+                Text(
+                  '$shields/3',
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white.withValues(alpha: 0.35),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        );
+      },
+    );
+  }
+}
+
+// ── Animated Section Wrapper ───────────────────────────────────────────
+
+class _AnimatedSection extends StatelessWidget {
+  final AnimationController entryCtrl;
+  final double threshold;
+  final Widget child;
+
+  const _AnimatedSection({
+    required this.entryCtrl,
+    required this.threshold,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: entryCtrl,
+      builder: (_, _) {
+        final delay = (entryCtrl.value - threshold).clamp(0.0, 1.0 - threshold) / (1.0 - threshold);
+        return Opacity(
+          opacity: delay,
+          child: Transform.translate(
+            offset: Offset(0, 10 * (1 - delay)),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

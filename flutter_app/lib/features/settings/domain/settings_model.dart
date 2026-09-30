@@ -4,6 +4,7 @@ class SettingsModel {
   final bool vibrateOnError;
   final bool highlightRegion;
   final bool highlightSameNumbers;
+  final double similarNumberOpacity;
   final bool boardAnimations;
   final bool showAutoComplete;
   final bool autoCandidates;
@@ -14,6 +15,7 @@ class SettingsModel {
     this.vibrateOnError = true,
     this.highlightRegion = true,
     this.highlightSameNumbers = true,
+    this.similarNumberOpacity = 0.2,
     this.boardAnimations = true,
     this.showAutoComplete = true,
     this.autoCandidates = true,
@@ -25,21 +27,22 @@ class SettingsModel {
     bool? vibrateOnError,
     bool? highlightRegion,
     bool? highlightSameNumbers,
+    double? similarNumberOpacity,
     bool? boardAnimations,
     bool? showAutoComplete,
     bool? autoCandidates,
     bool? intenseSubgrids,
     AssistMode? assistMode,
-  }) {
-    return SettingsModel(
-      vibrateOnError: vibrateOnError ?? this.vibrateOnError,
-      highlightRegion: highlightRegion ?? this.highlightRegion,
-      highlightSameNumbers: highlightSameNumbers ?? this.highlightSameNumbers,
-      boardAnimations: boardAnimations ?? this.boardAnimations,
-      showAutoComplete: showAutoComplete ?? this.showAutoComplete,
-      autoCandidates: autoCandidates ?? this.autoCandidates,
-      intenseSubgrids: intenseSubgrids ?? this.intenseSubgrids,
-      assistMode: assistMode ?? this.assistMode,
-    );
-  }
+  }) =>
+      SettingsModel(
+        vibrateOnError: vibrateOnError ?? this.vibrateOnError,
+        highlightRegion: highlightRegion ?? this.highlightRegion,
+        highlightSameNumbers: highlightSameNumbers ?? this.highlightSameNumbers,
+        similarNumberOpacity: similarNumberOpacity ?? this.similarNumberOpacity,
+        boardAnimations: boardAnimations ?? this.boardAnimations,
+        showAutoComplete: showAutoComplete ?? this.showAutoComplete,
+        autoCandidates: autoCandidates ?? this.autoCandidates,
+        intenseSubgrids: intenseSubgrids ?? this.intenseSubgrids,
+        assistMode: assistMode ?? this.assistMode,
+      );
 }

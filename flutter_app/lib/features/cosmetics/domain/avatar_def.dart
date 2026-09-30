@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+enum AvatarSource {
+  generated,
+  asset,
+}
+
 enum AvatarRarity {
   common,
   rare,
@@ -52,6 +57,11 @@ enum AvatarRarity {
     }
   }
 
+  String get assetDirectory {
+    if (this == AvatarRarity.mythic) return 'premium';
+    return name;
+  }
+
   Color get glowColor {
     switch (this) {
       case AvatarRarity.common:
@@ -73,23 +83,32 @@ class AvatarDef {
   final String name;
   final int gemCost;
   final AvatarRarity rarity;
+  final AvatarSource source;
   final IconData icon;
   final Color color1;
   final Color color2;
   final String description;
   final String? unlockHint;
+  final String? assetPath;
 
   const AvatarDef({
     required this.id,
     required this.name,
     required this.gemCost,
     required this.rarity,
+    this.source = AvatarSource.generated,
     required this.icon,
     required this.color1,
     required this.color2,
     required this.description,
     this.unlockHint,
+    this.assetPath,
   });
+
+  String? get displayAssetPath {
+    if (source != AvatarSource.asset) return null;
+    return assetPath ?? 'assets/cosmetics/avatars/${rarity.assetDirectory}/$id.webp';
+  }
 
   bool get isAnimated => rarity == AvatarRarity.mythic || rarity == AvatarRarity.legendary;
 }

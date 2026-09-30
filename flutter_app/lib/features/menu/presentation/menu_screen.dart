@@ -2,24 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../economy/application/wallet_provider.dart';
-import '../progression/application/progression_provider.dart';
-import '../progression/domain/daily_mission.dart';
-import '../challenge/application/streak_provider.dart';
-import '../onboarding/application/onboarding_provider.dart';
-import '../campaign/application/campaign_provider.dart';
-import '../campaign/application/campaign_autosave_provider.dart';
-import '../campaign/domain/campaign_level.dart';
-import '../../shared/widgets/game_modal_card.dart';
-import '../../ui/currency/currency_widget.dart';
-import '../../ui/currency/currency_type.dart';
-import '../../features/wheel/presentation/roulette_modal.dart';
-import '../challenge/presentation/streak_button.dart';
-import '../challenge/presentation/streak_hub_modal.dart';
-import '../challenge/presentation/trophy_modal.dart';
-import '../challenge/domain/trophy_collection.dart';
-import '../cosmetics/application/avatar_inventory_provider.dart';
-import '../cosmetics/presentation/widgets/player_profile_avatar.dart';
+import '../../economy/application/wallet_provider.dart';
+import '../../progression/application/progression_provider.dart';
+import '../../progression/domain/daily_mission.dart';
+import '../../challenge/application/streak_provider.dart';
+import '../../onboarding/application/onboarding_provider.dart';
+import '../../campaign/application/campaign_provider.dart';
+import '../../campaign/application/campaign_autosave_provider.dart';
+import '../../campaign/domain/campaign_level.dart';
+import '../../../shared/widgets/game_modal_card.dart';
+import '../../../ui/currency/currency_widget.dart';
+import '../../../ui/currency/currency_type.dart';
+import '../../../features/wheel/presentation/roulette_modal.dart';
+import '../../challenge/presentation/streak_button.dart';
+import '../../challenge/presentation/streak_hub_modal.dart';
+import '../../challenge/presentation/trophy_modal.dart';
+import '../../challenge/domain/trophy_collection.dart';
+import '../../cosmetics/application/avatar_inventory_provider.dart';
+import '../../cosmetics/presentation/widgets/player_profile_avatar.dart';
 
 class MenuScreen extends ConsumerStatefulWidget {
   const MenuScreen({super.key});
@@ -313,9 +313,9 @@ class _EconomyHeader extends ConsumerWidget {
         height: 48,
         child: Row(
           children: [
-            CurrencyWidget(type: CurrencyType.gems, amount: wallet.gems, size: 16, animated: false),
+            CurrencyWidget(type: CurrencyType.gems, amount: wallet.gems, size: 16, animated: false, onTap: () => context.push('/shop')),
             const SizedBox(width: 8),
-            CurrencyWidget(type: CurrencyType.tokens, amount: wallet.tokens, size: 16, animated: false),
+            CurrencyWidget(type: CurrencyType.tokens, amount: wallet.tokens, size: 16, animated: false, onTap: () => context.push('/shop')),
             const Spacer(),
             PlayerProfileAvatar(
               avatarId: avatarInv.selectedAvatarId,
@@ -364,6 +364,8 @@ class _CircularNav extends StatelessWidget {
           _CircleBtn(icon: Icons.store, tooltip: 'Tienda', onTap: () => context.push('/shop')),
           const SizedBox(width: 12),
           _CircleBtn(icon: Icons.palette, tooltip: 'Personalizar', onTap: () => context.push('/customization')),
+          const SizedBox(width: 12),
+          _CircleBtn(icon: Icons.auto_stories, tooltip: 'Academia', onTap: () => context.push('/academy')),
           const SizedBox(width: 12),
           _CircleBtn(icon: Icons.bar_chart, tooltip: 'Estadísticas', onTap: () => context.push('/stats')),
         ],

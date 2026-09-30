@@ -1,5 +1,5 @@
-import '../stats/domain/stats_model.dart';
-import '../stats/domain/unlock_progress.dart';
+import '../../stats/domain/stats_model.dart';
+import '../../stats/domain/unlock_progress.dart';
 
 class UnlockService {
   static const difficulties = [
@@ -19,10 +19,7 @@ class UnlockService {
 
   static bool isUnlocked(String difficulty, GameStats stats) {
     final diff = difficulty.toLowerCase();
-    if (diff == 'easy' ||
-        diff == 'intermediate' ||
-        diff == 'hard' ||
-        diff == 'expert') {
+    if (diff == 'easy' || diff == 'intermediate' || diff == 'hard') {
       return true;
     }
     final requirement = requirements[diff];

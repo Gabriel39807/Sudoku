@@ -24,7 +24,9 @@ class OnboardingNotifier extends Notifier<OnboardingProgress> {
   }
 
   Future<void> completeIntro() async {
-    state = state.copyWith(hasSeenIntro: true);
+    final now = DateTime.now().toUtc();
+    final dateKey = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    state = state.copyWith(hasSeenIntro: true, installDate: state.installDate ?? dateKey);
     await state.save();
   }
 

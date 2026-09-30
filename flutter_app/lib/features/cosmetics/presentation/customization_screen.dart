@@ -8,12 +8,14 @@ import '../application/avatar_inventory_provider.dart';
 import '../domain/avatar_def.dart';
 import '../domain/avatar_frame_def.dart';
 import '../domain/avatar_inventory.dart';
-import '../models/background_cosmetic.dart';
-import '../models/background_catalog.dart';
+import '../domain/background_cosmetic.dart';
+import '../domain/background_catalog.dart';
+import '../domain/frame_skin.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../../core/theme/theme_palette.dart';
 import '../../customization/application/customization_provider.dart';
 import '../../customization/domain/game_background_theme.dart';
+import '../../game/presentation/widgets/video_frame_widget.dart';
 import 'widgets/player_profile_avatar.dart';
 
 class CustomizationScreen extends ConsumerStatefulWidget {
@@ -430,6 +432,7 @@ class _AvatarFramesTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final inv = ref.watch(avatarInventoryProvider);
     final notifier = ref.read(avatarInventoryProvider.notifier);
+    final cosmetics = ref.watch(cosmeticsProvider);
     final frames = AvatarFrameCatalog.all
         .where((f) => f.id != 'none')
         .toList();
@@ -449,34 +452,67 @@ class _AvatarFramesTab extends ConsumerWidget {
       physics: const ClampingScrollPhysics(),
       slivers: [
         _FrameSection(
-          title: 'COMUNES',
+          title: 'MARCOS DE AVATAR (COMUNES)',
           frames: common,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'RAROS',
+          title: 'MARCOS DE AVATAR (RAROS)',
           frames: rare,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'ÉPICOS',
+          title: 'MARCOS DE AVATAR (ÉPICOS)',
           frames: epic,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'LEGENDARIOS',
+          title: 'MARCOS DE AVATAR (LEGENDARIOS)',
           frames: legendary,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'MÍTICOS',
+          title: 'MARCOS DE AVATAR (MÍTICOS)',
           frames: mythic,
           inv: inv,
           notifier: notifier,
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+            child: _SectionHeader(title: 'MARCOS DE TABLERO'),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          sliver: SliverGrid(
+            gridDelegate:
+                const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 1.1,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final frame = cosmetics.availableFrames[index];
+                final isSelected =
+                    frame.id == cosmetics.selectedFrame.id;
+                return _FrameCard(
+                  frame: frame,
+                  isSelected: isSelected,
+                  onTap: () => ref
+                      .read(cosmeticsProvider.notifier)
+                      .selectFrame(frame.id),
+                );
+              },
+              childCount: cosmetics.availableFrames.length,
+            ),
+          ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
@@ -656,6 +692,7 @@ class _FondosTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final inventory = ref.watch(cosmeticInventoryProvider);
     final playerLevel = ref.watch(playerLevelProvider);
+    final customization = ref.watch(customizationProvider);
     final catalog = BackgroundCatalog.all;
 
     final unlocked = catalog
@@ -680,7 +717,7 @@ class _FondosTab extends ConsumerWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: _SectionHeader(title: 'DESBLOQUEADOS'),
+              child: _SectionHeader(title: 'FONDOS DESBLOQUEADOS'),
             ),
           ),
           SliverPadding(
@@ -719,7 +756,7 @@ class _FondosTab extends ConsumerWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-              child: _SectionHeader(title: 'POR DESBLOQUEAR'),
+              child: _SectionHeader(title: 'FONDOS POR DESBLOQUEAR'),
             ),
           ),
           SliverPadding(
@@ -766,6 +803,33 @@ class _FondosTab extends ConsumerWidget {
             ),
           ),
         ],
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+            child: _SectionHeader(title: 'FONDOS GLOBALES'),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          sliver: SliverGrid(
+            gridDelegate:
+                const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 1.5,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final bg = GameBackgroundTheme.values[index];
+                final selected = customization.background == bg;
+                return _GlobalBgCard(
+                    background: bg, selected: selected);
+              },
+              childCount: GameBackgroundTheme.values.length,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -1012,7 +1076,6 @@ class _TemasTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final customization = ref.watch(customizationProvider);
-    final cosmetics = ref.watch(cosmeticsProvider);
 
     return CustomScrollView(
       physics: const ClampingScrollPhysics(),
@@ -1044,73 +1107,13 @@ class _TemasTab extends ConsumerWidget {
             ),
           ),
         ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-            child: _SectionHeader(title: 'FONDOS GLOBALES'),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          sliver: SliverGrid(
-            gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 1.5,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final bg = GameBackgroundTheme.values[index];
-                final selected = customization.background == bg;
-                return _GlobalBgCard(
-                    background: bg, selected: selected);
-              },
-              childCount: GameBackgroundTheme.values.length,
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-            child: _SectionHeader(title: 'MARCOS DE TABLERO'),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          sliver: SliverGrid(
-            gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 1.1,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final frame = cosmetics.availableFrames[index];
-                final isSelected =
-                    frame.id == cosmetics.selectedFrame.id;
-                return _FrameCard(
-                  frame: frame,
-                  isSelected: isSelected,
-                  onTap: () => ref
-                      .read(cosmeticsProvider.notifier)
-                      .selectFrame(frame.id),
-                );
-              },
-              childCount: cosmetics.availableFrames.length,
-            ),
-          ),
-        ),
       ],
     );
   }
 }
 
 class _FrameCard extends StatelessWidget {
-  final dynamic frame;
+  final FrameSkin frame;
   final bool isSelected;
   final VoidCallback onTap;
 
@@ -1146,8 +1149,13 @@ class _FrameCard extends StatelessWidget {
                 child: SizedBox(
                   width: 80,
                   height: 80,
-                  child: Image.asset(frame.corners.tl,
-                      fit: BoxFit.contain),
+                  child: frame.type == FrameType.premiumVideo
+                      ? VideoFrameWidget(
+                          key: ValueKey(frame.id),
+                          assetPath: frame.framePath,
+                        )
+                      : Image.asset(frame.framePath,
+                          fit: BoxFit.contain),
                 ),
               ),
             ),

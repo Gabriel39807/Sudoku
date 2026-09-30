@@ -4,11 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/game_state.dart';
 import '../../application/game_provider.dart';
 import '../../../cosmetics/application/cosmetics_provider.dart';
-import '../../../cosmetics/domain/frame_skin.dart';
 import '../../../cosmetics/application/cosmetic_inventory_provider.dart';
+import '../../../cosmetics/domain/frame_skin.dart';
 import '../../../settings/application/settings_provider.dart';
 import '../../../settings/domain/settings_model.dart';
 import '../../../campaign/domain/sudoku_variant.dart';
+import 'video_frame_widget.dart';
 
 class SudokuBoardWidget extends ConsumerStatefulWidget {
   const SudokuBoardWidget({super.key});
@@ -49,14 +50,22 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
 
   void _triggerGlow({int? row, int? col, int? block}) {
     _glowController?.dispose();
-    _glowController = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+    _glowController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
     setState(() {
       _glowRow = row ?? -1;
       _glowCol = col ?? -1;
       _glowBlock = block ?? -1;
     });
     _glowController!.forward().then((_) {
-      if (mounted) setState(() { _glowRow = -1; _glowCol = -1; _glowBlock = -1; });
+      if (mounted)
+        setState(() {
+          _glowRow = -1;
+          _glowCol = -1;
+          _glowBlock = -1;
+        });
     });
   }
 
@@ -68,85 +77,155 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
     final cosmetics = ref.watch(cosmeticsProvider);
     final inventory = ref.watch(cosmeticInventoryProvider);
     final settings = ref.watch(settingsProvider);
-    final bgPath = inventory.equippedAssetPath ?? cosmetics.selectedTheme.backgroundPath;
+    final bgPath =
+        inventory.equippedAssetPath ?? cosmetics.selectedTheme.backgroundPath;
     final shortest = MediaQuery.sizeOf(context).shortestSide;
-    final boardSize = (shortest * 0.89).clamp(240.0, 520.0);
-    final cellSize = boardSize / size;
-    final frameThickness = (boardSize * 0.07).clamp(20.0, 48.0);
-    final cornerSize = frameThickness * 1.3;
+    final baseBoardSize = (shortest * 0.95).clamp(240.0, 600.0);
+    const double safeInsetRatio = 80.0 / 1024.0;
+    
+    // El safeInset base original del tablero
+    final baseSafeInset = baseBoardSize * safeInsetRatio;
+    
+    // El tamaño del tablero de juego (la grilla de celdas) queda 100% INTACTO
+    // Nunca se achica ni se deforma, garantizando la consistencia del gameplay
+    final gridSize = baseBoardSize - 2 * baseSafeInset;
+    
+    // Espacio extra que le agregamos a los bordes exteriores para alojar marcos premium
+    // y decoraciones extratablero. Podés aumentarlo a tu gusto (ej. 32.0, 40.0, etc.)
+    const double extraDecorationPadding = 32.0;
+    
+    // El nuevo safeInset que incluye el espacio extra de decoración
+    final safeInset = baseSafeInset + extraDecorationPadding;
+    
+    // El tamaño del canvas total (el SizedBox exterior) se expande hacia afuera
+    final boardSize = gridSize + 2 * safeInset;
+    
+    // El tamaño de la celda se calcula de manera rígida sobre la grilla original
+    // garantizando que el gameplay NO se achique bajo ninguna circunstancia
+    final cellSize = gridSize / size;
+    final frame = cosmetics.selectedFrame;
+    final isPremiumVideo = frame.type == FrameType.premiumVideo;
 
-    return SizedBox(
-      width: boardSize,
-      height: boardSize,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(bgPath, fit: BoxFit.cover),
+    return OverflowBox(
+      maxWidth: boardSize,
+      maxHeight: boardSize,
+      minWidth: boardSize,
+      minHeight: boardSize,
+      child: SizedBox(
+        width: boardSize,
+        height: boardSize,
+        child: Stack(
+          children: [
+            // 1. Fondo (en la capa más baja)
+            Positioned.fill(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(bgPath, fit: BoxFit.cover),
+              ),
             ),
-          ),
-          _buildFrame(cosmetics.selectedFrame, frameThickness, cornerSize),
-          Padding(
-            padding: EdgeInsets.all(frameThickness),
-            child: _buildGrid(state, cellSize, config, settings),
-          ),
-        ],
+            // 2. El Marco de fotos (debajo del gameplay, IgnorePointer evita interceptar taps)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: isPremiumVideo
+                    ? VideoFrameWidget(assetPath: frame.framePath)
+                    : Image.asset(frame.framePath, fit: BoxFit.fill),
+              ),
+            ),
+            // 3. Grilla de Gameplay (por encima del fondo y del marco)
+            Padding(
+              padding: EdgeInsets.all(safeInset),
+              child: _buildGrid(state, cellSize, config, settings, isPremiumVideo),
+            ),
+            // 4. Ornamentos decorativos (sobrepone el gameplay, IgnorePointer evita interceptar taps)
+            if (frame.ornaments != null)
+              IgnorePointer(
+                child: _buildOrnaments(frame.ornaments!, safeInset),
+              ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildFrame(FrameSkin frame, double ft, double cs) {
-    return Stack(clipBehavior: Clip.none,
-      children: [
-        _buildSides(frame, ft),
-        _buildCorners(frame, cs),
-        _buildOrnaments(frame, ft),
-      ],
-    );
+  Widget _buildOrnaments(FrameOrnaments ornaments, double safeInset) {
+    final children = <Widget>[];
+    if (ornaments.top != null) {
+      children.add(
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: safeInset,
+          child: Image.asset(ornaments.top!, fit: BoxFit.fill),
+        ),
+      );
+    }
+    if (ornaments.bottom != null) {
+      children.add(
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: safeInset,
+          child: Image.asset(ornaments.bottom!, fit: BoxFit.fill),
+        ),
+      );
+    }
+    if (ornaments.left != null) {
+      children.add(
+        Positioned(
+          left: 0,
+          top: safeInset,
+          bottom: safeInset,
+          width: safeInset,
+          child: Image.asset(ornaments.left!, fit: BoxFit.fill),
+        ),
+      );
+    }
+    if (ornaments.right != null) {
+      children.add(
+        Positioned(
+          right: 0,
+          top: safeInset,
+          bottom: safeInset,
+          width: safeInset,
+          child: Image.asset(ornaments.right!, fit: BoxFit.fill),
+        ),
+      );
+    }
+    return Stack(children: children);
   }
 
-  Widget _buildSides(FrameSkin frame, double ft) {
-    return Stack(children: [
-      Positioned(top: 0, left: ft, right: ft, child: Image.asset(frame.edges.top, height: ft, fit: BoxFit.fill)),
-      Positioned(bottom: 0, left: ft, right: ft, child: Image.asset(frame.edges.bottom, height: ft, fit: BoxFit.fill)),
-      Positioned(left: 0, top: ft, bottom: ft, child: Image.asset(frame.edges.left, width: ft, fit: BoxFit.fill)),
-      Positioned(right: 0, top: ft, bottom: ft, child: Image.asset(frame.edges.right, width: ft, fit: BoxFit.fill)),
-    ]);
-  }
-
-  Widget _buildCorners(FrameSkin frame, double cs) {
-    return Stack(clipBehavior: Clip.none, children: [
-      Positioned(top: 0, left: 0, child: Image.asset(frame.corners.tl, width: cs, height: cs)),
-      Positioned(top: 0, right: 0, child: Image.asset(frame.corners.tr, width: cs, height: cs)),
-      Positioned(bottom: 0, left: 0, child: Image.asset(frame.corners.bl, width: cs, height: cs)),
-      Positioned(bottom: 0, right: 0, child: Image.asset(frame.corners.br, width: cs, height: cs)),
-    ]);
-  }
-
-  Widget _buildOrnaments(FrameSkin frame, double ft) {
-    return Stack(children: [
-      Positioned(top: 0, left: 0, right: 0, child: Center(child: Image.asset(frame.decorations.topCenter, width: ft, height: ft))),
-      Positioned(bottom: 0, left: 0, right: 0, child: Center(child: Image.asset(frame.decorations.bottomCenter, width: ft, height: ft))),
-      Positioned(left: 0, top: 0, bottom: 0, child: Center(child: Image.asset(frame.decorations.leftCenter, width: ft, height: ft))),
-      Positioned(right: 0, top: 0, bottom: 0, child: Center(child: Image.asset(frame.decorations.rightCenter, width: ft, height: ft))),
-    ]);
-  }
-
-  Widget _buildGrid(GameState state, double cellSize, BoardConfig config, SettingsModel settings) {
+  Widget _buildGrid(
+    GameState state,
+    double cellSize,
+    BoardConfig config,
+    SettingsModel settings,
+    bool isPremiumVideo,
+  ) {
     final size = config.boardSize;
     final sw = config.subgridWidth;
     final sh = config.subgridHeight;
     final thick = cellSize * 0.09;
-    final borderColor = settings.intenseSubgrids
-        ? const Color(0xFF777777)
-        : const Color(0xFF555555);
+    final borderColor = isPremiumVideo
+        ? Colors.transparent
+        : (settings.intenseSubgrids
+            ? const Color(0xFF777777)
+            : const Color(0xFF555555));
     return Container(
       decoration: BoxDecoration(
         border: Border.all(color: borderColor, width: thick),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4)),
-          BoxShadow(color: borderColor.withValues(alpha: 0.08), blurRadius: 6, blurStyle: BlurStyle.inner),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+          BoxShadow(
+            color: (isPremiumVideo ? Colors.transparent : borderColor).withValues(alpha: 0.08),
+            blurRadius: 6,
+            blurStyle: BlurStyle.inner,
+          ),
         ],
       ),
       child: ClipRRect(
@@ -173,6 +252,7 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
                       glowProgress: _glowController?.drive(
                         CurveTween(curve: Curves.easeOut),
                       ),
+                      isPremiumVideo: isPremiumVideo,
                     ),
                   );
                 }),
@@ -196,6 +276,7 @@ class _CellWidget extends ConsumerWidget {
   final bool isInGlowCol;
   final bool isInGlowBlock;
   final Animation<double>? glowProgress;
+  final bool isPremiumVideo;
 
   const _CellWidget({
     required this.cell,
@@ -208,6 +289,7 @@ class _CellWidget extends ConsumerWidget {
     this.isInGlowCol = false,
     this.isInGlowBlock = false,
     this.glowProgress,
+    this.isPremiumVideo = false,
   });
 
   @override
@@ -215,18 +297,25 @@ class _CellWidget extends ConsumerWidget {
     final sw = config.subgridWidth;
     final sh = config.subgridHeight;
 
-    final isSelected = gameState.selectedRow == cell.row && gameState.selectedCol == cell.col;
-    final hasSelection = gameState.selectedRow != null && gameState.selectedCol != null;
-    final selectedCell = hasSelection ? gameState.board[gameState.selectedRow!][gameState.selectedCol!] : null;
-    final isSameRow = hasSelection && gameState.selectedRow == cell.row;
-    final isSameCol = hasSelection && gameState.selectedCol == cell.col;
-    final isSameBlock = hasSelection &&
+    final isSelected =
+        gameState.selectedRow == cell.row && gameState.selectedCol == cell.col;
+    final hasSelection =
+        gameState.selectedRow != null && gameState.selectedCol != null;
+    final selectedCell = hasSelection
+        ? gameState.board[gameState.selectedRow!][gameState.selectedCol!]
+        : null;
+    final lockNum = gameState.lockedNumber;
+    final showPositionHighlights = lockNum == null && hasSelection;
+    final isSameRow = showPositionHighlights && gameState.selectedRow == cell.row;
+    final isSameCol = showPositionHighlights && gameState.selectedCol == cell.col;
+    final isSameBlock = showPositionHighlights &&
         (gameState.selectedRow! ~/ sh) == (cell.row ~/ sh) &&
         (gameState.selectedCol! ~/ sw) == (cell.col ~/ sw);
-    final lockNum = gameState.lockedNumber;
     final isSameNumber = lockNum != null
         ? (cell.value != 0 && lockNum == cell.value)
-        : (hasSelection && !selectedCell!.isEmpty && selectedCell.value == cell.value);
+        : (hasSelection &&
+              !selectedCell!.isEmpty &&
+              selectedCell.value == cell.value);
 
     // Subgrid alternating background
     final blockRow = cell.row ~/ sh;
@@ -236,14 +325,16 @@ class _CellWidget extends ConsumerWidget {
         : Colors.white.withValues(alpha: 0.045);
 
     Color bgColor = subgridShade;
-    if (isSelected) {
-      bgColor = const Color(0xFF7A5FFF);
-    } else if (cell.isError) {
+    if (cell.isError) {
       bgColor = Colors.red.withValues(alpha: 0.25);
-    } else if (hasSelection && isSameBlock) {
+    } else if (isSelected && lockNum == null) {
+      bgColor = const Color(0xFF7A5FFF);
+    } else if (showPositionHighlights && isSameBlock) {
       bgColor = const Color(0xFF7A5FFF).withValues(alpha: 0.08);
     } else if (settings.highlightSameNumbers && isSameNumber) {
-      bgColor = Colors.blueAccent.withValues(alpha: 0.2);
+      bgColor = Colors.blueAccent.withValues(
+        alpha: settings.similarNumberOpacity,
+      );
     } else if (isSameRow || isSameCol) {
       bgColor = Colors.white.withValues(alpha: 0.06);
     }
@@ -258,37 +349,84 @@ class _CellWidget extends ConsumerWidget {
     final topBorder = (cell.row % sh == 0 && cell.row != 0) ? thick : thin;
     final leftBorder = (cell.col % sw == 0 && cell.col != 0) ? thick : thin;
 
+    final topColor = (isPremiumVideo && cell.row == 0)
+        ? Colors.transparent
+        : (topBorder > thin ? blockSepColor : thinBorderColor);
+    final leftColor = (isPremiumVideo && cell.col == 0)
+        ? Colors.transparent
+        : (leftBorder > thin ? blockSepColor : thinBorderColor);
+    final bottomColor = (isPremiumVideo && cell.row == config.boardSize - 1)
+        ? Colors.transparent
+        : thinBorderColor;
+    final rightColor = (isPremiumVideo && cell.col == config.boardSize - 1)
+        ? Colors.transparent
+        : thinBorderColor;
+
     final glowOpacity = glowProgress?.value ?? 0.0;
-    final hasGlow = (isInGlowRow || isInGlowCol || isInGlowBlock) && glowOpacity > 0 && cell.value != 0 && !cell.isError;
+    final hasGlow =
+        (isInGlowRow || isInGlowCol || isInGlowBlock) &&
+        glowOpacity > 0 &&
+        cell.value != 0 &&
+        !cell.isError;
     Color? glowColor;
     if (hasGlow) {
-      final peak = glowOpacity < 0.3 ? glowOpacity / 0.3 : (1.0 - glowOpacity) / 0.7;
-      glowColor = Color.lerp(Colors.transparent, const Color(0xFF7A5FFF).withValues(alpha: 0.25), peak);
+      final peak = glowOpacity < 0.3
+          ? glowOpacity / 0.3
+          : (1.0 - glowOpacity) / 0.7;
+      glowColor = Color.lerp(
+        Colors.transparent,
+        const Color(0xFF7A5FFF).withValues(alpha: 0.25),
+        peak,
+      );
     }
 
     return GestureDetector(
-      onTap: () => ref.read(gameProvider.notifier).selectCell(cell.row, cell.col),
+      onTap: () =>
+          ref.read(gameProvider.notifier).selectCell(cell.row, cell.col),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
         decoration: BoxDecoration(
           color: glowColor ?? bgColor,
           border: Border(
             top: BorderSide(
-              color: topBorder > thin ? blockSepColor : thinBorderColor,
+              color: topColor,
               width: topBorder,
             ),
             left: BorderSide(
-              color: leftBorder > thin ? blockSepColor : thinBorderColor,
+              color: leftColor,
               width: leftBorder,
             ),
-            bottom: BorderSide(color: thinBorderColor, width: thin),
-            right: BorderSide(color: thinBorderColor, width: thin),
+            bottom: BorderSide(color: bottomColor, width: thin),
+            right: BorderSide(color: rightColor, width: thin),
           ),
           boxShadow: cell.isError
-              ? [BoxShadow(color: Colors.red.withValues(alpha: 0.2), blurRadius: 4, spreadRadius: 0.5)]
+              ? [
+                  BoxShadow(
+                    color: Colors.red.withValues(alpha: 0.2),
+                    blurRadius: 4,
+                    spreadRadius: 0.5,
+                  ),
+                ]
               : null,
         ),
-        child: Center(child: _buildContent()),
+        child: Stack(
+          children: [
+            Center(child: _buildContent()),
+            if (isSelected && lockNum != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: const Color(0xFF7A5FFF).withValues(alpha: 0.7),
+                        width: 2.0,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -299,7 +437,11 @@ class _CellWidget extends ConsumerWidget {
         cell.value.toString(),
         style: TextStyle(
           fontSize: cellSize * 0.62,
-          color: cell.isError ? Colors.redAccent : cell.isFixed ? Colors.white : const Color(0xFFBCA6FF),
+          color: cell.isError
+              ? Colors.redAccent
+              : cell.isFixed
+              ? Colors.white
+              : const Color(0xFFBCA6FF),
           fontWeight: cell.isFixed ? FontWeight.bold : FontWeight.w500,
         ),
       );
@@ -320,8 +462,12 @@ class _CellWidget extends ConsumerWidget {
                   fontSize: cellSize * 0.16,
                   color: selectedNumber == n
                       ? const Color(0xFFBCA6FF)
-                      : cell.noteConflict ? Colors.redAccent : Colors.white70,
-                  fontWeight: selectedNumber == n || cell.noteConflict ? FontWeight.bold : FontWeight.normal,
+                      : cell.noteConflict
+                      ? Colors.redAccent
+                      : Colors.white70,
+                  fontWeight: selectedNumber == n || cell.noteConflict
+                      ? FontWeight.bold
+                      : FontWeight.normal,
                 ),
               ),
             );

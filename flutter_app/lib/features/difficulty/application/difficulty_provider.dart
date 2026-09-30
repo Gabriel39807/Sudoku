@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../game/data/board_repository_v2.dart';
 import '../../stats/application/stats_provider.dart';
-import '../../unlock/unlock_service.dart';
+import '../../unlock/application/unlock_service.dart';
 import '../domain/difficulty_model.dart';
 
 const _subtitleMap = {
@@ -48,7 +48,10 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
       name: 'EXPERT',
       subtitle: _subtitleMap['expert']!,
       description: 'Master challenge',
-      state: DifficultyState.unlocked,
+      state: UnlockService.isUnlocked('expert', stats)
+          ? DifficultyState.unlocked
+          : DifficultyState.locked,
+      unlockRequirement: _progressText(stats, 'expert'),
       totalCount: BoardRepositoryV2.boardCount['expert']!,
       completedCount: stats.playedBoardsByDifficulty['expert'] ?? 0,
     ),
@@ -82,5 +85,5 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
 String _progressText(dynamic stats, String difficulty) {
   final progress = stats.unlockProgress[difficulty];
   if (progress == null) return 'Locked';
-  return '${progress.current} / ${progress.required} victories';
+  return '${progress.current} / ${progress.required} — ${_subtitleMap[progress.sourceDifficulty] ?? progress.sourceDifficulty}';
 }

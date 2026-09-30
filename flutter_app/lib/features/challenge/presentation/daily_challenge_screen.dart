@@ -10,12 +10,12 @@ import '../../settings/application/settings_provider.dart';
 import '../data/daily_challenge_service.dart';
 import '../data/daily_challenge_storage.dart';
 import '../application/streak_provider.dart';
-import 'daily_resume_dialog.dart';
-import 'daily_exit_dialog.dart';
+import '../../../shared/widgets/game_exit_dialog.dart';
 import '../domain/trophy_collection.dart';
 
 class DailyChallengeScreen extends ConsumerStatefulWidget {
-  const DailyChallengeScreen({super.key});
+  final String? recoveryDate;
+  const DailyChallengeScreen({super.key, this.recoveryDate});
 
   @override
   ConsumerState<DailyChallengeScreen> createState() => _DailyChallengeScreenState();
@@ -25,6 +25,7 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
   StreamSubscription<bool>? _gameOverSub;
   bool _loading = true;
   bool _completed = false;
+  bool _exiting = false;
 
   @override
   void initState() {
@@ -33,39 +34,52 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
   }
 
   Future<void> _init() async {
-    final completed = await DailyChallengeStorage.isCompletedToday();
-    if (!mounted) return;
+    final isRecovery = widget.recoveryDate != null;
 
-    if (completed) {
-      setState(() { _loading = false; _completed = true; });
-      return;
-    }
-
-    final savedData = await DailyChallengeStorage.loadGameState();
-    if (!mounted) return;
-
-    if (savedData != null) {
-      final action = await showDailyResumeDialog(context, savedData);
+    if (!isRecovery) {
+      final completed = await DailyChallengeStorage.isCompletedToday();
       if (!mounted) return;
 
-      switch (action) {
-        case DailyResumeAction.resume:
+      if (completed) {
+        setState(() { _loading = false; _completed = true; });
+        return;
+      }
+
+      final savedData = await DailyChallengeStorage.loadGameState();
+      if (!mounted) return;
+
+      if (savedData != null) {
+        final shouldContinue = await showUnsavedGameDialog(
+          context,
+          difficulty: savedData['difficulty'] as String? ?? 'daily',
+          modeLabel: 'DAILY CHALLENGE',
+        );
+        if (!mounted) return;
+
+        if (shouldContinue == true) {
           await _startGame(restore: true, savedData: savedData);
           return;
-        case DailyResumeAction.restart:
+        } else {
           await DailyChallengeStorage.clearGameState();
-          break;
-        case DailyResumeAction.goHome:
-          context.pop();
-          return;
+        }
       }
     }
 
-    final boardData = await DailyChallengeService.loadDailyBoard();
+    final boardData = isRecovery
+        ? await DailyChallengeService.loadDailyBoardForDate(
+            DateTime(
+              int.parse(widget.recoveryDate!.split('-')[0]),
+              int.parse(widget.recoveryDate!.split('-')[1]),
+              int.parse(widget.recoveryDate!.split('-')[2]),
+            ),
+          )
+        : await DailyChallengeService.loadDailyBoard();
     if (!mounted) return;
 
     await ref.read(gameProvider.notifier).initDaily(boardData);
-    await DailyChallengeStorage.saveBoardId(boardData.id);
+    if (!isRecovery) {
+      await DailyChallengeStorage.saveBoardId(boardData.id);
+    }
 
     _setupGameOverListener();
     if (!mounted) return;
@@ -131,12 +145,18 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
 
   void _setupGameOverListener() {
     _gameOverSub?.cancel();
-    _gameOverSub = ref.read(gameProvider.notifier).gameOverEvent.listen((won) {
+    _gameOverSub = ref.read(gameProvider.notifier).gameOverEvent.listen((won) async {
       if (!mounted) return;
       if (won) {
-        DailyChallengeStorage.markCompleted();
-        TrophyCollection.markDate(DateTime.now());
-        ref.read(streakProvider.notifier).onDailyWin();
+        final isRecovery = widget.recoveryDate != null;
+        if (isRecovery) {
+          final recoveryDate = DateTime.parse(widget.recoveryDate!);
+          TrophyCollection.markDate(recoveryDate);
+        } else {
+          DailyChallengeStorage.markCompleted();
+          TrophyCollection.markDate(DateTime.now());
+          await ref.read(streakProvider.notifier).onDailyWin();
+        }
         if (!mounted) return;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
@@ -206,11 +226,39 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
       );
     }
 
-    return _DailyGameContent(onExit: () async {
-      final shouldExit = await showDailyExitDialog(context);
-      if (shouldExit && context.mounted) {
-        context.pop();
-      }
+    return PopScope(
+      canPop: _exiting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || !mounted || _exiting) return;
+        _handleExit(context);
+      },
+      child: _DailyGameContent(onExit: () => _handleExit(context)),
+    );
+  }
+
+  Future<void> _handleExit(BuildContext context) async {
+    final action = await showGameExitDialog(context, ref, 'daily', modeLabel: 'DAILY CHALLENGE');
+    if (action == null || !mounted) return;
+    await Future.microtask(() {});
+    if (!mounted) return;
+    switch (action) {
+      case GameExitAction.save:
+        ref.read(gameProvider.notifier).abandonGame();
+        _exitAndPop();
+      case GameExitAction.abandon:
+        await DailyChallengeStorage.clearGameState();
+        ref.read(gameProvider.notifier).abandonGame();
+        _exitAndPop();
+      case GameExitAction.cancel:
+        break;
+    }
+  }
+
+  void _exitAndPop() {
+    if (!mounted) return;
+    setState(() => _exiting = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.pop();
     });
   }
 }
