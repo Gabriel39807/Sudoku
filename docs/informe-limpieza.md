@@ -52,7 +52,42 @@ Python de solo lectura.
 - `previewReward` de campaña no coincide con la tabla real `_rewardForStage`.
 
 ## Fase 1 — Arreglos que bloquean
-_(pendiente)_
+
+1. **`stage_04` declarado en `pubspec.yaml`.** Sin esto los niveles 226–325 no se empaquetaban.
+   Test nuevo `test/game/board_assets_declared_test.dart` (falla sin el arreglo, pasa con él):
+   toda carpeta de `assets/boards/` con JSON debe estar declarada.
+2. **Duplicados reemplazados.** `evil_0912` (era idéntico a `mythic_0065`) y `mythic_0442`
+   (idéntico a `mythic_0241`) se regeneraron con el pipeline real de los datasets
+   (`tools/master_generator/variants/{evil,mythic}_9x9.py`) mediante el script nuevo
+   `tools/master_generator/scripts/replace_board.py`, conservando id, tramo y `level_index`.
+   Se rechaza cualquier puzzle cuyo contenido ya exista en otra dificultad.
+   `audit_boards.py` ya no reporta duplicados.
+   - Nota: `tools/generator/target_generator.py` **no sirve** para evil/mythic (sus perfiles no
+     definen `min_clues`/`max_clues` y lanza `KeyError`), por eso no se usó.
+   - Nota: los ~16 scripts `master_generator/scripts/generate_*.py` siguen escribiendo en la
+     ruta antigua `assets/boards/` de la raíz y guardan su checkpoint dentro de los assets.
+     Pendiente para la limpieza de `tools/` (Fase 2).
+3. **`.checkpoint.json` eliminado** de `assets/boards/mythic/` y añadidos a `.gitignore`
+   `.checkpoint.json` y `generator_checkpoint_*.json`.
+4. **Mundos 5–10 «Próximamente».** `CampaignStage.comingSoon` (`datasetStage > 4`) es la única
+   fuente de verdad; la definición de los mundos no se tocó.
+   - `CampaignProgress.isUnlocked` ya no desbloquea niveles de mundos futuros aunque
+     `currentLevel` sea 326; `reachedAvailableContent` indica que se terminó el mundo 4.
+   - `CampaignScreen`: los mundos futuros muestran solo la cabecera con la insignia «PRÓXIMAMENTE»
+     (sin 100 tiles bloqueados). `CampaignShellScreen._onContinue`: no avanza a un mundo futuro.
+   - Menú: tras el nivel 325 el botón principal pasa a «CAMPAÑA AL DÍA · Nuevos mundos ·
+     Próximamente» y abre la campaña, en vez de intentar cargar el nivel 326 (que fallaba con
+     «Error loading campaign level»). Tests: `test/campaign/coming_soon_stages_test.dart`.
+5. **Test de carga de campaña.** `test/game/campaign_boards_load_test.dart` recorre los niveles
+   1–325 con `BoardRepositoryV2.loadCampaignBoard`, comprueba que cada tablero es coherente y que
+   el mapeo de mundos del repositorio coincide con `CampaignStage`. Comprobado en rojo quitando
+   `stage_04` del pubspec (falla desde el nivel 226).
+
+Verificación de fase: `flutter analyze` 35 issues (igual que la línea base, ningún issue nuevo);
+`flutter test` solo falla el grupo «objetivo de diseño» (9 tests, como antes);
+`audit_boards.py`: 6 FALLA (los mundos 5–10, planificados), 0 avisos.
+**No probado:** la interfaz en un emulador o dispositivo (insignia, botón del menú); solo
+se verificó la lógica con tests y `flutter analyze`.
 
 ## Fase 2 — Código muerto
 _(pendiente)_
