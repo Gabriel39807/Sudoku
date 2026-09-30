@@ -41,7 +41,6 @@ flutter:
     - assets/cosmetics/backgrounds/rare/
     - assets/cosmetics/backgrounds/epic/
     - assets/cosmetics/backgrounds/legendary/
-    - assets/cosmetics/backgrounds/premium/
     - assets/cosmetics/board_frames/common/default/
     - assets/cosmetics/board_frames/rare/crystal/
     - assets/cosmetics/board_frames/rare/crystal_reference_v2/

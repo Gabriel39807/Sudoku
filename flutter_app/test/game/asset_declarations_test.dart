@@ -27,4 +27,24 @@ void main() {
     final missing = foldersWithFiles.difference(declared);
     expect(missing, isEmpty, reason: 'undeclared board folders: $missing');
   });
+
+  test('every asset folder declared in pubspec.yaml exists and has files', () {
+    // Git does not version empty folders, so a declared empty folder breaks
+    // the build on a fresh clone ("unable to find directory entry").
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final declared = RegExp(r'^\s*-\s*(assets/\S.*?/)\s*$', multiLine: true)
+        .allMatches(pubspec)
+        .map((m) => m.group(1)!);
+
+    final problems = <String>[];
+    for (final folder in declared) {
+      final dir = Directory(folder);
+      if (!dir.existsSync()) {
+        problems.add('missing: $folder');
+      } else if (dir.listSync().whereType<File>().isEmpty) {
+        problems.add('empty: $folder');
+      }
+    }
+    expect(problems, isEmpty);
+  });
 }
