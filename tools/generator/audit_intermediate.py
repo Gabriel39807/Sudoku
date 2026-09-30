@@ -14,7 +14,7 @@ from difficulty_score import human_score
 INTER_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "flutter_app", "assets", "boards", "intermediate")
 )
-AUDIT_PATH = os.path.join(os.path.dirname(__file__), "intermediate_dataset_audit.json")
+AUDIT_PATH = os.path.join(os.path.dirname(__file__), "reports", "intermediate_dataset_audit.json")
 
 
 def audit():

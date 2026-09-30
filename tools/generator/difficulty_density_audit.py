@@ -16,7 +16,7 @@ from validator_final import to_grid, validate_board
 BOARDS_DIR = os.path.abspath(os.path.join(
     os.path.dirname(__file__), "..", "..", "flutter_app", "assets", "boards"
 ))
-REPORT_PATH = os.path.join(os.path.dirname(__file__), "difficulty_density_report.json")
+REPORT_PATH = os.path.join(os.path.dirname(__file__), "reports", "difficulty_density_report.json")
 
 TARGET_DIFFS = {"easy", "intermediate", "hard"}
 ESTIMATED_SECONDS_PER_STEP = {

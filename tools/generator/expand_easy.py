@@ -20,7 +20,7 @@ from validator_final import to_grid, validate_board, _conflicts
 
 BOARDS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "flutter_app", "assets", "boards", "easy"))
 EASY_DIR = BOARDS_DIR
-REPORT_DIR = os.path.dirname(__file__)
+REPORT_DIR = os.path.join(os.path.dirname(__file__), "reports")
 AUDIT_PATH = os.path.join(REPORT_DIR, "easy_dataset_audit.json")
 CHECKPOINT_PATH = os.path.join(REPORT_DIR, "generator_checkpoint_easy.json")
 REPORT_PATH = os.path.join(REPORT_DIR, "easy_expansion_report.md")

@@ -14,7 +14,7 @@ from validator_final import validate_board
 
 ATTEMPTS = int(os.environ.get("MYTHIC_BENCHMARK_ATTEMPTS", "300"))
 SEED = int(os.environ.get("MYTHIC_BENCHMARK_SEED", "20260520"))
-REPORT_PATH = os.path.join(os.path.dirname(__file__), "mythic_benchmark.json")
+REPORT_PATH = os.path.join(os.path.dirname(__file__), "reports", "mythic_benchmark.json")
 
 
 def run() -> Dict[str, Any]:

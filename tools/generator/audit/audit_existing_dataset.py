@@ -15,7 +15,7 @@ from validator_final import to_grid, validate_board
 BOARDS_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "..", "flutter_app", "assets", "boards")
 )
-REPORT_PATH = os.path.join(os.path.dirname(__file__), "..", "dataset_report.json")
+REPORT_PATH = os.path.join(os.path.dirname(__file__), "..", "reports", "dataset_report.json")
 
 
 AuditEntry = Dict[str, Any]

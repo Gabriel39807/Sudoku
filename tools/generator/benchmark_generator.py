@@ -129,7 +129,7 @@ if __name__ == "__main__":
     results = run_benchmark()
     report = generate_report(results)
 
-    report_path = os.path.join(os.path.dirname(__file__), "benchmark_report.md")
+    report_path = os.path.join(os.path.dirname(__file__), "reports", "benchmark_report.md")
     with open(report_path, "w", encoding="utf-8") as f:
         f.write(report)
     print(f"\nReport written to {report_path}")
