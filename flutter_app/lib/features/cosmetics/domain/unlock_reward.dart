@@ -72,20 +72,7 @@ class UnlockReward {
 // ── Rarity Theme Helpers ──────────────────────────────────────────────────
 
 class RarityTheme {
-  static Color glowColor(Rarity rarity) {
-    switch (rarity) {
-      case Rarity.common:
-        return Colors.white38;
-      case Rarity.rare:
-        return const Color(0xFF2196F3);
-      case Rarity.epic:
-        return const Color(0xFF9C27B0);
-      case Rarity.legendary:
-        return const Color(0xFFFF9800);
-      case Rarity.mythic:
-        return const Color(0xFFE91E63);
-    }
-  }
+  static Color glowColor(Rarity rarity) => rarity.color;
 
   static List<Color> gradient(Rarity rarity) {
     switch (rarity) {

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app/features/cosmetics/domain/avatar_def.dart';
 import 'package:flutter_app/features/cosmetics/domain/avatar_frame_def.dart';
 import 'package:flutter_app/features/cosmetics/domain/background_catalog.dart';
+import 'package:flutter_app/features/cosmetics/domain/background_cosmetic.dart';
 import 'package:flutter_app/shared/rarity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -31,6 +32,17 @@ void main() {
     test('default background path is unchanged', () {
       expect(BackgroundCatalog.defaultAssetPath,
           'assets/cosmetics/backgrounds/rare/default_board.webp');
+    });
+
+    test('a background can be mythic', () {
+      const bg = BackgroundCosmetic(
+        id: 'x',
+        name: 'X',
+        assetPath: 'p',
+        unlockLevel: 100,
+        rarity: Rarity.mythic,
+      );
+      expect(bg.rarity.label, 'MÍTICO');
     });
 
     test('backgrounds accept the shared Rarity type', () {

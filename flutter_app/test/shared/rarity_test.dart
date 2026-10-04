@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter_app/shared/rarity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,6 +16,21 @@ void main() {
       expect(Rarity.epic.label, 'ÉPICO');
       expect(Rarity.legendary.label, 'LEGENDARIO');
       expect(Rarity.mythic.label, 'MÍTICO');
+    });
+
+    test('colors follow the economy spec', () {
+      expect(Rarity.common.color, const Color(0xFF9E9E9E));
+      expect(Rarity.rare.color, const Color(0xFF2196F3));
+      expect(Rarity.epic.color, const Color(0xFF9C27B0));
+      expect(Rarity.legendary.color, const Color(0xFFFFB300));
+      expect(Rarity.mythic.color, const Color(0xFFE53935));
+    });
+
+    test('glow uses the rarity color, softened for common', () {
+      for (final r in Rarity.values.where((r) => r != Rarity.common)) {
+        expect(r.glowColor, r.color, reason: r.name);
+      }
+      expect(Rarity.common.glowColor, isNot(Rarity.common.color));
     });
 
     test('short labels', () {

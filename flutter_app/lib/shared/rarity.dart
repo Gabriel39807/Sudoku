@@ -29,11 +29,11 @@ enum Rarity {
       };
 
   Color get color => switch (this) {
-        Rarity.common => const Color(0x8AFFFFFF),
-        Rarity.rare => const Color(0xFF3498DB),
-        Rarity.epic => const Color(0xFF9B59B6),
-        Rarity.legendary => const Color(0xFFFF6B35),
-        Rarity.mythic => const Color(0xFFE91E63),
+        Rarity.common => const Color(0xFF9E9E9E),
+        Rarity.rare => const Color(0xFF2196F3),
+        Rarity.epic => const Color(0xFF9C27B0),
+        Rarity.legendary => const Color(0xFFFFB300),
+        Rarity.mythic => const Color(0xFFE53935),
       };
 
   Color get glowColor =>
