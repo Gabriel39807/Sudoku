@@ -153,7 +153,104 @@ Verificación de fase: `flutter analyze` 28 issues (0 errores, 0 warnings; bajó
 _(pendiente)_
 
 ## Fase 4 — Economía
-_(pendiente)_
+
+### Fase 4a — Base de la economía
+
+Alcance: lo que necesitan el resto de agentes para construir encima (config central, rareza
+única, precios de marcos, cartera y consumibles, tienda). No incluye XP, recompensas de nivel,
+misiones, ruleta, racha diaria, jefes ni los efectos en partida de los consumibles nuevos.
+
+**Qué cambió**
+
+1. **`EconomyConfig`** (`features/economy/domain/economy_config.dart`). Commit de refactor puro: los
+   valores *actuales* dispersos pasan a constantes con nombre y todo lo demás las lee de ahí
+   (`_awardCoins`, `campaign_provider`, `progression_provider`, `daily_mission`, `xp_calculator`
+   —solo las tablas base/tiempo/tope—, `roulette_modal` —packs de giros— y `shop_catalog`/`wallet`).
+   `RewardRange(min, max)` (inclusivo) reproduce exactamente `min + rng.nextInt(max-min+1)`, así que la
+   secuencia del generador aleatorio no cambia. El test `economy_config_test.dart` fija los valores.
+   La tabla de premios de la ruleta (pesos, importes) y los bonus de XP no se movieron a propósito:
+   los reescriben los agentes de ruleta y XP.
+2. **Rareza única** (`lib/shared/rarity.dart`: `Rarity { common, rare, epic, legendary, mythic }`,
+   con `label`, `labelShort`, `color`, `glowColor`, `assetDirectory`, `Rarity.fromName`). Se eliminaron
+   `AvatarRarity` y la `Rarity` de fondos; avatares, marcos de avatar y fondos usan la compartida.
+   Los fondos ya admiten `mythic` (el catálogo aún no tiene ninguno). Las rutas de assets no cambian
+   (mítico = carpeta `premium` en avatares/marcos; los fondos usan `rarity.name`) y se fijan con
+   `test/cosmetics/rarity_assets_test.dart`, que además comprueba que cada fondo existe en disco.
+   Commit aparte (comportamiento): colores del spec (#9E9E9E, #2196F3, #9C27B0, #FFB300, #E53935).
+   `RewardRarity` de la ruleta se conserva (es el tamaño del premio, con niveles `medium`/`jackpot`)
+   y queda documentado en el código.
+3. **Precios de marcos** del spec 5.4 en `ShopCatalog` **y** en `AvatarFrameCatalog` (el precio estaba
+   duplicado en los dos sitios; un test los mantiene iguales). Avatares sin cambios. Catálogo completo
+   avatares + marcos = **31.900 gemas** (test `cosmetic_prices_test.dart`; los avatares reales cuestan
+   16.650 y los marcos 15.250, así que coincide con el spec sin discrepancia).
+4. **Cartera y consumibles.** `ConsumableType` (8 tipos, con nombre en español y tope),
+   `ShopConsumable` con `tokenCost` **o** `gemCost` (un `assert` impide ambos), `Wallet` con un campo por
+   consumible nuevo (`errorCheckConsumables`, `eagleEyeConsumables`, `errorShieldConsumables`,
+   `timeFreezeConsumables`, `reviveConsumables`). `fromJson` lee datos viejos: campos nuevos en 0,
+   clave `souls` como gemas, contadores negativos a 0. Precios y topes del spec 5.3 (pista 8/32/90 y
+   tope 30; nota 3/24 y 15; protector 60/150 y 3; revisar errores 6 y 10; ojo de águila 4 y 10;
+   escudo 12 gemas y 5; congelar 10 gemas y 5; revivir 25 gemas y 3).
+   **Política de tope:** la *compra* se rechaza si `tenidos + cantidad > tope` (nunca se cobra por unidades
+   que se perderían; el jugador con 28/30 pistas no puede comprar el pack x5 pero sí 1 suelta). Las
+   *recompensas* (`addConsumable`) se recortan al tope. La comprobación de tope va antes que la de saldo.
+5. **Tienda** (`shop_screen.dart` pasa de 881 a 146 líneas; widgets en `presentation/widgets/`). Una
+   tarjeta por consumible con barra «tenidos/tope», insignia LLENO, un botón por oferta (suelta y
+   packs, con % de ahorro), icono de la moneda con la que se paga y precio. Las ofertas sin saldo o sin
+   espacio se ven atenuadas y, al tocarlas, no compran: explican el motivo (`ShopMessages`). Las
+   compras confirman con un snackbar. Las tres tarjetas de cosméticos comparten un widget y usan los
+   colores/etiquetas de `Rarity`. Se quitó la sección «INVENTARIO» porque cada tarjeta ya muestra
+   tenidos/tope. Textos existentes sin reescribir (voseo/tuteo pendiente); los nuevos son neutros.
+6. **Condición de carrera en `WalletNotifier`:** `build()` lanzaba la carga sin esperarla, de modo que
+   un cambio hecho justo al arrancar podía pisarse. Ahora hay `ready` y todos los métodos que
+   modifican la cartera lo esperan.
+
+**API para los otros agentes**
+
+- `WalletNotifier.addConsumable(ConsumableType, int)` → `Future<int>` (unidades realmente añadidas,
+  recortado al tope); `consumeConsumable(ConsumableType)` → `Future<bool>`;
+  `buyConsumable(ShopConsumable)` → `PurchaseOutcome { success, insufficientFunds, inventoryFull }`.
+  Los métodos antiguos (`addHints`, `consumeHint`, `addAdvancedNotes`, `addStreakShield`, …) siguen ahí
+  y delegan en los nuevos.
+- `Wallet.countOf(type)` / `withConsumable(type, n)`; `ConsumablePurchase.space/check/apply`.
+- `EconomyConfig` (precios, topes, rangos de recompensa, tiers de racha perfecta, packs de giros).
+- `Rarity` en `lib/shared/rarity.dart`.
+
+**Evidencia**
+
+- `flutter test --no-pub`: antes 42 OK / 9 FALLAN; ahora 151 OK / 5 FALLAN. Los 5 son de otros
+  alcances: ruleta (3: «Intentar de nuevo» ≤ 10 %, premio máximo, valor esperado) y recompensas de
+  nivel (2: hito cada 10 niveles y nivel 100). Los 4 «objetivo de diseño» de tienda y cartera pasan.
+- `flutter analyze --no-pub`: 28 issues (0 errores, 0 warnings), igual que la línea base.
+- `audit_economy.py`: antes 10 OK / 21 FALLAN; ahora 17 OK / 14 FALLAN. Pasan marcos/avatares 1.0–2.0x,
+  catálogo 31.900, ≥ 8 consumibles, consumible con gemas, tope de pistas ≥ 30, cartera con 8 tipos,
+  una sola rareza y fondos con `mythic`. Los 14 que fallan son de XP, recompensas de nivel, ingresos
+  (fichas por partida, racha diaria, misiones), ruleta, jefes y `economy-audit.md`.
+- `tools/economy/audit_economy.py` se tuvo que adaptar (lee el código con expresiones regulares):
+  ahora lee topes y tablas de XP desde `economy_config.dart`, trata `RewardRarity` como concepto
+  aparte y comprueba la rareza de fondos en `shared/rarity.dart`. El check «fichas por partida no
+  fijas en 1» ahora busca `gameBaseTokens` en `_awardCoins` (si no, habría pasado en falso).
+- Tests nuevos: configuración, rareza y rutas de assets, precios de cosméticos, tipos de consumible,
+  reglas de compra (fichas, gemas, saldo justo, saldo insuficiente, tope, pack que desborda),
+  proveedor de cartera con `ProviderContainer` + `SharedPreferences.setMockInitialValues`
+  (persistencia, compras seguidas, JSON de la versión anterior), mensajes y widgets de la tienda
+  (incluida una pantalla de 320 px de ancho sin overflow).
+
+**Riesgos y puntos a vigilar**
+
+- Las tarjetas de marcos de tablero (`FrameSkin`) y los logros siguen usando rareza como `String`
+  (hay carpetas/valores como `uncommon` que no existen en `Rarity`); no se migraron.
+- No existen assets de fondos míticos: la ruta saldría `assets/cosmetics/backgrounds/mythic/…` y esa
+  carpeta no existe ni está declarada (hoy hay una `backgrounds/premium/` vacía y sin declarar).
+- Las recompensas que superan el tope se pierden en silencio (`addConsumable` recorta). La ruleta,
+  que da pistas, y los hitos de nivel (p. ej. 15 pistas con tope 30) deberían avisar al jugador.
+- «Congelar tiempo» dice «60 segundos» en la descripción; falta una constante en `EconomyConfig`
+  para el efecto real cuando se implemente.
+- La ruleta sigue dando 3 gemas por «notas avanzadas» (`wheel_provider.dart`); le toca al agente de ruleta.
+
+**Qué NO se pudo probar:** nada de esto se ejecutó en un emulador o dispositivo. La lógica y los
+widgets se probaron con `flutter test` (incluyendo la pantalla completa de la tienda) pero no se vio el
+aspecto real (animaciones, colores sobre el tema, fluidez al desplazarse), ni el flujo con el modal de
+desbloqueo de cosméticos tras comprar.
 
 ## Fase 5 — Tests y verificación continua
 _(pendiente)_
