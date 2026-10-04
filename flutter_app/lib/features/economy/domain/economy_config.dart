@@ -59,6 +59,45 @@ class StreakGemTier {
   const StreakGemTier(this.minStreak, this.multiplier);
 }
 
+/// The cosmetic a daily-streak milestone gives besides currency.
+enum StreakCosmeticReward {
+  none,
+
+  /// A random cosmetic of Rare rarity or better (see
+  /// [EconomyConfig.dailyStreakChestRarityWeights]).
+  rareChest,
+
+  /// A Legendary avatar frame.
+  legendaryFrame,
+}
+
+/// One milestone of the daily streak (spec 5.1). It is paid once per streak run.
+///
+/// [gemBonus] and [xpBonus] are passive bonuses (fractions: 0.05 = +5 %) that
+/// apply to every finished game while the streak is at least [days]; 0 means
+/// the milestone does not change that bonus.
+class DailyStreakMilestone {
+  final int days;
+  final int tokens;
+  final int gems;
+  final int shields;
+  final int wheelSpins;
+  final double gemBonus;
+  final double xpBonus;
+  final StreakCosmeticReward cosmetic;
+
+  const DailyStreakMilestone({
+    required this.days,
+    this.tokens = 0,
+    this.gems = 0,
+    this.shields = 0,
+    this.wheelSpins = 0,
+    this.gemBonus = 0.0,
+    this.xpBonus = 0.0,
+    this.cosmetic = StreakCosmeticReward.none,
+  });
+}
+
 /// Single place for the economy numbers (rewards, prices, caps).
 ///
 /// Everything here is pure Dart so it can be read from any layer and tested
@@ -120,6 +159,44 @@ class EconomyConfig {
       if (streak >= tier.minStreak) return tier.multiplier;
     }
     return 1.0;
+  }
+
+  // ── Daily streak (consecutive days with a win, spec 5.1) ───────────────
+  // Not the perfect-win streak above.
+
+  /// Milestones of the daily streak, in ascending order. Each is paid once per
+  /// streak run: when the streak is lost they can be earned again.
+  static const dailyStreakMilestones = <DailyStreakMilestone>[
+    DailyStreakMilestone(days: 3, tokens: 15),
+    DailyStreakMilestone(days: 7, tokens: 30, shields: 1, gemBonus: 0.05),
+    DailyStreakMilestone(days: 14, tokens: 50, gems: 25, xpBonus: 0.10),
+    DailyStreakMilestone(days: 30, tokens: 100, gems: 60, wheelSpins: 1, gemBonus: 0.10),
+    DailyStreakMilestone(days: 60, tokens: 200, gems: 120, cosmetic: StreakCosmeticReward.rareChest),
+    DailyStreakMilestone(days: 100, tokens: 300, gems: 200, cosmetic: StreakCosmeticReward.legendaryFrame),
+  ];
+
+  /// Rarity odds of the cosmetic of the 60-day chest, by `Rarity.name`. They
+  /// are the boss-chest odds (spec 5.4): Rare or better.
+  static const dailyStreakChestRarityWeights = <String, int>{
+    'rare': 55,
+    'epic': 35,
+    'legendary': 10,
+  };
+
+  /// Passive gem bonus of a daily streak of [streak] days. The best milestone
+  /// reached wins: the 10 % of day 30 replaces the 5 % of day 7, it does not add
+  /// to it.
+  static double dailyStreakGemBonusFor(int streak) => _bestStreakBonus(streak, (m) => m.gemBonus);
+
+  /// Passive XP bonus of a daily streak of [streak] days (same rule as gems).
+  static double dailyStreakXpBonusFor(int streak) => _bestStreakBonus(streak, (m) => m.xpBonus);
+
+  static double _bestStreakBonus(int streak, double Function(DailyStreakMilestone) pick) {
+    var best = 0.0;
+    for (final m in dailyStreakMilestones) {
+      if (m.days <= streak && pick(m) > 0) best = pick(m);
+    }
+    return best;
   }
 
   // ── Player level ───────────────────────────────────────────────────────
