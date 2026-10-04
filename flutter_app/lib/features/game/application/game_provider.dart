@@ -16,6 +16,7 @@ import '../../stats/data/stats_service.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/achievement.dart';
 import '../../progression/domain/level_rewards.dart';
+import '../../progression/domain/daily_mission.dart';
 import '../../progression/domain/level_up_grant.dart';
 import '../../progression/data/progression_storage.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
@@ -45,12 +46,21 @@ class GameNotifier extends Notifier<GameState> {
   int _overlayPauseCount = 0;
   int _lastEarnedXp = 0;
   GameReward? _lastReward;
+  List<LevelUpGrant> _lastLevelUps = [];
+  List<DailyMission> _lastCompletedMissions = [];
 
   GameSessionContext? get currentContext => _currentContext;
   int get lastEarnedXp => _lastEarnedXp;
 
   /// What the last won game paid (gems, tokens and XP), or null before a win.
   GameReward? get lastReward => _lastReward;
+
+  /// Levels gained by the last won game (its XP and the missions it completed),
+  /// each with what it paid.
+  List<LevelUpGrant> get lastLevelUps => List.unmodifiable(_lastLevelUps);
+
+  /// Daily missions the last won game completed (already paid).
+  List<DailyMission> get lastCompletedMissions => List.unmodifiable(_lastCompletedMissions);
   int get campaignLevel => _campaignLevel;
 
   void pauseTimer() { _timer?.cancel(); }
@@ -962,6 +972,8 @@ class GameNotifier extends Notifier<GameState> {
     if (!hasFirstWin) {
       await ProgressionStorage.markFirstWinClaimed();
     }
+    _lastLevelUps = [];
+    _lastCompletedMissions = [];
     final streakBonus = ref.read(dailyStreakBonusProvider);
     final reward = GameRewardCalculator.compute(
       GameRewardInput(
@@ -1065,6 +1077,7 @@ class GameNotifier extends Notifier<GameState> {
   void _enqueueLevelUpRewards(int levelUps) {
     if (levelUps <= 0) return;
     final grants = ref.read(playerLevelProvider.notifier).lastGrants;
+    _lastLevelUps.addAll(grants);
     final queue = ref.read(rewardQueueProvider.notifier);
     for (final grant in grants) {
       final level = grant.level;
@@ -1221,6 +1234,7 @@ class GameNotifier extends Notifier<GameState> {
   }
 
   Future<void> _afterMissionPayout(MissionBatchResult result) async {
+    _lastCompletedMissions.addAll(result.completed);
     if (result.completed.isNotEmpty) {
       final current = await ProgressionStorage.loadTotalMissionsCompleted();
       await ProgressionStorage.saveTotalMissionsCompleted(current + result.completed.length);

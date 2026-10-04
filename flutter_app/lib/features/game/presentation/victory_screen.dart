@@ -9,6 +9,7 @@ import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/player_level.dart';
 import '../../progression/domain/xp_calculator.dart';
 import '../../campaign/domain/campaign_level.dart';
+import 'widgets/reward_summary_card.dart';
 
 class VictoryScreen extends ConsumerWidget {
   final String difficulty;
@@ -27,6 +28,10 @@ class VictoryScreen extends ConsumerWidget {
     // Use actual earned XP (with daily/first-win bonuses) from the notifier
     final earnedXp = ref.read(gameProvider.notifier).lastEarnedXp;
     final xpResult = XpCalculator.compute(state);
+    final notifier = ref.read(gameProvider.notifier);
+    final reward = notifier.lastReward;
+    // Campaign levels pay from their own table (see the campaign complete card).
+    final showRewards = reward != null && notifier.currentContext?.mode != GameMode.campaign;
 
     return Scaffold(
       body: SafeArea(
@@ -46,6 +51,16 @@ class VictoryScreen extends ConsumerWidget {
                   ).animate().fade(duration: 600.ms).scale(begin: const Offset(0.9, 0.9), curve: Curves.easeOut),
 
                   const SizedBox(height: 24),
+
+                  if (showRewards) ...[
+                    RewardSummaryCard(
+                      reward: reward,
+                      levelUps: notifier.lastLevelUps,
+                      missions: notifier.lastCompletedMissions,
+                      accentColor: accentColor,
+                    ).animate().fade(delay: 100.ms, duration: 400.ms).slideY(begin: 0.1),
+                    const SizedBox(height: 20),
+                  ],
 
                   _XpBar(
                     playerLevel: playerLevel,

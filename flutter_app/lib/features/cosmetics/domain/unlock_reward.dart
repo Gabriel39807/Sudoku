@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../../../shared/rarity.dart';
+import '../../../ui/currency/currency_assets.dart';
+import '../../../ui/currency/currency_type.dart';
 import 'background_cosmetic.dart';
 import 'background_catalog.dart';
 import '../presentation/widgets/player_profile_avatar.dart';
@@ -798,15 +800,15 @@ class CosmeticUnlockModalContentState
   }
 
   IconData _iconForRewardLine(String line) {
-    if (line.contains('gemas')) return Icons.diamond;
-    if (line.contains('fichas')) return Icons.toll;
+    if (line.contains('gemas')) return CurrencyAssets.iconFor(CurrencyType.gems);
+    if (line.contains('fichas')) return CurrencyAssets.iconFor(CurrencyType.tokens);
     if (line.contains('ruleta')) return Icons.casino;
     return Icons.card_giftcard;
   }
 
   Color _colorForRewardLine(String line) {
-    if (line.contains('gemas')) return const Color(0xFF4DD0E1);
-    if (line.contains('fichas')) return const Color(0xFFFFCA28);
+    if (line.contains('gemas')) return CurrencyAssets.colorFor(CurrencyType.gems);
+    if (line.contains('fichas')) return CurrencyAssets.colorFor(CurrencyType.tokens);
     return Colors.white70;
   }
 

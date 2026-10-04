@@ -6,6 +6,7 @@ import 'package:flutter_app/features/economy/application/wallet_provider.dart';
 import 'package:flutter_app/features/economy/domain/wallet.dart';
 import 'package:flutter_app/features/game/application/game_provider.dart';
 import 'package:flutter_app/features/game/domain/game_state.dart';
+import 'package:flutter_app/features/progression/domain/daily_mission.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,16 +31,31 @@ class SilentAudio extends AudioService {
   Future<void> play(AudioEvent event) async {}
 }
 
+DailyMission _untouchableMission() => DailyMission(
+      id: 'complete_expert',
+      title: 'Expert Clear',
+      description: 'Completa una partida en Expert',
+      target: 1,
+      difficulty: MissionDifficulty.elite,
+    );
+
 /// Starts a 'hard' game (2 free hints) with the first [blanks] cells empty.
 Future<(ProviderContainer, GameNotifier)> startGame({
   int blanks = 6,
   int level = 3,
+  List<DailyMission>? missions,
   Wallet wallet = const Wallet(),
 }) async {
   SharedPreferences.setMockInitialValues({
     'economy_wallet': jsonEncode(wallet.toJson()),
     // Level 3 (the default) needs 200 XP, so one game does not level up and the
     // wallet only shows the reward of the game.
+    // Missions are seeded so a win does not complete random ones: by default
+    // the only mission is one a 'hard' game can never finish.
+    'progression_missions': jsonEncode([
+      for (final m in missions ?? [_untouchableMission()]) m.toJson(),
+    ]),
+    'progression_missions_date': DailyMission.todayKey(),
     'progression_level': level,
     'progression_xp': 0,
     'progression_total_xp': 0,

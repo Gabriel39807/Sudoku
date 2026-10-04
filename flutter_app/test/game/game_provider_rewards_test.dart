@@ -1,5 +1,7 @@
 import 'package:flutter_app/features/cosmetics/domain/unlock_reward.dart';
 import 'package:flutter_app/features/economy/application/wallet_provider.dart';
+import 'package:flutter_app/features/progression/application/progression_provider.dart';
+import 'package:flutter_app/features/progression/domain/daily_mission.dart';
 import 'package:flutter_app/features/rewards/application/reward_queue_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -61,6 +63,32 @@ void main() {
       final levelUp = queued.singleWhere((r) => r.type == RewardType.levelUp);
       expect(levelUp.metadata!['level'], 2);
       expect(levelUp.metadata!['lines'], ['+10 gemas', '+10 fichas']);
+      await finish(notifier);
+    });
+  });
+
+  group('winning pays the daily missions it completes', () {
+    test('a perfect game completes the missions once and lists them for the victory screen', () async {
+      final noHints = DailyMission(
+        id: 'no_hints',
+        title: 'Sin Ayuda',
+        description: 'Completa una partida sin usar pistas',
+        target: 1,
+        difficulty: MissionDifficulty.medium,
+      );
+      final (container, notifier) = await startGame(blanks: 1, level: 6, missions: [noHints]);
+      final done = notifier.gameOverEvent.first;
+      notifier.selectCell(0, 0);
+      notifier.inputNumber(gameTestSolution[0]);
+      expect(await done, isTrue);
+
+      final reward = notifier.lastReward!;
+      final wallet = container.read(walletProvider);
+      // The game plus the mission: 8 tokens and its gems.
+      expect(wallet.tokens, reward.tokens + 8);
+      expect(wallet.gems, reward.gems + noHints.gemsReward);
+      expect(notifier.lastCompletedMissions.map((m) => m.id), ['no_hints']);
+      expect(container.read(missionsProvider).single.rewardClaimed, isTrue);
       await finish(notifier);
     });
   });
