@@ -13,29 +13,70 @@ class DailyMission {
   final String title;
   final String description;
   final int target;
+
+  /// Rewards of the mission. They are rolled once, deterministically from the
+  /// day and the id, and saved, so they never change between loads or updates.
   final int xpReward;
   final int gemsReward;
+  final int tokensReward;
+
+  /// True once the rewards were paid, so they are never paid twice.
+  final bool rewardClaimed;
   final String dateKey;
   final MissionDifficulty difficulty;
   int progress;
   bool completed;
 
+  /// [xpReward], [gemsReward] and [tokensReward] only need to be given when
+  /// restoring saved values; otherwise they are derived from the day and the id.
   DailyMission({
+    required String id,
+    required String title,
+    required String description,
+    required int target,
+    MissionDifficulty difficulty = MissionDifficulty.medium,
+    String? dateKey,
+    int progress = 0,
+    bool completed = false,
+    int? xpReward,
+    int? gemsReward,
+    int? tokensReward,
+    bool rewardClaimed = false,
+  }) : this._(
+          id: id,
+          title: title,
+          description: description,
+          target: target,
+          difficulty: difficulty,
+          dateKey: dateKey ?? todayKey(),
+          progress: progress,
+          completed: completed,
+          xpReward: xpReward,
+          gemsReward: gemsReward,
+          tokensReward: tokensReward,
+          rewardClaimed: rewardClaimed,
+        );
+
+  DailyMission._({
     required this.id,
     required this.title,
     required this.description,
     required this.target,
-    this.difficulty = MissionDifficulty.medium,
-    String? dateKey,
-    this.progress = 0,
-    this.completed = false,
-  }) : dateKey = dateKey ?? todayKey(),
-       xpReward = _xpForDifficulty(difficulty),
-       gemsReward = _gemsForDifficulty(difficulty);
+    required this.difficulty,
+    required this.dateKey,
+    required this.progress,
+    required this.completed,
+    required int? xpReward,
+    required int? gemsReward,
+    required int? tokensReward,
+    required this.rewardClaimed,
+  })  : xpReward = xpReward ?? _rolledRewards(id, difficulty, dateKey).xp,
+        gemsReward = gemsReward ?? _rolledRewards(id, difficulty, dateKey).gems,
+        tokensReward = tokensReward ?? tokensFor(difficulty);
 
   double get ratio => target > 0 ? (progress / target).clamp(0.0, 1.0) : 0.0;
 
-  DailyMission copyWith({int? progress, bool? completed}) =>
+  DailyMission copyWith({int? progress, bool? completed, bool? rewardClaimed}) =>
       DailyMission(
         id: id,
         title: title,
@@ -45,6 +86,10 @@ class DailyMission {
         dateKey: dateKey,
         progress: progress ?? this.progress,
         completed: completed ?? this.completed,
+        xpReward: xpReward,
+        gemsReward: gemsReward,
+        tokensReward: tokensReward,
+        rewardClaimed: rewardClaimed ?? this.rewardClaimed,
       );
 
   Map<String, dynamic> toJson() => {
@@ -52,8 +97,14 @@ class DailyMission {
     'progress': progress,
     'completed': completed,
     'dateKey': dateKey,
+    'xpReward': xpReward,
+    'gemsReward': gemsReward,
+    'tokensReward': tokensReward,
+    'rewardClaimed': rewardClaimed,
   };
 
+  /// Reads a saved mission. Missions saved before the rewards were stored have
+  /// no reward keys: their rewards are derived (stable for that day and id).
   factory DailyMission.fromJson(Map<String, dynamic> json) =>
       DailyMission(
         id: json['id'] as String,
@@ -64,25 +115,40 @@ class DailyMission {
         dateKey: json['dateKey'] as String? ?? todayKey(),
         progress: json['progress'] as int? ?? 0,
         completed: json['completed'] as bool? ?? false,
+        xpReward: json['xpReward'] as int?,
+        gemsReward: json['gemsReward'] as int?,
+        tokensReward: json['tokensReward'] as int?,
+        rewardClaimed: json['rewardClaimed'] as bool? ?? false,
       );
 
-  static int _xpForDifficulty(MissionDifficulty d) {
-    final rng = math.Random(DateTime.now().millisecondsSinceEpoch ~/ 10000);
-    return switch (d) {
-      MissionDifficulty.easy => EconomyConfig.missionXpEasy.roll(rng),
-      MissionDifficulty.medium => EconomyConfig.missionXpMedium.roll(rng),
-      MissionDifficulty.hard => EconomyConfig.missionXpHard.roll(rng),
-      MissionDifficulty.elite => EconomyConfig.missionXpElite.roll(rng),
+  /// Tokens a mission of [d] pays.
+  static int tokensFor(MissionDifficulty d) => switch (d) {
+        MissionDifficulty.easy => EconomyConfig.missionTokensEasy,
+        MissionDifficulty.medium => EconomyConfig.missionTokensMedium,
+        MissionDifficulty.hard => EconomyConfig.missionTokensHard,
+        MissionDifficulty.elite => EconomyConfig.missionTokensElite,
+      };
+
+  /// XP and gems rolled in the range of [d], always the same for the same day
+  /// and mission id.
+  static ({int xp, int gems}) _rolledRewards(String id, MissionDifficulty d, String dateKey) {
+    final rng = math.Random(_stableHash('$dateKey|$id'));
+    final (xpRange, gemsRange) = switch (d) {
+      MissionDifficulty.easy => (EconomyConfig.missionXpEasy, EconomyConfig.missionGemsEasy),
+      MissionDifficulty.medium => (EconomyConfig.missionXpMedium, EconomyConfig.missionGemsMedium),
+      MissionDifficulty.hard => (EconomyConfig.missionXpHard, EconomyConfig.missionGemsHard),
+      MissionDifficulty.elite => (EconomyConfig.missionXpElite, EconomyConfig.missionGemsElite),
     };
+    return (xp: xpRange.roll(rng), gems: gemsRange.roll(rng));
   }
 
-  static int _gemsForDifficulty(MissionDifficulty d) {
-    return switch (d) {
-      MissionDifficulty.easy => EconomyConfig.missionGemsEasy.roll(math.Random()),
-      MissionDifficulty.medium => EconomyConfig.missionGemsMedium.roll(math.Random()),
-      MissionDifficulty.hard => EconomyConfig.missionGemsHard.roll(math.Random()),
-      MissionDifficulty.elite => EconomyConfig.missionGemsElite.roll(math.Random()),
-    };
+  /// FNV-1a, so the seed does not depend on the VM's String.hashCode.
+  static int _stableHash(String text) {
+    var hash = 0x811c9dc5;
+    for (final unit in text.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0x7fffffff;
+    }
+    return hash;
   }
 
   static String todayKey() {

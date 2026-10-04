@@ -6,6 +6,7 @@ import 'level_reward_granter.dart';
 import '../domain/achievement.dart';
 import '../domain/daily_mission.dart';
 import '../data/progression_storage.dart';
+import '../../economy/application/wallet_provider.dart';
 
 /// Notifier for player level & XP.
 class PlayerLevelNotifier extends Notifier<PlayerLevel> {
@@ -139,21 +140,55 @@ final achievementsProvider = NotifierProvider<AchievementNotifier, Map<String, A
 
 // ── Daily Missions ──────────────────────────────────────────────────────────
 
+/// What a progress update paid: the missions it completed (their gems, tokens
+/// and XP were already credited) and the levels the XP gained.
+class MissionBatchResult {
+  final List<DailyMission> completed;
+  final int gems;
+  final int tokens;
+  final int xp;
+  final int levelsGained;
+
+  const MissionBatchResult({
+    this.completed = const [],
+    this.gems = 0,
+    this.tokens = 0,
+    this.xp = 0,
+    this.levelsGained = 0,
+  });
+}
+
 class MissionNotifier extends Notifier<List<DailyMission>> {
+  late Future<void> _ready;
+
+  /// Completes when today's missions have been read (and the rewards of
+  /// missions completed but never paid have been credited). Updates wait for
+  /// it, so the first win of a session is never lost.
+  Future<void> get ready => _ready;
+
   @override
   List<DailyMission> build() {
-    _load();
+    _ready = _load();
     return [];
   }
 
   Future<void> _load() async {
     state = await ProgressionStorage.loadMissions();
+    await _creditCompleted();
   }
 
-  Future<void> updateProgress(String id, int delta) async {
+  Future<MissionBatchResult> updateProgress(String id, int delta) =>
+      updateProgressBatch({id: delta});
+
+  /// Adds progress to several missions at once (a finished game moves many).
+  /// Every mission this completes pays gems, tokens and XP, once, in a single
+  /// credit.
+  Future<MissionBatchResult> updateProgressBatch(Map<String, int> deltas) async {
+    await _ready;
     var changed = false;
     state = state.map((m) {
-      if (m.id != id || m.completed) return m;
+      final delta = deltas[m.id];
+      if (delta == null || m.completed) return m;
       final newProgress = m.progress + delta;
       final completed = newProgress >= m.target;
       if (newProgress != m.progress || completed != m.completed) changed = true;
@@ -163,6 +198,35 @@ class MissionNotifier extends Notifier<List<DailyMission>> {
     if (changed) {
       await ProgressionStorage.saveMissions(state);
     }
+    return _creditCompleted();
+  }
+
+  /// Pays the missions that are completed and not paid yet. They are marked as
+  /// paid and saved before the payment, so a failure can never pay them twice.
+  Future<MissionBatchResult> _creditCompleted() async {
+    final unpaid = state.where((m) => m.completed && !m.rewardClaimed).toList();
+    if (unpaid.isEmpty) return const MissionBatchResult();
+
+    final unpaidIds = unpaid.map((m) => m.id).toSet();
+    state = [
+      for (final m in state) unpaidIds.contains(m.id) ? m.copyWith(rewardClaimed: true) : m,
+    ];
+    await ProgressionStorage.saveMissions(state);
+
+    final gems = unpaid.fold<int>(0, (sum, m) => sum + m.gemsReward);
+    final tokens = unpaid.fold<int>(0, (sum, m) => sum + m.tokensReward);
+    final xp = unpaid.fold<int>(0, (sum, m) => sum + m.xpReward);
+    final wallet = ref.read(walletProvider.notifier);
+    await wallet.addGems(gems);
+    await wallet.addTokens(tokens);
+    final levels = await ref.read(playerLevelProvider.notifier).addXp(xp);
+    return MissionBatchResult(
+      completed: unpaid,
+      gems: gems,
+      tokens: tokens,
+      xp: xp,
+      levelsGained: levels,
+    );
   }
 
   Future<void> reload() async {

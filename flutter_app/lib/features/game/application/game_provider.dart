@@ -678,7 +678,7 @@ class GameNotifier extends Notifier<GameState> {
       GameAutosave.clear();
       unawaited(GlobalSaveStorage.delete());
       ref.invalidate(globalSavedGameProvider);
-      unawaited(ref.read(missionsProvider.notifier).updateProgress('play_three', 1));
+      unawaited(_recordGamePlayed());
     }
 
     final defeatResult = GameResult(
@@ -1199,22 +1199,35 @@ class GameNotifier extends Notifier<GameState> {
     final config = state.session?.config ?? BoardConfig.normal9;
     final empty = state.session?.currentBoard.where((v) => v == 0).length ?? 0;
     final solved = config.totalCells - empty;
-    final before = Map.fromEntries(ref.read(missionsProvider).map((m) => MapEntry(m.id, m.completed)));
-    await ref.read(missionsProvider.notifier).updateProgress('play_three', 1);
-    await ref.read(missionsProvider.notifier).updateProgress('solve_50', solved);
-    if (state.difficulty == 'easy') await ref.read(missionsProvider.notifier).updateProgress('complete_easy', 1);
-    if (state.difficulty == 'expert') await ref.read(missionsProvider.notifier).updateProgress('complete_expert', 1);
+    final deltas = <String, int>{'play_three': 1, 'solve_50': solved};
+    if (state.difficulty == 'easy') deltas['complete_easy'] = 1;
+    if (state.difficulty == 'expert') deltas['complete_expert'] = 1;
     if (state.errors == 0 && state.usedHints == 0 && !state.completedWithAutocomplete) {
-      await ref.read(missionsProvider.notifier).updateProgress('perfect_win', 1);
+      deltas['perfect_win'] = 1;
     }
-    if (state.usedHints == 0) await ref.read(missionsProvider.notifier).updateProgress('no_hints', 1);
-    if (state.errors == 0) await ref.read(missionsProvider.notifier).updateProgress('zero_errors', 1);
-    if (state.maxCombo >= 3) await ref.read(missionsProvider.notifier).updateProgress('three_combos', 1);
-    final after = ref.read(missionsProvider);
-    final newlyCompleted = after.where((m) => m.completed && !(before[m.id] ?? false)).length;
-    if (newlyCompleted > 0) {
+    if (state.usedHints == 0) deltas['no_hints'] = 1;
+    if (state.errors == 0) deltas['zero_errors'] = 1;
+    if (state.maxCombo >= 3) deltas['three_combos'] = 1;
+    // One update for the whole game: the notifier pays every mission it
+    // completes (gems, tokens and XP) once.
+    final result = await ref.read(missionsProvider.notifier).updateProgressBatch(deltas);
+    await _afterMissionPayout(result);
+  }
+
+  /// A lost game still counts as a game played for the "play three" mission.
+  Future<void> _recordGamePlayed() async {
+    final result = await ref.read(missionsProvider.notifier).updateProgress('play_three', 1);
+    await _afterMissionPayout(result);
+  }
+
+  Future<void> _afterMissionPayout(MissionBatchResult result) async {
+    if (result.completed.isNotEmpty) {
       final current = await ProgressionStorage.loadTotalMissionsCompleted();
-      await ProgressionStorage.saveTotalMissionsCompleted(current + newlyCompleted);
+      await ProgressionStorage.saveTotalMissionsCompleted(current + result.completed.length);
+    }
+    if (result.levelsGained > 0) {
+      unawaited(ref.read(audioServiceProvider).play(AudioEvent.levelUp));
+      _enqueueLevelUpRewards(result.levelsGained);
     }
   }
 

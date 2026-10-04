@@ -147,6 +147,12 @@ class EconomyConfig {
   static const missionGemsHard = RewardRange(8, 12);
   static const missionGemsElite = RewardRange(15, 25);
 
+  /// Tokens a mission pays, fixed by difficulty (spec 5.7).
+  static const missionTokensEasy = 5;
+  static const missionTokensMedium = 8;
+  static const missionTokensHard = 12;
+  static const missionTokensElite = 20;
+
   // ── Campaign ───────────────────────────────────────────────────────────
 
   /// Reward multiplier by stars earned in a level.

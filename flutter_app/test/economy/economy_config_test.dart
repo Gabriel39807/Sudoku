@@ -115,6 +115,13 @@ void main() {
       expect(EconomyConfig.missionXpElite.max, 120);
     });
 
+    test('mission tokens by difficulty (spec 5.7)', () {
+      expect(EconomyConfig.missionTokensEasy, 5);
+      expect(EconomyConfig.missionTokensMedium, 8);
+      expect(EconomyConfig.missionTokensHard, 12);
+      expect(EconomyConfig.missionTokensElite, 20);
+    });
+
     test('mission gem ranges', () {
       expect(EconomyConfig.missionGemsEasy.min, 2);
       expect(EconomyConfig.missionGemsEasy.max, 4);
