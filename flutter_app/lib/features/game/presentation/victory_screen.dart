@@ -195,29 +195,13 @@ class _XpBreakdown extends StatelessWidget {
       _BreakdownLine('${xpResult.difficulty.toUpperCase()} — Base', '', xpResult.base),
     ];
 
-    if (xpResult.perfectBonus > 0) {
-      items.add(_BreakdownLine('Perfect Victory', '+40%', xpResult.perfectBonus));
-    }
-    if (xpResult.flawlessBonus > 0) {
-      items.add(_BreakdownLine('Flawless+', '+25%', xpResult.flawlessBonus));
-    }
-    if (xpResult.speedBonus > 0) {
-      items.add(_BreakdownLine('Velocidad', '', xpResult.speedBonus));
-    }
-    if (xpResult.comboBonus > 0) {
-      items.add(_BreakdownLine('Combo', '', xpResult.comboBonus));
-    }
-    if (xpResult.completionBonus > 0) {
-      items.add(_BreakdownLine('Finalización', '', xpResult.completionBonus));
-    }
-    if (xpResult.hintPenalty > 0) {
-      items.add(_BreakdownLine('Pistas', '-${(xpResult.hintsUsed * 15)}%', -xpResult.hintPenalty));
-    }
-    if (xpResult.failPenalty > 0) {
-      items.add(_BreakdownLine('Errores', '-20%', -xpResult.failPenalty));
-    }
-    if (xpResult.autoCompletePenalty > 0) {
-      items.add(_BreakdownLine('Auto Complete', '-35%', -xpResult.autoCompletePenalty));
+    for (final modifier in xpResult.modifiers) {
+      final percent = (modifier.value * 100).round();
+      items.add(_BreakdownLine(
+        _modifierLabel(modifier.kind),
+        percent >= 0 ? '+$percent%' : '$percent%',
+        modifier.amountFor(xpResult.base),
+      ));
     }
 
     if (isDaily && hasBonus) {
@@ -229,7 +213,7 @@ class _XpBreakdown extends StatelessWidget {
     items.add(_BreakdownLine('', '', 0, isDivider: true));
     items.add(_BreakdownLine(
       'TOTAL XP',
-      xpResult.capped ? 'CAP ${xpResult.maxCap}' : '',
+      '',
       earnedXp,
       isTotal: true,
       accentColor: accentColor,
@@ -240,6 +224,16 @@ class _XpBreakdown extends StatelessWidget {
       children: items.map((line) => _buildLine(line)).toList(),
     );
   }
+
+  String _modifierLabel(XpModifierKind kind) => switch (kind) {
+        XpModifierKind.clean => 'Sin errores ni pistas',
+        XpModifierKind.underTarget => 'Dentro del tiempo objetivo',
+        XpModifierKind.fastFinish => 'Velocidad',
+        XpModifierKind.combo => 'Combo',
+        XpModifierKind.hints => 'Pistas',
+        XpModifierKind.errors => 'Errores',
+        XpModifierKind.autoComplete => 'Auto Complete',
+      };
 
   Widget _buildLine(_BreakdownLine line) {
     if (line.isDivider) {

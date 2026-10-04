@@ -130,9 +130,9 @@ void main() {
       expect(
         EconomyConfig.wheelTokenSpinPacks.map((p) => [p.tokenCost, p.spins]),
         [
-          [5, 1],
-          [15, 4],
-          [30, 10],
+          [15, 1],
+          [50, 4],
+          [110, 10],
         ],
       );
     });
@@ -169,15 +169,15 @@ void main() {
     });
   });
 
-  group('XP tables', () {
-    test('base, target time and cap per difficulty', () {
+  group('XP tables (spec 5.2)', () {
+    test('base and target time per difficulty', () {
       expect(EconomyConfig.xpBaseByDifficulty, {
-        'easy': 35,
-        'intermediate': 55,
-        'hard': 80,
-        'expert': 120,
-        'evil': 170,
-        'mythic': 250,
+        'easy': 40,
+        'intermediate': 65,
+        'hard': 100,
+        'expert': 150,
+        'evil': 220,
+        'mythic': 330,
       });
       expect(EconomyConfig.xpTargetSeconds, {
         'easy': 480,
@@ -187,14 +187,27 @@ void main() {
         'evil': 2100,
         'mythic': 3000,
       });
-      expect(EconomyConfig.xpMaxByDifficulty, {
-        'easy': 50,
-        'intermediate': 70,
-        'hard': 100,
-        'expert': 140,
-        'evil': 220,
-        'mythic': 350,
-      });
+    });
+
+    test('bonuses, penalties and floor', () {
+      expect(EconomyConfig.xpCleanBonus, 0.30);
+      expect(EconomyConfig.xpUnderTargetBonus, 0.10);
+      expect(EconomyConfig.xpFastBonus, 0.20);
+      expect(EconomyConfig.xpFastTargetFraction, 0.8);
+      expect(EconomyConfig.xpComboTier1Min, 10);
+      expect(EconomyConfig.xpComboTier1Bonus, 0.05);
+      expect(EconomyConfig.xpComboTier2Min, 20);
+      expect(EconomyConfig.xpComboTier2Bonus, 0.10);
+      expect(EconomyConfig.xpHintPenalty, 0.10);
+      expect(EconomyConfig.xpHintPenaltyMax, 0.30);
+      expect(EconomyConfig.xpErrorPenalty, 0.15);
+      expect(EconomyConfig.xpAutocompletePenalty, 0.35);
+      expect(EconomyConfig.xpMinMultiplier, 0.25);
+    });
+
+    test('game-level multipliers kept from the previous behaviour', () {
+      expect(EconomyConfig.xpDailyChallengeMultiplier, 1.20);
+      expect(EconomyConfig.xpFirstWinOfDayMultiplier, 1.30);
     });
   });
 }

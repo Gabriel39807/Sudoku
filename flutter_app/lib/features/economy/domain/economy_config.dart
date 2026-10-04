@@ -41,6 +41,16 @@ class SpinPack {
   const SpinPack({required this.tokenCost, required this.spins});
 }
 
+/// One prize of the lucky wheel: [id] (see `WheelReward`), the [amount] it
+/// gives (units, or the multiplier for `x2_reward`) and its [weight] in the draw.
+class WheelPrizeSpec {
+  final String id;
+  final int amount;
+  final int weight;
+
+  const WheelPrizeSpec(this.id, {required this.amount, required this.weight});
+}
+
 /// Minimum perfect-streak length that grants [multiplier] on gems.
 class StreakGemTier {
   final int minStreak;
@@ -215,11 +225,37 @@ class EconomyConfig {
 
   // ── Wheel ──────────────────────────────────────────────────────────────
 
-  /// Spin packs sold for tokens. (The prize table lives in `wheel_reward.dart`.)
+  /// Spin packs sold for tokens.
   static const wheelTokenSpinPacks = <SpinPack>[
-    SpinPack(tokenCost: 5, spins: 1),
-    SpinPack(tokenCost: 15, spins: 4),
-    SpinPack(tokenCost: 30, spins: 10),
+    SpinPack(tokenCost: 15, spins: 1),
+    SpinPack(tokenCost: 50, spins: 4),
+    SpinPack(tokenCost: 110, spins: 10),
+  ];
+
+  /// Most spins that can be stored at once. A spin pack that would go over it
+  /// is refused (nothing is charged); a "free spin" prize may still exceed it.
+  static const wheelMaxStoredSpins = 20;
+
+  /// Prize table, in the order the segments are drawn on the wheel (kinds are
+  /// interleaved so neighbours never share a color). Total weight is 121.
+  static const wheelPrizes = <WheelPrizeSpec>[
+    WheelPrizeSpec('token_5', amount: 5, weight: 14),
+    WheelPrizeSpec('gem_2', amount: 2, weight: 14),
+    WheelPrizeSpec('hint_1', amount: 1, weight: 12),
+    WheelPrizeSpec('token_10', amount: 10, weight: 12),
+    WheelPrizeSpec('gem_5', amount: 5, weight: 12),
+    WheelPrizeSpec('advanced_notes_1', amount: 1, weight: 5),
+    WheelPrizeSpec('token_20', amount: 20, weight: 8),
+    WheelPrizeSpec('x2_reward', amount: 2, weight: 3),
+    WheelPrizeSpec('gem_10', amount: 10, weight: 8),
+    WheelPrizeSpec('hint_2', amount: 2, weight: 7),
+    WheelPrizeSpec('token_40', amount: 40, weight: 3),
+    WheelPrizeSpec('free_spin', amount: 1, weight: 4),
+    WheelPrizeSpec('gem_15', amount: 15, weight: 4),
+    WheelPrizeSpec('empty', amount: 0, weight: 8),
+    WheelPrizeSpec('hint_3', amount: 3, weight: 3),
+    WheelPrizeSpec('token_75', amount: 75, weight: 2),
+    WheelPrizeSpec('advanced_notes_2', amount: 2, weight: 2),
   ];
 
   // ── Shop: consumables ──────────────────────────────────────────────────
@@ -252,16 +288,19 @@ class EconomyConfig {
   static const maxTimeFreezes = 5;
   static const maxRevives = 3;
 
-  // ── XP per game ────────────────────────────────────────────────────────
+  // ── XP per game (spec 5.2) ─────────────────────────────────────────────
+  //
+  // XP = round(base * max(xpMinMultiplier, m)), where
+  // m = 1 + bonuses - penalties (see `XpCalculator.fromStats`).
 
   /// Base XP by difficulty id.
   static const xpBaseByDifficulty = <String, int>{
-    'easy': 35,
-    'intermediate': 55,
-    'hard': 80,
-    'expert': 120,
-    'evil': 170,
-    'mythic': 250,
+    'easy': 40,
+    'intermediate': 65,
+    'hard': 100,
+    'expert': 150,
+    'evil': 220,
+    'mythic': 330,
   };
 
   /// Target time in seconds by difficulty id (used for the speed bonus).
@@ -274,13 +313,34 @@ class EconomyConfig {
     'mythic': 3000,
   };
 
-  /// XP ceiling by difficulty id.
-  static const xpMaxByDifficulty = <String, int>{
-    'easy': 50,
-    'intermediate': 70,
-    'hard': 100,
-    'expert': 140,
-    'evil': 220,
-    'mythic': 350,
-  };
+  /// Bonus for a game with no errors, no hints and no autocomplete.
+  static const xpCleanBonus = 0.30;
+
+  /// Bonus for finishing under the target time.
+  static const xpUnderTargetBonus = 0.10;
+
+  /// Bonus for finishing under [xpFastTargetFraction] of the target time
+  /// (replaces [xpUnderTargetBonus], they do not add up).
+  static const xpFastBonus = 0.20;
+  static const xpFastTargetFraction = 0.8;
+
+  /// Bonus for the best combo (consecutive correct moves) of the game.
+  static const xpComboTier1Min = 10;
+  static const xpComboTier1Bonus = 0.05;
+  static const xpComboTier2Min = 20;
+  static const xpComboTier2Bonus = 0.10;
+
+  /// Penalty per hint, up to [xpHintPenaltyMax]. Flat penalties for errors and
+  /// autocomplete.
+  static const xpHintPenalty = 0.10;
+  static const xpHintPenaltyMax = 0.30;
+  static const xpErrorPenalty = 0.15;
+  static const xpAutocompletePenalty = 0.35;
+
+  /// The multiplier never goes below this.
+  static const xpMinMultiplier = 0.25;
+
+  /// Game-level XP multipliers applied after the calculator.
+  static const xpDailyChallengeMultiplier = 1.20;
+  static const xpFirstWinOfDayMultiplier = 1.30;
 }

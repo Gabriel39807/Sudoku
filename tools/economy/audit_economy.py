@@ -65,17 +65,28 @@ print("\n== XP por partida")
 xp = read(F("progression", "domain", "xp_calculator.dart"))
 def table(name):
     m = re.search(r"static const %s = <String, int>\{(.*?)\};" % name, CONFIG, re.S)
-    return {k: int(v) for k, v in re.findall(r"'(\w+)': (\d+)", m.group(1))}
-base, cap = table("xpBaseByDifficulty"), table("xpMaxByDifficulty")
-comp = 9 * 2 + 9 * 2 + 9 * 4 + 15  # bonus por completar 9 filas/columnas/bloques (leido del codigo)
-check("Bonus de completado por partida es 87 XP (filas*2+cols*2+bloques*4+15)", "rowsDone * 2 + colsDone * 2 + blocksDone * 4 + 15" in xp, f"{comp} XP")
-def sub(d, errors=False, hints=0):
-    s = base[d] + round(base[d] * .4) + 15 + 5 + comp
-    f = max(0, 1 - hints * .15 - (.2 if errors else 0))
-    return round(s * f)
-check("El tope de XP NO anula las penalizaciones (partida mala rinde menos que limpia)",
-      all(min(cap[d], sub(d, True, 2)) < min(cap[d], sub(d)) for d in base),
-      "; ".join(f"{d}: limpia={min(cap[d], sub(d))} vs con errores/pistas={min(cap[d], sub(d, True, 2))}" for d in base))
+    return {k: int(v) for k, v in re.findall(r"'(\w+)': (\d+)", m.group(1))} if m else {}
+def const(name):
+    m = re.search(r"static const %s = ([\d.]+);" % name, CONFIG)
+    return float(m.group(1)) if m else None
+base = table("xpBaseByDifficulty")
+check("Las bases de XP son las del spec (40/65/100/150/220/330)",
+      base == {"easy": 40, "intermediate": 65, "hard": 100, "expert": 150, "evil": 220, "mythic": 330}, str(base))
+check("No hay tope de XP por dificultad ni bonus planos de filas/columnas/bloques",
+      "xpMaxByDifficulty" not in CONFIG and "rowsDone" not in xp and "completionBonus" not in xp)
+def xp_game(d, errors=0, hints=0, auto=False):
+    m = 1.0
+    if errors == 0 and hints == 0 and not auto: m += const("xpCleanBonus")
+    m += const("xpUnderTargetBonus")  # termina bajo el tiempo objetivo (no bajo el 80 %)
+    if hints: m -= min(const("xpHintPenaltyMax"), const("xpHintPenalty") * hints)
+    if errors: m -= const("xpErrorPenalty")
+    if auto: m -= const("xpAutocompletePenalty")
+    return round(base[d] * max(const("xpMinMultiplier"), m))
+check("La partida mala rinde menos que la limpia en todas las dificultades",
+      all(xp_game(d, 3, 2) < xp_game(d) for d in base),
+      "; ".join(f"{d}: limpia={xp_game(d)} / 1 error={xp_game(d, 1)} / 3 errores+2 pistas={xp_game(d, 3, 2)}" for d in base))
+check("La funcion pura XpCalculator.fromStats existe", "static XpResult fromStats(XpInput" in xp)
+
 
 # ---------------------------------------------------------------- curva
 print("\n== Curva de nivel")

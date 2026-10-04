@@ -1,120 +1,157 @@
+import 'dart:math' as math;
+
 import '../../economy/domain/economy_config.dart';
 import '../../game/domain/game_state.dart';
+
+/// What the XP formula needs to know about a finished game.
+///
+/// Kept apart from `GameState` so the formula can be tested without building
+/// a whole game.
+class XpInput {
+  final String difficulty;
+  final int errors;
+  final int hints;
+  final bool autoCompleted;
+  final int elapsedSeconds;
+  final int maxCombo;
+
+  const XpInput({
+    required this.difficulty,
+    required this.errors,
+    required this.hints,
+    required this.autoCompleted,
+    required this.elapsedSeconds,
+    required this.maxCombo,
+  });
+
+  /// A game with no errors, no hints and no autocomplete.
+  bool get isClean => errors == 0 && hints == 0 && !autoCompleted;
+}
+
+enum XpModifierKind {
+  clean,
+  underTarget,
+  fastFinish,
+  combo,
+  hints,
+  errors,
+  autoComplete,
+}
+
+/// One line of the multiplier: [value] is a fraction (0.30 means +30 %),
+/// negative for penalties.
+class XpModifier {
+  final XpModifierKind kind;
+  final double value;
+
+  const XpModifier(this.kind, this.value);
+
+  /// XP this line is worth on top of (or under) the base.
+  int amountFor(int base) => (base * value).round();
+}
 
 class XpResult {
   final String difficulty;
   final int base;
-  final int perfectBonus;
-  final int flawlessBonus;
-  final int speedBonus;
-  final int comboBonus;
-  final int completionBonus;
-  final int hintPenalty;
-  final int failPenalty;
-  final int autoCompletePenalty;
+  final double multiplier;
   final int total;
-  final int maxCap;
-  final int hintsUsed;
+  final List<XpModifier> modifiers;
 
   const XpResult({
     required this.difficulty,
     required this.base,
-    required this.perfectBonus,
-    required this.flawlessBonus,
-    required this.speedBonus,
-    required this.comboBonus,
-    required this.completionBonus,
-    required this.hintPenalty,
-    required this.failPenalty,
-    required this.autoCompletePenalty,
+    required this.multiplier,
     required this.total,
-    required this.maxCap,
-    required this.hintsUsed,
+    required this.modifiers,
   });
 
-  int get subtotal =>
-      base + perfectBonus + flawlessBonus + speedBonus + comboBonus + completionBonus;
-
-  int get sumPenalties => hintPenalty + failPenalty + autoCompletePenalty;
-
-  bool get capped => total >= maxCap;
-
-  bool get isPerfect => perfectBonus > 0;
-  bool get isFlawless => flawlessBonus > 0;
+  /// True when the multiplier hit the floor, so the penalties were cut short.
+  bool get floored => multiplier == EconomyConfig.xpMinMultiplier;
 }
 
 class XpCalculator {
   XpCalculator._();
 
+  /// XP of a finished game, from the game state.
   static XpResult compute(GameState state) {
-    final diff = state.difficulty;
-    final base = EconomyConfig.xpBaseByDifficulty[diff] ?? 35;
-    final elapsed = state.elapsedSeconds;
-    final target = EconomyConfig.xpTargetSeconds[diff] ?? 480;
-    final cap = EconomyConfig.xpMaxByDifficulty[diff] ?? 50;
-    final errors = state.errors;
-    final hints = state.usedHints;
-    final isAutocomplete = state.completedWithAutocomplete;
-    final combo = state.maxCombo;
+    return fromStats(XpInput(
+      difficulty: state.difficulty,
+      errors: state.errors,
+      hints: state.usedHints,
+      autoCompleted: state.completedWithAutocomplete,
+      elapsedSeconds: state.elapsedSeconds,
+      maxCombo: state.maxCombo,
+    ));
+  }
 
-    final isPerfect = errors == 0 && hints == 0 && !isAutocomplete;
-    final isFlawless = isPerfect && state.pauseCount == 0 && elapsed < target;
+  /// `XP = round(base * max(0.25, m))`. Pure: same input, same result.
+  ///
+  /// An unknown difficulty id (for example `daily`, the daily challenge) is
+  /// paid like `easy`.
+  static XpResult fromStats(XpInput input) {
+    final base = EconomyConfig.xpBaseByDifficulty[input.difficulty] ??
+        EconomyConfig.xpBaseByDifficulty['easy']!;
+    final target = EconomyConfig.xpTargetSeconds[input.difficulty] ??
+        EconomyConfig.xpTargetSeconds['easy']!;
 
-    final perfectBonus = isPerfect ? (base * 0.4).round() : 0;
-    final flawlessBonus = isFlawless ? (base * 0.25).round() : 0;
+    final modifiers = <XpModifier>[];
+    if (input.isClean) {
+      modifiers.add(const XpModifier(XpModifierKind.clean, EconomyConfig.xpCleanBonus));
+    }
 
-    final speedBonus = elapsed < target * 0.8
-        ? 30
-        : elapsed < target
-            ? 15
-            : 0;
+    // elapsed < fraction * target; the epsilon absorbs float noise in target * 0.8.
+    final fastLimit = target * EconomyConfig.xpFastTargetFraction;
+    if (input.elapsedSeconds < fastLimit - 1e-9) {
+      modifiers.add(const XpModifier(XpModifierKind.fastFinish, EconomyConfig.xpFastBonus));
+    } else if (input.elapsedSeconds < target) {
+      modifiers.add(const XpModifier(XpModifierKind.underTarget, EconomyConfig.xpUnderTargetBonus));
+    }
 
-    final comboBonus = combo >= 30
-        ? 35
-        : combo >= 20
-            ? 20
-            : combo >= 10
-                ? 10
-                : combo >= 5
-                    ? 5
-                    : 0;
+    if (input.maxCombo >= EconomyConfig.xpComboTier2Min) {
+      modifiers.add(const XpModifier(XpModifierKind.combo, EconomyConfig.xpComboTier2Bonus));
+    } else if (input.maxCombo >= EconomyConfig.xpComboTier1Min) {
+      modifiers.add(const XpModifier(XpModifierKind.combo, EconomyConfig.xpComboTier1Bonus));
+    }
 
-    final rowsDone = state.completedRows.length.clamp(0, 9);
-    final colsDone = state.completedCols.length.clamp(0, 9);
-    final blocksDone = state.completedBlocks.length.clamp(0, 9);
-    final completionBonus = rowsDone * 2 + colsDone * 2 + blocksDone * 4 + 15;
+    if (input.hints > 0) {
+      final penalty = math.min(
+        EconomyConfig.xpHintPenaltyMax,
+        EconomyConfig.xpHintPenalty * input.hints,
+      );
+      modifiers.add(XpModifier(XpModifierKind.hints, -penalty));
+    }
+    if (input.errors > 0) {
+      modifiers.add(const XpModifier(XpModifierKind.errors, -EconomyConfig.xpErrorPenalty));
+    }
+    if (input.autoCompleted) {
+      modifiers.add(const XpModifier(XpModifierKind.autoComplete, -EconomyConfig.xpAutocompletePenalty));
+    }
 
-    final penaltyFactor =
-        (1.0 - hints * 0.15 - (errors > 0 ? 0.20 : 0) - (isAutocomplete ? 0.35 : 0))
-            .clamp(0.0, 1.0);
-
-    final subtotal =
-        base + perfectBonus + flawlessBonus + speedBonus + comboBonus + completionBonus;
-    final rawTotal = (subtotal * penaltyFactor).round();
-    final total = rawTotal.clamp(0, cap);
-
-    final appliedHintPenalty =
-        hints > 0 ? (subtotal - (subtotal * (1.0 - hints * 0.15)).round()) : 0;
-    final appliedFailPenalty =
-        errors > 0 ? (subtotal - (subtotal * 0.80).round()) : 0;
-    final appliedAutoPenalty = isAutocomplete
-        ? (subtotal - (subtotal * 0.65).round())
-        : 0;
+    var m = 1.0;
+    for (final modifier in modifiers) {
+      m += modifier.value;
+    }
+    final multiplier = math.max(EconomyConfig.xpMinMultiplier, m);
 
     return XpResult(
-      difficulty: diff,
+      difficulty: input.difficulty,
       base: base,
-      perfectBonus: perfectBonus,
-      flawlessBonus: flawlessBonus,
-      speedBonus: speedBonus,
-      comboBonus: comboBonus,
-      completionBonus: completionBonus,
-      hintPenalty: appliedHintPenalty,
-      failPenalty: appliedFailPenalty,
-      autoCompletePenalty: appliedAutoPenalty,
-      total: total,
-      maxCap: cap,
-      hintsUsed: hints,
+      multiplier: multiplier,
+      total: _roundHalfToEven(base * multiplier),
+      modifiers: List.unmodifiable(modifiers),
     );
+  }
+
+  /// Rounds halves to the nearest even number, like the Python `round()` used
+  /// by `tools/economy/economy_model.py`, so the game and the model agree on
+  /// every value (Dart's own `round()` rounds halves away from zero and would
+  /// turn the model's 142 into 143 for a one-error expert game).
+  static int _roundHalfToEven(double value) {
+    final floor = value.floorToDouble();
+    final diff = value - floor;
+    final f = floor.toInt();
+    if (diff < 0.5) return f;
+    if (diff > 0.5) return f + 1;
+    return f.isEven ? f : f + 1;
   }
 }
