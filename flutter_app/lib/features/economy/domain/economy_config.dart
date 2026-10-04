@@ -240,6 +240,15 @@ class EconomyConfig {
     tokens: RewardRange(8, 13),
     gems: RewardRange(18, 22),
     previewXp: 120,
+  /// Par time of a campaign level, in seconds, by board size (4, 6, 8 or 9).
+  /// Finishing within it is one of the two conditions of the third star.
+  static int campaignParSeconds(int boardSize) => switch (boardSize) {
+        4 => 60,
+        6 => 180,
+        8 => 300,
+        _ => 600,
+      };
+
     previewTokens: 11,
     previewGems: 20,
   );

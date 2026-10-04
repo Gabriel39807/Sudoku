@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../domain/campaign_level.dart';
 import '../domain/campaign_progress.dart';
+import '../domain/campaign_star_rules.dart';
 import '../application/campaign_provider.dart';
 import '../../game/application/game_provider.dart';
 import '../../progression/application/progression_provider.dart';
@@ -103,17 +104,11 @@ class _CampaignLevelCompleteCardState extends ConsumerState<CampaignLevelComplet
 
   bool _computePlatinum() => _stars >= 3;
 
-  int get _calculatedStars {
-    final stage = CampaignStage.fromLevel(widget.level);
-    if (stage.isBossLevel(widget.level)) return widget.mistakes == 0 ? 3 : 1;
-    final variant = stage.variant;
-    final maxTime = switch (variant.boardSize) { 4 => 60, 6 => 180, 8 => 300, _ => 600 };
-    final noErrors = widget.mistakes == 0;
-    final timeOk = widget.elapsedSeconds <= maxTime;
-    if (noErrors && timeOk) return 3;
-    if (noErrors || timeOk) return 2;
-    return 1;
-  }
+  int get _calculatedStars => CampaignStarRules.compute(
+        level: widget.level,
+        timeSeconds: widget.elapsedSeconds,
+        mistakes: widget.mistakes,
+      );
 
   int get _stars {
     if (widget.forcedStars != null) return widget.forcedStars!;
@@ -142,7 +137,7 @@ class _CampaignLevelCompleteCardState extends ConsumerState<CampaignLevelComplet
     final isPlatinum = _isPlatinum;
     final currentChapter = stage.chapterForLevel(widget.level);
     final isChapterEnd = currentChapter != null && currentChapter.endLevel == widget.level && !isLast;
-    final maxTime = switch (stage.variant.boardSize) { 4 => 60, 6 => 180, 8 => 300, _ => 600 };
+    final maxTime = CampaignStarRules.parSeconds(widget.level);
     final gameState = ref.read(gameProvider);
     final hints = gameState.hintsUsed;
     final retries = gameState.retries;

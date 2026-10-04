@@ -1,4 +1,5 @@
 import 'campaign_level.dart';
+import 'campaign_star_rules.dart';
 
 class CampaignLevelResult {
   final bool completed;
@@ -167,7 +168,8 @@ class CampaignProgress {
   {
     final existing = results[level] ?? CampaignLevelResult();
     final stage = CampaignStage.fromLevel(level);
-    final stars = overrideStars ?? _computeStars(timeSeconds, mistakes, level, stage);
+    final stars = overrideStars ??
+        CampaignStarRules.compute(level: level, timeSeconds: timeSeconds, mistakes: mistakes);
     final better = !existing.completed ||
         stars > existing.stars ||
         (stars == existing.stars && timeSeconds < existing.bestTimeSeconds) ||
@@ -195,26 +197,6 @@ class CampaignProgress {
         ),
       },
     );
-  }
-
-  /// Calculate stars based on actual gameplay metrics
-  /// 0★ = defeat
-  /// 1★ = completed with errors AND overtime
-  /// 2★ = exactly one of: no errors OR within time
-  /// 3★ = no errors AND within time
-  int _computeStars(int timeSeconds, int mistakes, int level, CampaignStage stage) {
-    final variant = stage.variant;
-    final maxTime = switch (variant.boardSize) { 4 => 60, 6 => 180, 8 => 300, _ => 600 };
-    
-    if (stage.isBossLevel(level)) {
-      return mistakes == 0 ? 3 : 1;
-    }
-    
-    final noErrors = mistakes == 0;
-    final timeOk = timeSeconds <= maxTime;
-    if (noErrors && timeOk) return 3;
-    if (noErrors || timeOk) return 2;
-    return 1;
   }
 
   Map<String, dynamic> toJson() => {

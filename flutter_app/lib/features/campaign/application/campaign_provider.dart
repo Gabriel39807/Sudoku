@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/campaign_level.dart';
 import '../domain/campaign_progress.dart';
+import '../domain/campaign_star_rules.dart';
 import '../data/campaign_storage.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
@@ -72,7 +73,7 @@ class CampaignNotifier extends Notifier<CampaignProgress> {
     final bossMult = stage.bossMultiplierForLevel(level);
 
     final baseReward = _rewardForStage(stage, rng);
-    final stars = _computeStars(timeSeconds, mistakes, level, stage);
+    final stars = CampaignStarRules.compute(level: level, timeSeconds: timeSeconds, mistakes: mistakes);
     final starMultiplier = EconomyConfig.campaignStarMultiplier(stars);
 
     final mult = starMultiplier * (isBoss ? bossMult : 1.0);
@@ -99,19 +100,6 @@ class CampaignNotifier extends Notifier<CampaignProgress> {
     unawaited(ref.read(audioServiceProvider).play(AudioEvent.campaignAdvance));
 
     return CampaignResult(levelsGained: levelsGained, unlockedBgIds: unlockedBgIds, stars: stars, isBoss: isBoss);
-  }
-
-  int _computeStars(int timeSeconds, int mistakes, int level, CampaignStage stage) {
-    final variant = stage.variant;
-    final maxTime = switch (variant.boardSize) { 4 => 60, 6 => 180, 8 => 300, _ => 600 };
-    if (stage.isBossLevel(level)) {
-      return mistakes == 0 ? 3 : 1;
-    }
-    final noErrors = mistakes == 0;
-    final timeOk = timeSeconds <= maxTime;
-    if (noErrors && timeOk) return 3;
-    if (noErrors || timeOk) return 2;
-    return 1;
   }
 
   CampaignReward _rewardForStage(CampaignStage stage, math.Random rng) {
