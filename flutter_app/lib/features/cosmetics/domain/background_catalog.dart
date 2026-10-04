@@ -38,18 +38,21 @@ class BackgroundCatalog {
     return map[oldId] ?? oldId;
   }
 
+  /// Backgrounds are earned by level, not sold (spec 5.5): rare at 4 and 8,
+  /// epic at 12, 18 and 25, legendary at 35, 50, 65 and 80. There is no mythic
+  /// background yet.
   static const List<_BackgroundEntry> _entries = [
     _BackgroundEntry('ember_forge', 'Ember Forge', 'ember_forge.webp', null, Rarity.common),
     _BackgroundEntry('lava_core', 'Lava Core', 'crystal_board.webp', null, Rarity.common),
-    _BackgroundEntry('obsidian_flare', 'Obsidian Flare', 'default_board.webp', 2, Rarity.rare),
-    _BackgroundEntry('crimson_rift', 'Crimson Rift', 'crimson_rift.webp', 4, Rarity.rare),
-    _BackgroundEntry('shadow_glass', 'Shadow Glass', 'shadow_glass.webp', 6, Rarity.epic),
-    _BackgroundEntry('void_ember', 'Void Ember', 'void_ember.webp', 8, Rarity.epic),
-    _BackgroundEntry('infernal_crystal', 'Infernal Crystal', 'infernal_crystal.webp', 10, Rarity.epic),
-    _BackgroundEntry('molten_depths', 'Molten Depths', 'molten_depths.webp', 15, Rarity.legendary),
-    _BackgroundEntry('abyss_core', 'Abyss Core', 'abyss_core.webp', 20, Rarity.legendary),
-    _BackgroundEntry('shadow_veil', 'Shadow Veil', 'night_board.webp', 25, Rarity.legendary),
-    _BackgroundEntry('pagoda', 'Pagoda', 'pagoda.webp', 30, Rarity.legendary),
+    _BackgroundEntry('obsidian_flare', 'Obsidian Flare', 'default_board.webp', 4, Rarity.rare),
+    _BackgroundEntry('crimson_rift', 'Crimson Rift', 'crimson_rift.webp', 8, Rarity.rare),
+    _BackgroundEntry('shadow_glass', 'Shadow Glass', 'shadow_glass.webp', 12, Rarity.epic),
+    _BackgroundEntry('void_ember', 'Void Ember', 'void_ember.webp', 18, Rarity.epic),
+    _BackgroundEntry('infernal_crystal', 'Infernal Crystal', 'infernal_crystal.webp', 25, Rarity.epic),
+    _BackgroundEntry('molten_depths', 'Molten Depths', 'molten_depths.webp', 35, Rarity.legendary),
+    _BackgroundEntry('abyss_core', 'Abyss Core', 'abyss_core.webp', 50, Rarity.legendary),
+    _BackgroundEntry('shadow_veil', 'Shadow Veil', 'night_board.webp', 65, Rarity.legendary),
+    _BackgroundEntry('pagoda', 'Pagoda', 'pagoda.webp', 80, Rarity.legendary),
   ];
 
   static List<BackgroundCosmetic> _buildCatalog() {
