@@ -63,10 +63,11 @@ class BoardConfig {
     digits: 6,
   );
 
+  // Blocks are 2 rows x 4 columns, the layout the boards were generated with.
   static const mini8 = BoardConfig(
     boardSize: 8,
-    subgridWidth: 2,
-    subgridHeight: 4,
+    subgridWidth: 4,
+    subgridHeight: 2,
     digits: 8,
   );
 
