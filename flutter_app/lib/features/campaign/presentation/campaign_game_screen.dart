@@ -41,6 +41,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
   bool _isDefeat = false;
   int _elapsedAtWin = 0;
   int _mistakesAtWin = 0;
+  CampaignResult? _result;
   bool _showTutorial = false;
   bool _dismissingTutorial = false;
 
@@ -82,6 +83,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
           _isDefeat = false;
           _elapsedAtWin = gameState.elapsedSeconds;
           _mistakesAtWin = gameState.errors;
+          _result = ref.read(gameProvider.notifier).lastCampaignResult;
         });
       } else {
         setState(() {
@@ -196,6 +198,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                               showNext: !_isDefeat,
                               showPlatinum: !_isDefeat,
                               defeatMode: _isDefeat,
+                              result: _isDefeat ? null : _result,
                               onContinue: _onContinue,
                               onRepeat: _onRepeat,
                               onHome: _onHome,
