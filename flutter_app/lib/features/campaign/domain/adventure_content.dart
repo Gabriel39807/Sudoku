@@ -93,6 +93,15 @@ class BossIdentity {
   };
 
   static BossIdentity forId(String id) => registry[id] ?? registry.values.first;
+
+  /// The boss that stands behind a boss [type] (one identity per mechanic).
+  static BossIdentity forBossType(BossType type) => forId(switch (type) {
+        BossType.perfect => 'perfect_judge',
+        BossType.timeAttack => 'master_of_time',
+        BossType.noHelp => 'silent_solver',
+        BossType.fog => 'void_anchorite',
+        BossType.mixed => 'logic_colossus',
+      });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

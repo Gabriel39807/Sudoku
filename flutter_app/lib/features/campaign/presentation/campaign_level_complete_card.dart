@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/campaign_level.dart';
 import '../domain/campaign_reward.dart';
+import '../domain/defeat_message.dart';
+import '../../game/domain/defeat_reason.dart';
 import '../domain/campaign_star_rules.dart';
 import '../application/campaign_provider.dart';
 import '../../game/application/game_provider.dart';
@@ -30,6 +32,9 @@ class CampaignLevelCompleteCard extends ConsumerStatefulWidget {
   /// What winning this level did (stars of THIS play, what it paid, the best
   /// result). Null when the play was a defeat.
   final CampaignResult? result;
+
+  /// Why the level was lost (defeat only).
+  final DefeatReason? defeatReason;
   final VoidCallback? onContinue;
   final VoidCallback? onRepeat;
   final VoidCallback? onHome;
@@ -45,6 +50,7 @@ class CampaignLevelCompleteCard extends ConsumerStatefulWidget {
     this.showPlatinum = true,
     this.defeatMode = false,
     this.result,
+    this.defeatReason,
     this.onContinue,
     this.onRepeat,
     this.onHome,
@@ -232,6 +238,9 @@ class _CampaignLevelCompleteCardState extends ConsumerState<CampaignLevelComplet
                                 stageName: stage.name,
                                 bossType: isBoss ? stage.bossTypeForLevel(widget.level) : null,
                                 isDefeat: widget.defeatMode,
+                                defeat: widget.defeatMode
+                                    ? DefeatMessage.forLevel(widget.level, widget.defeatReason)
+                                    : null,
                                 stars: stars,
                               ),
                               const SizedBox(height: 18),

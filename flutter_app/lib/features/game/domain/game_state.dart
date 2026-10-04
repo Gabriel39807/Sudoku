@@ -1,23 +1,17 @@
+import 'defeat_reason.dart';
 import 'game_session.dart';
 import 'note_helpers.dart';
 import 'session_stats.dart';
 import '../../campaign/domain/campaign_level_rules.dart';
 import '../../campaign/domain/sudoku_variant.dart';
 
+export 'defeat_reason.dart';
 export 'game_session.dart' show GameSession;
 
 enum GameStatus { playing, won, lost }
 
 enum HintResult { applied, noSelection, ignored, noHints }
 
-/// Why a game was lost.
-enum DefeatReason {
-  /// Too many mistakes (or the first one on a perfect boss).
-  mistakes,
-
-  /// The countdown of a time attack boss ran out.
-  timeUp,
-}
 
 class SudokuCell {
   final int row;

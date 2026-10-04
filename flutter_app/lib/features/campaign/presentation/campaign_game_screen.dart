@@ -6,7 +6,12 @@ import '../../game/application/game_provider.dart';
 import '../../game/presentation/widgets/sudoku_board.dart';
 import '../../game/presentation/widgets/keypad_widget.dart';
 import '../../game/presentation/widgets/actions_widget.dart';
+import '../domain/campaign_level.dart';
 import '../domain/sudoku_variant.dart';
+import '../../game/domain/defeat_reason.dart';
+import 'widgets/boss_intro.dart';
+import 'widgets/campaign_header.dart';
+import 'widgets/campaign_stats_bar.dart';
 import '../application/campaign_provider.dart';
 import '../../onboarding/application/onboarding_provider.dart';
 import '../../onboarding/presentation/tutorial_overlay.dart';
@@ -44,6 +49,8 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
   CampaignResult? _result;
   bool _showTutorial = false;
   bool _dismissingTutorial = false;
+  bool _showBossIntro = false;
+  DefeatReason? _defeatReason;
 
   @override
   void initState() {
@@ -52,8 +59,11 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
       if (widget.restore) {
         ref.read(gameProvider.notifier).restoreCampaign();
       } else {
-        ref.read(gameProvider.notifier).initCampaign(widget.level, widget.variant);
+        // A boss shows its intro first: the clock waits for COMENZAR.
+        final isBoss = CampaignStage.fromLevel(widget.level).isBossLevel(widget.level);
+        ref.read(gameProvider.notifier).initCampaign(widget.level, widget.variant, deferStart: isBoss);
         ref.read(campaignProvider.notifier).startRun(widget.level);
+        if (isBoss) setState(() => _showBossIntro = true);
         // Show tutorial overlay for levels 1-5 (only if not already completed)
         if (widget.level <= 5 && !widget.restore) {
           final onboarding = ref.read(onboardingProvider);
@@ -89,6 +99,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
         setState(() {
           _levelComplete = true;
           _isDefeat = true;
+          _defeatReason = ref.read(gameProvider).defeatReason;
           _elapsedAtWin = 0; // Not relevant for defeat but required
           _mistakesAtWin = 0; // Not relevant for defeat but required
         });
@@ -149,24 +160,25 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                       children: [
                         Column(
                           children: [
-                            _CampaignHeader(
+                            CampaignHeader(
                               level: widget.level,
                               variant: widget.variant,
                               showTimer: showTimer,
                               elapsed: state.elapsedSeconds,
+                              countdown: state.countdownRemaining,
+                              bossLabel: state.rules?.boss?.type.label,
                               onExit: () => _showExitDialog(context),
                             ),
-                            _CampaignStatsBar(
+                            CampaignStatsBar(
                               stats: state.sessionStats,
-                              errors: state.errors,
-                              maxErrors: state.sessionStats.remainingCells,
+                              maxMistakes: state.rules?.maxMistakes,
                             ),
                             Expanded(
                               flex: 58,
                               child: Center(
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  child: const SudokuBoardWidget().animate().fade(duration: 400.ms).scale(begin: Offset(0.95, 0.95)),
+                                  child: SudokuBoardWidget(fog: state.rules?.fog ?? false).animate().fade(duration: 400.ms).scale(begin: Offset(0.95, 0.95)),
                                 ),
                               ),
                             ),
@@ -188,6 +200,14 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                           ],
                         ),
                         if (state.isPaused) _CampaignPauseOverlay(level: widget.level),
+                        if (_showBossIntro && state.rules?.boss != null)
+                          BossIntro(
+                            level: widget.level,
+                            rules: state.rules!.boss!,
+                            type: state.rules!.boss!.type,
+                            multiplier: CampaignStage.fromLevel(widget.level).bossMultiplierForLevel(widget.level),
+                            onStart: _startBossFight,
+                          ),
                         if (_levelComplete)
                            CampaignLevelCompleteCard(
                               level: widget.level,
@@ -198,6 +218,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                               showNext: !_isDefeat,
                               showPlatinum: !_isDefeat,
                               defeatMode: _isDefeat,
+                              defeatReason: _isDefeat ? _defeatReason : null,
                               result: _isDefeat ? null : _result,
                               onContinue: _onContinue,
                               onRepeat: _onRepeat,
@@ -230,6 +251,12 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
       ),
       ),
     );
+  }
+
+  void _startBossFight() {
+    if (!mounted) return;
+    setState(() => _showBossIntro = false);
+    ref.read(gameProvider.notifier).resumeTimer();
   }
 
   void _onContinue() {
@@ -329,101 +356,6 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
     }
   }
 
-}
-
-class _CampaignHeader extends StatelessWidget {
-  final int level;
-  final SudokuVariant variant;
-  final bool showTimer;
-  final int elapsed;
-  final VoidCallback onExit;
-
-  const _CampaignHeader({
-    required this.level, required this.variant, required this.showTimer,
-    required this.elapsed, required this.onExit,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 64,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('CAMPAÑA · NIVEL $level',
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                Text('${variant.boardSize}x${variant.boardSize}',
-                    style: const TextStyle(fontSize: 12, color: Colors.white54)),
-              ],
-            ),
-            Row(
-              children: [
-                if (showTimer) ...[
-                  const Icon(Icons.timer_outlined, size: 14, color: Colors.white54),
-                  const SizedBox(width: 4),
-                  Text(_fmtTime(elapsed),
-                      style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
-                  const SizedBox(width: 16),
-                ],
-                IconButton(
-                  icon: const Icon(Icons.exit_to_app, size: 20),
-                  onPressed: onExit,
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _fmtTime(int seconds) {
-    final m = seconds ~/ 60;
-    final s = seconds % 60;
-    return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
-  }
-}
-
-class _CampaignStatsBar extends StatelessWidget {
-  final dynamic stats;
-  final int errors;
-  final int maxErrors;
-
-  const _CampaignStatsBar({required this.stats, required this.errors, required this.maxErrors});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _pill( '◻ ${stats.remainingCells}'),
-          _pill('✕ ${stats.errors}'),
-          if (stats.currentCombo > 1) _pill('🔥 x${stats.currentCombo}', color: Colors.orangeAccent),
-          _pill('🎯 ${(stats.accuracy * 100).toStringAsFixed(0)}%'),
-        ].map((w) => w.animate().fade(duration: 300.ms)).toList(),
-      ),
-    );
-  }
-
-  Widget _pill(String text, {Color? color}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: (color ?? Colors.white).withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(text, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color ?? Colors.white70)),
-    );
-  }
 }
 
 class _CampaignPauseOverlay extends ConsumerWidget {

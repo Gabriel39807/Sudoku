@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../domain/campaign_level.dart';
+import '../../../domain/defeat_message.dart';
 
 class HeaderSection extends StatelessWidget {
   final bool isBoss;
@@ -10,6 +11,9 @@ class HeaderSection extends StatelessWidget {
   final bool isDefeat;
   final int stars;
 
+  /// Title and reason of the defeat (used when [isDefeat]).
+  final DefeatMessage? defeat;
+
   const HeaderSection({super.key, 
     required this.isBoss,
     required this.level,
@@ -17,6 +21,7 @@ class HeaderSection extends StatelessWidget {
     this.bossType,
     this.isDefeat = false,
     this.stars = 0,
+    this.defeat,
   });
 
   @override
@@ -28,7 +33,7 @@ class HeaderSection extends StatelessWidget {
           const Icon(Icons.sentiment_dissatisfied, size: 34, color: Colors.redAccent)
               .animate().fade().scale(begin: Offset(0, 0), curve: Curves.easeOutBack),
           const SizedBox(height: 4),
-          Text('INTÉNTALO DE NUEVO',
+          Text(defeat?.title ?? 'INTÉNTALO DE NUEVO',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontWeight: FontWeight.w900,
@@ -37,7 +42,8 @@ class HeaderSection extends StatelessWidget {
                 color: Colors.redAccent,
               )).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
-          Text('Nivel $level · Reintenta para avanzar',
+          Text(defeat?.subtitle ?? 'Nivel $level · Reintenta para avanzar',
+              textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, color: Colors.white54),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
         ] else if (isBoss) ...[

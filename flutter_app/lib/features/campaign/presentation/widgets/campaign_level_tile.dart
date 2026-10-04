@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../domain/campaign_level.dart';
 import '../../domain/campaign_progress.dart';
+import '../../domain/campaign_reward_calculator.dart';
+import 'boss_intro.dart';
 
 class CampaignLevelTile extends StatelessWidget {
   final int level;
@@ -24,11 +26,12 @@ class CampaignLevelTile extends StatelessWidget {
     final completed = result?.completed ?? false;
     final stars = result?.stars ?? 0;
     final isFirstInStage = level == stage.levelStart;
+    final bossType = stage.bossTypeForLevel(level);
 
     final color = completed
         ? Colors.greenAccent
         : unlocked
-            ? Theme.of(context).primaryColor
+            ? (bossType != null ? Colors.deepOrange : Theme.of(context).primaryColor)
             : Colors.white24;
 
     return Padding(
@@ -59,17 +62,28 @@ class CampaignLevelTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'NIVEL $level',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                        color: unlocked ? Colors.white : Colors.white38,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          'NIVEL $level',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: unlocked ? Colors.white : Colors.white38,
+                          ),
+                        ),
+                        if (bossType != null) ...[
+                          const SizedBox(width: 8),
+                          _BossBadge(
+                            text: 'JEFE · ${bossType.label} ${BossIntro.multiplierLabel(stage.bossMultiplierForLevel(level))}',
+                            dimmed: !unlocked,
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _subtitle(completed, result),
+                      _subtitle(completed, result, level),
                       style: TextStyle(
                         fontSize: 11,
                         color: Colors.white38,
@@ -125,12 +139,15 @@ class CampaignLevelTile extends StatelessWidget {
     );
   }
 
-  String _subtitle(bool completed, CampaignLevelResult? result) {
+  String _subtitle(bool completed, CampaignLevelResult? result, int level) {
     if (completed && result != null) {
       final timeStr = _fmtTime(result.bestTimeSeconds);
       return '$timeStr · ${result.bestMistakes} errores · ${result.attempts} intentos';
     }
-    if (result == null) return 'Sin jugar';
+    if (result == null) {
+      final most = CampaignRewardCalculator.maxFor(level);
+      return 'Sin jugar · hasta +${most.xp} XP';
+    }
     return '${result.attempts} intentos';
   }
 
@@ -138,5 +155,33 @@ class CampaignLevelTile extends StatelessWidget {
     final m = seconds ~/ 60;
     final s = seconds % 60;
     return '${m}m ${s}s';
+  }
+}
+
+/// Small badge that marks a boss level in the map.
+class _BossBadge extends StatelessWidget {
+  final String text;
+  final bool dimmed;
+
+  const _BossBadge({required this.text, required this.dimmed});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = dimmed ? Colors.white24 : Colors.orangeAccent;
+    return Flexible(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: color.withValues(alpha: 0.5)),
+        ),
+        child: Text(
+          text,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: color),
+        ),
+      ),
+    );
   }
 }
