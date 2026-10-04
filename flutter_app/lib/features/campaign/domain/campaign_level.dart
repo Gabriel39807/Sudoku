@@ -83,11 +83,8 @@ class StageBossConfig {
   }
 
   bool isBossLevel(int level) => typeForLevel(level) != null;
-  double get rewardMultiplier {
-    // Mini: x1.5, Boss: x2, Elite: x3, World: x5
-    return 1.0; // computed per-level
-  }
-
+  /// Reward multiplier of the boss at [level]: mini x1.5, boss x2, elite x3,
+  /// world x5 (1.0 when it is not a boss level).
   double multiplierForLevel(int level) {
     if (level == miniBossLevel) return 1.5;
     if (level == bossLevel) return 2.0;
