@@ -121,7 +121,10 @@ grc = read(F("economy", "domain", "game_reward_calculator.dart"))
 check("Fichas por partida dependen de la dificultad (no fijas en 1) y no hay ficha al azar",
       "gameTokensByDifficulty" in grc and "nextDouble" not in grc and "gameBaseTokens" not in CONFIG)
 sp = read(F("challenge", "application", "streak_provider.dart"))
-check("La racha diaria otorga monedas/objetos (no solo texto)", "addGems" in sp or "addTokens" in sp or "grantStreakReward" in sp)
+# The streak notifier decides WHEN a milestone is due; the granter pays it.
+sg = read(F("challenge", "application", "streak_milestone_granter.dart"))
+check("La racha diaria otorga monedas/objetos (no solo texto)",
+      "granter.grant" in sp and ("addGems" in sg or "addTokens" in sg or "grantStreakReward" in sg))
 rew = read(F("challenge", "presentation", "streak_rewards.dart"))
 promised_gems = "+5% GEMS" in rew
 hook = read(F("economy", "application", "daily_streak_bonus_provider.dart"))
