@@ -46,19 +46,33 @@ class StreakMilestoneGrant {
   /// Gems the player received in total, cosmetic refund included.
   int get totalGems => gems + refundGems;
 
-  /// Player-visible lines, one per thing received (Spanish).
-  List<String> get summaryLines => [
-        if (totalTokens > 0) '+$totalTokens fichas',
-        if (totalGems > 0) '+$totalGems gemas',
-        if (shieldsAdded > 0) '+$shieldsAdded protector de racha',
+  /// Everything received, one entry per thing, with its Spanish text.
+  List<StreakRewardItem> get items => [
+        if (totalTokens > 0) StreakRewardItem(StreakRewardKind.tokens, '+$totalTokens fichas'),
+        if (totalGems > 0) StreakRewardItem(StreakRewardKind.gems, '+$totalGems gemas'),
+        if (shieldsAdded > 0) StreakRewardItem(StreakRewardKind.shield, '+$shieldsAdded protector de racha'),
         if (shieldCompensationTokens > 0)
-          'Protector de racha: inventario lleno, +$shieldCompensationTokens fichas a cambio',
-        if (wheelSpins > 0) '+$wheelSpins ${wheelSpins == 1 ? 'giro' : 'giros'} de ruleta',
-        if (cosmetic != null) '${_cosmeticKindLabel(cosmetic!)}: ${cosmetic!.name} (${cosmetic!.rarity.label})',
-        if (refundGems > 0) 'Ya tenías el cosmético: +$refundGems gemas',
-        if (gemBonus > 0) '+${_percent(gemBonus)} % de gemas en cada partida',
-        if (xpBonus > 0) '+${_percent(xpBonus)} % de XP en cada partida',
+          StreakRewardItem(
+            StreakRewardKind.shield,
+            'Protector de racha: inventario lleno, +$shieldCompensationTokens fichas a cambio',
+          ),
+        if (wheelSpins > 0)
+          StreakRewardItem(StreakRewardKind.wheelSpin, '+$wheelSpins ${wheelSpins == 1 ? 'giro' : 'giros'} de ruleta'),
+        if (cosmetic != null)
+          StreakRewardItem(
+            cosmetic!.kind == MilestoneCosmeticKind.frame ? StreakRewardKind.frame : StreakRewardKind.chest,
+            '${_cosmeticKindLabel(cosmetic!)}: ${cosmetic!.name} (${cosmetic!.rarity.label})',
+          ),
+        if (refundGems > 0)
+          StreakRewardItem(StreakRewardKind.gems, 'Ya tenías el cosmético: +$refundGems gemas'),
+        if (gemBonus > 0)
+          StreakRewardItem(StreakRewardKind.gemBonus, '+${_percent(gemBonus)} % de gemas en cada partida'),
+        if (xpBonus > 0)
+          StreakRewardItem(StreakRewardKind.xpBonus, '+${_percent(xpBonus)} % de XP en cada partida'),
       ];
+
+  /// Player-visible lines, one per thing received (Spanish).
+  List<String> get summaryLines => [for (final item in items) item.text];
 
   static String _percent(double fraction) => (fraction * 100).round().toString();
 

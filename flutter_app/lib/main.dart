@@ -7,6 +7,7 @@ import 'features/customization/application/customization_provider.dart';
 import 'features/rewards/presentation/reward_overlay_widget.dart';
 import 'features/challenge/application/streak_event.dart';
 import 'features/challenge/application/streak_provider.dart';
+import 'features/challenge/presentation/streak_event_host.dart';
 
 void main() {
   runApp(
@@ -55,8 +56,10 @@ class SudokuApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       builder: (context, child) => Stack(
         children: [
-          if (child != null) child,
+          ?child,
           const RewardOverlayWidget(),
+          // Daily-streak milestones: shown over any screen, whichever win paid them.
+          const StreakEventHost(),
         ],
       ),
     );
