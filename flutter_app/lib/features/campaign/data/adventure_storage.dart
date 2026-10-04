@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/adventure_content.dart';
+import '../domain/chest.dart';
 
 class AdventureStorage {
   static const _missionKey = 'adventure_missions';
@@ -11,6 +12,7 @@ class AdventureStorage {
   static const _mentorKey = 'adventure_mentor';
   static const _tutorialKey = 'adventure_tutorials_seen';
   static const _worldCompletionKey = 'adventure_world_completion';
+  static const _chestPityKey = 'adventure_chest_pity';
 
   // ── Missions ───────────────────────────────────────────────────────────
 
@@ -48,6 +50,18 @@ class AdventureStorage {
     final prefs = await SharedPreferences.getInstance();
     final map = chests.map((k, v) => MapEntry(k, v.toJson()));
     await prefs.setString(_chestKey, jsonEncode(map));
+  }
+
+  /// Chest rolls with a cosmetic chance since the last Epic or better cosmetic
+  /// (the "guaranteed Epic" counter).
+  static Future<int> loadChestPity() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt(_chestPityKey) ?? 0;
+  }
+
+  static Future<void> saveChestPity(int pity) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_chestPityKey, pity);
   }
 
   // ── Fragments ──────────────────────────────────────────────────────────

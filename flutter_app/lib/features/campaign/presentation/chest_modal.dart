@@ -1,15 +1,16 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../domain/adventure_content.dart';
-import '../../../ui/currency/currency_assets.dart';
-import '../../../ui/currency/currency_type.dart';
+import '../domain/chest.dart';
+import 'widgets/chest_reward_lines.dart';
 
 class ChestOpenModal extends StatefulWidget {
   final WorldChest chest;
-  final ChestReward reward;
 
-  const ChestOpenModal({super.key, required this.chest, required this.reward});
+  /// What opening the chest really gave.
+  final ChestResult result;
+
+  const ChestOpenModal({super.key, required this.chest, required this.result});
 
   @override
   State<ChestOpenModal> createState() => _ChestOpenModalState();
@@ -58,10 +59,10 @@ class _ChestOpenModalState extends State<ChestOpenModal>
   @override
   Widget build(BuildContext context) {
     final chestLabel = switch (widget.chest.type) {
-      ChestType.mini => 'Cofre Mini',
-      ChestType.world => 'Cofre del Mundo',
-      ChestType.boss => 'Cofre de Boss',
-      ChestType.completion => '¡Cofre de la Corona!',
+      ChestType.mini => 'Cofre pequeño',
+      ChestType.world => 'Cofre del mundo',
+      ChestType.boss => 'Cofre de jefe',
+      ChestType.completion => '¡Cofre de la corona!',
     };
     final chestColor = switch (widget.chest.type) {
       ChestType.mini => Colors.cyan,
@@ -73,7 +74,9 @@ class _ChestOpenModalState extends State<ChestOpenModal>
     return Material(
       color: Colors.black87,
       child: Center(
-        child: ScaleTransition(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: ScaleTransition(
           scale: CurvedAnimation(parent: _scaleCtrl, curve: Curves.easeOutBack),
           child: FadeTransition(
             opacity: _scaleCtrl,
@@ -118,6 +121,7 @@ class _ChestOpenModalState extends State<ChestOpenModal>
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),
@@ -178,7 +182,7 @@ class _ChestOpenModalState extends State<ChestOpenModal>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (widget.reward.isJackpot)
+        if (widget.result.reward.isJackpot)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             margin: const EdgeInsets.only(bottom: 12),
@@ -196,7 +200,7 @@ class _ChestOpenModalState extends State<ChestOpenModal>
               ],
             ),
           ).animate().scale(duration: 500.ms, curve: Curves.easeOutBack),
-        if (!widget.reward.isJackpot)
+        if (!widget.result.reward.isJackpot)
           Container(
             width: 64,
             height: 64,
@@ -237,38 +241,32 @@ class _ChestOpenModalState extends State<ChestOpenModal>
   }
 
   List<Widget> _buildRewards() {
-    final r = widget.reward;
     final items = <Widget>[];
-    void addItem(IconData icon, String text, Color color) {
+    for (final line in chestRewardLines(widget.result)) {
       final i = items.length;
       items.add(
         Container(
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.08),
+            color: line.color.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: color.withValues(alpha: 0.15)),
+            border: Border.all(color: line.color.withValues(alpha: 0.15)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 18, color: color),
+              Icon(line.icon, size: 18, color: line.color),
               const SizedBox(width: 8),
-              Text(text, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: color)),
+              Flexible(
+                child: Text(line.text,
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: line.color)),
+              ),
             ],
           ),
         ).animate().fade(delay: (i * 120).ms, duration: 400.ms).slideX(begin: 0.2),
       );
     }
-
-    if (r.tokens > 0) addItem(CurrencyAssets.iconFor(CurrencyType.tokens), '+${r.tokens} tokens', CurrencyAssets.colorFor(CurrencyType.tokens));
-    if (r.gems > 0) addItem(CurrencyAssets.iconFor(CurrencyType.gems), '+${r.gems} GEMS', CurrencyAssets.colorFor(CurrencyType.gems));
-    if (r.hints > 0) addItem(Icons.lightbulb_outline, '+${r.hints} pistas', Colors.amber);
-    if (r.advancedNotes > 0) addItem(Icons.auto_awesome, '+${r.advancedNotes} notas avanzadas', Colors.cyan);
-    if (r.spins > 0) addItem(Icons.casino_outlined, '+${r.spins} giros', Colors.pinkAccent);
-    if (r.cosmeticId != null) addItem(Icons.palette_outlined, 'Cosmético desbloqueado', Colors.purpleAccent);
-
     return items;
   }
 }

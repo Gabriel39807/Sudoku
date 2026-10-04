@@ -2,21 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:confetti/confetti.dart';
 import '../domain/adventure_content.dart';
+import '../domain/chest.dart';
+import 'widgets/chest_reward_lines.dart';
 
 class WorldCompletionScreen extends StatefulWidget {
   final BiomeConfig biome;
   final int stageNum;
-  final int tokensReward;
-  final int gemsReward;
-  final String? cosmeticReward;
+
+  /// What the crown chest of the world really gave.
+  final ChestResult result;
 
   const WorldCompletionScreen({
     super.key,
     required this.biome,
     required this.stageNum,
-    this.tokensReward = 50,
-    this.gemsReward = 25,
-    this.cosmeticReward,
+    required this.result,
   });
 
   @override
@@ -105,10 +105,10 @@ class _WorldCompletionScreenState extends State<WorldCompletionScreen>
                         child: Icon(Icons.card_giftcard, size: 56, color: accent),
                       ),
                       const SizedBox(height: 24),
-                      Text('${widget.biome.name}',
+                      Text(widget.biome.name,
                           style: const TextStyle(fontSize: 14, letterSpacing: 3, color: Colors.white54)),
                       const SizedBox(height: 8),
-                      const Text('WORLD CLEARED',
+                      const Text('MUNDO COMPLETADO',
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 32,
@@ -127,12 +127,9 @@ class _WorldCompletionScreenState extends State<WorldCompletionScreen>
                       ),
                       const SizedBox(height: 32),
                       if (_showRewards) ...[
-                        _buildRewardRow(Icons.monetization_on_outlined, '+${widget.tokensReward} tokens', Colors.amber),
-                        const SizedBox(height: 8),
-                        _buildRewardRow(Icons.diamond_outlined, '+${widget.gemsReward} GEMS', const Color(0xFFE91E63)),
-                        if (widget.cosmeticReward != null) ...[
+                        for (final line in chestRewardLines(widget.result)) ...[
+                          _buildRewardRow(line.icon, line.text, line.color),
                           const SizedBox(height: 8),
-                          _buildRewardRow(Icons.palette_outlined, 'Cosmético desbloqueado', Colors.cyan),
                         ],
                         const SizedBox(height: 40),
                         SizedBox(

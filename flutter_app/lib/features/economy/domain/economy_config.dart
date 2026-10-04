@@ -92,6 +92,16 @@ class DailyStreakMilestone {
   });
 }
 
+/// Cosmetic odds of one kind of campaign chest (spec 5.4): the chance that the
+/// chest holds a cosmetic and, when it does, the weights of its rarity (by
+/// `Rarity.name`).
+class ChestCosmeticOdds {
+  final int chancePercent;
+  final Map<String, int> rarityWeights;
+
+  const ChestCosmeticOdds({required this.chancePercent, required this.rarityWeights});
+}
+
 /// Single place for the economy numbers (rewards, prices, caps).
 ///
 /// Everything here is pure Dart so it can be read from any layer and tested
@@ -328,6 +338,28 @@ class EconomyConfig {
 
   /// How long the "freeze time" consumable stops the clock.
   static const timeFreezeSeconds = 60;
+
+  // ── Campaign chests: cosmetics (spec 5.4) ─────────────────────────────
+
+  /// Odds by chest kind (`ChestType.name`). Mini chests never hold a cosmetic.
+  static const chestCosmeticOdds = <String, ChestCosmeticOdds>{
+    'world': ChestCosmeticOdds(
+      chancePercent: 15,
+      rarityWeights: {'common': 70, 'rare': 25, 'epic': 5},
+    ),
+    'boss': ChestCosmeticOdds(
+      chancePercent: 35,
+      rarityWeights: {'rare': 55, 'epic': 35, 'legendary': 10},
+    ),
+    'completion': ChestCosmeticOdds(
+      chancePercent: 100,
+      rarityWeights: {'epic': 55, 'legendary': 40, 'mythic': 5},
+    ),
+  };
+
+  /// After this many chest rolls with a cosmetic chance that did not produce an
+  /// Epic or better cosmetic, the next one is a guaranteed Epic.
+  static const chestPityRolls = 10;
 
   // ── Wheel ──────────────────────────────────────────────────────────────
 

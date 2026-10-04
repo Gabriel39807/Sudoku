@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/adventure_content.dart';
+import '../domain/chest.dart';
 import '../domain/campaign_level.dart';
 import '../data/adventure_storage.dart';
 import '../../economy/application/wallet_provider.dart';
 import '../../economy/domain/economy_config.dart';
 import 'campaign_provider.dart';
+import 'chest_granter.dart';
 
 class AdventureState {
   final WorldMissionProgress missions;
@@ -16,6 +18,9 @@ class AdventureState {
   final Set<String> tutorialsSeen;
   final WorldCompletionProgress worldCompletion;
 
+  /// Chest rolls since the last Epic or better cosmetic (see `ChestPity`).
+  final int chestPity;
+
   const AdventureState({
     this.missions = const WorldMissionProgress(),
     this.chests = const {},
@@ -25,6 +30,7 @@ class AdventureState {
     this.mentorSeen = const {},
     this.tutorialsSeen = const {},
     this.worldCompletion = const WorldCompletionProgress(),
+    this.chestPity = 0,
   });
 
   AdventureState copyWith({
@@ -36,6 +42,7 @@ class AdventureState {
     Set<String>? mentorSeen,
     Set<String>? tutorialsSeen,
     WorldCompletionProgress? worldCompletion,
+    int? chestPity,
   }) => AdventureState(
     missions: missions ?? this.missions,
     chests: chests ?? this.chests,
@@ -45,6 +52,7 @@ class AdventureState {
     mentorSeen: mentorSeen ?? this.mentorSeen,
     tutorialsSeen: tutorialsSeen ?? this.tutorialsSeen,
     worldCompletion: worldCompletion ?? this.worldCompletion,
+    chestPity: chestPity ?? this.chestPity,
   );
 }
 
@@ -71,6 +79,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
       AdventureStorage.loadMentorSeen(),
       AdventureStorage.loadTutorialsSeen(),
       AdventureStorage.loadWorldCompletion(),
+      AdventureStorage.loadChestPity(),
     ]);
     state = AdventureState(
       missions: results[0] as WorldMissionProgress,
@@ -81,6 +90,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
       mentorSeen: results[5] as Set<String>,
       tutorialsSeen: results[6] as Set<String>,
       worldCompletion: results[7] as WorldCompletionProgress,
+      chestPity: results[8] as int,
     );
   }
 
@@ -118,44 +128,29 @@ class AdventureNotifier extends Notifier<AdventureState> {
 
   // ── Chests ────────────────────────────────────────────────────────────
 
-  Future<ChestReward> claimChest(String chestId) async {
+  bool isChestClaimed(String chestId) => state.chests[chestId]?.claimed ?? false;
+
+  /// The chests placed at [level] that were not opened yet.
+  List<WorldChest> unclaimedChestsAt(int level) =>
+      chestsAtLevel(level).where((c) => !isChestClaimed(c.id)).toList();
+
+  /// Opens a chest and credits everything it holds (see [ChestGranter]).
+  /// A chest opens once: it is marked as claimed and saved before anything is
+  /// credited, so a failure in between can never pay it twice. Returns null for
+  /// an unknown or already opened chest.
+  Future<ChestResult?> claimChest(String chestId) async {
     await _ready;
-    final chest = state.chests[chestId];
-    if (chest == null || chest.claimed) return const ChestReward();
-    final stage = CampaignStage.fromLevel(chest.level);
-    final reward = chest.generateReward(stage.datasetStage);
-    final claimed = chest.claim();
+    final chest = chestById(chestId);
+    if (chest == null || isChestClaimed(chestId)) return null;
 
-    await ref.read(walletProvider.notifier).addTokens(reward.tokens);
-    await ref.read(walletProvider.notifier).addGems(reward.gems);
-    if (reward.hints > 0) {
-      // Future: add hints to inventory
-    }
-    if (reward.advancedNotes > 0) {
-      // Future: add advanced notes to inventory
-    }
-    if (reward.spins > 0) {
-      // Future: add spins
-    }
+    final claimedChests = {...state.chests, chestId: chest.claim()};
+    state = state.copyWith(chests: claimedChests);
+    await AdventureStorage.saveChests(claimedChests);
 
-    final updated = {...state.chests, chestId: claimed};
-    state = state.copyWith(chests: updated);
-    await AdventureStorage.saveChests(updated);
-    return reward;
-  }
-
-  void initChestsForStage(CampaignStage stage) {
-    final existing = chestsForStage(stage);
-    var updated = {...state.chests};
-    for (final chest in existing) {
-      if (!updated.containsKey(chest.id)) {
-        updated[chest.id] = chest;
-      }
-    }
-    if (updated.length != state.chests.length) {
-      state = state.copyWith(chests: updated);
-      AdventureStorage.saveChests(updated);
-    }
+    final granted = await ref.read(chestGranterProvider).grant(chest, pity: state.chestPity);
+    state = state.copyWith(chestPity: granted.pity);
+    await AdventureStorage.saveChestPity(granted.pity);
+    return granted.result;
   }
 
   // ── Fragments ─────────────────────────────────────────────────────────
@@ -273,6 +268,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
       AdventureStorage.saveMentorSeen({}),
       AdventureStorage.saveTutorialsSeen({}),
       AdventureStorage.saveWorldCompletion(const WorldCompletionProgress()),
+      AdventureStorage.saveChestPity(0),
     ]);
     state = const AdventureState();
   }
