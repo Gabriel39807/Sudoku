@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+/// Look of the daily streak flame. Each tier starts on a milestone day (3, 7,
+/// 14 and 30), so the flame grows exactly when a reward is paid. The rewards
+/// themselves live in `EconomyConfig.dailyStreakMilestones`, not here.
 enum StreakTier {
   extinct(0, 0,
     label: 'Extinto',
@@ -9,7 +12,6 @@ enum StreakTier {
     accentColor: Color(0xFF555555),
     textColor: Color(0xFF666666),
     description: 'Sin racha activa',
-    reward: 'Sin bonus',
     glowIntensity: 0,
     flameScale: 0.6,
     pulseSpeed: 0,
@@ -17,7 +19,7 @@ enum StreakTier {
     hasAura: false,
     hasSparkles: false,
   ),
-  ember(1, 3,
+  ember(1, 2,
     label: 'Ascuas',
     icon: '🔥',
     flameColor: Color(0xFFFF8C42),
@@ -25,7 +27,6 @@ enum StreakTier {
     accentColor: Color(0xFFFFB066),
     textColor: Color(0xFFFFB066),
     description: 'La llama despierta',
-    reward: '+5% GEMS',
     glowIntensity: 0.25,
     flameScale: 0.8,
     pulseSpeed: 0.8,
@@ -33,7 +34,7 @@ enum StreakTier {
     hasAura: false,
     hasSparkles: false,
   ),
-  blazing(4, 7,
+  blazing(3, 6,
     label: 'Ardiente',
     icon: '🔥',
     flameColor: Color(0xFFFF6B35),
@@ -41,7 +42,6 @@ enum StreakTier {
     accentColor: Color(0xFFFF8C42),
     textColor: Color(0xFFFF8C42),
     description: 'Fuego constante',
-    reward: '+5% GEMS',
     glowIntensity: 0.45,
     flameScale: 0.9,
     pulseSpeed: 1.0,
@@ -49,7 +49,7 @@ enum StreakTier {
     hasAura: false,
     hasSparkles: false,
   ),
-  inferno(8, 14,
+  inferno(7, 13,
     label: 'Inferno',
     icon: '🔥',
     flameColor: Color(0xFFFF4500),
@@ -57,7 +57,6 @@ enum StreakTier {
     accentColor: Color(0xFFFF6B35),
     textColor: Color(0xFFFF6B35),
     description: 'Llamas intensas',
-    reward: '+10% GEMS',
     glowIntensity: 0.6,
     flameScale: 1.0,
     pulseSpeed: 1.2,
@@ -65,7 +64,7 @@ enum StreakTier {
     hasAura: false,
     hasSparkles: false,
   ),
-  legendary(15, 29,
+  legendary(14, 29,
     label: 'Legendario',
     icon: '🔥',
     flameColor: Color(0xFFFFD700),
@@ -73,7 +72,6 @@ enum StreakTier {
     accentColor: Color(0xFFFFD700),
     textColor: Color(0xFFFFD700),
     description: 'Fuego legendario',
-    reward: '+15% GEMS',
     glowIntensity: 0.8,
     flameScale: 1.15,
     pulseSpeed: 1.4,
@@ -89,7 +87,6 @@ enum StreakTier {
     accentColor: Color(0xFFE040FB),
     textColor: Color(0xFFE040FB),
     description: 'Leyenda viviente',
-    reward: '+20% GEMS + giro extra',
     glowIntensity: 1.0,
     flameScale: 1.3,
     pulseSpeed: 1.6,
@@ -107,7 +104,6 @@ enum StreakTier {
   final Color accentColor;
   final Color textColor;
   final String description;
-  final String reward;
   final double glowIntensity;
   final double flameScale;
   final double pulseSpeed;
@@ -123,7 +119,6 @@ enum StreakTier {
     required this.accentColor,
     required this.textColor,
     required this.description,
-    required this.reward,
     required this.glowIntensity,
     required this.flameScale,
     required this.pulseSpeed,
@@ -148,11 +143,5 @@ enum StreakTier {
   StreakTier? get next {
     final i = index + 1;
     return i < values.length ? values[i] : null;
-  }
-
-  int get daysUntilNext {
-    final n = next;
-    if (n == null) return 0;
-    return n.min - min;
   }
 }

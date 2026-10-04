@@ -69,22 +69,37 @@ class StreakMilestoneGrant {
       };
 }
 
+/// What kind of thing a milestone item is (the screens pick its icon by it).
+enum StreakRewardKind { tokens, gems, shield, wheelSpin, chest, frame, gemBonus, xpBonus }
+
+/// One thing a milestone pays, with its Spanish text.
+class StreakRewardItem {
+  final StreakRewardKind kind;
+  final String text;
+  const StreakRewardItem(this.kind, this.text);
+}
+
 /// The milestones of the daily streak with the Spanish text of what each pays.
 /// Used by the streak screens, so the list always matches [EconomyConfig].
 extension DailyStreakMilestoneText on DailyStreakMilestone {
-  /// What the milestone pays, one short phrase per item.
-  List<String> get rewardLines => [
-        if (tokens > 0) '$tokens fichas',
-        if (gems > 0) '$gems gemas',
-        if (shields > 0) '$shields protector de racha',
-        if (wheelSpins > 0) '$wheelSpins ${wheelSpins == 1 ? 'giro' : 'giros'} de ruleta',
-        if (cosmetic == StreakCosmeticReward.rareChest) 'Cofre con cosmético Raro o mejor',
-        if (cosmetic == StreakCosmeticReward.legendaryFrame) 'Marco Legendario',
+  /// What the milestone hands out once, in the order it is shown.
+  List<StreakRewardItem> get rewardItems => [
+        if (tokens > 0) StreakRewardItem(StreakRewardKind.tokens, '$tokens fichas'),
+        if (gems > 0) StreakRewardItem(StreakRewardKind.gems, '$gems gemas'),
+        if (shields > 0) StreakRewardItem(StreakRewardKind.shield, '$shields protector de racha'),
+        if (wheelSpins > 0)
+          StreakRewardItem(StreakRewardKind.wheelSpin, '$wheelSpins ${wheelSpins == 1 ? 'giro' : 'giros'} de ruleta'),
+        if (cosmetic == StreakCosmeticReward.rareChest)
+          const StreakRewardItem(StreakRewardKind.chest, 'Cofre con cosmético Raro o mejor'),
+        if (cosmetic == StreakCosmeticReward.legendaryFrame)
+          const StreakRewardItem(StreakRewardKind.frame, 'Marco Legendario'),
       ];
 
-  /// Passive bonuses the milestone switches on.
-  List<String> get bonusLines => [
-        if (gemBonus > 0) '+${(gemBonus * 100).round()} % de gemas por partida',
-        if (xpBonus > 0) '+${(xpBonus * 100).round()} % de XP por partida',
+  /// The passive bonuses the milestone switches on.
+  List<StreakRewardItem> get bonusItems => [
+        if (gemBonus > 0)
+          StreakRewardItem(StreakRewardKind.gemBonus, '+${(gemBonus * 100).round()} % de gemas por partida'),
+        if (xpBonus > 0)
+          StreakRewardItem(StreakRewardKind.xpBonus, '+${(xpBonus * 100).round()} % de XP por partida'),
       ];
 }
