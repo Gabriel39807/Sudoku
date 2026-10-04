@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../domain/fog_rule.dart';
 import '../../domain/game_state.dart';
 import '../../application/game_provider.dart';
 import '../../../cosmetics/application/cosmetics_provider.dart';
@@ -12,7 +13,11 @@ import '../../../campaign/domain/sudoku_variant.dart';
 import 'video_frame_widget.dart';
 
 class SudokuBoardWidget extends ConsumerStatefulWidget {
-  const SudokuBoardWidget({super.key});
+  /// Fog (boss mechanic): hides what the player filled outside the row, column
+  /// and block of the selected cell (see [FogRule]).
+  final bool fog;
+
+  const SudokuBoardWidget({super.key, this.fog = false});
 
   @override
   ConsumerState<SudokuBoardWidget> createState() => _SudokuBoardWidgetState();
@@ -253,6 +258,15 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
                         CurveTween(curve: Curves.easeOut),
                       ),
                       isPremiumVideo: isPremiumVideo,
+                      fogged: widget.fog &&
+                          FogRule.isHidden(
+                            config: config,
+                            row: r,
+                            col: c,
+                            isFixed: state.board[r][c].isFixed,
+                            selectedRow: state.selectedRow,
+                            selectedCol: state.selectedCol,
+                          ),
                     ),
                   );
                 }),
@@ -278,6 +292,9 @@ class _CellWidget extends ConsumerWidget {
   final Animation<double>? glowProgress;
   final bool isPremiumVideo;
 
+  /// True when fog hides this cell: no digit, no notes and no error colour.
+  final bool fogged;
+
   const _CellWidget({
     required this.cell,
     required this.gameState,
@@ -290,10 +307,12 @@ class _CellWidget extends ConsumerWidget {
     this.isInGlowBlock = false,
     this.glowProgress,
     this.isPremiumVideo = false,
+    this.fogged = false,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isError = cell.isError && !fogged;
     final sw = config.subgridWidth;
     final sh = config.subgridHeight;
 
@@ -325,7 +344,9 @@ class _CellWidget extends ConsumerWidget {
         : Colors.white.withValues(alpha: 0.045);
 
     Color bgColor = subgridShade;
-    if (cell.isError) {
+    if (fogged) {
+      bgColor = Colors.blueGrey.withValues(alpha: 0.18);
+    } else if (isError) {
       bgColor = Colors.red.withValues(alpha: 0.25);
     } else if (isSelected && lockNum == null) {
       bgColor = const Color(0xFF7A5FFF);
@@ -367,7 +388,7 @@ class _CellWidget extends ConsumerWidget {
         (isInGlowRow || isInGlowCol || isInGlowBlock) &&
         glowOpacity > 0 &&
         cell.value != 0 &&
-        !cell.isError;
+        !isError;
     Color? glowColor;
     if (hasGlow) {
       final peak = glowOpacity < 0.3
@@ -399,7 +420,7 @@ class _CellWidget extends ConsumerWidget {
             bottom: BorderSide(color: bottomColor, width: thin),
             right: BorderSide(color: rightColor, width: thin),
           ),
-          boxShadow: cell.isError
+          boxShadow: isError
               ? [
                   BoxShadow(
                     color: Colors.red.withValues(alpha: 0.2),
@@ -432,6 +453,13 @@ class _CellWidget extends ConsumerWidget {
   }
 
   Widget _buildContent() {
+    if (fogged) {
+      // A faint dot says "something is here" without showing what.
+      final filled = cell.value != 0 || cell.notes.isNotEmpty;
+      return filled
+          ? Icon(Icons.circle, size: cellSize * 0.18, color: Colors.white24)
+          : const SizedBox.shrink();
+    }
     if (cell.value != 0) {
       return Text(
         cell.value.toString(),
