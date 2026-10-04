@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/wheel_reward.dart';
 import '../application/wheel_provider.dart';
-import '../data/wheel_storage.dart';
+import '../domain/wheel_claim.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/theme/theme_palette.dart';
 import '../../economy/application/wallet_provider.dart';
+import '../../economy/domain/economy_config.dart';
 import '../../economy/domain/wallet.dart';
+import 'widgets/double_badge.dart';
 import 'widgets/future_monetization.dart';
 import 'widgets/insufficient_tokens_dialog.dart';
 import 'widgets/purchase_feedback.dart';
@@ -36,8 +38,6 @@ void showRouletteModal(BuildContext context) {
   } catch (_) {}
 }
 
-const _maxSpins = 20;
-
 class _RouletteBody extends ConsumerStatefulWidget {
   @override
   ConsumerState<_RouletteBody> createState() => _RouletteBodyState();
@@ -57,6 +57,8 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
   double _spinStart = 0;
   WheelReward? _pendingReward;
   WheelReward? _resultReward;
+  WheelClaim? _claimResult;
+  int _resultMultiplier = 1;
   bool _claimed = false;
   bool _popping = false;
 
@@ -108,7 +110,7 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
 
   void _onWheelTick() {
     if (!mounted) return;
-    _wheelAngle = _spinStart + (_spinTarget - _spinStart) * _wheelCtrl.value;
+    _wheelAngle = _spinStart + (_spinTarget - _spinStart) * Curves.easeOutCubic.transform(_wheelCtrl.value);
     setState(() {});
   }
 
@@ -119,7 +121,13 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
       _wheelAngle = _spinTarget;
       _popping = true;
       _popupCtrl.forward();
-      setState(() => _resultReward = _pendingReward);
+      // A pending x2 doubles this prize when it is claimed; show it already doubled.
+      final doubled = ref.read(wheelProvider).doubleNext && _pendingReward!.canBeDoubled;
+      setState(() {
+        _resultMultiplier = doubled ? 2 : 1;
+        _claimResult = null;
+        _resultReward = _pendingReward;
+      });
     }
   }
 
@@ -167,8 +175,8 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
     if (_resultReward == null || _claimed || !mounted) return;
     _claimed = true;
     try {
-      await ref.read(wheelProvider.notifier).claimReward(_resultReward!);
-      if (mounted) setState(() {});
+      final claim = await ref.read(wheelProvider.notifier).claimReward(_resultReward!);
+      if (mounted) setState(() => _claimResult = claim);
     } catch (_) {}
   }
 
@@ -176,6 +184,7 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
     try {
       _pendingReward = null;
       _resultReward = null;
+      _claimResult = null;
       _popping = false;
       _spinning = false;
       _wheelCtrl.stop();
@@ -187,28 +196,24 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
 
   Future<void> _buyWithTokens(int cost, int spins) async {
     if (_purchaseAnimCtrl.isAnimating) return;
-    final wallet = ref.read(walletProvider);
-    if (wallet.tokens < cost) {
+    if (ref.read(walletProvider).tokens < cost) {
       showInsufficientTokensDialog(context, ref.palette);
       return;
     }
-    final current = await WheelStorage.getExtraSpins();
-    if (current >= _maxSpins) {
-      _flashLimit();
-      return;
-    }
-    final space = _maxSpins - current;
-    final actual = spins > space ? space : spins;
-    await ref.read(wheelProvider.notifier).buyWithTokens(cost, actual);
+    final outcome = await ref.read(wheelProvider.notifier).buyWithTokens(cost, spins);
     if (!mounted) return;
-    if (actual < spins) {
-      _flashLimit();
+    switch (outcome) {
+      case SpinPurchaseOutcome.success:
+        setState(() {
+          _purchaseAmount = spins;
+          _purchaseFeedback = '+$spins GIRO${spins > 1 ? 'S' : ''}';
+        });
+        _purchaseAnimCtrl.forward(from: 0);
+      case SpinPurchaseOutcome.spinLimit:
+        _flashLimit();
+      case SpinPurchaseOutcome.insufficientTokens:
+        showInsufficientTokensDialog(context, ref.palette);
     }
-    setState(() {
-      _purchaseAmount = actual;
-      _purchaseFeedback = '+$actual GIRO${actual > 1 ? 'S' : ''}';
-    });
-    _purchaseAnimCtrl.forward(from: 0);
   }
 
   void _flashLimit() {
@@ -272,18 +277,14 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
                     final estimatedContentH = wheelSize + 340;
                     final needsScroll = estimatedContentH > constraints.maxHeight;
 
+                    final content = _buildContent(state, wallet, canAct, p, wheelSize, ready, offline, cooldown, _pulseCtrl.value);
                     return Stack(
                       children: [
                         // Main content (scrollable only if needed)
                         if (needsScroll)
-                          SingleChildScrollView(
-                            physics: const BouncingScrollPhysics(),
-                            child: _buildContent(state, wallet, canAct, p, wheelSize, ready, offline, cooldown, _pulseCtrl.value),
-                          )
+                          SingleChildScrollView(physics: const BouncingScrollPhysics(), child: content)
                         else
-                          Center(
-                            child: _buildContent(state, wallet, canAct, p, wheelSize, ready, offline, cooldown, _pulseCtrl.value),
-                          ),
+                          Center(child: content),
 
                         // Close button — on TOP of main content
                         Positioned(top: 0, right: 0, child: WheelCloseButton(onTap: _close)),
@@ -293,6 +294,8 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
                           Positioned.fill(
                             child: ResultOverlay(
                               reward: _resultReward!,
+                              multiplier: _resultMultiplier,
+                              claim: _claimResult,
                               claimed: _claimed,
                               popupCtrl: _popupCtrl,
                               onClaim: _claim,
@@ -322,15 +325,13 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
         AnimatedBuilder(
           animation: _purchaseAnimCtrl,
           builder: (context, _) {
-            final s = _purchaseAmount > 0
-                ? 1.0 + _pulseCtrl.value * 0.12
-                : 1.0;
             return Transform.scale(
-              scale: s,
+              scale: _purchaseAmount > 0 ? 1.0 + _pulseCtrl.value * 0.12 : 1.0,
               child: HeaderText(state: state, ready: ready, offline: offline, cooldown: cooldown, pulseValue: pulseValue),
             );
           },
         ),
+        if (state.doubleNext) const DoubleBadge(),
         const SizedBox(height: 8),
 
         // Wheel
@@ -384,7 +385,7 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
         if (_showingLimit)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text('Límite: $_maxSpins giros almacenados',
+            child: Text('Límite: ${EconomyConfig.wheelMaxStoredSpins} giros almacenados. Usa algunos antes de comprar más.',
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: p.warning.withValues(alpha: 0.7))),
           ),
 
@@ -395,5 +396,4 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
       ],
     );
   }
-
 }

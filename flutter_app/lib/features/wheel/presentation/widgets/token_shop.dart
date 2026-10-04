@@ -60,7 +60,9 @@ class TokenCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canAfford = wallet.tokens >= cost;
-    final ratio = spins / cost;
+    // How much cheaper each spin is than buying single spins.
+    final single = EconomyConfig.wheelTokenSpinPacks.first;
+    final saving = ((1 - cost / (spins * single.tokenCost / single.spins)) * 100).round();
 
     return GestureDetector(
       onTap: canAfford ? () => onBuy(cost, spins) : null,
@@ -112,9 +114,9 @@ class TokenCard extends StatelessWidget {
             if (spins > 1)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text('~${(ratio * 100).round()}% eficiencia',
-                    style: TextStyle(fontSize: 7,
-                        color: canAfford ? palette.wheelAccent.withValues(alpha: 0.35) : Colors.white.withValues(alpha: 0.1))),
+                child: Text('Ahorras $saving%',
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600,
+                        color: canAfford ? palette.success.withValues(alpha: 0.85) : Colors.white.withValues(alpha: 0.15))),
               ),
           ],
         ),

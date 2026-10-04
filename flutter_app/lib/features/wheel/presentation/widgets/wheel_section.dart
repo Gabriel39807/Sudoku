@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_palette.dart';
 import 'wheel_circle.dart';
+import 'wheel_painter.dart';
 
 /// Pointer + glowing wheel. Tapping it spins when [canSpin] is true.
 class WheelSection extends StatelessWidget {

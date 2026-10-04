@@ -1,7 +1,6 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_palette.dart';
-import '../../domain/wheel_reward.dart';
+import 'wheel_painter.dart';
 
 // ── Wheel Circle ────────────────────────────────────────────────────────
 
@@ -67,74 +66,4 @@ class WheelCircle extends StatelessWidget {
       ],
     );
   }
-}
-
-// ── Wheel Painter ──────────────────────────────────────────────────────
-
-class WheelPainter extends CustomPainter {
-  final double angle;
-  WheelPainter({required this.angle});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-    final c = Offset(size.width / 2, size.height / 2);
-    final r = size.width / 2 - 2;
-    if (r <= 0) return;
-    final seg = 2 * math.pi / wheelSegments.length;
-
-    canvas.save();
-    canvas.translate(c.dx, c.dy);
-    canvas.rotate(angle);
-
-    for (var i = 0; i < wheelSegments.length; i++) {
-      final start = i * seg;
-      final s = wheelSegments[i];
-      final p = Paint()
-        ..shader = RadialGradient(
-          colors: [s.color, s.color.withValues(alpha: 0.5), s.color.withValues(alpha: 0.7)],
-          stops: const [0.0, 0.5, 1.0],
-        ).createShader(Rect.fromCircle(center: Offset.zero, radius: r));
-      canvas.drawArc(Rect.fromCircle(center: Offset.zero, radius: r), start, seg, true, p);
-      canvas.drawArc(
-        Rect.fromCircle(center: Offset.zero, radius: r), start, seg, true,
-        Paint()..color = Colors.white.withValues(alpha: 0.04)..style = PaintingStyle.stroke..strokeWidth = 1,
-      );
-
-      canvas.save();
-      canvas.rotate(start + seg / 2);
-      final tp = TextPainter(
-        text: TextSpan(
-          text: s.reward.displayText,
-          style: TextStyle(color: Colors.white, fontSize: r > 80 ? 10 : 8, fontWeight: FontWeight.bold, shadows: const [Shadow(color: Colors.black54, blurRadius: 2)]),
-        ),
-        textDirection: TextDirection.ltr,
-      );
-      tp.layout();
-      tp.paint(canvas, Offset(r * 0.50 - tp.width / 2, -tp.height / 2));
-      canvas.restore();
-    }
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(WheelPainter o) => o.angle != angle;
-}
-
-class PointerPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-    final path = Path()
-      ..moveTo(size.width / 2, size.height)
-      ..lineTo(size.width / 2 - 12, 0)
-      ..lineTo(size.width / 2 + 12, 0)
-      ..close();
-    canvas.drawPath(path, Paint()..color = const Color(0xFFFFD700)..style = PaintingStyle.fill);
-    canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: 0.3)..style = PaintingStyle.stroke..strokeWidth = 1);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
 }
