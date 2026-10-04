@@ -68,9 +68,9 @@ class AdventureStorage {
     await prefs.setString(_fragmentKey, jsonEncode(p.toJson()));
   }
 
-  // ── Streak ─────────────────────────────────────────────────────────────
+  // ── Perfect-win streak (key kept from the first version) ───────────────
 
-  static Future<PerfectStreak> loadStreak() async {
+  static Future<PerfectStreak> loadPerfectStreak() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_streakKey);
     if (raw == null) return const PerfectStreak();
@@ -81,7 +81,7 @@ class AdventureStorage {
     }
   }
 
-  static Future<void> saveStreak(PerfectStreak s) async {
+  static Future<void> savePerfectStreak(PerfectStreak s) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_streakKey, jsonEncode(s.toJson()));
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../ui/currency/currency_assets.dart';
 import '../../../../ui/currency/currency_type.dart';
+import '../../../campaign/domain/adventure_content.dart';
 import '../../../economy/domain/economy_config.dart';
 import '../../../economy/domain/game_reward_calculator.dart';
 import '../../../progression/domain/daily_mission.dart';
@@ -16,12 +17,17 @@ class RewardSummaryCard extends StatelessWidget {
   final List<DailyMission> missions;
   final Color accentColor;
 
+  /// What the game did to the perfect-win streak (not the daily streak), when
+  /// it is worth showing.
+  final PerfectStreakResult? perfectStreak;
+
   const RewardSummaryCard({
     super.key,
     required this.reward,
     this.levelUps = const [],
     this.missions = const [],
     required this.accentColor,
+    this.perfectStreak,
   });
 
   @override
@@ -84,6 +90,10 @@ class RewardSummaryCard extends StatelessWidget {
               color: accentColor,
             ),
           ],
+          if (_streakNote(perfectStreak) case final note?) ...[
+            const SizedBox(height: 8),
+            _BonusNote(text: note, color: accentColor),
+          ],
           for (final grant in levelUps) ...[
             const SizedBox(height: 12),
             _LevelUpRow(grant: grant, accentColor: accentColor),
@@ -96,6 +106,16 @@ class RewardSummaryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Text about the perfect-win streak, or null when there is nothing to say.
+String? _streakNote(PerfectStreakResult? result) {
+  if (result == null) return null;
+  if (result.broken) return 'Racha perfecta rota (llevabas ${result.streakBefore})';
+  if (result.streakAfter == 0) return null;
+  final multiplier = result.gemMultiplierApplied;
+  final bonus = multiplier > 1 ? ' · gemas x${multiplier.toStringAsFixed(2)}' : '';
+  return 'Racha perfecta: ${result.streakAfter}$bonus';
 }
 
 class _RewardTile extends StatelessWidget {

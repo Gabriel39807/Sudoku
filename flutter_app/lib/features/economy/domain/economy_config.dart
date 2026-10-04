@@ -137,7 +137,7 @@ class EconomyConfig {
   /// Guaranteed extra tokens on a perfect game (no errors, hints or autocomplete).
   static const gamePerfectBonusTokens = 1;
 
-  // ── Perfect-win streak (consecutive games without errors) ─────────────
+  // ── Perfect-win streak (consecutive perfect wins: no errors, hints or autocomplete) ──
 
   /// Gem multiplier by perfect-win streak, highest tier first.
   /// This is NOT the daily-login streak.
@@ -154,6 +154,13 @@ class EconomyConfig {
     }
     return 1.0;
   }
+
+  /// Perfect-win streak lengths that pay a one-time bonus when reached
+  /// (gems = streak x [perfectStreakMilestoneGemsPerWin], tokens = streak x
+  /// [perfectStreakMilestoneTokensPerWin]).
+  static const perfectStreakMilestones = <int>[10, 25, 50];
+  static const perfectStreakMilestoneGemsPerWin = 2;
+  static const perfectStreakMilestoneTokensPerWin = 1;
 
   // ── Daily streak (consecutive days with a win, spec 5.1) ───────────────
   // Not the perfect-win streak above.

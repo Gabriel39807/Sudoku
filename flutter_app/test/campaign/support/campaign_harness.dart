@@ -3,12 +3,15 @@ import 'dart:convert';
 import 'package:flutter_app/core/audio/audio_events.dart';
 import 'package:flutter_app/core/audio/audio_service.dart';
 import 'package:flutter_app/features/campaign/application/campaign_provider.dart';
+import 'package:flutter_app/features/campaign/domain/campaign_level.dart';
 import 'package:flutter_app/features/campaign/domain/campaign_progress.dart';
 import 'package:flutter_app/features/economy/application/wallet_provider.dart';
 import 'package:flutter_app/features/economy/domain/wallet.dart';
+import 'package:flutter_app/features/game/application/game_provider.dart';
 import 'package:flutter_app/features/progression/application/progression_provider.dart';
 import 'package:flutter_app/features/progression/domain/daily_mission.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Audio plays through a platform plugin that does not exist in unit tests.
@@ -53,4 +56,47 @@ Future<ProviderContainer> campaignContainer({
   await container.read(walletProvider.notifier).ready;
   await container.read(playerLevelProvider.notifier).ready;
   return container;
+}
+
+/// Starts a campaign level on its real board and returns the notifier.
+Future<(ProviderContainer, GameNotifier)> startCampaignLevel(
+  int level, {
+  CampaignProgress progress = const CampaignProgress(),
+  Map<String, Object> extraPrefs = const {},
+}) async {
+  final container = await campaignContainer(progress: progress, extraPrefs: extraPrefs);
+  addTearDown(container.dispose);
+  final notifier = container.read(gameProvider.notifier);
+  await notifier.initCampaign(level, CampaignStage.fromLevel(level).variant);
+  return (container, notifier);
+}
+
+/// Indexes of the cells the player still has to fill.
+List<int> emptyCells(ProviderContainer container) {
+  final session = container.read(gameProvider).session!;
+  return [
+    for (var i = 0; i < session.currentBoard.length; i++)
+      if (session.currentBoard[i] == 0) i,
+  ];
+}
+
+/// Fills every empty cell with the solution; resolves with how the game ended
+/// (true = won).
+Future<bool> solveBoard(ProviderContainer container, GameNotifier notifier) async {
+  final session = container.read(gameProvider).session!;
+  final size = session.config.boardSize;
+  final done = notifier.gameOverEvent.first;
+  for (final idx in emptyCells(container)) {
+    notifier.selectCell(idx ~/ size, idx % size);
+    notifier.inputNumber(session.solution[idx]);
+  }
+  return done;
+}
+
+/// Lets the fire-and-forget work of the notifier finish before the container
+/// is disposed.
+Future<void> finishCampaignGame(GameNotifier notifier) async {
+  await pumpEventQueue(times: 80);
+  notifier.abandonGame();
+  await pumpEventQueue(times: 80);
 }

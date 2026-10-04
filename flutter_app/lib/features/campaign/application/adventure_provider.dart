@@ -3,13 +3,14 @@ import '../domain/adventure_content.dart';
 import '../domain/campaign_level.dart';
 import '../data/adventure_storage.dart';
 import '../../economy/application/wallet_provider.dart';
+import '../../economy/domain/economy_config.dart';
 import 'campaign_provider.dart';
 
 class AdventureState {
   final WorldMissionProgress missions;
   final Map<String, WorldChest> chests;
   final FragmentProgress fragments;
-  final PerfectStreak streak;
+  final PerfectStreak perfectStreak;
   final CodexProgress codex;
   final Set<String> mentorSeen;
   final Set<String> tutorialsSeen;
@@ -19,7 +20,7 @@ class AdventureState {
     this.missions = const WorldMissionProgress(),
     this.chests = const {},
     this.fragments = const FragmentProgress(),
-    this.streak = const PerfectStreak(),
+    this.perfectStreak = const PerfectStreak(),
     this.codex = const CodexProgress(),
     this.mentorSeen = const {},
     this.tutorialsSeen = const {},
@@ -30,7 +31,7 @@ class AdventureState {
     WorldMissionProgress? missions,
     Map<String, WorldChest>? chests,
     FragmentProgress? fragments,
-    PerfectStreak? streak,
+    PerfectStreak? perfectStreak,
     CodexProgress? codex,
     Set<String>? mentorSeen,
     Set<String>? tutorialsSeen,
@@ -39,7 +40,7 @@ class AdventureState {
     missions: missions ?? this.missions,
     chests: chests ?? this.chests,
     fragments: fragments ?? this.fragments,
-    streak: streak ?? this.streak,
+    perfectStreak: perfectStreak ?? this.perfectStreak,
     codex: codex ?? this.codex,
     mentorSeen: mentorSeen ?? this.mentorSeen,
     tutorialsSeen: tutorialsSeen ?? this.tutorialsSeen,
@@ -48,9 +49,15 @@ class AdventureState {
 }
 
 class AdventureNotifier extends Notifier<AdventureState> {
+  late Future<void> _ready;
+
+  /// Completes when the saved adventure state has been read. Every change waits
+  /// for it, so one made right after startup is not overwritten by the load.
+  Future<void> get ready => _ready;
+
   @override
   AdventureState build() {
-    _load();
+    _ready = _load();
     return const AdventureState();
   }
 
@@ -59,7 +66,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
       AdventureStorage.loadMissions(),
       AdventureStorage.loadChests(),
       AdventureStorage.loadFragments(),
-      AdventureStorage.loadStreak(),
+      AdventureStorage.loadPerfectStreak(),
       AdventureStorage.loadCodex(),
       AdventureStorage.loadMentorSeen(),
       AdventureStorage.loadTutorialsSeen(),
@@ -69,7 +76,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
       missions: results[0] as WorldMissionProgress,
       chests: results[1] as Map<String, WorldChest>,
       fragments: results[2] as FragmentProgress,
-      streak: results[3] as PerfectStreak,
+      perfectStreak: results[3] as PerfectStreak,
       codex: results[4] as CodexProgress,
       mentorSeen: results[5] as Set<String>,
       tutorialsSeen: results[6] as Set<String>,
@@ -80,6 +87,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
   // ── Missions ──────────────────────────────────────────────────────────
 
   Future<void> advanceMission(CampaignStage stage, String missionId, int amount) async {
+    await _ready;
     final current = state.missions.get(missionId);
     final updated = state.missions.copyWith(
       progress: {...state.missions.progress, missionId: current + amount},
@@ -111,6 +119,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
   // ── Chests ────────────────────────────────────────────────────────────
 
   Future<ChestReward> claimChest(String chestId) async {
+    await _ready;
     final chest = state.chests[chestId];
     if (chest == null || chest.claimed) return const ChestReward();
     final stage = CampaignStage.fromLevel(chest.level);
@@ -152,6 +161,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
   // ── Fragments ─────────────────────────────────────────────────────────
 
   Future<void> collectFragment(String stageKey, int index) async {
+    await _ready;
     if (state.fragments.hasCollected(stageKey, index)) return;
     final updated = state.fragments.collect(stageKey, index);
     state = state.copyWith(fragments: updated);
@@ -162,30 +172,45 @@ class AdventureNotifier extends Notifier<AdventureState> {
     }
   }
 
-  // ── Streak ────────────────────────────────────────────────────────────
+  // ── Perfect-win streak ────────────────────────────────────────────────
 
-  Future<void> recordGameResult(bool won, bool noMistakes) async {
-    if (!won) {
-      state = state.copyWith(streak: const PerfectStreak());
-      await AdventureStorage.saveStreak(state.streak);
-      return;
-    }
-    final updated = state.streak.recordWin(noMistakes);
-    state = state.copyWith(streak: updated);
-    await AdventureStorage.saveStreak(updated);
+  /// Records a finished game in the perfect-win streak (consecutive perfect
+  /// wins; it is NOT the daily streak). A perfect win extends it, any other win
+  /// or a loss ends it (the best streak is kept). Reaching a milestone pays a
+  /// one-time bonus. The result says what the streak was before the game (the
+  /// one that multiplied its gems) and after it.
+  Future<PerfectStreakResult> recordPerfectStreakResult({
+    required bool won,
+    required bool perfect,
+  }) async {
+    await _ready;
+    final before = state.perfectStreak;
+    final after = won ? before.recordWin(perfect) : before.recordLoss();
+    state = state.copyWith(perfectStreak: after);
+    await AdventureStorage.savePerfectStreak(after);
 
-    // Streak bonuses at 10, 25, 50
-    if (updated.currentStreak == 10 || updated.currentStreak == 25 || updated.currentStreak == 50) {
-      final bonusGems = updated.currentStreak * 2;
-      final bonusTokens = updated.currentStreak;
-      await ref.read(walletProvider.notifier).addGems(bonusGems);
-      await ref.read(walletProvider.notifier).addTokens(bonusTokens);
+    var gems = 0;
+    var tokens = 0;
+    final extended = after.currentStreak > before.currentStreak;
+    if (extended && EconomyConfig.perfectStreakMilestones.contains(after.currentStreak)) {
+      gems = after.currentStreak * EconomyConfig.perfectStreakMilestoneGemsPerWin;
+      tokens = after.currentStreak * EconomyConfig.perfectStreakMilestoneTokensPerWin;
+      await ref.read(walletProvider.notifier).addGems(gems);
+      await ref.read(walletProvider.notifier).addTokens(tokens);
     }
+    return PerfectStreakResult(
+      streakBefore: before.currentStreak,
+      streakAfter: after.currentStreak,
+      gemMultiplierApplied: EconomyConfig.perfectStreakGemMultiplier(before.currentStreak),
+      milestoneGems: gems,
+      milestoneTokens: tokens,
+    );
   }
 
   // ── Codex ─────────────────────────────────────────────────────────────
 
   Future<void> discoverTechnique(String techniqueId) async {
+    await _ready;
     if (state.codex.hasSeen(techniqueId)) return;
     final updated = state.codex.markSeen(techniqueId);
     state = state.copyWith(codex: updated);
@@ -206,6 +231,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
   }
 
   Future<void> dismissMentor(String id) async {
+    await _ready;
     final updated = {...state.mentorSeen, id};
     state = state.copyWith(mentorSeen: updated);
     await AdventureStorage.saveMentorSeen(updated);
@@ -216,6 +242,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
   bool hasSeenTutorial(String techniqueId) => state.tutorialsSeen.contains(techniqueId);
 
   Future<void> markTutorialSeen(String techniqueId) async {
+    await _ready;
     final updated = {...state.tutorialsSeen, techniqueId};
     state = state.copyWith(tutorialsSeen: updated);
     await AdventureStorage.saveTutorialsSeen(updated);
@@ -226,6 +253,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
   bool isWorldCleared(int stage) => state.worldCompletion.isCleared(stage);
 
   Future<void> markWorldCleared(int stage) async {
+    await _ready;
     final updated = state.worldCompletion.markCleared(stage);
     state = state.copyWith(worldCompletion: updated);
     await AdventureStorage.saveWorldCompletion(updated);
@@ -240,7 +268,7 @@ class AdventureNotifier extends Notifier<AdventureState> {
       AdventureStorage.saveMissions(const WorldMissionProgress()),
       AdventureStorage.saveChests({}),
       AdventureStorage.saveFragments(const FragmentProgress()),
-      AdventureStorage.saveStreak(const PerfectStreak()),
+      AdventureStorage.savePerfectStreak(const PerfectStreak()),
       AdventureStorage.saveCodex(const CodexProgress()),
       AdventureStorage.saveMentorSeen({}),
       AdventureStorage.saveTutorialsSeen({}),

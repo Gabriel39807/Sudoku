@@ -31,6 +31,7 @@ import '../../economy/application/wallet_provider.dart';
 import '../../economy/application/daily_streak_bonus_provider.dart';
 import '../../economy/domain/game_reward_calculator.dart';
 import '../../campaign/domain/sudoku_variant.dart';
+import '../../campaign/domain/adventure_content.dart';
 import '../../campaign/domain/campaign_level.dart';
 import '../../campaign/application/campaign_provider.dart';
 import '../../campaign/application/adventure_provider.dart';
@@ -47,6 +48,7 @@ class GameNotifier extends Notifier<GameState> {
   int _lastEarnedXp = 0;
   GameReward? _lastReward;
   CampaignResult? _lastCampaignResult;
+  PerfectStreakResult? _lastPerfectStreak;
   List<LevelUpGrant> _lastLevelUps = [];
   List<DailyMission> _lastCompletedMissions = [];
 
@@ -59,6 +61,10 @@ class GameNotifier extends Notifier<GameState> {
   /// What the last won campaign level did (stars of that play, what it paid,
   /// the best result), or null when the last win was not a campaign level.
   CampaignResult? get lastCampaignResult => _lastCampaignResult;
+
+  /// What the last won normal or daily game did to the perfect-win streak, or
+  /// null when it was a campaign level (the campaign does not feed that streak).
+  PerfectStreakResult? get lastPerfectStreak => _lastPerfectStreak;
 
   /// Levels gained by the last won game (its XP and the missions it completed),
   /// each with what it paid.
@@ -685,6 +691,13 @@ class GameNotifier extends Notifier<GameState> {
             ? GameMode.daily
             : GameMode.normal;
 
+    // A lost normal or daily game ends the perfect-win streak.
+    if (!_isCampaignContext) {
+      unawaited(ref
+          .read(adventureProvider.notifier)
+          .recordPerfectStreakResult(won: false, perfect: false));
+    }
+
     if (_isCampaignContext) {
       CampaignAutosave.clear();
     } else if (defeatMode.isClassic) {
@@ -974,6 +987,7 @@ class GameNotifier extends Notifier<GameState> {
     _lastLevelUps = [];
     _lastCompletedMissions = [];
     _lastCampaignResult = null;
+    _lastPerfectStreak = null;
 
     // Campaign levels pay with their own tables (CampaignRewardCalculator), not
     // with the calculator of normal games, and they do not use the first win of
@@ -989,6 +1003,7 @@ class GameNotifier extends Notifier<GameState> {
       await ProgressionStorage.markFirstWinClaimed();
     }
     final streakBonus = ref.read(dailyStreakBonusProvider);
+    await ref.read(adventureProvider.notifier).ready;
     final reward = GameRewardCalculator.compute(
       GameRewardInput(
         difficulty: session.difficulty,
@@ -997,7 +1012,7 @@ class GameNotifier extends Notifier<GameState> {
         autoCompleted: state.completedWithAutocomplete,
         elapsedSeconds: state.elapsedSeconds,
         maxCombo: state.maxCombo,
-        perfectStreak: ref.read(adventureProvider).streak.currentStreak,
+        perfectStreak: ref.read(adventureProvider).perfectStreak.currentStreak,
         firstWinOfDay: !hasFirstWin,
         dailyStreakGemBonus: streakBonus.gemFraction,
         dailyStreakXpBonus: streakBonus.xpFraction,
@@ -1007,6 +1022,12 @@ class GameNotifier extends Notifier<GameState> {
 
     _lastReward = reward;
     _lastEarnedXp = reward.xp;
+
+    // The gems above used the streak the player had before this game; now the
+    // game is recorded: a perfect win extends it, any other win ends it.
+    _lastPerfectStreak = await ref
+        .read(adventureProvider.notifier)
+        .recordPerfectStreakResult(won: true, perfect: reward.perfect);
 
     await ref.read(walletProvider.notifier).addGems(reward.gems);
     await ref.read(walletProvider.notifier).addTokens(reward.tokens);

@@ -57,6 +57,7 @@ class VictoryScreen extends ConsumerWidget {
                       reward: reward,
                       levelUps: notifier.lastLevelUps,
                       missions: notifier.lastCompletedMissions,
+                      perfectStreak: notifier.lastPerfectStreak,
                       accentColor: accentColor,
                     ).animate().fade(delay: 100.ms, duration: 400.ms).slideY(begin: 0.1),
                     const SizedBox(height: 20),

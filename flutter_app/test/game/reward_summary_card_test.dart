@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_app/features/campaign/domain/adventure_content.dart';
 import 'package:flutter_app/features/economy/domain/game_reward_calculator.dart';
 import 'package:flutter_app/features/game/presentation/widgets/reward_summary_card.dart';
 import 'package:flutter_app/features/progression/domain/daily_mission.dart';
@@ -99,6 +100,55 @@ void main() {
     expect(find.text('Misión: Sin Ayuda'), findsOneWidget);
     expect(find.text('+40 XP'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('names the perfect-win streak and the gem multiplier it gave', (tester) async {
+    await show(
+      tester,
+      RewardSummaryCard(
+        reward: reward(),
+        accentColor: Colors.amber,
+        perfectStreak: const PerfectStreakResult(
+          streakBefore: 10,
+          streakAfter: 11,
+          gemMultiplierApplied: 1.10,
+        ),
+      ),
+    );
+    expect(find.textContaining('Racha perfecta: 11'), findsOneWidget);
+    expect(find.textContaining('x1.10'), findsOneWidget);
+  });
+
+  testWidgets('says when the perfect-win streak was broken', (tester) async {
+    await show(
+      tester,
+      RewardSummaryCard(
+        reward: reward(errors: 1),
+        accentColor: Colors.amber,
+        perfectStreak: const PerfectStreakResult(
+          streakBefore: 4,
+          streakAfter: 0,
+          gemMultiplierApplied: 1.05,
+        ),
+      ),
+    );
+    expect(find.textContaining('Racha perfecta rota'), findsOneWidget);
+  });
+
+  testWidgets('shows nothing about the streak when there is none', (tester) async {
+    await show(
+      tester,
+      RewardSummaryCard(
+        reward: reward(errors: 1),
+        accentColor: Colors.amber,
+        perfectStreak: const PerfectStreakResult(
+          streakBefore: 0,
+          streakAfter: 0,
+          gemMultiplierApplied: 1.0,
+        ),
+      ),
+    );
+    expect(find.textContaining('Racha perfecta'), findsNothing);
   });
 
   testWidgets('fits a 320 px wide screen without overflow', (tester) async {

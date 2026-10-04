@@ -390,6 +390,10 @@ class FragmentProgress {
 // F7 — Perfect Streak
 // ═══════════════════════════════════════════════════════════════════════════
 
+/// Consecutive perfect wins (no errors, no hints, no autocomplete) in normal
+/// and daily games. It multiplies the gems of the next game (see
+/// `EconomyConfig.perfectStreakGemTiers`). It has nothing to do with the daily
+/// streak (consecutive days played).
 class PerfectStreak {
   final int currentStreak;
   final int bestStreak;
@@ -404,12 +408,23 @@ class PerfectStreak {
   bool get hasActiveStreak => currentStreak >= 2;
   bool rewardClaimedAt(int level) => streakRewardLevels.contains(level);
 
+  /// A win: a perfect one extends the streak, any other ends it.
   PerfectStreak recordWin(bool wasPerfect) {
-    if (!wasPerfect) return PerfectStreak(bestStreak: currentStreak > bestStreak ? currentStreak : bestStreak);
+    if (!wasPerfect) return recordLoss();
     final newStreak = currentStreak + 1;
-    final newBest = newStreak > bestStreak ? newStreak : bestStreak;
-    return PerfectStreak(currentStreak: newStreak, bestStreak: newBest, streakRewardLevels: streakRewardLevels);
+    return PerfectStreak(
+      currentStreak: newStreak,
+      bestStreak: newStreak > bestStreak ? newStreak : bestStreak,
+      streakRewardLevels: streakRewardLevels,
+    );
   }
+
+  /// Ends the streak; the best one and the claimed rewards are kept.
+  PerfectStreak recordLoss() => PerfectStreak(
+        currentStreak: 0,
+        bestStreak: currentStreak > bestStreak ? currentStreak : bestStreak,
+        streakRewardLevels: streakRewardLevels,
+      );
 
   PerfectStreak claimReward(int level) => PerfectStreak(
     currentStreak: currentStreak,
@@ -428,6 +443,30 @@ class PerfectStreak {
     bestStreak: (json['bestStreak'] as num?)?.toInt() ?? 0,
     streakRewardLevels: (json['streakRewardLevels'] as List?)?.map((e) => (e as num).toInt()).toSet() ?? {},
   );
+}
+
+/// What one finished game did to the perfect-win streak.
+class PerfectStreakResult {
+  final int streakBefore;
+  final int streakAfter;
+
+  /// Gem multiplier the streak gave to THIS game (the streak it had before it).
+  final double gemMultiplierApplied;
+
+  /// Gems and tokens of the milestone this game reached (0 when none).
+  final int milestoneGems;
+  final int milestoneTokens;
+
+  const PerfectStreakResult({
+    required this.streakBefore,
+    required this.streakAfter,
+    required this.gemMultiplierApplied,
+    this.milestoneGems = 0,
+    this.milestoneTokens = 0,
+  });
+
+  /// A streak that existed and ended with this game.
+  bool get broken => streakBefore > 0 && streakAfter == 0;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
