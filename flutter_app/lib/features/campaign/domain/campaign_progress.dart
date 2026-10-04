@@ -1,5 +1,5 @@
 import 'campaign_level.dart';
-import 'campaign_star_rules.dart';
+import 'campaign_reward.dart';
 
 class CampaignLevelResult {
   final bool completed;
@@ -157,32 +157,33 @@ class CampaignProgress {
     );
   }
 
+  /// Records a won level.
+  ///
+  /// [stars] are the stars of this play and [paid] what this play paid (zero
+  /// on a replay that did not improve). The saved result keeps the best play
+  /// (stars, then time, then mistakes) and the total the level has paid so
+  /// far: `xpEarned` etc. grow by [paid], so they always equal the reward of
+  /// the best stars.
   CampaignProgress completeLevel(
     int level,
     int timeSeconds,
-    int mistakes,
-    int xpEarned,
-    int tokensEarned,
-    int gemsEarned,
-    {int? overrideStars})
-  {
+    int mistakes, {
+    required int stars,
+    CampaignReward paid = CampaignReward.none,
+  }) {
     final existing = results[level] ?? CampaignLevelResult();
     final stage = CampaignStage.fromLevel(level);
-    final stars = overrideStars ??
-        CampaignStarRules.compute(level: level, timeSeconds: timeSeconds, mistakes: mistakes);
     final better = !existing.completed ||
         stars > existing.stars ||
         (stars == existing.stars && timeSeconds < existing.bestTimeSeconds) ||
         (stars == existing.stars && timeSeconds == existing.bestTimeSeconds && mistakes < existing.bestMistakes);
-
-    final newXpEarned = better ? xpEarned : existing.xpEarned;
 
     return copyWith(
       // Only clearing the frontier level opens the next one: replaying an old
       // level must not unlock levels that were never played.
       currentLevel: level == currentLevel ? currentLevel + 1 : currentLevel,
       activeRunLevel: 0,
-      campaignXp: campaignXp + newXpEarned,
+      campaignXp: campaignXp + paid.xp,
       results: {
         ...results,
         level: existing.copyWith(
@@ -192,9 +193,9 @@ class CampaignProgress {
           stars: better ? stars : existing.stars,
           isPlatinum: better ? stars >= 3 : existing.isPlatinum,
           attempts: existing.attempts + 1,
-          xpEarned: better ? xpEarned : existing.xpEarned,
-          tokensEarned: better ? tokensEarned : existing.tokensEarned,
-          gemsEarned: better ? gemsEarned : existing.gemsEarned,
+          xpEarned: existing.xpEarned + paid.xp,
+          tokensEarned: existing.tokensEarned + paid.tokens,
+          gemsEarned: existing.gemsEarned + paid.gems,
           isBoss: stage.isBossLevel(level),
         ),
       },

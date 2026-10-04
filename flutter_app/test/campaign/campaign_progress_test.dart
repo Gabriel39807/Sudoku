@@ -1,8 +1,10 @@
 import 'package:flutter_app/features/campaign/domain/campaign_progress.dart';
+import 'package:flutter_app/features/campaign/domain/campaign_reward.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 CampaignProgress _complete(CampaignProgress p, int level, {int time = 30, int mistakes = 0}) =>
-    p.completeLevel(level, time, mistakes, 10, 1, 1);
+    p.completeLevel(level, time, mistakes,
+        stars: 3, paid: const CampaignReward(xp: 10, tokens: 1, gems: 1));
 
 void main() {
   group('CampaignProgress.completeLevel frontier', () {

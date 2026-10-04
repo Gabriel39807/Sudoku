@@ -1,48 +1,64 @@
-import 'dart:math' as math;
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/campaign_level.dart';
 import '../domain/campaign_progress.dart';
+import '../domain/campaign_reward.dart';
+import '../domain/campaign_reward_calculator.dart';
 import '../domain/campaign_star_rules.dart';
 import '../data/campaign_storage.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
 import '../../economy/application/wallet_provider.dart';
-import '../../economy/domain/economy_config.dart';
 import '../../challenge/application/streak_provider.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../../core/audio/audio_events.dart';
 
-class CampaignReward {
-  final int playerXp;
-  final int tokens;
-  final int gems;
-
-  const CampaignReward({
-    required this.playerXp,
-    required this.tokens,
-    required this.gems,
-  });
-}
-
+/// What winning a campaign level did.
+///
+/// [stars] and the other figures describe THIS play. [paid] is what this play
+/// credited (zero on a replay that did not improve the stars); the best result
+/// the level has is in [bestStars].
 class CampaignResult {
   final int levelsGained;
   final List<String> unlockedBgIds;
   final int stars;
   final bool isBoss;
+  final CampaignReward paid;
+
+  /// True when the level had never been cleared.
+  final bool isFirstClear;
+
+  /// Best stars before this play (0 when it was never cleared).
+  final int previousBestStars;
+
+  /// Best stars after this play.
+  final int bestStars;
 
   const CampaignResult({
     required this.levelsGained,
     required this.unlockedBgIds,
     required this.stars,
     required this.isBoss,
+    this.paid = CampaignReward.none,
+    this.isFirstClear = false,
+    this.previousBestStars = 0,
+    this.bestStars = 0,
   });
+
+  /// True when this play beat the stars the level already had.
+  bool get improvedStars => !isFirstClear && stars > previousBestStars;
 }
 
 class CampaignNotifier extends Notifier<CampaignProgress> {
+  late Future<void> _ready;
+
+  /// Completes when the saved progress has been read. Every change waits for
+  /// it, so one made right after startup is not overwritten by the load.
+  Future<void> get ready => _ready;
+
   @override
   CampaignProgress build() {
-    _load();
+    _ready = _load();
     return const CampaignProgress();
   }
 
@@ -52,6 +68,7 @@ class CampaignNotifier extends Notifier<CampaignProgress> {
   }
 
   Future<void> startRun(int level) async {
+    await _ready;
     if (state.activeRunLevel == level) return;
     final updated = state.copyWith(activeRunLevel: level);
     state = updated;
@@ -59,85 +76,56 @@ class CampaignNotifier extends Notifier<CampaignProgress> {
   }
 
   Future<void> clearRun() async {
+    await _ready;
     if (state.activeRunLevel == 0) return;
     final updated = state.copyWith(activeRunLevel: 0);
     state = updated;
     await CampaignStorage.save(updated);
   }
 
+  /// Records a won level and credits what it pays (see
+  /// [CampaignRewardCalculator]: the first clear pays everything, a replay only
+  /// the improvement). The progress is saved before anything is credited, so a
+  /// failure in between can never pay a level twice.
   Future<CampaignResult> completeLevel(int level, int timeSeconds, int mistakes) async {
+    await _ready;
     final stage = CampaignStage.fromLevel(level);
-    final rng = math.Random();
-
-    final isBoss = stage.isBossLevel(level);
-    final bossMult = stage.bossMultiplierForLevel(level);
-
-    final baseReward = _rewardForStage(stage, rng);
     final stars = CampaignStarRules.compute(level: level, timeSeconds: timeSeconds, mistakes: mistakes);
-    final starMultiplier = EconomyConfig.campaignStarMultiplier(stars);
+    final previous = state.resultFor(level);
+    final paid = CampaignRewardCalculator.payout(level: level, stars: stars, previous: previous);
+    final firstClear = previous == null || !previous.completed;
 
-    final mult = starMultiplier * (isBoss ? bossMult : 1.0);
-    final finalXp = (baseReward.playerXp * mult).round();
-    final finalTokens = isBoss ? (baseReward.tokens * bossMult).round() : baseReward.tokens;
-    final finalGems = isBoss ? (baseReward.gems * bossMult).round() : baseReward.gems;
-
-    final levelsGained = await ref.read(playerLevelProvider.notifier).addXp(finalXp);
-
-    List<String> unlockedBgIds = [];
-    if (levelsGained > 0) {
-      final newLevel = ref.read(playerLevelProvider).level;
-      unlockedBgIds = ref.read(cosmeticInventoryProvider.notifier).checkNewUnlocksAtLevel(newLevel);
-    }
-
-    await ref.read(walletProvider.notifier).addTokens(finalTokens);
-    await ref.read(walletProvider.notifier).addGems(finalGems);
-
-    final updated = state.completeLevel(level, timeSeconds, mistakes, finalXp, finalTokens, finalGems,
-        overrideStars: stars);
+    final updated = state.completeLevel(level, timeSeconds, mistakes, stars: stars, paid: paid);
     state = updated;
     await CampaignStorage.save(updated);
+
+    final wallet = ref.read(walletProvider.notifier);
+    if (paid.tokens > 0) await wallet.addTokens(paid.tokens);
+    if (paid.gems > 0) await wallet.addGems(paid.gems);
+
+    var levelsGained = 0;
+    var unlockedBgIds = <String>[];
+    if (paid.xp > 0) {
+      levelsGained = await ref.read(playerLevelProvider.notifier).addXp(paid.xp);
+      if (levelsGained > 0) {
+        final newLevel = ref.read(playerLevelProvider).level;
+        unlockedBgIds = ref.read(cosmeticInventoryProvider.notifier).checkNewUnlocksAtLevel(newLevel);
+      }
+    }
+
     await ref.read(streakProvider.notifier).onDailyWin();
     unawaited(ref.read(audioServiceProvider).play(AudioEvent.campaignAdvance));
 
-    return CampaignResult(levelsGained: levelsGained, unlockedBgIds: unlockedBgIds, stars: stars, isBoss: isBoss);
-  }
-
-  CampaignReward _rewardForStage(CampaignStage stage, math.Random rng) {
-    final table = _rewardTable(stage);
-    return CampaignReward(
-      playerXp: table.xp.roll(rng),
-      tokens: table.tokens.roll(rng),
-      gems: table.gems.roll(rng),
+    return CampaignResult(
+      levelsGained: levelsGained,
+      unlockedBgIds: unlockedBgIds,
+      stars: stars,
+      isBoss: stage.isBossLevel(level),
+      paid: paid,
+      isFirstClear: firstClear,
+      previousBestStars: previous?.stars ?? 0,
+      bestStars: updated.resultFor(level)?.stars ?? stars,
     );
-  }
-
-  CampaignReward previewReward(int level) {
-    final stage = CampaignStage.fromLevel(level);
-    final isBoss = stage.isBossLevel(level);
-    final bossMult = stage.bossMultiplierForLevel(level);
-    final mult = isBoss ? bossMult : 1.0;
-    final table = _rewardTable(stage);
-
-    return CampaignReward(
-      playerXp: (table.previewXp * mult).round(),
-      tokens: (table.previewTokens * mult).round(),
-      gems: (table.previewGems * mult).round(),
-    );
-  }
-
-  StageReward _rewardTable(CampaignStage stage) {
-    return switch (stage) {
-      CampaignStage.miniSudoku => EconomyConfig.campaignMiniSudoku,
-      CampaignStage.intermediate => EconomyConfig.campaignIntermediate,
-      CampaignStage.advanced => EconomyConfig.campaignAdvanced,
-      CampaignStage.assisted => EconomyConfig.campaignAssisted,
-      CampaignStage.beginner => EconomyConfig.campaignBeginner,
-      CampaignStage.intermediate9 => EconomyConfig.campaignIntermediate9,
-      CampaignStage.advanced9 => EconomyConfig.campaignAdvanced9,
-      CampaignStage.expert9 => EconomyConfig.campaignExpert9,
-      CampaignStage.evil9 => EconomyConfig.campaignEvil9,
-      CampaignStage.mythic9 => EconomyConfig.campaignMythic9,
-    };
   }
 
   Future<void> reset() async {
