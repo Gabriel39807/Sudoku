@@ -2,6 +2,8 @@ import 'dart:math' as dart_math;
 import 'dart:ui' show Color;
 import '../../../ui/currency/currency_assets.dart';
 import '../../../ui/currency/currency_type.dart';
+import '../../economy/domain/consumable_type.dart';
+import '../../economy/domain/economy_config.dart';
 
 /// Spin types: free (daily), ad (watch), token (buy with tokens), premium (future IAP).
 enum SpinType { free, ad, token, premium }
@@ -13,10 +15,30 @@ enum SpinType { free, ad, token, premium }
 /// has different tiers (medium, jackpot) and describes a prize, not an item.
 enum RewardRarity { common, medium, rare, jackpot }
 
+/// What a wheel prize gives the player.
+enum WheelPrizeKind {
+  tokens,
+  gems,
+  hints,
+  advancedNotes,
+
+  /// The next prize that can be doubled is doubled (see `canBeDoubled`).
+  doubleNext,
+
+  /// One extra spin.
+  freeSpin,
+
+  /// Nothing this time. Keeps a pending x2 for the next spin.
+  tryAgain,
+}
+
 class WheelReward {
   final String id;
   final String icon;
   final String label;
+
+  /// Units given: currency, items or spins. For `x2_reward` it is the
+  /// multiplier (2). Zero for the empty prize.
   final int amount;
   final RewardRarity rarity;
 
@@ -28,7 +50,13 @@ class WheelReward {
     required this.rarity,
   });
 
-  String get displayText => '$icon $amount';
+  /// Short text drawn on the wheel segment.
+  String get displayText => switch (kind) {
+        WheelPrizeKind.doubleNext => '$icon x$amount',
+        WheelPrizeKind.freeSpin => '$icon +$amount',
+        WheelPrizeKind.tryAgain => icon,
+        _ => '$icon $amount',
+      };
 
   bool get isCurrency => id.startsWith('gem') || id.startsWith('token');
   bool get isEmpty => id == 'empty';
@@ -36,15 +64,44 @@ class WheelReward {
   bool get isHint => id.startsWith('hint');
   bool get isFreeSpin => id == 'free_spin';
   bool get isX2Reward => id == 'x2_reward';
-  bool get isJackpot => id == 'jackpot';
-  bool get isSuperReward => id.startsWith('super_reward');
-  bool get isLegendaryReward => id.startsWith('legendary_reward');
 
-  CurrencyType? get currencyType {
-    if (id.startsWith('gem')) return CurrencyType.gems;
-    if (id.startsWith('token')) return CurrencyType.tokens;
-    return null;
+  WheelPrizeKind get kind {
+    if (id.startsWith('token')) return WheelPrizeKind.tokens;
+    if (id.startsWith('gem')) return WheelPrizeKind.gems;
+    if (isHint) return WheelPrizeKind.hints;
+    if (isAdvancedNotes) return WheelPrizeKind.advancedNotes;
+    if (isX2Reward) return WheelPrizeKind.doubleNext;
+    if (isFreeSpin) return WheelPrizeKind.freeSpin;
+    return WheelPrizeKind.tryAgain;
   }
+
+  /// The inventory item this prize adds, or null when it is not an item.
+  ConsumableType? get consumable => switch (kind) {
+        WheelPrizeKind.hints => ConsumableType.hint,
+        WheelPrizeKind.advancedNotes => ConsumableType.advancedNote,
+        _ => null,
+      };
+
+  CurrencyType? get currencyType => switch (kind) {
+        WheelPrizeKind.tokens => CurrencyType.tokens,
+        WheelPrizeKind.gems => CurrencyType.gems,
+        _ => null,
+      };
+
+  /// Whether a pending x2 doubles this prize. x2 itself, and the empty prize,
+  /// have nothing to double.
+  bool get canBeDoubled => switch (kind) {
+        WheelPrizeKind.tokens ||
+        WheelPrizeKind.gems ||
+        WheelPrizeKind.hints ||
+        WheelPrizeKind.advancedNotes ||
+        WheelPrizeKind.freeSpin =>
+          true,
+        _ => false,
+      };
+
+  /// Units this prize gives when a x[multiplier] is pending.
+  int amountWith(int multiplier) => canBeDoubled ? amount * multiplier : amount;
 }
 
 class WheelSegment {
@@ -59,98 +116,79 @@ class WheelSegment {
   });
 }
 
-final wheelSegments = [
-  WheelSegment(
-    reward: WheelReward(id: 'token_1', icon: CurrencyAssets.emojiFor(CurrencyType.tokens), label: 'Tokens', amount: 1, rarity: RewardRarity.common),
-    weight: 14,
-    color: const Color(0xFF42A5F5),
-  ),
-  WheelSegment(
-    reward: WheelReward(id: 'token_3', icon: CurrencyAssets.emojiFor(CurrencyType.tokens), label: 'Tokens', amount: 3, rarity: RewardRarity.common),
-    weight: 12,
-    color: const Color(0xFF2196F3),
-  ),
-  WheelSegment(
-    reward: WheelReward(id: 'token_5', icon: CurrencyAssets.emojiFor(CurrencyType.tokens), label: 'Tokens', amount: 5, rarity: RewardRarity.medium),
-    weight: 8,
-    color: const Color(0xFF26A69A),
-  ),
-  WheelSegment(
-    reward: WheelReward(id: 'token_10', icon: CurrencyAssets.emojiFor(CurrencyType.tokens), label: 'Tokens', amount: 10, rarity: RewardRarity.rare),
-    weight: 3,
-    color: const Color(0xFF7E57C2),
-  ),
-  WheelSegment(
-    reward: WheelReward(id: 'token_15', icon: CurrencyAssets.emojiFor(CurrencyType.tokens), label: 'Tokens', amount: 15, rarity: RewardRarity.rare),
-    weight: 2,
-    color: const Color(0xFF4A148C),
-  ),
-  WheelSegment(
-    reward: WheelReward(id: 'gem_1', icon: CurrencyAssets.emojiFor(CurrencyType.gems), label: 'GEMS', amount: 1, rarity: RewardRarity.common),
-    weight: 14,
-    color: const Color(0xFFE91E63),
-  ),
-  WheelSegment(
-    reward: WheelReward(id: 'gem_3', icon: CurrencyAssets.emojiFor(CurrencyType.gems), label: 'GEMS', amount: 3, rarity: RewardRarity.common),
-    weight: 12,
-    color: const Color(0xFFF06292),
-  ),
-  WheelSegment(
-    reward: WheelReward(id: 'gem_5', icon: CurrencyAssets.emojiFor(CurrencyType.gems), label: 'GEMS', amount: 5, rarity: RewardRarity.medium),
-    weight: 8,
-    color: const Color(0xFFEC407A),
-  ),
-  WheelSegment(
-    reward: WheelReward(id: 'gem_8', icon: CurrencyAssets.emojiFor(CurrencyType.gems), label: 'GEMS', amount: 8, rarity: RewardRarity.medium),
-    weight: 4,
-    color: const Color(0xFFD81B60),
-  ),
-  WheelSegment(
-    reward: const WheelReward(id: 'hint_1', icon: '\u{1F4A1}', label: 'Hint', amount: 1, rarity: RewardRarity.common),
-    weight: 12,
-    color: const Color(0xFF26C6DA),
-  ),
-  WheelSegment(
-    reward: const WheelReward(id: 'hint_2', icon: '\u{1F4A1}', label: 'Hints', amount: 2, rarity: RewardRarity.medium),
-    weight: 7,
-    color: const Color(0xFF00BCD4),
-  ),
-  WheelSegment(
-    reward: const WheelReward(id: 'hint_3', icon: '\u{1F4A1}', label: 'Hints', amount: 3, rarity: RewardRarity.rare),
-    weight: 3,
-    color: const Color(0xFF0097A7),
-  ),
-  WheelSegment(
-    reward: const WheelReward(id: 'advanced_notes_1', icon: '\u{270F}\u{FE0F}', label: 'Advanced Notes', amount: 1, rarity: RewardRarity.medium),
-    weight: 5,
-    color: const Color(0xFFEC407A),
-  ),
-  WheelSegment(
-    reward: const WheelReward(id: 'advanced_notes_2', icon: '\u{270F}\u{FE0F}', label: 'Advanced Notes', amount: 2, rarity: RewardRarity.rare),
-    weight: 2,
-    color: const Color(0xFFD81B60),
-  ),
-  WheelSegment(
-    reward: const WheelReward(id: 'x2_reward', icon: '\u{1F3C6}', label: 'x2 Reward', amount: 1, rarity: RewardRarity.rare),
-    weight: 3,
-    color: const Color(0xFFFFD700),
-  ),
-  WheelSegment(
-    reward: const WheelReward(id: 'free_spin', icon: '\u{1F504}', label: 'Free Spin', amount: 1, rarity: RewardRarity.medium),
-    weight: 4,
-    color: const Color(0xFFFFA726),
-  ),
-  WheelSegment(
-    reward: const WheelReward(id: 'empty', icon: '\u{274C}', label: 'Try Again', amount: 0, rarity: RewardRarity.common),
-    weight: 17,
-    color: const Color(0xFF757575),
-  ),
-];
+// ── Segment table (built from EconomyConfig.wheelPrizes) ─────────────────
+
+typedef _Look = ({String icon, String label, RewardRarity rarity, Color color});
+
+/// Look of each prize: icon, Spanish label, size tier and segment color.
+/// Colors are one hue per kind (tokens blue, gems pink, hints green, notes
+/// violet, x2 gold, free spin orange, try again grey), darker for bigger prizes.
+_Look _look(WheelPrizeSpec s) {
+  final tokenIcon = CurrencyAssets.emojiFor(CurrencyType.tokens);
+  final gemIcon = CurrencyAssets.emojiFor(CurrencyType.gems);
+  return switch (s.id) {
+    'token_5' => (icon: tokenIcon, label: 'Tokens', rarity: RewardRarity.common, color: const Color(0xFF64B5F6)),
+    'token_10' => (icon: tokenIcon, label: 'Tokens', rarity: RewardRarity.common, color: const Color(0xFF2196F3)),
+    'token_20' => (icon: tokenIcon, label: 'Tokens', rarity: RewardRarity.medium, color: const Color(0xFF1976D2)),
+    'token_40' => (icon: tokenIcon, label: 'Tokens', rarity: RewardRarity.rare, color: const Color(0xFF0D47A1)),
+    'token_75' => (icon: tokenIcon, label: 'Tokens', rarity: RewardRarity.jackpot, color: const Color(0xFF1A237E)),
+    'gem_2' => (icon: gemIcon, label: 'Gemas', rarity: RewardRarity.common, color: const Color(0xFFF48FB1)),
+    'gem_5' => (icon: gemIcon, label: 'Gemas', rarity: RewardRarity.common, color: const Color(0xFFEC407A)),
+    'gem_10' => (icon: gemIcon, label: 'Gemas', rarity: RewardRarity.medium, color: const Color(0xFFD81B60)),
+    'gem_15' => (icon: gemIcon, label: 'Gemas', rarity: RewardRarity.rare, color: const Color(0xFFAD1457)),
+    'hint_1' => (
+        icon: '\u{1F4A1}',
+        label: ConsumableType.hint.label,
+        rarity: RewardRarity.common,
+        color: const Color(0xFF66BB6A),
+      ),
+    'hint_2' => (
+        icon: '\u{1F4A1}',
+        label: ConsumableType.hint.pluralLabel,
+        rarity: RewardRarity.medium,
+        color: const Color(0xFF43A047),
+      ),
+    'hint_3' => (
+        icon: '\u{1F4A1}',
+        label: ConsumableType.hint.pluralLabel,
+        rarity: RewardRarity.rare,
+        color: const Color(0xFF2E7D32),
+      ),
+    'advanced_notes_1' => (
+        icon: '\u{270F}\u{FE0F}',
+        label: ConsumableType.advancedNote.label,
+        rarity: RewardRarity.medium,
+        color: const Color(0xFF9575CD),
+      ),
+    'advanced_notes_2' => (
+        icon: '\u{270F}\u{FE0F}',
+        label: ConsumableType.advancedNote.pluralLabel,
+        rarity: RewardRarity.rare,
+        color: const Color(0xFF673AB7),
+      ),
+    'x2_reward' => (icon: '\u{2728}', label: 'Premio x2', rarity: RewardRarity.rare, color: const Color(0xFFFFC107)),
+    'free_spin' => (icon: '\u{1F504}', label: 'Giro gratis', rarity: RewardRarity.medium, color: const Color(0xFFFF7043)),
+    _ => (icon: '\u{274C}', label: 'Intentar de nuevo', rarity: RewardRarity.common, color: const Color(0xFF616161)),
+  };
+}
+
+WheelSegment _segmentFor(WheelPrizeSpec spec) {
+  final look = _look(spec);
+  return WheelSegment(
+    reward: WheelReward(id: spec.id, icon: look.icon, label: look.label, amount: spec.amount, rarity: look.rarity),
+    weight: spec.weight.toDouble(),
+    color: look.color,
+  );
+}
+
+final wheelSegments = [for (final spec in EconomyConfig.wheelPrizes) _segmentFor(spec)];
 
 double get totalWeight => wheelSegments.fold<num>(0, (sum, s) => sum + s.weight).toDouble();
 
-int pickWeightedIndex() {
-  final rng = dart_math.Random();
+/// Picks the index of the winning segment, weighted. Pass a seeded [random]
+/// to make the draw reproducible (tests).
+int pickWeightedIndex({dart_math.Random? random}) {
+  final rng = random ?? dart_math.Random();
   final roll = rng.nextDouble() * totalWeight;
   var cumulative = 0.0;
   for (var i = 0; i < wheelSegments.length; i++) {
