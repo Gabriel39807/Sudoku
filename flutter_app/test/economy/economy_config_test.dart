@@ -82,9 +82,26 @@ void main() {
   });
 
   group('Level up and missions', () {
-    test('level up gems are 5-10 per level', () {
-      expect(EconomyConfig.levelUpGems.min, 5);
-      expect(EconomyConfig.levelUpGems.max, 10);
+    test('level up pays gems and tokens by level (spec 5.1)', () {
+      for (final level in [2, 10, 24]) {
+        expect(EconomyConfig.levelUpGemsFor(level), 10, reason: 'level $level');
+      }
+      for (final level in [25, 40, 49]) {
+        expect(EconomyConfig.levelUpGemsFor(level), 15, reason: 'level $level');
+      }
+      for (final level in [50, 75, 100]) {
+        expect(EconomyConfig.levelUpGemsFor(level), 20, reason: 'level $level');
+      }
+      for (final level in [2, 25, 49]) {
+        expect(EconomyConfig.levelUpTokensFor(level), 10, reason: 'level $level');
+      }
+      for (final level in [50, 75, 100]) {
+        expect(EconomyConfig.levelUpTokensFor(level), 15, reason: 'level $level');
+      }
+    });
+
+    test('a duplicate cosmetic is refunded at 35 % of its price', () {
+      expect(EconomyConfig.duplicateCosmeticRefund, 0.35);
     });
 
     test('mission XP ranges', () {

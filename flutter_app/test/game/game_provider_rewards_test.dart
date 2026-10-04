@@ -1,4 +1,6 @@
+import 'package:flutter_app/features/cosmetics/domain/unlock_reward.dart';
 import 'package:flutter_app/features/economy/application/wallet_provider.dart';
+import 'package:flutter_app/features/rewards/application/reward_queue_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/game_harness.dart';
@@ -39,6 +41,26 @@ void main() {
       expect(reward.perfect, isFalse);
       expect(reward.tokens, 4);
       expect(container.read(walletProvider).tokens, 4);
+      await finish(notifier);
+    });
+
+    test('a win that levels up pays the level and queues an overlay with the real rewards', () async {
+      final (container, notifier) = await startGame(blanks: 1, level: 1);
+      final done = notifier.gameOverEvent.first;
+      notifier.selectCell(0, 0);
+      notifier.inputNumber(gameTestSolution[0]);
+      expect(await done, isTrue);
+
+      final reward = notifier.lastReward!;
+      final wallet = container.read(walletProvider);
+      // Level 2 pays 10 gems and 10 tokens on top of the game.
+      expect(wallet.gems, reward.gems + 10);
+      expect(wallet.tokens, reward.tokens + 10);
+
+      final queued = container.read(rewardQueueProvider).map((i) => i.reward).toList();
+      final levelUp = queued.singleWhere((r) => r.type == RewardType.levelUp);
+      expect(levelUp.metadata!['level'], 2);
+      expect(levelUp.metadata!['lines'], ['+10 gemas', '+10 fichas']);
       await finish(notifier);
     });
   });

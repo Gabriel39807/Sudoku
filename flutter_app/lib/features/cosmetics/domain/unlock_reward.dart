@@ -450,6 +450,7 @@ class CosmeticUnlockModalContentState
                     _buildItemName(),
                     const SizedBox(height: 6),
                     _buildRarityBadge(rarity),
+                    _buildRewardLines(),
                     const SizedBox(height: 24),
                   ],
                 ),
@@ -755,6 +756,58 @@ class CosmeticUnlockModalContentState
         ],
       ),
     );
+  }
+
+  /// The gems, tokens and items a level-up really paid (set in metadata
+  /// `lines` by the game provider).
+  Widget _buildRewardLines() {
+    final reward = widget.reward;
+    final raw = reward.metadata?['lines'];
+    if (reward.type != RewardType.levelUp || raw is! List || raw.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final line in raw.cast<String>())
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(_iconForRewardLine(line), size: 16, color: _colorForRewardLine(line)),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      line,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  IconData _iconForRewardLine(String line) {
+    if (line.contains('gemas')) return Icons.diamond;
+    if (line.contains('fichas')) return Icons.toll;
+    if (line.contains('ruleta')) return Icons.casino;
+    return Icons.card_giftcard;
+  }
+
+  Color _colorForRewardLine(String line) {
+    if (line.contains('gemas')) return const Color(0xFF4DD0E1);
+    if (line.contains('fichas')) return const Color(0xFFFFCA28);
+    return Colors.white70;
   }
 
   Widget _buildButtonRow() {

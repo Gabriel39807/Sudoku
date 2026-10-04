@@ -33,9 +33,17 @@ class SilentAudio extends AudioService {
 /// Starts a 'hard' game (2 free hints) with the first [blanks] cells empty.
 Future<(ProviderContainer, GameNotifier)> startGame({
   int blanks = 6,
+  int level = 3,
   Wallet wallet = const Wallet(),
 }) async {
-  SharedPreferences.setMockInitialValues({'economy_wallet': jsonEncode(wallet.toJson())});
+  SharedPreferences.setMockInitialValues({
+    'economy_wallet': jsonEncode(wallet.toJson()),
+    // Level 3 (the default) needs 200 XP, so one game does not level up and the
+    // wallet only shows the reward of the game.
+    'progression_level': level,
+    'progression_xp': 0,
+    'progression_total_xp': 0,
+  });
   final container = ProviderContainer(
     overrides: [audioServiceProvider.overrideWith(SilentAudio.new)],
   );

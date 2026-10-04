@@ -27,6 +27,23 @@ class ProgressionStorage {
     await prefs.setInt(_totalXpKey, level.totalXp);
   }
 
+  // ── Claimed level milestones ────────────────────────────────────────────
+
+  static const _claimedMilestonesKey = 'progression_claimed_milestones';
+
+  /// Levels whose milestone reward was already granted (saved as strings).
+  static Future<Set<int>> loadClaimedMilestones() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getStringList(_claimedMilestonesKey) ?? const <String>[];
+    return {for (final v in raw) ?int.tryParse(v)};
+  }
+
+  static Future<void> saveClaimedMilestones(Set<int> levels) async {
+    final prefs = await SharedPreferences.getInstance();
+    final sorted = levels.toList()..sort();
+    await prefs.setStringList(_claimedMilestonesKey, [for (final l in sorted) '$l']);
+  }
+
   // ── Achievements ────────────────────────────────────────────────────────
 
   static const _achievementsKey = 'progression_achievements';

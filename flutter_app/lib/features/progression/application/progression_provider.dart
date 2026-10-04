@@ -1,36 +1,51 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/player_level.dart';
+import '../domain/level_up_grant.dart';
+import 'level_reward_granter.dart';
 import '../domain/achievement.dart';
 import '../domain/daily_mission.dart';
 import '../data/progression_storage.dart';
-import '../../economy/application/wallet_provider.dart';
-import '../../economy/domain/economy_config.dart';
 
 /// Notifier for player level & XP.
 class PlayerLevelNotifier extends Notifier<PlayerLevel> {
+  late Future<void> _ready;
+  List<LevelUpGrant> _lastGrants = const [];
+
+  /// Completes when the saved level has been read and the milestones the player
+  /// already earned (but never received) have been granted. [addXp] waits for
+  /// it, so an early call never overwrites the saved progression.
+  Future<void> get ready => _ready;
+
+  /// What the last [addXp] call granted, one entry per level gained (empty when
+  /// no level was gained). The level-up screens read it.
+  List<LevelUpGrant> get lastGrants => _lastGrants;
+
   @override
   PlayerLevel build() {
-    _load();
+    _ready = _load();
     return const PlayerLevel();
   }
 
   Future<void> _load() async {
     state = await ProgressionStorage.loadPlayerLevel();
+    // Players that were above a milestone before milestones were granted get
+    // the missing ones once; later loads find them already claimed.
+    await ref.read(levelRewardGranterProvider).claimPendingMilestones(state.level);
   }
 
-  /// Add XP, auto level-up, return number of levels gained.
+  /// Add XP, auto level-up, return number of levels gained. Each level gained
+  /// pays its gems and tokens and, on a milestone, its reward (see
+  /// [lastGrants]).
   Future<int> addXp(int amount) async {
+    await _ready;
     final oldLevel = state.level;
     state = PlayerLevel.addXp(state, amount);
     await ProgressionStorage.savePlayerLevel(state);
     final levelsGained = state.level - oldLevel;
-    if (levelsGained > 0) {
-      final rng = math.Random();
-      final gems = EconomyConfig.levelUpGems.roll(rng);
-      await ref.read(walletProvider.notifier).addGems(gems * levelsGained);
-    }
+    _lastGrants = levelsGained > 0
+        ? await ref.read(levelRewardGranterProvider).grantLevels(oldLevel + 1, state.level)
+        : const [];
     return levelsGained;
   }
 

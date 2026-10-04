@@ -3,9 +3,15 @@ import '../domain/cosmetic_inventory.dart';
 import '../../progression/application/progression_provider.dart';
 
 class CosmeticInventoryNotifier extends Notifier<CosmeticInventory> {
+  late Future<void> _ready;
+
+  /// Completes when the saved inventory has been read. Changes made through
+  /// [unlockBackground] wait for it, so they never overwrite the saved data.
+  Future<void> get ready => _ready;
+
   @override
   CosmeticInventory build() {
-    _loadAndInit();
+    _ready = _loadAndInit();
     return const CosmeticInventory();
   }
 
@@ -57,6 +63,7 @@ class CosmeticInventoryNotifier extends Notifier<CosmeticInventory> {
   }
 
   Future<void> unlockBackground(String id) async {
+    await _ready;
     if (state.isUnlocked(id)) return;
     final updated = state.copyWith(
       unlockedBackgrounds: [...state.unlockedBackgrounds, id],

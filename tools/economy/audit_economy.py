@@ -104,12 +104,16 @@ check("XP total hasta nivel 100 es alcanzable (< 1.000.000)", cum100 < 1_000_000
 # ---------------------------------------------------------------- recompensas de nivel
 print("\n== Recompensas de nivel")
 lr = read(F("progression", "domain", "level_rewards.dart"))
-levels = sorted(int(x) for x in re.findall(r"level: (\d+), type:", lr))
-check("Hay recompensa al menos cada 5 niveles hasta el 50", all(any(a <= l < a + 5 for l in levels) for a in range(2, 50, 5)),
+levels = sorted(int(x) for x in re.findall(r"LevelReward\(\s*level: (\d+),", lr))
+# La tabla del spec 5.5 (5,10,15,20,25,30,40,50,60,75,100) pide "un hito al menos cada 10 niveles hasta el 100"; la regla
+# anterior de "cada 5 niveles hasta el 50" la contradice (30 -> 40 -> 50), asi que se alinea con el spec.
+check("Hay recompensa al menos cada 10 niveles hasta el 100", all(any(a <= l < a + 10 for l in levels) for a in range(1, 100, 10)),
       f"niveles con recompensa: {levels}")
 check("Recompensas de nivel llegan hasta el nivel 100", max(levels) >= 100, f"ultimo nivel con recompensa = {max(levels)}")
-pp = read(F("progression", "application", "progression_provider.dart"))
-check("Subir de nivel da fichas ademas de gemas", "addTokens" in pp.split("class PlayerLevelNotifier")[1].split("final playerLevelProvider")[0])
+granter = read(F("progression", "application", "level_reward_granter.dart"))
+check("Subir de nivel da fichas ademas de gemas", "addTokens" in granter and "levelUpTokensFor" in granter and "addGems" in granter)
+check("Los hitos de nivel se otorgan de verdad (consumibles, giros y cosmeticos)",
+      "addConsumable" in granter and "addExtraSpins" in granter and "unlockAvatar" in granter and "unlockBackground" in granter)
 
 # ---------------------------------------------------------------- ingresos
 print("\n== Ingresos")

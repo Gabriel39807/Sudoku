@@ -124,8 +124,16 @@ class EconomyConfig {
 
   // ── Player level ───────────────────────────────────────────────────────
 
-  /// Gems granted for every level gained.
-  static const levelUpGems = RewardRange(5, 10);
+  /// Gems granted for reaching [level]: 10 up to level 24, 15 from 25 to 49,
+  /// 20 from 50.
+  static int levelUpGemsFor(int level) => level >= 50 ? 20 : (level >= 25 ? 15 : 10);
+
+  /// Tokens granted for reaching [level]: 10 up to level 49, 15 from 50.
+  static int levelUpTokensFor(int level) => level >= 50 ? 15 : 10;
+
+  /// A cosmetic the player already owns is paid back as this fraction of its
+  /// price in gems.
+  static const duplicateCosmeticRefund = 0.35;
 
   // ── Daily missions ─────────────────────────────────────────────────────
 

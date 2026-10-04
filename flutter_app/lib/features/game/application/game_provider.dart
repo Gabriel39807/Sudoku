@@ -16,6 +16,7 @@ import '../../stats/data/stats_service.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/achievement.dart';
 import '../../progression/domain/level_rewards.dart';
+import '../../progression/domain/level_up_grant.dart';
 import '../../progression/data/progression_storage.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
 import '../../cosmetics/domain/unlock_reward.dart';
@@ -1059,14 +1060,17 @@ class GameNotifier extends Notifier<GameState> {
     _gameOverEvent.add(true);
   }
 
+  /// Shows what each level gained really paid (the grants the player-level
+  /// notifier saved) and the cosmetics of the milestones.
   void _enqueueLevelUpRewards(int levelUps) {
-    final currentLevel = ref.read(playerLevelProvider).level;
+    if (levelUps <= 0) return;
+    final grants = ref.read(playerLevelProvider.notifier).lastGrants;
     final queue = ref.read(rewardQueueProvider.notifier);
-    for (var i = 0; i < levelUps; i++) {
-      final level = currentLevel - levelUps + 1 + i;
+    for (final grant in grants) {
+      final level = grant.level;
       _levelUpEvent.add(level);
 
-      final reward = UnlockReward(
+      queue.enqueue(UnlockReward(
         id: 'level_up_$level',
         type: RewardType.levelUp,
         rarity: level >= 25
@@ -1078,29 +1082,32 @@ class GameNotifier extends Notifier<GameState> {
                     : Rarity.common,
         title: '¡Nivel $level!',
         cosmeticId: 'level_up_$level',
-        metadata: {'level': level},
-      );
-      queue.enqueue(reward);
+        metadata: {'level': level, 'lines': grant.summaryLines},
+      ));
 
-      final rewardItems = LevelRewardRegistry.unlockedAt(level);
-      for (final r in rewardItems) {
-        _levelRewardEvent.add(r.id);
-        queue.enqueue(UnlockReward(
-          id: r.id,
-          type: RewardType.background,
-          rarity: r.level >= 25
-              ? Rarity.legendary
-              : r.level >= 15
-                  ? Rarity.epic
-                  : r.level >= 5
-                      ? Rarity.rare
-                      : Rarity.common,
-          title: r.name,
-          description: r.description,
-          cosmeticId: r.id,
-        ));
+      for (final milestone in LevelRewardRegistry.unlockedAt(level)) {
+        _levelRewardEvent.add(milestone.id);
+      }
+      for (final cosmetic in grant.cosmetics) {
+        queue.enqueue(_cosmeticReward(cosmetic, level));
       }
     }
+  }
+
+  UnlockReward _cosmeticReward(GrantedCosmetic cosmetic, int level) {
+    return UnlockReward(
+      id: 'level_reward_${cosmetic.id}',
+      type: switch (cosmetic.kind) {
+        MilestoneCosmeticKind.avatar => RewardType.avatar,
+        MilestoneCosmeticKind.frame => RewardType.frame,
+        MilestoneCosmeticKind.background => RewardType.background,
+      },
+      rarity: cosmetic.rarity,
+      title: cosmetic.name,
+      description: 'Recompensa del nivel $level',
+      cosmeticId: cosmetic.id,
+      metadata: cosmetic.assetPath == null ? null : {'assetPath': cosmetic.assetPath},
+    );
   }
 
   void _enqueueBackgroundUnlocks(List<String> bgIds) {
