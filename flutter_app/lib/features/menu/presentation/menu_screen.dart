@@ -318,6 +318,9 @@ class _EconomyHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final wallet = ref.watch(walletProvider);
     final streak = ref.watch(streakProvider);
+    // The stored streak is stale after missed days: show the one the player has.
+    final streakDays = ref.watch(effectiveDailyStreakProvider);
+    final streakToday = streak.completedOn(ref.watch(streakClockProvider)());
     final avatarInv = ref.watch(avatarInventoryProvider);
 
     return Padding(
@@ -339,8 +342,8 @@ class _EconomyHeader extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             StreakButton(
-              streak: streak.currentStreak,
-              completedToday: streak.completedToday,
+              streak: streakDays,
+              completedToday: streakToday,
               onTap: () => showStreakHub(context),
             ),
             const SizedBox(width: 8),

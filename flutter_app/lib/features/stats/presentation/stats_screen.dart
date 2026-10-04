@@ -759,6 +759,7 @@ class _DailyPageState extends ConsumerState<_DailyPage> {
   @override
   Widget build(BuildContext context) {
     final streak = ref.watch(streakProvider);
+    final streakDays = ref.watch(effectiveDailyStreakProvider);
 
     final gamesPlayed = _dailyStore['gamesPlayed'] ?? 0;
     final wins = _dailyStore['wins'] ?? 0;
@@ -776,12 +777,12 @@ class _DailyPageState extends ConsumerState<_DailyPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _HeroMetric(
-            label: 'Racha',
-            value: '${streak.currentStreak}',
+            label: 'Racha diaria',
+            value: '$streakDays',
             icon: Icons.local_fire_department,
           ),
           const SizedBox(height: 12),
-          _StatRow(label: 'Mejor racha', value: '${streak.bestStreak}'),
+          _StatRow(label: 'Mejor racha diaria', value: '${streak.bestStreak}'),
           _DividerLine(),
           _StatRow(label: 'Partidas jugadas', value: '$gamesPlayed'),
           _StatRow(label: 'Victorias', value: '$wins'),

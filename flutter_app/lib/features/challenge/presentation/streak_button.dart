@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../domain/streak_tier.dart';
 
 class StreakButton extends StatefulWidget {
+  /// The streak the player really has (the effective one, not the stored number
+  /// that is stale after missed days).
   final int streak;
   final bool completedToday;
   final VoidCallback onTap;
@@ -48,6 +50,14 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
 
   bool get _hasLife => widget.streak > 0 || widget.completedToday;
 
+  String get _tooltip {
+    if (!_hasLife) return 'Racha diaria: gana hoy para empezar';
+    final days = '${widget.streak} día${widget.streak == 1 ? '' : 's'}';
+    return widget.completedToday
+        ? 'Racha diaria: $days. Hoy ya sumaste'
+        : 'Racha diaria: $days. Gana hoy para mantenerla';
+  }
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -76,9 +86,7 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
                     : 0.05 + glow * 0.05;
 
                 return Tooltip(
-                  message: _hasLife
-                      ? 'Racha activa: ${widget.streak} día${widget.streak == 1 ? '' : 's'}'
-                      : 'Sin racha activa',
+                  message: _tooltip,
                   child: InkWell(
                     onTap: widget.onTap,
                     borderRadius: BorderRadius.circular(26),
@@ -116,6 +124,24 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
               },
             ),
           ),
+          // A streak that today's win has not extended yet: a dot as a reminder.
+          if (_hasLife && !widget.completedToday)
+            Positioned(
+              right: 1,
+              top: 1,
+              child: IgnorePointer(
+                child: Container(
+                  key: const ValueKey('streak-pending-dot'),
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFFFB300),
+                    border: Border.all(color: const Color(0xFF1A1A2E), width: 1.5),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -227,7 +253,7 @@ class _StreakParticlesState extends State<StreakParticles>
     );
   }
 
-  bool get _hasSparkles => widget.tier.min >= 15;
+  bool get _hasSparkles => widget.tier.hasAura;
 }
 
 class _ParticleData {

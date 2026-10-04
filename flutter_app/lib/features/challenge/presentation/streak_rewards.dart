@@ -1,29 +1,15 @@
 import 'package:flutter/material.dart';
+import '../../economy/domain/economy_config.dart';
+import '../domain/streak_milestone_grant.dart';
+import '../domain/streak_progress.dart';
 import '../domain/streak_tier.dart';
+import 'streak_reward_pill.dart';
 
-class _StreakReward {
-  final int days;
-  final String icon;
-  final String label;
-  final String desc;
-  const _StreakReward({
-    required this.days,
-    required this.icon,
-    required this.label,
-    required this.desc,
-  });
-}
-
-const _rewards = [
-  _StreakReward(days: 3, icon: '🔥', label: 'Racha activa', desc: 'Desbloquea bonus de GEMS'),
-  _StreakReward(days: 7, icon: '⭐', label: '+5% GEMS', desc: 'Multiplicador de recompensas'),
-  _StreakReward(days: 14, icon: '💎', label: '+10% XP', desc: 'Ganas más experiencia'),
-  _StreakReward(days: 30, icon: '🎡', label: 'Giro extra', desc: 'Un giro de ruleta adicional'),
-  _StreakReward(days: 60, icon: '🏆', label: 'Racha élite', desc: 'Cofre especial de recompensas'),
-  _StreakReward(days: 100, icon: '👑', label: 'Leyenda', desc: '¡Marco legendario exclusivo!'),
-];
-
+/// The six milestones of the daily streak, exactly as they are paid
+/// ([EconomyConfig.dailyStreakMilestones]): reached ones are marked as claimed,
+/// the next one shows how many days are left.
 class StreakRewards extends StatefulWidget {
+  /// The streak the player really has (not the stale stored number).
   final int currentStreak;
   final StreakTier currentTier;
 
@@ -58,6 +44,7 @@ class _StreakRewardsState extends State<StreakRewards>
 
   @override
   Widget build(BuildContext context) {
+    final progress = StreakProgress.of(widget.currentStreak);
     return AnimatedBuilder(
       animation: _highlightCtrl,
       builder: (_, _) {
@@ -69,33 +56,25 @@ class _StreakRewardsState extends State<StreakRewards>
             Padding(
               padding: const EdgeInsets.only(left: 2, bottom: 6),
               child: Text(
-                'RECOMPENSAS',
+                'RECOMPENSAS DE LA RACHA DIARIA',
                 style: TextStyle(
                   fontSize: 9,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,
-                  color: Colors.white.withValues(alpha: 0.3),
+                  color: Colors.white.withValues(alpha: 0.4),
                 ),
               ),
             ),
-            ..._rewards.asMap().entries.map((entry) {
-              final i = entry.key;
-              final reward = entry.value;
-              final unlocked = widget.currentStreak >= reward.days;
-              final isCurrent = unlocked &&
-                  (i == _rewards.length - 1 || widget.currentStreak < _rewards[i + 1].days);
-
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 5),
-                child: _RewardCard(
-                  reward: reward,
-                  unlocked: unlocked,
-                  isCurrent: isCurrent,
-                  tier: widget.currentTier,
+            for (final milestone in EconomyConfig.dailyStreakMilestones)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: _MilestoneCard(
+                  milestone: milestone,
+                  status: progress.statusOf(milestone),
+                  daysLeft: milestone.days - widget.currentStreak,
                   pulse: pulse,
                 ),
-              );
-            }),
+              ),
           ],
         );
       },
@@ -103,138 +82,189 @@ class _StreakRewardsState extends State<StreakRewards>
   }
 }
 
-class _RewardCard extends StatelessWidget {
-  final _StreakReward reward;
-  final bool unlocked;
-  final bool isCurrent;
-  final StreakTier tier;
+class _MilestoneCard extends StatelessWidget {
+  final DailyStreakMilestone milestone;
+  final MilestoneStatus status;
+  final int daysLeft;
   final double pulse;
 
-  const _RewardCard({
-    required this.reward,
-    required this.unlocked,
-    required this.isCurrent,
-    required this.tier,
+  const _MilestoneCard({
+    required this.milestone,
+    required this.status,
+    required this.daysLeft,
     required this.pulse,
   });
 
+  bool get _claimed => status == MilestoneStatus.claimed;
+  bool get _next => status == MilestoneStatus.next;
+
   @override
   Widget build(BuildContext context) {
+    // The color of the flame the player has when reaching this milestone.
+    final tier = StreakTier.forStreak(milestone.days);
+    final accent = tier.accentColor;
+    final glow = tier.glowColor;
+    final items = [...milestone.rewardItems, ...milestone.bonusItems];
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeOutCubic,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
       decoration: BoxDecoration(
-        color: unlocked
-            ? tier.flameColor.withValues(alpha: isCurrent ? 0.1 + pulse * 0.05 : 0.06)
-            : Colors.white.withValues(alpha: 0.015),
-        borderRadius: BorderRadius.circular(14),
+        color: _claimed
+            ? accent.withValues(alpha: 0.07)
+            : _next
+                ? accent.withValues(alpha: 0.10 + pulse * 0.05)
+                : Colors.white.withValues(alpha: 0.02),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: unlocked
-              ? tier.accentColor.withValues(
-                  alpha: isCurrent ? 0.35 + pulse * 0.2 : 0.15,
-                )
-              : Colors.white.withValues(alpha: 0.04),
-          width: isCurrent ? 1.5 : 1,
+          color: _claimed
+              ? accent.withValues(alpha: 0.25)
+              : _next
+                  ? accent.withValues(alpha: 0.45 + pulse * 0.25)
+                  : Colors.white.withValues(alpha: 0.05),
+          width: _next ? 1.5 : 1,
         ),
-        boxShadow: isCurrent && unlocked
+        boxShadow: _next
             ? [
                 BoxShadow(
-                  color: tier.glowColor.withValues(alpha: 0.12 + pulse * 0.08),
-                  blurRadius: 8 + pulse * 4,
-                  spreadRadius: 0.5 + pulse * 0.5,
+                  color: glow.withValues(alpha: 0.14 + pulse * 0.10),
+                  blurRadius: 10 + pulse * 5,
+                  spreadRadius: 0.5,
                 ),
               ]
-            : (unlocked
-                ? [
-                    BoxShadow(
-                      color: tier.flameColor.withValues(alpha: 0.04),
-                      blurRadius: 4,
-                      spreadRadius: 0.5,
-                    ),
-                  ]
-                : null),
+            : null,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: unlocked
-                  ? tier.flameColor.withValues(
-                      alpha: isCurrent ? 0.18 + pulse * 0.08 : 0.12,
-                    )
-                  : Colors.white.withValues(alpha: 0.03),
-              border: Border.all(
-                color: unlocked
-                    ? tier.accentColor.withValues(
-                        alpha: isCurrent ? 0.25 + pulse * 0.15 : 0.15,
-                      )
-                    : Colors.white.withValues(alpha: 0.05),
-              ),
-              boxShadow: isCurrent
-                  ? [
-                      BoxShadow(
-                        color: tier.glowColor.withValues(alpha: 0.15 + pulse * 0.1),
-                        blurRadius: 6 + pulse * 3,
-                        spreadRadius: 1,
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Center(
-              child: Text(
-                unlocked ? reward.icon : '🔒',
-                style: TextStyle(
-                  fontSize: unlocked ? 16 : 12,
-                  color: unlocked ? null : Colors.white24,
-                ),
-              ),
-            ),
-          ),
+          _Badge(claimed: _claimed, next: _next, accent: accent, glow: glow, pulse: pulse),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  reward.label,
+                  '${milestone.days} días',
                   style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: unlocked ? Colors.white : Colors.white38,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: _claimed || _next ? accent : Colors.white38,
                   ),
                 ),
-                Text(
-                  reward.desc,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: unlocked ? Colors.white54 : Colors.white24,
-                  ),
+                const SizedBox(height: 5),
+                Wrap(
+                  spacing: 5,
+                  runSpacing: 5,
+                  children: [
+                    for (final item in items)
+                      StreakRewardPill(item: item, dimmed: !_claimed && !_next, fontSize: 10.5),
+                  ],
                 ),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: unlocked
-                  ? tier.flameColor.withValues(alpha: isCurrent ? 0.15 + pulse * 0.05 : 0.10)
-                  : Colors.white.withValues(alpha: 0.03),
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: Text(
-              '${reward.days}d',
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
-                color: unlocked ? tier.textColor : Colors.white24,
-              ),
-            ),
+          const SizedBox(width: 8),
+          _StatusTag(claimed: _claimed, next: _next, daysLeft: daysLeft, accent: accent),
+        ],
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  final bool claimed;
+  final bool next;
+  final Color accent;
+  final Color glow;
+  final double pulse;
+
+  const _Badge({
+    required this.claimed,
+    required this.next,
+    required this.accent,
+    required this.glow,
+    required this.pulse,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: claimed
+            ? accent.withValues(alpha: 0.2)
+            : next
+                ? accent.withValues(alpha: 0.14 + pulse * 0.06)
+                : Colors.white.withValues(alpha: 0.03),
+        border: Border.all(
+          color: claimed || next ? accent.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.06),
+        ),
+        boxShadow: claimed || next
+            ? [BoxShadow(color: glow.withValues(alpha: 0.2 + (next ? pulse * 0.12 : 0)), blurRadius: 8)]
+            : null,
+      ),
+      child: Center(
+        child: claimed
+            ? Icon(Icons.check_rounded, size: 20, color: accent)
+            : next
+                ? const Text('🔥', style: TextStyle(fontSize: 16))
+                : const Icon(Icons.lock_rounded, size: 15, color: Colors.white24),
+      ),
+    );
+  }
+}
+
+class _StatusTag extends StatelessWidget {
+  final bool claimed;
+  final bool next;
+  final int daysLeft;
+  final Color accent;
+
+  const _StatusTag({
+    required this.claimed,
+    required this.next,
+    required this.daysLeft,
+    required this.accent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (claimed) {
+      return _tag('RECLAMADO', accent, filled: true);
+    }
+    if (next) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          _tag('PRÓXIMO', accent, filled: false),
+          const SizedBox(height: 3),
+          Text(
+            daysLeft == 1 ? 'Falta 1 día' : 'Faltan $daysLeft días',
+            style: TextStyle(fontSize: 9, color: Colors.white.withValues(alpha: 0.55)),
           ),
         ],
+      );
+    }
+    return Text(
+      'En $daysLeft d',
+      style: const TextStyle(fontSize: 9, color: Colors.white24),
+    );
+  }
+
+  Widget _tag(String label, Color color, {required bool filled}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: filled ? 0.16 : 0.0),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: color.withValues(alpha: filled ? 0.35 : 0.5)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w900, letterSpacing: 1, color: color),
       ),
     );
   }
