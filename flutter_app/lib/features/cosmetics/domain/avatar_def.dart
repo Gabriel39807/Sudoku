@@ -1,88 +1,16 @@
 import 'package:flutter/material.dart';
+import '../../../shared/rarity.dart';
 
 enum AvatarSource {
   generated,
   asset,
 }
 
-enum AvatarRarity {
-  common,
-  rare,
-  epic,
-  legendary,
-  mythic;
-
-  String get label {
-    switch (this) {
-      case AvatarRarity.common:
-        return 'COMÚN';
-      case AvatarRarity.rare:
-        return 'RARO';
-      case AvatarRarity.epic:
-        return 'ÉPICO';
-      case AvatarRarity.legendary:
-        return 'LEGENDARIO';
-      case AvatarRarity.mythic:
-        return 'MÍTICO';
-    }
-  }
-
-  String get labelShort {
-    switch (this) {
-      case AvatarRarity.common:
-        return 'C';
-      case AvatarRarity.rare:
-        return 'R';
-      case AvatarRarity.epic:
-        return 'E';
-      case AvatarRarity.legendary:
-        return 'L';
-      case AvatarRarity.mythic:
-        return 'M';
-    }
-  }
-
-  Color get color {
-    switch (this) {
-      case AvatarRarity.common:
-        return Colors.white54;
-      case AvatarRarity.rare:
-        return const Color(0xFF3498DB);
-      case AvatarRarity.epic:
-        return const Color(0xFF9B59B6);
-      case AvatarRarity.legendary:
-        return const Color(0xFFFF6B35);
-      case AvatarRarity.mythic:
-        return const Color(0xFFE91E63);
-    }
-  }
-
-  String get assetDirectory {
-    if (this == AvatarRarity.mythic) return 'premium';
-    return name;
-  }
-
-  Color get glowColor {
-    switch (this) {
-      case AvatarRarity.common:
-        return Colors.white12;
-      case AvatarRarity.rare:
-        return const Color(0xFF3498DB);
-      case AvatarRarity.epic:
-        return const Color(0xFF9B59B6);
-      case AvatarRarity.legendary:
-        return const Color(0xFFFF6B35);
-      case AvatarRarity.mythic:
-        return const Color(0xFFE91E63);
-    }
-  }
-}
-
 class AvatarDef {
   final String id;
   final String name;
   final int gemCost;
-  final AvatarRarity rarity;
+  final Rarity rarity;
   final AvatarSource source;
   final IconData icon;
   final Color color1;
@@ -110,7 +38,7 @@ class AvatarDef {
     return assetPath ?? 'assets/cosmetics/avatars/${rarity.assetDirectory}/$id.webp';
   }
 
-  bool get isAnimated => rarity == AvatarRarity.mythic || rarity == AvatarRarity.legendary;
+  bool get isAnimated => rarity == Rarity.mythic || rarity == Rarity.legendary;
 }
 
 class AvatarCatalog {
@@ -120,7 +48,7 @@ class AvatarCatalog {
       id: 'geo_circle',
       name: 'Círculo',
       gemCost: 100,
-      rarity: AvatarRarity.common,
+      rarity: Rarity.common,
       icon: Icons.circle,
       color1: Color(0xFF4A90D9),
       color2: Color(0xFF357ABD),
@@ -131,7 +59,7 @@ class AvatarCatalog {
       id: 'geo_square',
       name: 'Cuadrado',
       gemCost: 100,
-      rarity: AvatarRarity.common,
+      rarity: Rarity.common,
       icon: Icons.square,
       color1: Color(0xFF50C878),
       color2: Color(0xFF3CB371),
@@ -142,7 +70,7 @@ class AvatarCatalog {
       id: 'geo_triangle',
       name: 'Triángulo',
       gemCost: 120,
-      rarity: AvatarRarity.common,
+      rarity: Rarity.common,
       icon: Icons.change_history,
       color1: Color(0xFFBA55D3),
       color2: Color(0xFF9932CC),
@@ -153,7 +81,7 @@ class AvatarCatalog {
       id: 'geo_hex',
       name: 'Hexágono',
       gemCost: 130,
-      rarity: AvatarRarity.common,
+      rarity: Rarity.common,
       icon: Icons.grid_view,
       color1: Color(0xFF20B2AA),
       color2: Color(0xFF008B8B),
@@ -164,7 +92,7 @@ class AvatarCatalog {
       id: 'geo_diamond',
       name: 'Diamante',
       gemCost: 150,
-      rarity: AvatarRarity.common,
+      rarity: Rarity.common,
       icon: Icons.diamond,
       color1: Color(0xFFFFD700),
       color2: Color(0xFFDAA520),
@@ -177,7 +105,7 @@ class AvatarCatalog {
       id: 'element_fire',
       name: 'Llama',
       gemCost: 250,
-      rarity: AvatarRarity.rare,
+      rarity: Rarity.rare,
       icon: Icons.local_fire_department,
       color1: Color(0xFFFF4500),
       color2: Color(0xFFFF6347),
@@ -188,7 +116,7 @@ class AvatarCatalog {
       id: 'element_frost',
       name: 'Escarcha',
       gemCost: 250,
-      rarity: AvatarRarity.rare,
+      rarity: Rarity.rare,
       icon: Icons.ac_unit,
       color1: Color(0xFF00BFFF),
       color2: Color(0xFF1E90FF),
@@ -199,7 +127,7 @@ class AvatarCatalog {
       id: 'element_neon',
       name: 'Neón',
       gemCost: 300,
-      rarity: AvatarRarity.rare,
+      rarity: Rarity.rare,
       icon: Icons.bolt,
       color1: Color(0xFF39FF14),
       color2: Color(0xFF00FF7F),
@@ -210,7 +138,7 @@ class AvatarCatalog {
       id: 'element_rune',
       name: 'Runa',
       gemCost: 350,
-      rarity: AvatarRarity.rare,
+      rarity: Rarity.rare,
       icon: Icons.auto_awesome,
       color1: Color(0xFF8B00FF),
       color2: Color(0xFF9400D3),
@@ -221,7 +149,7 @@ class AvatarCatalog {
       id: 'element_crystal',
       name: 'Cristal',
       gemCost: 400,
-      rarity: AvatarRarity.rare,
+      rarity: Rarity.rare,
       icon: Icons.diamond,
       color1: Color(0xFFFF69B4),
       color2: Color(0xFFFF1493),
@@ -234,7 +162,7 @@ class AvatarCatalog {
       id: 'theme_cyber',
       name: 'Cyber',
       gemCost: 600,
-      rarity: AvatarRarity.epic,
+      rarity: Rarity.epic,
       icon: Icons.memory,
       color1: Color(0xFF00D4FF),
       color2: Color(0xFFFF00FF),
@@ -245,7 +173,7 @@ class AvatarCatalog {
       id: 'theme_cosmic',
       name: 'Cósmico',
       gemCost: 700,
-      rarity: AvatarRarity.epic,
+      rarity: Rarity.epic,
       icon: Icons.rocket_launch,
       color1: Color(0xFF191970),
       color2: Color(0xFF4B0082),
@@ -256,7 +184,7 @@ class AvatarCatalog {
       id: 'theme_glitch',
       name: 'Glitch',
       gemCost: 800,
-      rarity: AvatarRarity.epic,
+      rarity: Rarity.epic,
       icon: Icons.blur_on,
       color1: Color(0xFFFF00FF),
       color2: Color(0xFF00FFFF),
@@ -267,7 +195,7 @@ class AvatarCatalog {
       id: 'theme_crown',
       name: 'Corona',
       gemCost: 900,
-      rarity: AvatarRarity.epic,
+      rarity: Rarity.epic,
       icon: Icons.emoji_events,
       color1: Color(0xFF8B4513),
       color2: Color(0xFFFFD700),
@@ -280,7 +208,7 @@ class AvatarCatalog {
       id: 'legend_dragon',
       name: 'Dragón',
       gemCost: 1200,
-      rarity: AvatarRarity.legendary,
+      rarity: Rarity.legendary,
       icon: Icons.pets,
       color1: Color(0xFFFF4500),
       color2: Color(0xFF8B0000),
@@ -291,7 +219,7 @@ class AvatarCatalog {
       id: 'legend_phoenix',
       name: 'Fénix',
       gemCost: 1400,
-      rarity: AvatarRarity.legendary,
+      rarity: Rarity.legendary,
       icon: Icons.whatshot,
       color1: Color(0xFFFF6347),
       color2: Color(0xFFFFD700),
@@ -302,7 +230,7 @@ class AvatarCatalog {
       id: 'legend_eclipse',
       name: 'Eclipse',
       gemCost: 1600,
-      rarity: AvatarRarity.legendary,
+      rarity: Rarity.legendary,
       icon: Icons.dark_mode,
       color1: Color(0xFF2F2F2F),
       color2: Color(0xFFFF8C00),
@@ -313,7 +241,7 @@ class AvatarCatalog {
       id: 'legend_void',
       name: 'Vacío',
       gemCost: 1800,
-      rarity: AvatarRarity.legendary,
+      rarity: Rarity.legendary,
       icon: Icons.remove_red_eye,
       color1: Color(0xFF000000),
       color2: Color(0xFF4B0082),
@@ -326,7 +254,7 @@ class AvatarCatalog {
       id: 'mythic_aether',
       name: 'Aether',
       gemCost: 2500,
-      rarity: AvatarRarity.mythic,
+      rarity: Rarity.mythic,
       icon: Icons.stars,
       color1: Color(0xFFE8E8FF),
       color2: Color(0xFFDDA0DD),
@@ -337,7 +265,7 @@ class AvatarCatalog {
       id: 'mythic_eternity',
       name: 'Eternidad',
       gemCost: 3000,
-      rarity: AvatarRarity.mythic,
+      rarity: Rarity.mythic,
       icon: Icons.auto_awesome,
       color1: Color(0xFFFFD700),
       color2: Color(0xFFFF69B4),

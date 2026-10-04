@@ -6,6 +6,11 @@ import '../../../ui/currency/currency_type.dart';
 /// Spin types: free (daily), ad (watch), token (buy with tokens), premium (future IAP).
 enum SpinType { free, ad, token, premium }
 
+/// Size tier of a wheel prize (how big the win feels), used for the prize
+/// popup colors and the jackpot label.
+///
+/// It is deliberately NOT the shared cosmetic `Rarity` (common..mythic): it
+/// has different tiers (medium, jackpot) and describes a prize, not an item.
 enum RewardRarity { common, medium, rare, jackpot }
 
 class WheelReward {

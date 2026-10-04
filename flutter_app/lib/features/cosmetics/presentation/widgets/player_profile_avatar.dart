@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../../shared/rarity.dart';
 import '../../domain/avatar_def.dart';
 import '../../domain/avatar_frame_def.dart';
 
@@ -210,8 +211,8 @@ class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
     }
 
     final diskSize = widget.size;
-    final isMythic = avatar.rarity == AvatarRarity.mythic;
-    final isLegendary = avatar.rarity == AvatarRarity.legendary;
+    final isMythic = avatar.rarity == Rarity.mythic;
+    final isLegendary = avatar.rarity == Rarity.legendary;
 
     return Container(
       width: diskSize,

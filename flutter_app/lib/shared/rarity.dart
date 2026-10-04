@@ -1,0 +1,69 @@
+import 'dart:ui' show Color;
+
+/// Single rarity scale shared by avatars, avatar frames and backgrounds.
+///
+/// Not to be confused with `RewardRarity` (wheel), which classifies how big a
+/// wheel prize is, not how rare a cosmetic is.
+enum Rarity {
+  common,
+  rare,
+  epic,
+  legendary,
+  mythic;
+
+  /// Player-visible name (Spanish).
+  String get label => switch (this) {
+        Rarity.common => 'COMÚN',
+        Rarity.rare => 'RARO',
+        Rarity.epic => 'ÉPICO',
+        Rarity.legendary => 'LEGENDARIO',
+        Rarity.mythic => 'MÍTICO',
+      };
+
+  String get labelShort => switch (this) {
+        Rarity.common => 'C',
+        Rarity.rare => 'R',
+        Rarity.epic => 'E',
+        Rarity.legendary => 'L',
+        Rarity.mythic => 'M',
+      };
+
+  Color get color => switch (this) {
+        Rarity.common => const Color(0x8AFFFFFF),
+        Rarity.rare => const Color(0xFF3498DB),
+        Rarity.epic => const Color(0xFF9B59B6),
+        Rarity.legendary => const Color(0xFFFF6B35),
+        Rarity.mythic => const Color(0xFFE91E63),
+      };
+
+  Color get glowColor =>
+      this == Rarity.common ? const Color(0x1FFFFFFF) : color;
+
+  /// Folder under `assets/cosmetics/avatars` and `assets/cosmetics/avatar_frames`.
+  /// Mythic assets live in the folder named `premium`.
+  /// Backgrounds build their folder from [name] instead.
+  String get assetDirectory => this == Rarity.mythic ? 'premium' : name;
+
+  /// Parses an English id or a Spanish name, ignoring case.
+  /// Unknown names fall back to [Rarity.common].
+  static Rarity fromName(String name) {
+    switch (name.toLowerCase()) {
+      case 'rare':
+      case 'raro':
+        return Rarity.rare;
+      case 'epic':
+      case 'épico':
+      case 'epico':
+        return Rarity.epic;
+      case 'legendary':
+      case 'legendario':
+        return Rarity.legendary;
+      case 'mythic':
+      case 'mítico':
+      case 'mitico':
+        return Rarity.mythic;
+      default:
+        return Rarity.common;
+    }
+  }
+}

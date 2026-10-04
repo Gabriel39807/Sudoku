@@ -1,3 +1,4 @@
+import '../../../shared/rarity.dart';
 import 'background_cosmetic.dart';
 
 class BackgroundCatalog {

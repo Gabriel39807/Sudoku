@@ -135,12 +135,15 @@ for root, _, files in os.walk(LIB):
         if f.endswith(".dart"):
             t = read(os.path.join(root, f))
             for m in re.finditer(r"enum (\w*Rarity)\s*\{(.*?)\}", t, re.S):
-                words = [w for w in re.findall(r"[a-zA-Z]+", re.sub(r"\(.*?\)", "", m.group(2))) if w[0].islower()]
+                words = [w for w in re.findall(r"[a-zA-Z]+", re.sub(r"\(.*?\)", "", m.group(2).split(";")[0])) if w[0].islower()]
                 sys_enums[m.group(1)] = words[:words.index("get")] if "get" in words else words[:6]
-check("Existe UN solo sistema de rareza compartido", len({k for k in sys_enums if k != 'Rarity (fondos)'} | {'Rarity'}) <= 1,
-      "; ".join(f"{k}={v}" for k, v in sys_enums.items()))
+# RewardRarity (wheel) is the size of a wheel prize, not cosmetic rarity: it is a documented, separate concept.
+cosmetic_enums = {k: v for k, v in sys_enums.items() if k != "RewardRarity"}
+check("Existe UN solo sistema de rareza compartido", list(cosmetic_enums) == ["Rarity"],
+      "; ".join(f"{k}={v}" for k, v in cosmetic_enums.items()))
+shared_rarity = read(os.path.join(LIB, "shared", "rarity.dart"))
 bg = read(F("cosmetics", "domain", "background_cosmetic.dart"))
-check("Los fondos tienen rareza 'mitico'", "mythic" in bg.split("class BackgroundCosmetic")[0])
+check("Los fondos tienen rareza 'mitico'", "mythic" in shared_rarity and "shared/rarity.dart" in bg)
 
 # ---------------------------------------------------------------- campania
 print("\n== Campania")

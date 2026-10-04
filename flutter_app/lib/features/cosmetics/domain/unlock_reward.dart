@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
-import 'avatar_def.dart';
+import '../../../shared/rarity.dart';
 import 'background_cosmetic.dart';
 import 'background_catalog.dart';
 import '../presentation/widgets/player_profile_avatar.dart';
@@ -21,7 +21,7 @@ enum RewardType {
 class UnlockReward {
   final String id;
   final RewardType type;
-  final AvatarRarity rarity;
+  final Rarity rarity;
   final String title;
   final String description;
   final String cosmeticId;
@@ -41,7 +41,7 @@ class UnlockReward {
     return UnlockReward(
       id: 'bg_reward_${bg.id}',
       type: RewardType.background,
-      rarity: bg.rarity.toAvatarRarity(),
+      rarity: bg.rarity,
       title: bg.name,
       cosmeticId: bg.id,
       metadata: {'assetPath': bg.assetPath},
@@ -60,112 +60,74 @@ class UnlockReward {
     return UnlockReward(
       id: id,
       type: type,
-      rarity: _parseRarity(rarityName),
+      rarity: Rarity.fromName(rarityName),
       title: title,
       description: description,
       cosmeticId: cosmeticId,
       metadata: metadata,
     );
   }
-
-  static AvatarRarity _parseRarity(String name) {
-    switch (name.toLowerCase()) {
-      case 'common':
-        return AvatarRarity.common;
-      case 'rare':
-      case 'raro':
-        return AvatarRarity.rare;
-      case 'epic':
-      case 'épico':
-      case 'epico':
-        return AvatarRarity.epic;
-      case 'legendary':
-      case 'legendario':
-        return AvatarRarity.legendary;
-      case 'mythic':
-      case 'mítico':
-      case 'mitico':
-        return AvatarRarity.mythic;
-      default:
-        return AvatarRarity.common;
-    }
-  }
-}
-
-extension RarityConversion on Rarity {
-  AvatarRarity toAvatarRarity() {
-    switch (this) {
-      case Rarity.common:
-        return AvatarRarity.common;
-      case Rarity.rare:
-        return AvatarRarity.rare;
-      case Rarity.epic:
-        return AvatarRarity.epic;
-      case Rarity.legendary:
-        return AvatarRarity.legendary;
-    }
-  }
 }
 
 // ── Rarity Theme Helpers ──────────────────────────────────────────────────
 
 class RarityTheme {
-  static Color glowColor(AvatarRarity rarity) {
+  static Color glowColor(Rarity rarity) {
     switch (rarity) {
-      case AvatarRarity.common:
+      case Rarity.common:
         return Colors.white38;
-      case AvatarRarity.rare:
+      case Rarity.rare:
         return const Color(0xFF2196F3);
-      case AvatarRarity.epic:
+      case Rarity.epic:
         return const Color(0xFF9C27B0);
-      case AvatarRarity.legendary:
+      case Rarity.legendary:
         return const Color(0xFFFF9800);
-      case AvatarRarity.mythic:
+      case Rarity.mythic:
         return const Color(0xFFE91E63);
     }
   }
 
-  static List<Color> gradient(AvatarRarity rarity) {
+  static List<Color> gradient(Rarity rarity) {
     switch (rarity) {
-      case AvatarRarity.common:
+      case Rarity.common:
         return [const Color(0xFF616161), const Color(0xFF424242)];
-      case AvatarRarity.rare:
+      case Rarity.rare:
         return [const Color(0xFF1565C0), const Color(0xFF0D47A1)];
-      case AvatarRarity.epic:
+      case Rarity.epic:
         return [const Color(0xFF7B1FA2), const Color(0xFF4A148C)];
-      case AvatarRarity.legendary:
+      case Rarity.legendary:
         return [const Color(0xFFFF6F00), const Color(0xFFE65100)];
-      case AvatarRarity.mythic:
+      case Rarity.mythic:
         return [const Color(0xFFC2185B), const Color(0xFF880E4F)];
     }
   }
 
-  static Color particleColor(AvatarRarity rarity) {
+  static Color particleColor(Rarity rarity) {
     switch (rarity) {
-      case AvatarRarity.common:
+      case Rarity.common:
         return Colors.white24;
-      case AvatarRarity.rare:
+      case Rarity.rare:
         return const Color(0xFF64B5F6);
-      case AvatarRarity.epic:
+      case Rarity.epic:
         return const Color(0xFFCE93D8);
-      case AvatarRarity.legendary:
+      case Rarity.legendary:
         return const Color(0xFFFFB74D);
-      case AvatarRarity.mythic:
+      case Rarity.mythic:
         return const Color(0xFFF48FB1);
     }
   }
 
-  static double glowRadius(AvatarRarity rarity) {
+  static double glowRadius(Rarity rarity) {
     switch (rarity) {
-      case AvatarRarity.common:
+      case Rarity.common:
         return 8;
-      case AvatarRarity.rare:
+      case Rarity.rare:
         return 12;
-      case AvatarRarity.epic:
+      case Rarity.epic:
         return 18;
-      case AvatarRarity.legendary:
+      case Rarity.legendary:
         return 28;
-      case AvatarRarity.mythic:
+      case Rarity.mythic:
         return 36;
     }
   }
@@ -272,7 +234,7 @@ class CosmeticUnlockModalContentState
     );
 
     _orbiting = List.generate(
-      widget.reward.rarity == AvatarRarity.mythic ? 6 : 0,
+      widget.reward.rarity == Rarity.mythic ? 6 : 0,
       (i) => _OrbitingParticle(
         angle: (i / 6) * 2 * math.pi,
         radius: 70 + i * 8,
@@ -293,7 +255,7 @@ class CosmeticUnlockModalContentState
     await Future.delayed(const Duration(milliseconds: 350));
     _textCtrl.forward();
     _shineCtrl.repeat();
-    if (widget.reward.rarity.index >= AvatarRarity.legendary.index) {
+    if (widget.reward.rarity.index >= Rarity.legendary.index) {
       await Future.delayed(const Duration(milliseconds: 100));
       _glowCtrl.repeat(reverse: true);
     }
@@ -313,7 +275,7 @@ class CosmeticUnlockModalContentState
   @override
   Widget build(BuildContext context) {
     final rarity = widget.reward.rarity;
-    final isPremium = rarity.index >= AvatarRarity.legendary.index;
+    final isPremium = rarity.index >= Rarity.legendary.index;
 
     return Material(
       color: Colors.transparent,
@@ -351,7 +313,7 @@ class CosmeticUnlockModalContentState
     );
   }
 
-  Widget _buildBackdrop(AvatarRarity rarity) {
+  Widget _buildBackdrop(Rarity rarity) {
     return Positioned.fill(
       child: Container(
         decoration: BoxDecoration(
@@ -439,10 +401,10 @@ class CosmeticUnlockModalContentState
     );
   }
 
-  Widget _buildRewardCard(AvatarRarity rarity) {
+  Widget _buildRewardCard(Rarity rarity) {
     final cardScale = Curves.easeOutBack.transform(_cardCtrl.value);
     final cardOpacity = _cardCtrl.value;
-    final isPremium = rarity.index >= AvatarRarity.legendary.index;
+    final isPremium = rarity.index >= Rarity.legendary.index;
 
     return Opacity(
       opacity: cardOpacity,
@@ -775,7 +737,7 @@ class CosmeticUnlockModalContentState
     );
   }
 
-  Widget _buildRarityBadge(AvatarRarity rarity) {
+  Widget _buildRarityBadge(Rarity rarity) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
@@ -855,7 +817,7 @@ class CosmeticUnlockModalContentState
 
 class _PremiumButton extends StatelessWidget {
   final String label;
-  final AvatarRarity rarity;
+  final Rarity rarity;
   final VoidCallback onTap;
 
   const _PremiumButton({
@@ -906,7 +868,7 @@ class _PremiumButton extends StatelessWidget {
 
 class _GlassButton extends StatelessWidget {
   final String label;
-  final AvatarRarity rarity;
+  final Rarity rarity;
   final VoidCallback onTap;
 
   const _GlassButton({

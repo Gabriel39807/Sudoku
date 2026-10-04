@@ -1,22 +1,4 @@
-enum Rarity {
-  common,
-  rare,
-  epic,
-  legendary;
-
-  String get label {
-    switch (this) {
-      case Rarity.common:
-        return 'COMUN';
-      case Rarity.rare:
-        return 'RARO';
-      case Rarity.epic:
-        return 'EPICO';
-      case Rarity.legendary:
-        return 'LEGENDARIO';
-    }
-  }
-}
+import '../../../shared/rarity.dart';
 
 class BackgroundCosmetic {
   final String id;

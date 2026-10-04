@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'avatar_def.dart';
+import '../../../shared/rarity.dart';
 
 enum AvatarFrameSource {
   generated,
@@ -10,7 +10,7 @@ class AvatarFrameDef {
   final String id;
   final String name;
   final int gemCost;
-  final AvatarRarity rarity;
+  final Rarity rarity;
   final AvatarFrameSource source;
   final Color primaryColor;
   final Color secondaryColor;
@@ -37,7 +37,7 @@ class AvatarFrameDef {
   }
 
   bool get isAnimated =>
-      rarity == AvatarRarity.mythic || rarity == AvatarRarity.legendary;
+      rarity == Rarity.mythic || rarity == Rarity.legendary;
 
   bool get hasGlow => glowRadius > 0;
 }
@@ -49,7 +49,7 @@ class AvatarFrameCatalog {
       id: 'none',
       name: 'Sin marco',
       gemCost: 0,
-      rarity: AvatarRarity.common,
+      rarity: Rarity.common,
       primaryColor: Colors.transparent,
       secondaryColor: Colors.transparent,
       thickness: 0,
@@ -61,7 +61,7 @@ class AvatarFrameCatalog {
       id: 'frame_metallic',
       name: 'Metálico',
       gemCost: 450,
-      rarity: AvatarRarity.common,
+      rarity: Rarity.common,
       primaryColor: Color(0xFFC0C0C0),
       secondaryColor: Color(0xFF808080),
       thickness: 3,
@@ -71,7 +71,7 @@ class AvatarFrameCatalog {
       id: 'frame_minimal',
       name: 'Minimal',
       gemCost: 500,
-      rarity: AvatarRarity.common,
+      rarity: Rarity.common,
       primaryColor: Color(0xFFFFFFFF),
       secondaryColor: Color(0xFFCCCCCC),
       thickness: 2,
@@ -83,7 +83,7 @@ class AvatarFrameCatalog {
       id: 'frame_energy',
       name: 'Energía',
       gemCost: 700,
-      rarity: AvatarRarity.rare,
+      rarity: Rarity.rare,
       primaryColor: Color(0xFF00BFFF),
       secondaryColor: Color(0xFF1E90FF),
       thickness: 3.5,
@@ -93,7 +93,7 @@ class AvatarFrameCatalog {
       id: 'frame_crystal',
       name: 'Cristal',
       gemCost: 900,
-      rarity: AvatarRarity.rare,
+      rarity: Rarity.rare,
       primaryColor: Color(0xFFFF69B4),
       secondaryColor: Color(0xFFFF1493),
       thickness: 3.5,
@@ -105,7 +105,7 @@ class AvatarFrameCatalog {
       id: 'frame_neon',
       name: 'Neón',
       gemCost: 1200,
-      rarity: AvatarRarity.epic,
+      rarity: Rarity.epic,
       primaryColor: Color(0xFF39FF14),
       secondaryColor: Color(0xFF00D4FF),
       thickness: 4,
@@ -115,7 +115,7 @@ class AvatarFrameCatalog {
       id: 'frame_cosmic',
       name: 'Anillo Cósmico',
       gemCost: 1600,
-      rarity: AvatarRarity.epic,
+      rarity: Rarity.epic,
       primaryColor: Color(0xFF9B59B6),
       secondaryColor: Color(0xFF4B0082),
       thickness: 4.5,
@@ -127,7 +127,7 @@ class AvatarFrameCatalog {
       id: 'frame_dragon',
       name: 'Aura de Dragón',
       gemCost: 2000,
-      rarity: AvatarRarity.legendary,
+      rarity: Rarity.legendary,
       primaryColor: Color(0xFFFF4500),
       secondaryColor: Color(0xFFFFD700),
       thickness: 5,
@@ -137,7 +137,7 @@ class AvatarFrameCatalog {
       id: 'frame_phoenix',
       name: 'Llama de Fénix',
       gemCost: 2200,
-      rarity: AvatarRarity.legendary,
+      rarity: Rarity.legendary,
       primaryColor: Color(0xFFFF6347),
       secondaryColor: Color(0xFFFFD700),
       thickness: 5,
@@ -149,7 +149,7 @@ class AvatarFrameCatalog {
       id: 'frame_void',
       name: 'Orbital del Vacío',
       gemCost: 3000,
-      rarity: AvatarRarity.mythic,
+      rarity: Rarity.mythic,
       primaryColor: Color(0xFF000000),
       secondaryColor: Color(0xFFE91E63),
       thickness: 6,
@@ -159,7 +159,7 @@ class AvatarFrameCatalog {
       id: 'frame_aether',
       name: 'Halo Etéreo',
       gemCost: 3500,
-      rarity: AvatarRarity.mythic,
+      rarity: Rarity.mythic,
       primaryColor: Color(0xFFDDA0DD),
       secondaryColor: Color(0xFF87CEEB),
       thickness: 5.5,

@@ -19,12 +19,12 @@ import '../../progression/domain/achievement.dart';
 import '../../progression/domain/level_rewards.dart';
 import '../../progression/data/progression_storage.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
-import '../../cosmetics/domain/avatar_def.dart';
 import '../../cosmetics/domain/unlock_reward.dart';
 import '../../cosmetics/domain/background_catalog.dart';
 import '../../rewards/application/reward_queue_provider.dart';
 import '../../stats/domain/game_result.dart';
 import '../data/save/global_saved_game.dart';
+import '../../../shared/rarity.dart';
 import '../../../shared/vibration_helper.dart';
 import '../../economy/application/wallet_provider.dart';
 import '../../economy/domain/economy_config.dart';
@@ -1081,12 +1081,12 @@ class GameNotifier extends Notifier<GameState> {
         id: 'level_up_$level',
         type: RewardType.levelUp,
         rarity: level >= 25
-            ? AvatarRarity.legendary
+            ? Rarity.legendary
             : level >= 15
-                ? AvatarRarity.epic
+                ? Rarity.epic
                 : level >= 5
-                    ? AvatarRarity.rare
-                    : AvatarRarity.common,
+                    ? Rarity.rare
+                    : Rarity.common,
         title: '¡Nivel $level!',
         cosmeticId: 'level_up_$level',
         metadata: {'level': level},
@@ -1100,12 +1100,12 @@ class GameNotifier extends Notifier<GameState> {
           id: r.id,
           type: RewardType.background,
           rarity: r.level >= 25
-              ? AvatarRarity.legendary
+              ? Rarity.legendary
               : r.level >= 15
-                  ? AvatarRarity.epic
+                  ? Rarity.epic
                   : r.level >= 5
-                      ? AvatarRarity.rare
-                      : AvatarRarity.common,
+                      ? Rarity.rare
+                      : Rarity.common,
           title: r.name,
           description: r.description,
           cosmeticId: r.id,
@@ -1130,12 +1130,12 @@ class GameNotifier extends Notifier<GameState> {
       final achievement = AchievementRegistry.byId(id);
       if (achievement == null) continue;
       final rarity = achievement.target >= 500
-          ? AvatarRarity.legendary
+          ? Rarity.legendary
           : achievement.target >= 250
-              ? AvatarRarity.epic
+              ? Rarity.epic
               : achievement.target >= 100
-                  ? AvatarRarity.rare
-                  : AvatarRarity.common;
+                  ? Rarity.rare
+                  : Rarity.common;
       queue.enqueue(UnlockReward(
         id: 'achievement_$id',
         type: RewardType.achievement,

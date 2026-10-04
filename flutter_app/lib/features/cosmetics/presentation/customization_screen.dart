@@ -13,6 +13,7 @@ import '../domain/background_catalog.dart';
 import '../domain/frame_skin.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../../core/theme/theme_palette.dart';
+import '../../../shared/rarity.dart';
 import '../../customization/application/customization_provider.dart';
 import '../../customization/domain/game_background_theme.dart';
 import '../../game/presentation/widgets/video_frame_widget.dart';
@@ -213,13 +214,13 @@ class _AvatarsTab extends ConsumerWidget {
     final catalog = AvatarCatalog.all;
 
     final common =
-        catalog.where((a) => a.rarity == AvatarRarity.common).toList();
-    final rare = catalog.where((a) => a.rarity == AvatarRarity.rare).toList();
-    final epic = catalog.where((a) => a.rarity == AvatarRarity.epic).toList();
+        catalog.where((a) => a.rarity == Rarity.common).toList();
+    final rare = catalog.where((a) => a.rarity == Rarity.rare).toList();
+    final epic = catalog.where((a) => a.rarity == Rarity.epic).toList();
     final legendary =
-        catalog.where((a) => a.rarity == AvatarRarity.legendary).toList();
+        catalog.where((a) => a.rarity == Rarity.legendary).toList();
     final mythic =
-        catalog.where((a) => a.rarity == AvatarRarity.mythic).toList();
+        catalog.where((a) => a.rarity == Rarity.mythic).toList();
 
     return CustomScrollView(
       physics: const ClampingScrollPhysics(),
@@ -438,15 +439,15 @@ class _AvatarFramesTab extends ConsumerWidget {
         .toList();
 
     final common =
-        frames.where((f) => f.rarity == AvatarRarity.common).toList();
+        frames.where((f) => f.rarity == Rarity.common).toList();
     final rare =
-        frames.where((f) => f.rarity == AvatarRarity.rare).toList();
+        frames.where((f) => f.rarity == Rarity.rare).toList();
     final epic =
-        frames.where((f) => f.rarity == AvatarRarity.epic).toList();
+        frames.where((f) => f.rarity == Rarity.epic).toList();
     final legendary =
-        frames.where((f) => f.rarity == AvatarRarity.legendary).toList();
+        frames.where((f) => f.rarity == Rarity.legendary).toList();
     final mythic =
-        frames.where((f) => f.rarity == AvatarRarity.mythic).toList();
+        frames.where((f) => f.rarity == Rarity.mythic).toList();
 
     return CustomScrollView(
       physics: const ClampingScrollPhysics(),
@@ -1054,18 +1055,7 @@ class _BackgroundCard extends StatelessWidget {
     );
   }
 
-  Color _rarityColor(Rarity rarity) {
-    switch (rarity) {
-      case Rarity.common:
-        return Colors.white54;
-      case Rarity.rare:
-        return const Color(0xFF3498DB);
-      case Rarity.epic:
-        return const Color(0xFF9B59B6);
-      case Rarity.legendary:
-        return const Color(0xFFFF6B35);
-    }
-  }
+  Color _rarityColor(Rarity rarity) => rarity.color;
 }
 
 // ── Temas Tab ────────────────────────────────────────────────────────────
