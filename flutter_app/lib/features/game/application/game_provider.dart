@@ -46,6 +46,7 @@ class GameNotifier extends Notifier<GameState> {
   int _overlayPauseCount = 0;
   int _lastEarnedXp = 0;
   GameReward? _lastReward;
+  CampaignResult? _lastCampaignResult;
   List<LevelUpGrant> _lastLevelUps = [];
   List<DailyMission> _lastCompletedMissions = [];
 
@@ -54,6 +55,10 @@ class GameNotifier extends Notifier<GameState> {
 
   /// What the last won game paid (gems, tokens and XP), or null before a win.
   GameReward? get lastReward => _lastReward;
+
+  /// What the last won campaign level did (stars of that play, what it paid,
+  /// the best result), or null when the last win was not a campaign level.
+  CampaignResult? get lastCampaignResult => _lastCampaignResult;
 
   /// Levels gained by the last won game (its XP and the missions it completed),
   /// each with what it paid.
@@ -966,14 +971,23 @@ class GameNotifier extends Notifier<GameState> {
     state = state.copyWith(session: session.copyWith(status: GameStatus.won), clearLockedNumber: true);
     unawaited(ref.read(audioServiceProvider).play(AudioEvent.puzzleCompleted));
 
-    // The reward is computed once, by a pure calculator (shared by normal,
-    // daily and campaign; campaign only uses the XP figure for its result).
+    _lastLevelUps = [];
+    _lastCompletedMissions = [];
+    _lastCampaignResult = null;
+
+    // Campaign levels pay with their own tables (CampaignRewardCalculator), not
+    // with the calculator of normal games, and they do not use the first win of
+    // the day: that bonus is for normal and daily games.
+    if (_isCampaignContext) {
+      await _settleCampaignWin(session);
+      return;
+    }
+
+    // The reward is computed once, by a pure calculator.
     final hasFirstWin = await ProgressionStorage.hasClaimedFirstWinToday();
     if (!hasFirstWin) {
       await ProgressionStorage.markFirstWinClaimed();
     }
-    _lastLevelUps = [];
-    _lastCompletedMissions = [];
     final streakBonus = ref.read(dailyStreakBonusProvider);
     final reward = GameRewardCalculator.compute(
       GameRewardInput(
@@ -994,45 +1008,6 @@ class GameNotifier extends Notifier<GameState> {
     _lastReward = reward;
     _lastEarnedXp = reward.xp;
 
-    if (_isCampaignContext) {
-      await CampaignAutosave.clear();
-      final campaignResult = await ref.read(campaignProvider.notifier).completeLevel(
-        _campaignLevel,
-        session.elapsed.inSeconds,
-        session.mistakes,
-      );
-
-      if (campaignResult.levelsGained > 0) {
-        _enqueueLevelUpRewards(campaignResult.levelsGained);
-        _enqueueBackgroundUnlocks(campaignResult.unlockedBgIds);
-      }
-
-      unawaited(GlobalSaveStorage.delete());
-      ref.invalidate(globalSavedGameProvider);
-
-      final campResult = GameResult(
-        mode: GameMode.campaign,
-        difficulty: session.difficulty,
-        won: true,
-        mistakes: session.mistakes,
-        elapsedSeconds: session.elapsed.inSeconds,
-        hintsUsed: session.hintsUsed,
-        maxCombo: state.maxCombo,
-        perfect: session.mistakes == 0 && session.hintsUsed == 0 && !state.completedWithAutocomplete,
-        completedWithAutocomplete: state.completedWithAutocomplete,
-        totalNoteUsage: state.noteUsageCount,
-        xpEarned: _lastEarnedXp,
-        boardId: session.boardId,
-        campaignLevel: _campaignLevel,
-        campaignStars: campaignResult.stars,
-        isCampaignBoss: campaignResult.isBoss,
-      );
-      await StatsService.recordGameResult(campResult);
-
-      _gameOverEvent.add(true);
-      return;
-    }
-
     await ref.read(walletProvider.notifier).addGems(reward.gems);
     await ref.read(walletProvider.notifier).addTokens(reward.tokens);
     final levelUps = await ref.read(playerLevelProvider.notifier).addXp(reward.xp);
@@ -1044,13 +1019,7 @@ class GameNotifier extends Notifier<GameState> {
       _enqueueBackgroundUnlocks(newBgIds);
       for (final id in newBgIds) _backgroundUnlockEvent.add(id);
     }
-    final achievementsToCheck = await _computeAchievements(state);
-    final newlyUnlocked = await ref.read(achievementsProvider.notifier).checkBatch(achievementsToCheck);
-    if (newlyUnlocked.isNotEmpty) {
-      unawaited(ref.read(audioServiceProvider).play(AudioEvent.achievementUnlocked));
-    }
-    _enqueueAchievements(newlyUnlocked);
-    for (final id in newlyUnlocked) _achievementEvent.add(id);
+    await _checkAchievements();
     await _updateMissions(state);
     unawaited(GlobalSaveStorage.delete());
     ref.invalidate(globalSavedGameProvider);
@@ -1069,6 +1038,54 @@ class GameNotifier extends Notifier<GameState> {
       boardId: session.boardId,
     );
     await StatsService.recordGameResult(winResult);
+    _gameOverEvent.add(true);
+  }
+
+  /// Campaign win: credits the level through the campaign notifier (which pays
+  /// the first clear in full and a replay only the improvement), then updates
+  /// missions, achievements and stats like any other win.
+  Future<void> _settleCampaignWin(GameSession session) async {
+    _lastReward = null;
+    await CampaignAutosave.clear();
+    final campaignResult = await ref.read(campaignProvider.notifier).completeLevel(
+      _campaignLevel,
+      session.elapsed.inSeconds,
+      session.mistakes,
+    );
+    _lastCampaignResult = campaignResult;
+    // The XP of the result is what the campaign really credited (zero on a
+    // replay that did not improve).
+    _lastEarnedXp = campaignResult.paid.xp;
+
+    if (campaignResult.levelsGained > 0) {
+      _enqueueLevelUpRewards(campaignResult.levelsGained);
+      _enqueueBackgroundUnlocks(campaignResult.unlockedBgIds);
+    }
+
+    await _checkAchievements();
+    await _updateMissions(state);
+    unawaited(GlobalSaveStorage.delete());
+    ref.invalidate(globalSavedGameProvider);
+
+    final campResult = GameResult(
+      mode: GameMode.campaign,
+      difficulty: session.difficulty,
+      won: true,
+      mistakes: session.mistakes,
+      elapsedSeconds: session.elapsed.inSeconds,
+      hintsUsed: session.hintsUsed,
+      maxCombo: state.maxCombo,
+      perfect: session.mistakes == 0 && session.hintsUsed == 0 && !state.completedWithAutocomplete,
+      completedWithAutocomplete: state.completedWithAutocomplete,
+      totalNoteUsage: state.noteUsageCount,
+      xpEarned: _lastEarnedXp,
+      boardId: session.boardId,
+      campaignLevel: _campaignLevel,
+      campaignStars: campaignResult.stars,
+      isCampaignBoss: campaignResult.isBoss,
+    );
+    await StatsService.recordGameResult(campResult);
+
     _gameOverEvent.add(true);
   }
 
@@ -1156,6 +1173,18 @@ class GameNotifier extends Notifier<GameState> {
     }
   }
 
+  Future<void> _checkAchievements() async {
+    final achievementsToCheck = await _computeAchievements(state);
+    final newlyUnlocked = await ref.read(achievementsProvider.notifier).checkBatch(achievementsToCheck);
+    if (newlyUnlocked.isNotEmpty) {
+      unawaited(ref.read(audioServiceProvider).play(AudioEvent.achievementUnlocked));
+    }
+    _enqueueAchievements(newlyUnlocked);
+    for (final id in newlyUnlocked) {
+      _achievementEvent.add(id);
+    }
+  }
+
   Future<Map<String, int>> _computeAchievements(GameState state) async {
     final stats = ref.read(statsProvider).asData?.value;
     final wins = stats?.gamesWon ?? 0;
@@ -1208,7 +1237,6 @@ class GameNotifier extends Notifier<GameState> {
   }
 
   Future<void> _updateMissions(GameState state) async {
-    if (_isCampaignContext) return;
     final config = state.session?.config ?? BoardConfig.normal9;
     final empty = state.session?.currentBoard.where((v) => v == 0).length ?? 0;
     final solved = config.totalCells - empty;
