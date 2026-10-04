@@ -1,0 +1,186 @@
+import 'dart:math';
+
+import 'package:flutter_app/features/economy/domain/economy_config.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// These tests pin the values that were scattered across the code base before
+/// they were centralised in [EconomyConfig]. They guard the "no behaviour
+/// change" refactor; the economy phase changes them on purpose, one by one.
+void main() {
+  group('RewardRange', () {
+    test('roll is inclusive on both ends', () {
+      const range = RewardRange(6, 8);
+      final rolled = {for (var s = 0; s < 200; s++) range.roll(Random(s))};
+      expect(rolled, {6, 7, 8});
+    });
+
+    test('roll consumes the generator exactly like min + nextInt(spread)', () {
+      const range = RewardRange(15, 25);
+      for (var seed = 0; seed < 20; seed++) {
+        expect(range.roll(Random(seed)), 15 + Random(seed).nextInt(11));
+      }
+    });
+
+    test('a fixed range always returns its value', () {
+      const range = RewardRange(5, 5);
+      expect(range.roll(Random(1)), 5);
+    });
+
+    test('rejects an inverted range', () {
+      expect(() => RewardRange(3, 2), throwsAssertionError);
+    });
+  });
+
+  group('Game rewards', () {
+    test('gem range per difficulty', () {
+      const expected = {
+        'easy': RewardRange(6, 8),
+        'intermediate': RewardRange(8, 10),
+        'hard': RewardRange(10, 12),
+        'expert': RewardRange(12, 15),
+        'evil': RewardRange(15, 18),
+        'mythic': RewardRange(20, 25),
+        'daily': RewardRange(8, 10),
+      };
+      expect(EconomyConfig.gameGemRanges.keys.toSet(), expected.keys.toSet());
+      for (final e in expected.entries) {
+        final actual = EconomyConfig.gameGemRanges[e.key]!;
+        expect(actual.min, e.value.min, reason: e.key);
+        expect(actual.max, e.value.max, reason: e.key);
+      }
+    });
+
+    test('bonuses for a clean game', () {
+      expect(EconomyConfig.gameBaseTokens, 1);
+      expect(EconomyConfig.gamePerfectGemBonus, 0.20);
+      expect(EconomyConfig.gameNoErrorsGemBonus, 0.15);
+      expect(EconomyConfig.gamePerfectBonusTokenChance, 0.25);
+      expect(EconomyConfig.gameRandomBonusTokenChance, 0.10);
+    });
+
+    test('perfect streak gem multiplier tiers', () {
+      expect(EconomyConfig.perfectStreakGemMultiplier(0), 1.0);
+      expect(EconomyConfig.perfectStreakGemMultiplier(1), 1.05);
+      expect(EconomyConfig.perfectStreakGemMultiplier(9), 1.05);
+      expect(EconomyConfig.perfectStreakGemMultiplier(10), 1.10);
+      expect(EconomyConfig.perfectStreakGemMultiplier(19), 1.10);
+      expect(EconomyConfig.perfectStreakGemMultiplier(20), 1.15);
+      expect(EconomyConfig.perfectStreakGemMultiplier(29), 1.15);
+      expect(EconomyConfig.perfectStreakGemMultiplier(30), 1.20);
+      expect(EconomyConfig.perfectStreakGemMultiplier(500), 1.20);
+    });
+  });
+
+  group('Level up and missions', () {
+    test('level up gems are 5-10 per level', () {
+      expect(EconomyConfig.levelUpGems.min, 5);
+      expect(EconomyConfig.levelUpGems.max, 10);
+    });
+
+    test('mission XP ranges', () {
+      expect(EconomyConfig.missionXpEasy.min, 15);
+      expect(EconomyConfig.missionXpEasy.max, 25);
+      expect(EconomyConfig.missionXpMedium.min, 30);
+      expect(EconomyConfig.missionXpMedium.max, 45);
+      expect(EconomyConfig.missionXpHard.min, 50);
+      expect(EconomyConfig.missionXpHard.max, 70);
+      expect(EconomyConfig.missionXpElite.min, 80);
+      expect(EconomyConfig.missionXpElite.max, 120);
+    });
+
+    test('mission gem ranges', () {
+      expect(EconomyConfig.missionGemsEasy.min, 2);
+      expect(EconomyConfig.missionGemsEasy.max, 4);
+      expect(EconomyConfig.missionGemsMedium.min, 4);
+      expect(EconomyConfig.missionGemsMedium.max, 7);
+      expect(EconomyConfig.missionGemsHard.min, 8);
+      expect(EconomyConfig.missionGemsHard.max, 12);
+      expect(EconomyConfig.missionGemsElite.min, 15);
+      expect(EconomyConfig.missionGemsElite.max, 25);
+    });
+  });
+
+  group('Campaign rewards', () {
+    test('star multipliers', () {
+      expect(EconomyConfig.campaignStarMultiplier(0), 1.0);
+      expect(EconomyConfig.campaignStarMultiplier(1), 1.10);
+      expect(EconomyConfig.campaignStarMultiplier(2), 1.20);
+      expect(EconomyConfig.campaignStarMultiplier(3), 1.40);
+    });
+
+    test('4x4 stage reward table', () {
+      const r = EconomyConfig.campaignMiniSudoku;
+      expect([r.xp.min, r.xp.max], [8, 15]);
+      expect([r.tokens.min, r.tokens.max], [1, 2]);
+      expect([r.gems.min, r.gems.max], [3, 5]);
+      expect([r.previewXp, r.previewTokens, r.previewGems], [11, 1, 4]);
+    });
+
+    test('mythic 9x9 stage reward table', () {
+      const r = EconomyConfig.campaignMythic9;
+      expect([r.xp.min, r.xp.max], [100, 140]);
+      expect([r.tokens.min, r.tokens.max], [8, 13]);
+      expect([r.gems.min, r.gems.max], [18, 22]);
+      expect([r.previewXp, r.previewTokens, r.previewGems], [120, 11, 20]);
+    });
+  });
+
+  group('Wheel spin packs', () {
+    test('token packs', () {
+      expect(
+        EconomyConfig.wheelTokenSpinPacks.map((p) => [p.tokenCost, p.spins]),
+        [
+          [5, 1],
+          [15, 4],
+          [30, 10],
+        ],
+      );
+    });
+  });
+
+  group('Consumable prices and caps', () {
+    test('token prices', () {
+      expect(EconomyConfig.hintTokenCost, 5);
+      expect(EconomyConfig.hintPack5TokenCost, 20);
+      expect(EconomyConfig.advancedNoteTokenCost, 2);
+      expect(EconomyConfig.advancedNotePack10TokenCost, 15);
+      expect(EconomyConfig.streakShieldTokenCost, 50);
+      expect(EconomyConfig.streakShieldPack3TokenCost, 120);
+    });
+
+    test('inventory caps', () {
+      expect(EconomyConfig.maxHints, 20);
+      expect(EconomyConfig.maxAdvancedNotes, 10);
+      expect(EconomyConfig.maxStreakShields, 3);
+    });
+  });
+
+  group('XP tables', () {
+    test('base, target time and cap per difficulty', () {
+      expect(EconomyConfig.xpBaseByDifficulty, {
+        'easy': 35,
+        'intermediate': 55,
+        'hard': 80,
+        'expert': 120,
+        'evil': 170,
+        'mythic': 250,
+      });
+      expect(EconomyConfig.xpTargetSeconds, {
+        'easy': 480,
+        'intermediate': 720,
+        'hard': 1080,
+        'expert': 1500,
+        'evil': 2100,
+        'mythic': 3000,
+      });
+      expect(EconomyConfig.xpMaxByDifficulty, {
+        'easy': 50,
+        'intermediate': 70,
+        'hard': 100,
+        'expert': 140,
+        'evil': 220,
+        'mythic': 350,
+      });
+    });
+  });
+}

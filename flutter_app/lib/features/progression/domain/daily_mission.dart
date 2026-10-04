@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../economy/domain/economy_config.dart';
 
 enum MissionDifficulty {
   easy,
@@ -68,19 +69,19 @@ class DailyMission {
   static int _xpForDifficulty(MissionDifficulty d) {
     final rng = math.Random(DateTime.now().millisecondsSinceEpoch ~/ 10000);
     return switch (d) {
-      MissionDifficulty.easy => 15 + rng.nextInt(11),   // 15-25
-      MissionDifficulty.medium => 30 + rng.nextInt(16),  // 30-45
-      MissionDifficulty.hard => 50 + rng.nextInt(21),    // 50-70
-      MissionDifficulty.elite => 80 + rng.nextInt(41),   // 80-120
+      MissionDifficulty.easy => EconomyConfig.missionXpEasy.roll(rng),
+      MissionDifficulty.medium => EconomyConfig.missionXpMedium.roll(rng),
+      MissionDifficulty.hard => EconomyConfig.missionXpHard.roll(rng),
+      MissionDifficulty.elite => EconomyConfig.missionXpElite.roll(rng),
     };
   }
 
   static int _gemsForDifficulty(MissionDifficulty d) {
     return switch (d) {
-      MissionDifficulty.easy => 2 + math.Random().nextInt(3),    // 2-4
-      MissionDifficulty.medium => 4 + math.Random().nextInt(4),  // 4-7
-      MissionDifficulty.hard => 8 + math.Random().nextInt(5),    // 8-12
-      MissionDifficulty.elite => 15 + math.Random().nextInt(11), // 15-25
+      MissionDifficulty.easy => EconomyConfig.missionGemsEasy.roll(math.Random()),
+      MissionDifficulty.medium => EconomyConfig.missionGemsMedium.roll(math.Random()),
+      MissionDifficulty.hard => EconomyConfig.missionGemsHard.roll(math.Random()),
+      MissionDifficulty.elite => EconomyConfig.missionGemsElite.roll(math.Random()),
     };
   }
 

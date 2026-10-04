@@ -7,6 +7,7 @@ import '../data/campaign_storage.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
 import '../../economy/application/wallet_provider.dart';
+import '../../economy/domain/economy_config.dart';
 import '../../challenge/application/streak_provider.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../../core/audio/audio_events.dart';
@@ -72,7 +73,7 @@ class CampaignNotifier extends Notifier<CampaignProgress> {
 
     final baseReward = _rewardForStage(stage, rng);
     final stars = _computeStars(timeSeconds, mistakes, level, stage);
-    final starMultiplier = switch (stars) { 1 => 1.10, 2 => 1.20, 3 => 1.40, _ => 1.0 };
+    final starMultiplier = EconomyConfig.campaignStarMultiplier(stars);
 
     final mult = starMultiplier * (isBoss ? bossMult : 1.0);
     final finalXp = (baseReward.playerXp * mult).round();
@@ -114,58 +115,12 @@ class CampaignNotifier extends Notifier<CampaignProgress> {
   }
 
   CampaignReward _rewardForStage(CampaignStage stage, math.Random rng) {
-    return switch (stage) {
-      CampaignStage.miniSudoku => CampaignReward(
-        playerXp: 8 + rng.nextInt(8),
-        tokens: 1 + rng.nextInt(2),
-        gems: 3 + rng.nextInt(3),
-      ),
-      CampaignStage.intermediate => CampaignReward(
-        playerXp: 15 + rng.nextInt(11),
-        tokens: 2 + rng.nextInt(2),
-        gems: 5 + rng.nextInt(3),
-      ),
-      CampaignStage.advanced => CampaignReward(
-        playerXp: 25 + rng.nextInt(16),
-        tokens: 3 + rng.nextInt(3),
-        gems: 7 + rng.nextInt(3),
-      ),
-      CampaignStage.assisted => CampaignReward(
-        playerXp: 30 + rng.nextInt(16),
-        tokens: 3 + rng.nextInt(2),
-        gems: 7 + rng.nextInt(3),
-      ),
-      CampaignStage.beginner => CampaignReward(
-        playerXp: 35 + rng.nextInt(21),
-        tokens: 3 + rng.nextInt(3),
-        gems: 8 + rng.nextInt(3),
-      ),
-      CampaignStage.intermediate9 => CampaignReward(
-        playerXp: 45 + rng.nextInt(21),
-        tokens: 4 + rng.nextInt(3),
-        gems: 10 + rng.nextInt(3),
-      ),
-      CampaignStage.advanced9 => CampaignReward(
-        playerXp: 55 + rng.nextInt(26),
-        tokens: 4 + rng.nextInt(4),
-        gems: 10 + rng.nextInt(3),
-      ),
-      CampaignStage.expert9 => CampaignReward(
-        playerXp: 65 + rng.nextInt(31),
-        tokens: 5 + rng.nextInt(4),
-        gems: 12 + rng.nextInt(4),
-      ),
-      CampaignStage.evil9 => CampaignReward(
-        playerXp: 80 + rng.nextInt(36),
-        tokens: 6 + rng.nextInt(5),
-        gems: 15 + rng.nextInt(4),
-      ),
-      CampaignStage.mythic9 => CampaignReward(
-        playerXp: 100 + rng.nextInt(41),
-        tokens: 8 + rng.nextInt(6),
-        gems: 18 + rng.nextInt(5),
-      ),
-    };
+    final table = _rewardTable(stage);
+    return CampaignReward(
+      playerXp: table.xp.roll(rng),
+      tokens: table.tokens.roll(rng),
+      gems: table.gems.roll(rng),
+    );
   }
 
   CampaignReward previewReward(int level) {
@@ -173,18 +128,27 @@ class CampaignNotifier extends Notifier<CampaignProgress> {
     final isBoss = stage.isBossLevel(level);
     final bossMult = stage.bossMultiplierForLevel(level);
     final mult = isBoss ? bossMult : 1.0;
+    final table = _rewardTable(stage);
 
+    return CampaignReward(
+      playerXp: (table.previewXp * mult).round(),
+      tokens: (table.previewTokens * mult).round(),
+      gems: (table.previewGems * mult).round(),
+    );
+  }
+
+  StageReward _rewardTable(CampaignStage stage) {
     return switch (stage) {
-      CampaignStage.miniSudoku => CampaignReward(playerXp: (11 * mult).round(), tokens: (1 * mult).round(), gems: (4 * mult).round()),
-      CampaignStage.intermediate => CampaignReward(playerXp: (20 * mult).round(), tokens: (2 * mult).round(), gems: (6 * mult).round()),
-      CampaignStage.advanced => CampaignReward(playerXp: (32 * mult).round(), tokens: (4 * mult).round(), gems: (8 * mult).round()),
-      CampaignStage.assisted => CampaignReward(playerXp: (38 * mult).round(), tokens: (3 * mult).round(), gems: (8 * mult).round()),
-      CampaignStage.beginner => CampaignReward(playerXp: (45 * mult).round(), tokens: (4 * mult).round(), gems: (9 * mult).round()),
-      CampaignStage.intermediate9 => CampaignReward(playerXp: (55 * mult).round(), tokens: (5 * mult).round(), gems: (11 * mult).round()),
-      CampaignStage.advanced9 => CampaignReward(playerXp: (68 * mult).round(), tokens: (6 * mult).round(), gems: (11 * mult).round()),
-      CampaignStage.expert9 => CampaignReward(playerXp: (80 * mult).round(), tokens: (7 * mult).round(), gems: (14 * mult).round()),
-      CampaignStage.evil9 => CampaignReward(playerXp: (98 * mult).round(), tokens: (8 * mult).round(), gems: (17 * mult).round()),
-      CampaignStage.mythic9 => CampaignReward(playerXp: (120 * mult).round(), tokens: (11 * mult).round(), gems: (20 * mult).round()),
+      CampaignStage.miniSudoku => EconomyConfig.campaignMiniSudoku,
+      CampaignStage.intermediate => EconomyConfig.campaignIntermediate,
+      CampaignStage.advanced => EconomyConfig.campaignAdvanced,
+      CampaignStage.assisted => EconomyConfig.campaignAssisted,
+      CampaignStage.beginner => EconomyConfig.campaignBeginner,
+      CampaignStage.intermediate9 => EconomyConfig.campaignIntermediate9,
+      CampaignStage.advanced9 => EconomyConfig.campaignAdvanced9,
+      CampaignStage.expert9 => EconomyConfig.campaignExpert9,
+      CampaignStage.evil9 => EconomyConfig.campaignEvil9,
+      CampaignStage.mythic9 => EconomyConfig.campaignMythic9,
     };
   }
 

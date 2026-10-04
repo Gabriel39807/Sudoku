@@ -1,3 +1,5 @@
+import 'economy_config.dart';
+
 class ShopCosmetic {
   final String id;
   final String name;
@@ -102,14 +104,14 @@ class ShopCatalog {
   ];
 
   static const List<ShopConsumable> consumables = [
-    ShopConsumable(id: 'hint_1', name: 'Pista', description: '1 pista instantánea', tokenCost: 5, quantity: 1),
-    ShopConsumable(id: 'hint_5', name: 'Pack x5 Pistas', description: '5 pistas con descuento', tokenCost: 20, quantity: 5),
-    ShopConsumable(id: 'adv_note_1', name: 'Nota Avanzada', description: '1 activación de notas avanzadas', tokenCost: 2, quantity: 1),
-    ShopConsumable(id: 'adv_note_10', name: 'Pack x10 Notas', description: '10 activaciones con descuento', tokenCost: 15, quantity: 10),
+    ShopConsumable(id: 'hint_1', name: 'Pista', description: '1 pista instantánea', tokenCost: EconomyConfig.hintTokenCost, quantity: 1),
+    ShopConsumable(id: 'hint_5', name: 'Pack x5 Pistas', description: '5 pistas con descuento', tokenCost: EconomyConfig.hintPack5TokenCost, quantity: 5),
+    ShopConsumable(id: 'adv_note_1', name: 'Nota Avanzada', description: '1 activación de notas avanzadas', tokenCost: EconomyConfig.advancedNoteTokenCost, quantity: 1),
+    ShopConsumable(id: 'adv_note_10', name: 'Pack x10 Notas', description: '10 activaciones con descuento', tokenCost: EconomyConfig.advancedNotePack10TokenCost, quantity: 10),
   ];
 
   static const List<ShopConsumable> streakShields = [
-    ShopConsumable(id: 'streak_shield', name: 'Protector de Racha', description: 'Evita perder tu racha durante 1 día de ausencia. Se consume automáticamente.', tokenCost: 50, quantity: 1),
-    ShopConsumable(id: 'streak_shield_3', name: 'Pack x3 Protectores', description: '3 protectores con descuento para no perder tu racha.', tokenCost: 120, quantity: 3),
+    ShopConsumable(id: 'streak_shield', name: 'Protector de Racha', description: 'Evita perder tu racha durante 1 día de ausencia. Se consume automáticamente.', tokenCost: EconomyConfig.streakShieldTokenCost, quantity: 1),
+    ShopConsumable(id: 'streak_shield_3', name: 'Pack x3 Protectores', description: '3 protectores con descuento para no perder tu racha.', tokenCost: EconomyConfig.streakShieldPack3TokenCost, quantity: 3),
   ];
 }

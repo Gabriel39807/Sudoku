@@ -1,3 +1,4 @@
+import '../../economy/domain/economy_config.dart';
 import '../../game/domain/game_state.dart';
 
 class XpResult {
@@ -45,39 +46,12 @@ class XpResult {
 class XpCalculator {
   XpCalculator._();
 
-  static const baseXp = {
-    'easy': 35,
-    'intermediate': 55,
-    'hard': 80,
-    'expert': 120,
-    'evil': 170,
-    'mythic': 250,
-  };
-
-  static const targetSeconds = {
-    'easy': 480,
-    'intermediate': 720,
-    'hard': 1080,
-    'expert': 1500,
-    'evil': 2100,
-    'mythic': 3000,
-  };
-
-  static const maxXp = {
-    'easy': 50,
-    'intermediate': 70,
-    'hard': 100,
-    'expert': 140,
-    'evil': 220,
-    'mythic': 350,
-  };
-
   static XpResult compute(GameState state) {
     final diff = state.difficulty;
-    final base = baseXp[diff] ?? 35;
+    final base = EconomyConfig.xpBaseByDifficulty[diff] ?? 35;
     final elapsed = state.elapsedSeconds;
-    final target = targetSeconds[diff] ?? 480;
-    final cap = maxXp[diff] ?? 50;
+    final target = EconomyConfig.xpTargetSeconds[diff] ?? 480;
+    final cap = EconomyConfig.xpMaxByDifficulty[diff] ?? 50;
     final errors = state.errors;
     final hints = state.usedHints;
     final isAutocomplete = state.completedWithAutocomplete;

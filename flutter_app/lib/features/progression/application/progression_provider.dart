@@ -6,6 +6,7 @@ import '../domain/achievement.dart';
 import '../domain/daily_mission.dart';
 import '../data/progression_storage.dart';
 import '../../economy/application/wallet_provider.dart';
+import '../../economy/domain/economy_config.dart';
 
 /// Notifier for player level & XP.
 class PlayerLevelNotifier extends Notifier<PlayerLevel> {
@@ -27,7 +28,7 @@ class PlayerLevelNotifier extends Notifier<PlayerLevel> {
     final levelsGained = state.level - oldLevel;
     if (levelsGained > 0) {
       final rng = math.Random();
-      final gems = 5 + rng.nextInt(6); // 5–10 gems per level
+      final gems = EconomyConfig.levelUpGems.roll(rng);
       await ref.read(walletProvider.notifier).addGems(gems * levelsGained);
     }
     return levelsGained;

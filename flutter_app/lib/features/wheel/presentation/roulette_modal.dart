@@ -9,6 +9,7 @@ import '../../../core/theme/theme_palette.dart';
 import '../../../core/theme/theme_extensions.dart';
 import '../../../core/theme/theme_tokens.dart';
 import '../../economy/application/wallet_provider.dart';
+import '../../economy/domain/economy_config.dart';
 import '../../economy/domain/wallet.dart';
 import '../../../ui/currency/currency_type.dart';
 import '../../../ui/currency/currency_assets.dart';
@@ -748,11 +749,16 @@ class _TokenShop extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _TokenCard(cost: 5, spins: 1, wallet: wallet, palette: palette, onBuy: onBuy),
-            const SizedBox(width: 8),
-            _TokenCard(cost: 15, spins: 4, wallet: wallet, palette: palette, onBuy: onBuy),
-            const SizedBox(width: 8),
-            _TokenCard(cost: 30, spins: 10, wallet: wallet, palette: palette, onBuy: onBuy),
+            for (var i = 0; i < EconomyConfig.wheelTokenSpinPacks.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              _TokenCard(
+                cost: EconomyConfig.wheelTokenSpinPacks[i].tokenCost,
+                spins: EconomyConfig.wheelTokenSpinPacks[i].spins,
+                wallet: wallet,
+                palette: palette,
+                onBuy: onBuy,
+              ),
+            ],
           ],
         ),
       ],

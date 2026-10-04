@@ -27,6 +27,7 @@ import '../../stats/domain/game_result.dart';
 import '../data/save/global_saved_game.dart';
 import '../../../shared/vibration_helper.dart';
 import '../../economy/application/wallet_provider.dart';
+import '../../economy/domain/economy_config.dart';
 import '../../campaign/domain/sudoku_variant.dart';
 import '../../campaign/domain/campaign_level.dart';
 import '../../campaign/application/campaign_provider.dart';
@@ -710,41 +711,27 @@ class GameNotifier extends Notifier<GameState> {
 
   void _awardCoins(String difficulty) {
     final rng = dart_math.Random();
-    final gemsBase = switch (difficulty) {
-      'easy' => 6 + rng.nextInt(3),
-      'intermediate' => 8 + rng.nextInt(3),
-      'hard' => 10 + rng.nextInt(3),
-      'expert' => 12 + rng.nextInt(4),
-      'evil' => 15 + rng.nextInt(4),
-      'mythic' => 20 + rng.nextInt(6),
-      'daily' => 8 + rng.nextInt(3),
-      _ => 0,
-    };
-    final baseTokens = 1;
+    final gemsBase = EconomyConfig.gameGemRanges[difficulty]?.roll(rng) ?? 0;
+    final baseTokens = EconomyConfig.gameBaseTokens;
     var bonusToken = 0;
     var finalGems = gemsBase;
     var finalTokens = baseTokens;
 
     if (state.errors == 0 && state.usedHints == 0 && !state.completedWithAutocomplete) {
-      finalGems = gemsBase + (gemsBase * 0.20).round();
-      if (rng.nextDouble() < 0.25) bonusToken = 1;
+      finalGems = gemsBase + (gemsBase * EconomyConfig.gamePerfectGemBonus).round();
+      if (rng.nextDouble() < EconomyConfig.gamePerfectBonusTokenChance) bonusToken = 1;
     } else if (state.errors == 0) {
-      finalGems = gemsBase + (gemsBase * 0.15).round();
+      finalGems = gemsBase + (gemsBase * EconomyConfig.gameNoErrorsGemBonus).round();
     }
 
-    // Streak bonus
-    final streak = ref.read(adventureProvider).streak.currentStreak;
-    if (streak >= 30) {
-      finalGems = (finalGems * 1.20).round();
-    } else if (streak >= 20) {
-      finalGems = (finalGems * 1.15).round();
-    } else if (streak >= 10) {
-      finalGems = (finalGems * 1.10).round();
-    } else if (streak >= 1) {
-      finalGems = (finalGems * 1.05).round();
+    // Perfect-win streak bonus (consecutive games without errors).
+    final perfectStreak = ref.read(adventureProvider).streak.currentStreak;
+    final streakMultiplier = EconomyConfig.perfectStreakGemMultiplier(perfectStreak);
+    if (streakMultiplier != 1.0) {
+      finalGems = (finalGems * streakMultiplier).round();
     }
 
-    if (rng.nextDouble() < 0.10 && bonusToken == 0) bonusToken = 1;
+    if (rng.nextDouble() < EconomyConfig.gameRandomBonusTokenChance && bonusToken == 0) bonusToken = 1;
     finalTokens += bonusToken;
     unawaited(ref.read(walletProvider.notifier).addGems(finalGems));
     unawaited(ref.read(walletProvider.notifier).addTokens(finalTokens));

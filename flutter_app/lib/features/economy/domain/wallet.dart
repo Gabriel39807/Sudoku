@@ -1,7 +1,9 @@
+import 'economy_config.dart';
+
 class Wallet {
-  static const maxHints = 20;
-  static const maxAdvancedNotes = 10;
-  static const maxStreakShields = 3;
+  static const maxHints = EconomyConfig.maxHints;
+  static const maxAdvancedNotes = EconomyConfig.maxAdvancedNotes;
+  static const maxStreakShields = EconomyConfig.maxStreakShields;
 
   final int gems;
   final int tokens;

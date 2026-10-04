@@ -11,6 +11,8 @@ APP = os.path.join(ROOT, "flutter_app")
 LIB = os.path.join(APP, "lib")
 F = lambda *p: os.path.join(LIB, "features", *p)
 read = lambda p: open(p, encoding="utf-8").read()
+# Single place for the economy numbers (see EconomyConfig); the audit reads it next to the files that use it.
+CONFIG = read(os.path.join(LIB, "features", "economy", "domain", "economy_config.dart"))
 
 results = []
 def check(name, ok, detail=""):
@@ -52,7 +54,7 @@ check("Algun consumible se paga con gemas (sumidero de gemas)", len(ncost) > 0, 
 # ---------------------------------------------------------------- wallet
 print("\n== Cartera")
 wal = read(F("economy", "domain", "wallet.dart"))
-caps = dict(re.findall(r"static const (max\w+) = (\d+);", wal))
+caps = dict(re.findall(r"static const (max\w+) = (\d+);", CONFIG))
 check("Topes de consumibles definidos", len(caps) >= 3, str(caps))
 check("Tope de pistas >= 30", int(caps.get("maxHints", 0)) >= 30, f"maxHints={caps.get('maxHints')}")
 fields = re.findall(r"final int (\w+Consumables|streakShields);", wal)
@@ -62,9 +64,9 @@ check("Cartera maneja >= 8 tipos de consumible", len(fields) >= 8, f"maneja {len
 print("\n== XP por partida")
 xp = read(F("progression", "domain", "xp_calculator.dart"))
 def table(name):
-    m = re.search(r"static const %s = \{(.*?)\};" % name, xp, re.S)
+    m = re.search(r"static const %s = <String, int>\{(.*?)\};" % name, CONFIG, re.S)
     return {k: int(v) for k, v in re.findall(r"'(\w+)': (\d+)", m.group(1))}
-base, cap = table("baseXp"), table("maxXp")
+base, cap = table("xpBaseByDifficulty"), table("xpMaxByDifficulty")
 comp = 9 * 2 + 9 * 2 + 9 * 4 + 15  # bonus por completar 9 filas/columnas/bloques (leido del codigo)
 check("Bonus de completado por partida es 87 XP (filas*2+cols*2+bloques*4+15)", "rowsDone * 2 + colsDone * 2 + blocksDone * 4 + 15" in xp, f"{comp} XP")
 def sub(d, errors=False, hints=0):
@@ -102,7 +104,7 @@ check("Subir de nivel da fichas ademas de gemas", "addTokens" in pp.split("class
 print("\n== Ingresos")
 gp = read(F("game", "application", "game_provider.dart"))
 aw = gp.split("void _awardCoins")[1].split("\n  }\n")[0]
-check("Fichas por partida dependen de la dificultad (no fijas en 1)", "final baseTokens = 1;" not in aw)
+check("Fichas por partida dependen de la dificultad (no fijas en 1)", "gameBaseTokens" not in aw)
 sp = read(F("challenge", "application", "streak_provider.dart"))
 check("La racha diaria otorga monedas/objetos (no solo texto)", "addGems" in sp or "addTokens" in sp or "grantStreakReward" in sp)
 rew = read(F("challenge", "presentation", "streak_rewards.dart"))

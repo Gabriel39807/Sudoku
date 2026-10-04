@@ -1,0 +1,271 @@
+import 'dart:math' as math;
+
+/// An inclusive integer range used to roll a reward (for example 6-8 gems).
+///
+/// [roll] draws with `min + rng.nextInt(max - min + 1)`, so a range of
+/// `RewardRange(6, 8)` behaves exactly like the old `6 + rng.nextInt(3)`.
+class RewardRange {
+  final int min;
+  final int max;
+
+  const RewardRange(this.min, this.max) : assert(max >= min);
+
+  int roll(math.Random rng) => min + rng.nextInt(max - min + 1);
+}
+
+/// Reward table of one campaign stage: the ranges rolled when a level is
+/// completed and the fixed numbers shown in the level preview.
+class StageReward {
+  final RewardRange xp;
+  final RewardRange tokens;
+  final RewardRange gems;
+  final int previewXp;
+  final int previewTokens;
+  final int previewGems;
+
+  const StageReward({
+    required this.xp,
+    required this.tokens,
+    required this.gems,
+    required this.previewXp,
+    required this.previewTokens,
+    required this.previewGems,
+  });
+}
+
+/// A pack of wheel spins sold for tokens.
+class SpinPack {
+  final int tokenCost;
+  final int spins;
+
+  const SpinPack({required this.tokenCost, required this.spins});
+}
+
+/// Minimum perfect-streak length that grants [multiplier] on gems.
+class StreakGemTier {
+  final int minStreak;
+  final double multiplier;
+
+  const StreakGemTier(this.minStreak, this.multiplier);
+}
+
+/// Single place for the economy numbers (rewards, prices, caps).
+///
+/// Everything here is pure Dart so it can be read from any layer and tested
+/// without Flutter. Only numbers live here; the logic that uses them stays in
+/// the providers and domain models.
+class EconomyConfig {
+  EconomyConfig._();
+
+  // ── Rewards per finished game ──────────────────────────────────────────
+
+  /// Gems per finished game, by difficulty id ('daily' is the daily challenge).
+  static const gameGemRanges = <String, RewardRange>{
+    'easy': RewardRange(6, 8),
+    'intermediate': RewardRange(8, 10),
+    'hard': RewardRange(10, 12),
+    'expert': RewardRange(12, 15),
+    'evil': RewardRange(15, 18),
+    'mythic': RewardRange(20, 25),
+    'daily': RewardRange(8, 10),
+  };
+
+  /// Tokens every finished game pays.
+  static const gameBaseTokens = 1;
+
+  /// Extra gems (fraction of the base) for a game with no errors, no hints and
+  /// no autocomplete.
+  static const gamePerfectGemBonus = 0.20;
+
+  /// Extra gems (fraction of the base) for a game with no errors that used
+  /// hints or autocomplete.
+  static const gameNoErrorsGemBonus = 0.15;
+
+  /// Chance of one extra token on a perfect game.
+  static const gamePerfectBonusTokenChance = 0.25;
+
+  /// Chance of one extra token on any game (not stacked with the perfect one).
+  static const gameRandomBonusTokenChance = 0.10;
+
+  // ── Perfect-win streak (consecutive games without errors) ─────────────
+
+  /// Gem multiplier by perfect-win streak, highest tier first.
+  /// This is NOT the daily-login streak.
+  static const perfectStreakGemTiers = <StreakGemTier>[
+    StreakGemTier(30, 1.20),
+    StreakGemTier(20, 1.15),
+    StreakGemTier(10, 1.10),
+    StreakGemTier(1, 1.05),
+  ];
+
+  static double perfectStreakGemMultiplier(int streak) {
+    for (final tier in perfectStreakGemTiers) {
+      if (streak >= tier.minStreak) return tier.multiplier;
+    }
+    return 1.0;
+  }
+
+  // ── Player level ───────────────────────────────────────────────────────
+
+  /// Gems granted for every level gained.
+  static const levelUpGems = RewardRange(5, 10);
+
+  // ── Daily missions ─────────────────────────────────────────────────────
+
+  static const missionXpEasy = RewardRange(15, 25);
+  static const missionXpMedium = RewardRange(30, 45);
+  static const missionXpHard = RewardRange(50, 70);
+  static const missionXpElite = RewardRange(80, 120);
+
+  static const missionGemsEasy = RewardRange(2, 4);
+  static const missionGemsMedium = RewardRange(4, 7);
+  static const missionGemsHard = RewardRange(8, 12);
+  static const missionGemsElite = RewardRange(15, 25);
+
+  // ── Campaign ───────────────────────────────────────────────────────────
+
+  /// Reward multiplier by stars earned in a level.
+  static double campaignStarMultiplier(int stars) => switch (stars) {
+        1 => 1.10,
+        2 => 1.20,
+        3 => 1.40,
+        _ => 1.0,
+      };
+
+  static const campaignMiniSudoku = StageReward(
+    xp: RewardRange(8, 15),
+    tokens: RewardRange(1, 2),
+    gems: RewardRange(3, 5),
+    previewXp: 11,
+    previewTokens: 1,
+    previewGems: 4,
+  );
+  static const campaignIntermediate = StageReward(
+    xp: RewardRange(15, 25),
+    tokens: RewardRange(2, 3),
+    gems: RewardRange(5, 7),
+    previewXp: 20,
+    previewTokens: 2,
+    previewGems: 6,
+  );
+  static const campaignAdvanced = StageReward(
+    xp: RewardRange(25, 40),
+    tokens: RewardRange(3, 5),
+    gems: RewardRange(7, 9),
+    previewXp: 32,
+    previewTokens: 4,
+    previewGems: 8,
+  );
+  static const campaignAssisted = StageReward(
+    xp: RewardRange(30, 45),
+    tokens: RewardRange(3, 4),
+    gems: RewardRange(7, 9),
+    previewXp: 38,
+    previewTokens: 3,
+    previewGems: 8,
+  );
+  static const campaignBeginner = StageReward(
+    xp: RewardRange(35, 55),
+    tokens: RewardRange(3, 5),
+    gems: RewardRange(8, 10),
+    previewXp: 45,
+    previewTokens: 4,
+    previewGems: 9,
+  );
+  static const campaignIntermediate9 = StageReward(
+    xp: RewardRange(45, 65),
+    tokens: RewardRange(4, 6),
+    gems: RewardRange(10, 12),
+    previewXp: 55,
+    previewTokens: 5,
+    previewGems: 11,
+  );
+  static const campaignAdvanced9 = StageReward(
+    xp: RewardRange(55, 80),
+    tokens: RewardRange(4, 7),
+    gems: RewardRange(10, 12),
+    previewXp: 68,
+    previewTokens: 6,
+    previewGems: 11,
+  );
+  static const campaignExpert9 = StageReward(
+    xp: RewardRange(65, 95),
+    tokens: RewardRange(5, 8),
+    gems: RewardRange(12, 15),
+    previewXp: 80,
+    previewTokens: 7,
+    previewGems: 14,
+  );
+  static const campaignEvil9 = StageReward(
+    xp: RewardRange(80, 115),
+    tokens: RewardRange(6, 10),
+    gems: RewardRange(15, 18),
+    previewXp: 98,
+    previewTokens: 8,
+    previewGems: 17,
+  );
+  static const campaignMythic9 = StageReward(
+    xp: RewardRange(100, 140),
+    tokens: RewardRange(8, 13),
+    gems: RewardRange(18, 22),
+    previewXp: 120,
+    previewTokens: 11,
+    previewGems: 20,
+  );
+
+  // ── Wheel ──────────────────────────────────────────────────────────────
+
+  /// Spin packs sold for tokens. (The prize table lives in `wheel_reward.dart`.)
+  static const wheelTokenSpinPacks = <SpinPack>[
+    SpinPack(tokenCost: 5, spins: 1),
+    SpinPack(tokenCost: 15, spins: 4),
+    SpinPack(tokenCost: 30, spins: 10),
+  ];
+
+  // ── Shop: consumables (token prices) ───────────────────────────────────
+
+  static const hintTokenCost = 5;
+  static const hintPack5TokenCost = 20;
+  static const advancedNoteTokenCost = 2;
+  static const advancedNotePack10TokenCost = 15;
+  static const streakShieldTokenCost = 50;
+  static const streakShieldPack3TokenCost = 120;
+
+  // ── Inventory caps ─────────────────────────────────────────────────────
+
+  static const maxHints = 20;
+  static const maxAdvancedNotes = 10;
+  static const maxStreakShields = 3;
+
+  // ── XP per game ────────────────────────────────────────────────────────
+
+  /// Base XP by difficulty id.
+  static const xpBaseByDifficulty = <String, int>{
+    'easy': 35,
+    'intermediate': 55,
+    'hard': 80,
+    'expert': 120,
+    'evil': 170,
+    'mythic': 250,
+  };
+
+  /// Target time in seconds by difficulty id (used for the speed bonus).
+  static const xpTargetSeconds = <String, int>{
+    'easy': 480,
+    'intermediate': 720,
+    'hard': 1080,
+    'expert': 1500,
+    'evil': 2100,
+    'mythic': 3000,
+  };
+
+  /// XP ceiling by difficulty id.
+  static const xpMaxByDifficulty = <String, int>{
+    'easy': 50,
+    'intermediate': 70,
+    'hard': 100,
+    'expert': 140,
+    'evil': 220,
+    'mythic': 350,
+  };
+}
