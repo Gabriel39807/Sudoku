@@ -303,6 +303,32 @@ class EconomyConfig {
     gems: RewardRange(18, 22),
   );
 
+  // ── Campaign bosses (mechanics, not rewards) ───────────────────────────
+
+  /// Time attack boss: the countdown is this fraction of the par time of the
+  /// level (see `campaignParSeconds`).
+  static const bossTimeAttackParFraction = 0.5;
+
+  /// Mixed boss: its countdown is this fraction of the par time (more generous
+  /// than a pure time attack because it also removes every help).
+  static const bossMixedParFraction = 0.75;
+
+  /// Mixed boss: mistakes it allows before the defeat (the last one is fatal).
+  static const bossMixedMaxMistakes = 2;
+
+  /// Perfect boss: the first mistake is the defeat.
+  static const bossPerfectMaxMistakes = 1;
+
+  /// First world (dataset stage) where the mixed boss also hides the board
+  /// with fog.
+  static const bossFogFromWorld = 6;
+
+  /// Seconds a revived time attack gets back when the defeat was the countdown.
+  static const reviveExtraSeconds = 60;
+
+  /// How long the "freeze time" consumable stops the clock.
+  static const timeFreezeSeconds = 60;
+
   // ── Wheel ──────────────────────────────────────────────────────────────
 
   /// Spin packs sold for tokens.
