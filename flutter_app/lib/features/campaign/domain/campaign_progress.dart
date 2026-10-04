@@ -178,7 +178,9 @@ class CampaignProgress {
     final newXpEarned = better ? xpEarned : existing.xpEarned;
 
     return copyWith(
-      currentLevel: currentLevel + 1,
+      // Only clearing the frontier level opens the next one: replaying an old
+      // level must not unlock levels that were never played.
+      currentLevel: level == currentLevel ? currentLevel + 1 : currentLevel,
       activeRunLevel: 0,
       campaignXp: campaignXp + newXpEarned,
       results: {
