@@ -307,6 +307,7 @@ class GameNotifier extends Notifier<GameState> {
 
     final newSession = session.copyWith(
       retries: session.retries + 1,
+      hintsUsed: 0,
       currentBoard: List<int>.from(session.initialBoard),
       notes: {},
       elapsed: Duration.zero,
@@ -833,10 +834,6 @@ class GameNotifier extends Notifier<GameState> {
     final idx = r * session.config.boardSize + c;
     if (session.fixedCells.contains(idx) || session.currentBoard[idx] != 0) return HintResult.ignored;
     _revealCell(session, idx, r, c);
-    
-    // Increment hints used
-    state = state.copyWith(usedHints: state.usedHints + 1);
-    
     unawaited(_recordHintUsed(session.difficulty));
     return HintResult.applied;
   }
@@ -927,9 +924,13 @@ class GameNotifier extends Notifier<GameState> {
     newNotes.remove(idx);
     final move = _makeMove(r, c, session.currentBoard[idx], session.solution[idx], session, oldNotes);
     unawaited(ref.read(audioServiceProvider).play(AudioEvent.hintShown));
+    // One hint = one count, kept equal in the state and in the session. The
+    // counter of free hints stops at 0 (-1 means unlimited) so that a hint paid
+    // from the wallet does not turn the rest of the game into free hints.
     final used = oldState.usedHints + 1;
-    state = oldState.copyWith(usedHints: used, remainingHints: oldState.remainingHints - 1);
-    _applyBoardChange(session.copyWith(currentBoard: newBoard, notes: newNotes), state, undoStack: [...oldState.undoStack, move]);
+    final remaining = oldState.remainingHints > 0 ? oldState.remainingHints - 1 : oldState.remainingHints;
+    state = oldState.copyWith(usedHints: used, remainingHints: remaining);
+    _applyBoardChange(session.copyWith(currentBoard: newBoard, notes: newNotes, hintsUsed: used), state, undoStack: [...oldState.undoStack, move]);
     _autosave();
     unawaited(_checkWin());
   }
