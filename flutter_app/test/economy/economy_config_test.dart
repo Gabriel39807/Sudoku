@@ -145,17 +145,37 @@ void main() {
     test('4x4 stage reward table', () {
       const r = EconomyConfig.campaignMiniSudoku;
       expect([r.xp.min, r.xp.max], [8, 15]);
-      expect([r.tokens.min, r.tokens.max], [1, 2]);
+      expect([r.tokens.min, r.tokens.max], [3, 6]);
       expect([r.gems.min, r.gems.max], [3, 5]);
-      expect([r.previewXp, r.previewTokens, r.previewGems], [11, 1, 4]);
+      expect([r.previewXp, r.previewTokens, r.previewGems], [11, 3, 4]);
     });
 
     test('mythic 9x9 stage reward table', () {
       const r = EconomyConfig.campaignMythic9;
       expect([r.xp.min, r.xp.max], [100, 140]);
-      expect([r.tokens.min, r.tokens.max], [8, 13]);
+      expect([r.tokens.min, r.tokens.max], [24, 39]);
       expect([r.gems.min, r.gems.max], [18, 22]);
-      expect([r.previewXp, r.previewTokens, r.previewGems], [120, 11, 20]);
+      expect([r.previewXp, r.previewTokens, r.previewGems], [120, 33, 20]);
+    });
+
+    test('campaign tokens are three times the previous values (spec 5.1)', () {
+      // Token ranges before the x3 change, by stage; gems and XP did not move.
+      const before = <StageReward, (int, int)>{
+        EconomyConfig.campaignMiniSudoku: (1, 2),
+        EconomyConfig.campaignIntermediate: (2, 3),
+        EconomyConfig.campaignAdvanced: (3, 5),
+        EconomyConfig.campaignAssisted: (3, 4),
+        EconomyConfig.campaignBeginner: (3, 5),
+        EconomyConfig.campaignIntermediate9: (4, 6),
+        EconomyConfig.campaignAdvanced9: (4, 7),
+        EconomyConfig.campaignExpert9: (5, 8),
+        EconomyConfig.campaignEvil9: (6, 10),
+        EconomyConfig.campaignMythic9: (8, 13),
+      };
+      for (final entry in before.entries) {
+        expect(entry.key.tokens.min, entry.value.$1 * 3);
+        expect(entry.key.tokens.max, entry.value.$2 * 3);
+      }
     });
   });
 
