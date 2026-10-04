@@ -1,6 +1,7 @@
 import 'game_session.dart';
 import 'note_helpers.dart';
 import 'session_stats.dart';
+import '../../campaign/domain/campaign_level_rules.dart';
 import '../../campaign/domain/sudoku_variant.dart';
 
 export 'game_session.dart' show GameSession;
@@ -8,6 +9,15 @@ export 'game_session.dart' show GameSession;
 enum GameStatus { playing, won, lost }
 
 enum HintResult { applied, noSelection, ignored, noHints }
+
+/// Why a game was lost.
+enum DefeatReason {
+  /// Too many mistakes (or the first one on a perfect boss).
+  mistakes,
+
+  /// The countdown of a time attack boss ran out.
+  timeUp,
+}
 
 class SudokuCell {
   final int row;
@@ -100,6 +110,31 @@ class GameState {
   final bool advancedNotesUnlockedForRun;
   final String? errorMessage;
 
+  /// Limits of the campaign level being played (mistakes, hints, notes,
+  /// countdown, fog and the boss mechanics). Null outside the campaign.
+  final CampaignLevelRules? rules;
+
+  /// Set when the game was lost.
+  final DefeatReason? defeatReason;
+
+  /// Milliseconds of "freeze time" left: the clock does not run while it lasts.
+  final int freezeMs;
+
+  /// Mistakes the player can still make without them counting (error shield).
+  final int mistakeShields;
+
+  /// Seconds added to the countdown (a revive after a time out).
+  final int timeBonusSeconds;
+
+  /// Seconds left on the countdown of a time attack boss, or null when the
+  /// level has none.
+  int? get countdownRemaining {
+    final limit = rules?.timeLimitSeconds;
+    if (limit == null) return null;
+    final left = limit + timeBonusSeconds - elapsedSeconds;
+    return left < 0 ? 0 : left;
+  }
+
   List<List<SudokuCell>> get board {
     if (session == null) return _emptyBoard();
     final cfg = session!.config;
@@ -191,6 +226,11 @@ class GameState {
     this.manualNotes,
     this.advancedNotesUnlockedForRun = false,
     this.errorMessage,
+    this.rules,
+    this.defeatReason,
+    this.freezeMs = 0,
+    this.mistakeShields = 0,
+    this.timeBonusSeconds = 0,
   });
 
   factory GameState.loading(String difficulty) =>
@@ -227,6 +267,12 @@ class GameState {
     Map<int, Set<int>>? manualNotes,
     bool? advancedNotesUnlockedForRun,
     String? errorMessage,
+    CampaignLevelRules? rules,
+    DefeatReason? defeatReason,
+    bool clearDefeatReason = false,
+    int? freezeMs,
+    int? mistakeShields,
+    int? timeBonusSeconds,
   }) {
     return GameState(
       session: clearSession ? null : (session ?? this.session),
@@ -260,6 +306,11 @@ class GameState {
       advancedNotesUnlockedForRun:
           advancedNotesUnlockedForRun ?? this.advancedNotesUnlockedForRun,
       errorMessage: errorMessage ?? this.errorMessage,
+      rules: rules ?? this.rules,
+      defeatReason: clearDefeatReason ? null : (defeatReason ?? this.defeatReason),
+      freezeMs: freezeMs ?? this.freezeMs,
+      mistakeShields: mistakeShields ?? this.mistakeShields,
+      timeBonusSeconds: timeBonusSeconds ?? this.timeBonusSeconds,
     );
   }
 

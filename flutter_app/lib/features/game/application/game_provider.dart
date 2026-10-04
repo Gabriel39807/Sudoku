@@ -29,10 +29,12 @@ import '../../../shared/rarity.dart';
 import '../../../shared/vibration_helper.dart';
 import '../../economy/application/wallet_provider.dart';
 import '../../economy/application/daily_streak_bonus_provider.dart';
+import '../../economy/domain/economy_config.dart';
 import '../../economy/domain/game_reward_calculator.dart';
 import '../../campaign/domain/sudoku_variant.dart';
 import '../../campaign/domain/adventure_content.dart';
 import '../../campaign/domain/campaign_level.dart';
+import '../../campaign/domain/campaign_level_rules.dart';
 import '../../campaign/application/campaign_provider.dart';
 import '../../campaign/application/adventure_provider.dart';
 import '../../campaign/data/campaign_autosave.dart';
@@ -140,23 +142,35 @@ class GameNotifier extends Notifier<GameState> {
 
   AssistMode get _mode => ref.read(settingsProvider).assistMode;
 
+  /// Limits of the campaign level being played (null outside the campaign).
+  /// Derived from the level number, so a restored game gets them again.
+  CampaignLevelRules? get _levelRules =>
+      _isCampaignContext ? CampaignLevelRules.forLevel(_campaignLevel) : null;
+
+  /// Mistakes after which the game is lost.
   int get _maxMistakes {
-    if (_isCampaignContext) return _campaignLevel <= 10 ? 999 : _campaignLevel <= 25 ? 5 : 3;
+    final rules = _levelRules;
+    if (rules != null) return rules.maxMistakes ?? 999;
     if (_isExtreme) return 1;
     if (_isClassic) return 999;
     return 3;
   }
 
   bool get _canUseHints {
-    if (_isCampaignContext) return _campaignLevel <= 10;
+    final rules = _levelRules;
+    if (rules != null) return rules.allowHints;
     if (_isExpert || _isExtreme) return false;
     return true;
   }
 
   bool get _canPause {
-    if (_isCampaignContext && _campaignLevel > 25) return false;
+    final rules = _levelRules;
+    if (rules != null) return rules.allowPause;
     return !_isExtreme;
   }
+
+  bool get _canUseNotes => _levelRules?.allowNotes ?? true;
+  bool get _canUseAdvancedNotes => _levelRules?.allowAdvancedNotes ?? true;
 
   // ── Init ─────────────────────────────────────────────────────────────────
 
@@ -203,7 +217,9 @@ class GameNotifier extends Notifier<GameState> {
     }
   }
 
-  Future<void> initCampaign(int level, SudokuVariant variant) async {
+  /// Starts a campaign level. With [deferStart] the clock does not run until
+  /// [resumeTimer] is called (the boss intro is shown first).
+  Future<void> initCampaign(int level, SudokuVariant variant, {bool deferStart = false}) async {
     _timer?.cancel();
     _overlayPauseCount = 0;
     _currentContext = null;
@@ -240,10 +256,11 @@ class GameNotifier extends Notifier<GameState> {
         remainingHints: maxHints,
         advancedNotesEnabled: false,
         completedDigits: _computeCompletedDigits(session),
+        rules: CampaignLevelRules.forLevel(level),
       );
       await GameAutosave.clear();
       await StatsService.onGameStart('campaign_$level');
-      _startTimer();
+      if (!deferStart) _startTimer();
     } catch (e, st) {
       dev.log('[GameProvider] initCampaign ERROR: $e\n$st');
       _currentContext = null;
@@ -281,6 +298,7 @@ class GameNotifier extends Notifier<GameState> {
         isLoading: false,
         remainingHints: maxHints,
         advancedNotesEnabled: false,
+        rules: CampaignLevelRules.forLevel(level),
       );
       _startTimer();
     } catch (e, st) {
@@ -376,21 +394,90 @@ class GameNotifier extends Notifier<GameState> {
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(milliseconds: 100), (t) {
-      final s = state.session;
-      if (s == null || s.status != GameStatus.playing || s.paused) return;
-      final config = s.config;
-      final cellMs = Map<int, int>.from(state.cellTimeMs);
-      final r = state.selectedRow;
-      final c = state.selectedCol;
-      if (r != null && c != null && s.currentBoard[r * config.boardSize + c] == 0) {
-        final idx = r * config.boardSize + c;
-        cellMs[idx] = (cellMs[idx] ?? 0) + 100;
-      }
-      state = state.copyWith(
-        session: s.copyWith(elapsed: s.elapsed + const Duration(milliseconds: 100)),
-        cellTimeMs: cellMs,
-      );
+      _tick(const Duration(milliseconds: 100));
     });
+  }
+
+  /// Advances the game clock by [step] (the timer calls it every 100 ms).
+  /// Frozen time (see [freezeClock]) does not count; a countdown that reaches
+  /// zero ends the game.
+  void _tick(Duration step) {
+    final s = state.session;
+    if (s == null || s.status != GameStatus.playing || s.paused) return;
+    var counted = step.inMilliseconds;
+    if (state.freezeMs > 0) {
+      final frozen = state.freezeMs < counted ? state.freezeMs : counted;
+      state = state.copyWith(freezeMs: state.freezeMs - frozen);
+      counted -= frozen;
+      if (counted == 0) return;
+    }
+    final config = s.config;
+    final cellMs = Map<int, int>.from(state.cellTimeMs);
+    final r = state.selectedRow;
+    final c = state.selectedCol;
+    if (r != null && c != null && s.currentBoard[r * config.boardSize + c] == 0) {
+      final idx = r * config.boardSize + c;
+      cellMs[idx] = (cellMs[idx] ?? 0) + counted;
+    }
+    state = state.copyWith(
+      session: s.copyWith(elapsed: s.elapsed + Duration(milliseconds: counted)),
+      cellTimeMs: cellMs,
+    );
+    final left = state.countdownRemaining;
+    if (left != null && left <= 0) {
+      _endGame(state.session!.copyWith(status: GameStatus.lost), state,
+          reason: DefeatReason.timeUp);
+    }
+  }
+
+  /// Test hook: moves the clock without waiting.
+  @visibleForTesting
+  void advanceClock(Duration d) => _tick(d);
+
+  // ── Hooks for the consumables ────────────────────────────────────────────
+  //
+  // The mistake rules live in one place: [_handleNumber] first spends a
+  // mistake shield if there is one, then asks [_maxMistakes] (which reads
+  // `CampaignLevelRules` in the campaign). The consumables only have to call
+  // the three methods below.
+
+  /// Error shield: the next [count] mistakes do not count (and cannot end the
+  /// game, not even a perfect boss). The caller spends the consumable.
+  void addMistakeShield([int count = 1]) {
+    state = state.copyWith(mistakeShields: state.mistakeShields + count);
+  }
+
+  /// Freeze time: the clock (and the countdown of a time attack boss) stops for
+  /// [duration] of play. Use `EconomyConfig.timeFreezeSeconds` for the item.
+  void freezeClock(Duration duration) {
+    state = state.copyWith(freezeMs: state.freezeMs + duration.inMilliseconds);
+  }
+
+  /// Revive: continues a game that was just lost. A defeat by mistakes goes
+  /// back one mistake (the wrong digit stays on the board); a time out gets
+  /// `EconomyConfig.reviveExtraSeconds` more seconds. Returns false when the
+  /// game is not lost. The caller spends the consumable. Stats and the
+  /// perfect-win streak already counted the defeat; reviving does not undo them.
+  bool revive() {
+    final session = state.session;
+    if (session == null || session.status != GameStatus.lost) return false;
+    final reason = state.defeatReason ?? DefeatReason.mistakes;
+    final revived = session.copyWith(
+      status: GameStatus.playing,
+      mistakes: reason == DefeatReason.mistakes && session.mistakes > 0
+          ? session.mistakes - 1
+          : session.mistakes,
+    );
+    state = state.copyWith(
+      session: revived,
+      clearDefeatReason: true,
+      timeBonusSeconds: reason == DefeatReason.timeUp
+          ? state.timeBonusSeconds + EconomyConfig.reviveExtraSeconds
+          : state.timeBonusSeconds,
+    );
+    _startTimer();
+    _autosave();
+    return true;
   }
 
   // ── Helpers de tracking ──────────────────────────────────────────────────
@@ -657,9 +744,24 @@ class GameNotifier extends Notifier<GameState> {
         newStreak = 0; _comboEvent.add(0);
         _vibrateOnError(settings);
         unawaited(ref.read(audioServiceProvider).play(AudioEvent.numberWrong));
+        if (oldState.mistakeShields > 0) {
+          // An error shield absorbs the mistake: it does not count.
+          state = oldState.copyWith(
+            session: session.copyWith(currentBoard: newBoard, notes: updatedNotes),
+            undoStack: [...oldState.undoStack, _makeMove(r, c, oldValue, newValue, session, {})],
+            correctStreak: newStreak, maxCombo: newMaxCombo, totalMoves: newTotal, correctMoves: newCorrect,
+            mistakeShields: oldState.mistakeShields - 1,
+          );
+          _autosave(); return;
+        }
         final newMistakes = session.mistakes + 1;
         if (newMistakes >= _maxMistakes) {
-          _endGame(false, session.copyWith(mistakes: newMistakes, status: GameStatus.lost, currentBoard: newBoard), oldState, idx, r, c, oldValue, newValue);
+          _endGame(
+            session.copyWith(mistakes: newMistakes, status: GameStatus.lost, currentBoard: newBoard),
+            oldState,
+            reason: DefeatReason.mistakes,
+            move: _makeMove(r, c, oldValue, newValue, oldState.session!, {}),
+          );
           return;
         }
         state = oldState.copyWith(
@@ -677,13 +779,16 @@ class GameNotifier extends Notifier<GameState> {
     if (newValue != 0) unawaited(_checkWin());
   }
 
-  void _endGame(bool won, GameSession session, GameState oldState, int idx, int r, int c, int oldValue, int newValue) {
+  /// Ends the game as a defeat. [move] is the move that caused it, when there
+  /// is one (a time out has none).
+  void _endGame(GameSession session, GameState oldState, {required DefeatReason reason, Move? move}) {
     _timer?.cancel();
     _overlayPauseCount = 0;
     state = oldState.copyWith(
       session: session.copyWith(continuesUsed: session.continuesUsed + 1),
       clearLockedNumber: true,
-      undoStack: [...oldState.undoStack, _makeMove(r, c, oldValue, newValue, oldState.session!, {})],
+      undoStack: move == null ? oldState.undoStack : [...oldState.undoStack, move],
+      defeatReason: reason,
     );
     final defeatMode = _isCampaignContext
         ? GameMode.campaign
@@ -726,7 +831,7 @@ class GameNotifier extends Notifier<GameState> {
       isCampaignBoss: null,
     );
     unawaited(StatsService.recordGameResult(defeatResult));
-    _gameOverEvent.add(won);
+    _gameOverEvent.add(false);
   }
 
   Move _makeMove(int r, int c, int oldV, int newV, GameSession s, Set<int> oldN) {
@@ -784,12 +889,13 @@ class GameNotifier extends Notifier<GameState> {
   }
 
   void togglePencil() {
-    if (!_canInput) return;
+    if (!_canInput || !_canUseNotes) return;
     state = state.copyWith(pencilMode: !state.pencilMode);
   }
 
   Future<bool> toggleAdvancedNotes() async {
     if (state.session == null || state.status != GameStatus.playing) return false;
+    if (!_canUseAdvancedNotes) return false;
     final enabling = !state.advancedNotesEnabled;
     if (enabling) {
       if (!state.advancedNotesUnlockedForRun) {
