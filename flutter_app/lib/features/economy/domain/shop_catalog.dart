@@ -1,3 +1,5 @@
+import '../../../ui/currency/currency_type.dart';
+import 'consumable_type.dart';
 import 'economy_config.dart';
 
 class ShopCosmetic {
@@ -16,20 +18,34 @@ class ShopCosmetic {
   });
 }
 
+/// One purchasable offer of a consumable (a single unit or a pack).
+///
+/// It is paid with tokens OR gems: exactly one of [tokenCost] and [gemCost]
+/// is set.
 class ShopConsumable {
   final String id;
   final String name;
   final String description;
-  final int tokenCost;
+  final ConsumableType type;
+  final int? tokenCost;
+  final int? gemCost;
   final int quantity; // how many units you get
 
   const ShopConsumable({
     required this.id,
     required this.name,
     required this.description,
-    required this.tokenCost,
+    required this.type,
+    this.tokenCost,
+    this.gemCost,
     required this.quantity,
-  });
+  }) : assert((tokenCost == null) != (gemCost == null),
+            'a consumable is paid with tokens or gems, not both');
+
+  CurrencyType get currency => gemCost != null ? CurrencyType.gems : CurrencyType.tokens;
+
+  /// Price in [currency].
+  int get price => gemCost ?? tokenCost!;
 }
 
 class ShopAvatar {
@@ -103,15 +119,38 @@ class ShopCatalog {
     ShopAvatar(id: 'frame_aether', name: 'Halo Etéreo', gemCost: 4000, rarity: 'mythic'),
   ];
 
+  /// Helpers paid with tokens.
   static const List<ShopConsumable> consumables = [
-    ShopConsumable(id: 'hint_1', name: 'Pista', description: '1 pista instantánea', tokenCost: EconomyConfig.hintTokenCost, quantity: 1),
-    ShopConsumable(id: 'hint_5', name: 'Pack x5 Pistas', description: '5 pistas con descuento', tokenCost: EconomyConfig.hintPack5TokenCost, quantity: 5),
-    ShopConsumable(id: 'adv_note_1', name: 'Nota Avanzada', description: '1 activación de notas avanzadas', tokenCost: EconomyConfig.advancedNoteTokenCost, quantity: 1),
-    ShopConsumable(id: 'adv_note_10', name: 'Pack x10 Notas', description: '10 activaciones con descuento', tokenCost: EconomyConfig.advancedNotePack10TokenCost, quantity: 10),
+    ShopConsumable(id: 'hint_1', name: 'Pista', description: '1 pista instantánea', type: ConsumableType.hint, tokenCost: EconomyConfig.hintTokenCost, quantity: 1),
+    ShopConsumable(id: 'hint_5', name: 'Pack x5 Pistas', description: '5 pistas con descuento', type: ConsumableType.hint, tokenCost: EconomyConfig.hintPack5TokenCost, quantity: 5),
+    ShopConsumable(id: 'hint_15', name: 'Pack x15 Pistas', description: '15 pistas con el mejor descuento', type: ConsumableType.hint, tokenCost: EconomyConfig.hintPack15TokenCost, quantity: 15),
+    ShopConsumable(id: 'adv_note_1', name: 'Nota Avanzada', description: '1 activación de notas avanzadas', type: ConsumableType.advancedNote, tokenCost: EconomyConfig.advancedNoteTokenCost, quantity: 1),
+    ShopConsumable(id: 'adv_note_10', name: 'Pack x10 Notas', description: '10 activaciones con descuento', type: ConsumableType.advancedNote, tokenCost: EconomyConfig.advancedNotePack10TokenCost, quantity: 10),
+    ShopConsumable(id: 'error_check', name: 'Revisar errores', description: 'Marca las celdas mal puestas del tablero', type: ConsumableType.errorCheck, tokenCost: EconomyConfig.errorCheckTokenCost, quantity: 1),
+    ShopConsumable(id: 'eagle_eye', name: 'Ojo de águila', description: 'Resalta una celda con una jugada obvia', type: ConsumableType.eagleEye, tokenCost: EconomyConfig.eagleEyeTokenCost, quantity: 1),
   ];
 
   static const List<ShopConsumable> streakShields = [
-    ShopConsumable(id: 'streak_shield', name: 'Protector de Racha', description: 'Evita perder tu racha durante 1 día de ausencia. Se consume automáticamente.', tokenCost: EconomyConfig.streakShieldTokenCost, quantity: 1),
-    ShopConsumable(id: 'streak_shield_3', name: 'Pack x3 Protectores', description: '3 protectores con descuento para no perder tu racha.', tokenCost: EconomyConfig.streakShieldPack3TokenCost, quantity: 3),
+    ShopConsumable(id: 'streak_shield', name: 'Protector de Racha', description: 'Evita perder tu racha durante 1 día de ausencia. Se consume automáticamente.', type: ConsumableType.streakShield, tokenCost: EconomyConfig.streakShieldTokenCost, quantity: 1),
+    ShopConsumable(id: 'streak_shield_3', name: 'Pack x3 Protectores', description: '3 protectores con descuento para no perder tu racha.', type: ConsumableType.streakShield, tokenCost: EconomyConfig.streakShieldPack3TokenCost, quantity: 3),
   ];
+
+  /// Premium consumables paid with gems.
+  static const List<ShopConsumable> gemConsumables = [
+    ShopConsumable(id: 'error_shield', name: 'Escudo de error', description: 'Absorbe 1 error sin perder tu partida perfecta', type: ConsumableType.errorShield, gemCost: EconomyConfig.errorShieldGemCost, quantity: 1),
+    ShopConsumable(id: 'time_freeze', name: 'Congelar tiempo', description: 'Detiene el reloj durante 60 segundos', type: ConsumableType.timeFreeze, gemCost: EconomyConfig.timeFreezeGemCost, quantity: 1),
+    ShopConsumable(id: 'revive', name: 'Revivir', description: 'Continúa tras una derrota con 1 error menos', type: ConsumableType.revive, gemCost: EconomyConfig.reviveGemCost, quantity: 1),
+  ];
+
+  /// Every consumable offer, in catalog order.
+  static const List<ShopConsumable> allConsumables = [
+    ...consumables,
+    ...streakShields,
+    ...gemConsumables,
+  ];
+
+  /// Offers of one consumable type, smallest quantity first.
+  static List<ShopConsumable> offersFor(ConsumableType type) =>
+      allConsumables.where((c) => c.type == type).toList()
+        ..sort((a, b) => a.quantity.compareTo(b.quantity));
 }

@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../application/wallet_provider.dart';
+import '../domain/consumable_purchase.dart';
 import '../domain/wallet.dart';
 import '../domain/shop_catalog.dart';
 import '../../../features/cosmetics/application/cosmetic_inventory_provider.dart';
@@ -193,50 +194,25 @@ class ShopScreen extends ConsumerWidget {
   }
 
   Future<void> _buyConsumable(BuildContext context, WidgetRef ref, ShopConsumable item) async {
-    final wallet = ref.read(walletProvider);
-    if (item.id.startsWith('hint') && wallet.hintConsumables >= Wallet.maxHints) {
-      _showInventoryFullDialog(context, 'Pistas', wallet.hintConsumables, Wallet.maxHints);
-      return;
-    }
-    if (item.id.startsWith('adv_note') && wallet.advancedNoteConsumables >= Wallet.maxAdvancedNotes) {
-      _showInventoryFullDialog(context, 'Notas Avanzadas', wallet.advancedNoteConsumables, Wallet.maxAdvancedNotes);
-      return;
-    }
-
     final notifier = ref.read(walletProvider.notifier);
-    final ok = await notifier.spendTokens(item.tokenCost);
-    if (!ok) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No tienes suficientes TOKENS')),
-      );
-      return;
-    }
-    if (item.id.startsWith('hint')) {
-      await notifier.addHints(item.quantity);
-    } else if (item.id.startsWith('adv_note')) {
-      await notifier.addAdvancedNotes(item.quantity);
+    final outcome = await notifier.buyConsumable(item);
+    if (!context.mounted) return;
+    switch (outcome) {
+      case PurchaseOutcome.success:
+        break;
+      case PurchaseOutcome.insufficientFunds:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No tienes suficientes ${CurrencyAssets.labelFor(item.currency)}')),
+        );
+      case PurchaseOutcome.inventoryFull:
+        final wallet = ref.read(walletProvider);
+        _showInventoryFullDialog(
+            context, item.type.pluralLabel, wallet.countOf(item.type), item.type.cap);
     }
   }
 
-  Future<void> _buyStreakShield(BuildContext context, WidgetRef ref, ShopConsumable item) async {
-    final wallet = ref.read(walletProvider);
-    if (wallet.streakShields >= Wallet.maxStreakShields) {
-      _showInventoryFullDialog(context, 'Protectores de Racha', wallet.streakShields, Wallet.maxStreakShields);
-      return;
-    }
-
-    final notifier = ref.read(walletProvider.notifier);
-    final ok = await notifier.spendTokens(item.tokenCost);
-    if (!ok) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No tienes suficientes TOKENS')),
-      );
-      return;
-    }
-    await notifier.addStreakShield(item.quantity);
-  }
+  Future<void> _buyStreakShield(BuildContext context, WidgetRef ref, ShopConsumable item) =>
+      _buyConsumable(context, ref, item);
 
   void _showInventoryFullDialog(BuildContext context, String name, int current, int max) {
     showDialog(
@@ -450,7 +426,7 @@ class _ConsumableCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canAfford = wallet.tokens >= item.tokenCost;
+    final canAfford = wallet.tokens >= item.price;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
@@ -486,7 +462,7 @@ class _ConsumableCard extends StatelessWidget {
           _PriceButton(
             icon: CurrencyAssets.iconFor(CurrencyType.tokens),
             iconColor: CurrencyAssets.colorFor(CurrencyType.tokens),
-            price: item.tokenCost,
+            price: item.price,
             canAfford: canAfford,
             onTap: onBuy,
           ),
@@ -509,7 +485,7 @@ class _StreakShieldCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canAfford = wallet.tokens >= item.tokenCost;
+    final canAfford = wallet.tokens >= item.price;
     final atMax = wallet.streakShields >= Wallet.maxStreakShields;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
@@ -558,7 +534,7 @@ class _StreakShieldCard extends StatelessWidget {
             _PriceButton(
               icon: CurrencyAssets.iconFor(CurrencyType.tokens),
               iconColor: CurrencyAssets.colorFor(CurrencyType.tokens),
-              price: item.tokenCost,
+              price: item.price,
               canAfford: canAfford,
               onTap: onBuy,
             ),

@@ -222,20 +222,35 @@ class EconomyConfig {
     SpinPack(tokenCost: 30, spins: 10),
   ];
 
-  // ── Shop: consumables (token prices) ───────────────────────────────────
+  // ── Shop: consumables ──────────────────────────────────────────────────
+  // A consumable is paid with tokens OR gems, never both.
 
-  static const hintTokenCost = 5;
-  static const hintPack5TokenCost = 20;
-  static const advancedNoteTokenCost = 2;
-  static const advancedNotePack10TokenCost = 15;
-  static const streakShieldTokenCost = 50;
-  static const streakShieldPack3TokenCost = 120;
+  // Paid with tokens.
+  static const hintTokenCost = 8;
+  static const hintPack5TokenCost = 32;
+  static const hintPack15TokenCost = 90;
+  static const advancedNoteTokenCost = 3;
+  static const advancedNotePack10TokenCost = 24;
+  static const streakShieldTokenCost = 60;
+  static const streakShieldPack3TokenCost = 150;
+  static const errorCheckTokenCost = 6;
+  static const eagleEyeTokenCost = 4;
 
-  // ── Inventory caps ─────────────────────────────────────────────────────
+  // Paid with gems.
+  static const errorShieldGemCost = 12;
+  static const timeFreezeGemCost = 10;
+  static const reviveGemCost = 25;
 
-  static const maxHints = 20;
-  static const maxAdvancedNotes = 10;
+  // ── Inventory caps (how many of each consumable can be held) ───────────
+
+  static const maxHints = 30;
+  static const maxAdvancedNotes = 15;
   static const maxStreakShields = 3;
+  static const maxErrorChecks = 10;
+  static const maxEagleEyes = 10;
+  static const maxErrorShields = 5;
+  static const maxTimeFreezes = 5;
+  static const maxRevives = 3;
 
   // ── XP per game ────────────────────────────────────────────────────────
 

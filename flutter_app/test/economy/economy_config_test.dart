@@ -138,20 +138,34 @@ void main() {
     });
   });
 
-  group('Consumable prices and caps', () {
+  group('Consumable prices and caps (spec 5.3)', () {
     test('token prices', () {
-      expect(EconomyConfig.hintTokenCost, 5);
-      expect(EconomyConfig.hintPack5TokenCost, 20);
-      expect(EconomyConfig.advancedNoteTokenCost, 2);
-      expect(EconomyConfig.advancedNotePack10TokenCost, 15);
-      expect(EconomyConfig.streakShieldTokenCost, 50);
-      expect(EconomyConfig.streakShieldPack3TokenCost, 120);
+      expect(EconomyConfig.hintTokenCost, 8);
+      expect(EconomyConfig.hintPack5TokenCost, 32);
+      expect(EconomyConfig.hintPack15TokenCost, 90);
+      expect(EconomyConfig.advancedNoteTokenCost, 3);
+      expect(EconomyConfig.advancedNotePack10TokenCost, 24);
+      expect(EconomyConfig.streakShieldTokenCost, 60);
+      expect(EconomyConfig.streakShieldPack3TokenCost, 150);
+      expect(EconomyConfig.errorCheckTokenCost, 6);
+      expect(EconomyConfig.eagleEyeTokenCost, 4);
+    });
+
+    test('gem prices', () {
+      expect(EconomyConfig.errorShieldGemCost, 12);
+      expect(EconomyConfig.timeFreezeGemCost, 10);
+      expect(EconomyConfig.reviveGemCost, 25);
     });
 
     test('inventory caps', () {
-      expect(EconomyConfig.maxHints, 20);
-      expect(EconomyConfig.maxAdvancedNotes, 10);
+      expect(EconomyConfig.maxHints, 30);
+      expect(EconomyConfig.maxAdvancedNotes, 15);
       expect(EconomyConfig.maxStreakShields, 3);
+      expect(EconomyConfig.maxErrorChecks, 10);
+      expect(EconomyConfig.maxEagleEyes, 10);
+      expect(EconomyConfig.maxErrorShields, 5);
+      expect(EconomyConfig.maxTimeFreezes, 5);
+      expect(EconomyConfig.maxRevives, 3);
     });
   });
 

@@ -1,4 +1,6 @@
+import 'package:flutter_app/features/economy/domain/consumable_type.dart';
 import 'package:flutter_app/features/economy/domain/shop_catalog.dart';
+import 'package:flutter_app/ui/currency/currency_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _order = ['common', 'rare', 'epic', 'legendary', 'mythic'];
@@ -44,8 +46,10 @@ void main() {
     }
 
     test('los consumibles tienen precio y cantidad positivos', () {
-      for (final c in [...ShopCatalog.consumables, ...ShopCatalog.streakShields]) {
-        expect(c.tokenCost, greaterThan(0), reason: c.id);
+      // Un consumible se paga con fichas O con gemas (spec 5.3), por eso se
+      // comprueba `price` y no solo `tokenCost`.
+      for (final c in ShopCatalog.allConsumables) {
+        expect(c.price, greaterThan(0), reason: c.id);
         expect(c.quantity, greaterThan(0), reason: c.id);
       }
     });
@@ -53,7 +57,7 @@ void main() {
     test('los packs son mas baratos por unidad que la compra suelta', () {
       final hint1 = ShopCatalog.consumables.firstWhere((c) => c.id == 'hint_1');
       final hint5 = ShopCatalog.consumables.firstWhere((c) => c.id == 'hint_5');
-      expect(hint5.tokenCost / hint5.quantity, lessThan(hint1.tokenCost / hint1.quantity));
+      expect(hint5.price / hint5.quantity, lessThan(hint1.price / hint1.quantity));
     });
   });
 
@@ -74,9 +78,101 @@ void main() {
 
     test('hay al menos 8 tipos de consumible distintos', () {
       // 'hint_1' y 'hint_5' son el mismo tipo: se quita el sufijo numerico.
-      final types = [...ShopCatalog.consumables, ...ShopCatalog.streakShields]
+      final types = ShopCatalog.allConsumables
           .map((c) => c.id.replaceAll(RegExp(r'_\d+$'), ''));
       expect(types.toSet().length, greaterThanOrEqualTo(8));
+    });
+  });
+
+  group('Consumibles (spec 5.3)', () {
+    ShopConsumable byId(String id) =>
+        ShopCatalog.allConsumables.firstWhere((c) => c.id == id);
+
+    test('cada oferta se paga con una sola moneda', () {
+      for (final c in ShopCatalog.allConsumables) {
+        expect((c.tokenCost == null) != (c.gemCost == null), isTrue, reason: c.id);
+        expect(c.currency, c.gemCost != null ? CurrencyType.gems : CurrencyType.tokens,
+            reason: c.id);
+      }
+    });
+
+    test('precios y cantidades en fichas', () {
+      final expected = {
+        'hint_1': [8, 1],
+        'hint_5': [32, 5],
+        'hint_15': [90, 15],
+        'adv_note_1': [3, 1],
+        'adv_note_10': [24, 10],
+        'streak_shield': [60, 1],
+        'streak_shield_3': [150, 3],
+        'error_check': [6, 1],
+        'eagle_eye': [4, 1],
+      };
+      for (final e in expected.entries) {
+        final c = byId(e.key);
+        expect(c.tokenCost, e.value[0], reason: e.key);
+        expect(c.gemCost, isNull, reason: e.key);
+        expect(c.quantity, e.value[1], reason: e.key);
+      }
+    });
+
+    test('precios y cantidades en gemas', () {
+      final expected = {
+        'error_shield': 12,
+        'time_freeze': 10,
+        'revive': 25,
+      };
+      for (final e in expected.entries) {
+        final c = byId(e.key);
+        expect(c.gemCost, e.value, reason: e.key);
+        expect(c.tokenCost, isNull, reason: e.key);
+        expect(c.quantity, 1, reason: e.key);
+      }
+    });
+
+    test('cada tipo de consumible tiene al menos una oferta', () {
+      for (final t in ConsumableType.values) {
+        expect(ShopCatalog.allConsumables.where((c) => c.type == t), isNotEmpty,
+            reason: t.name);
+      }
+    });
+
+    test('ninguna oferta supera el tope de su tipo', () {
+      for (final c in ShopCatalog.allConsumables) {
+        expect(c.quantity, lessThanOrEqualTo(c.type.cap), reason: c.id);
+      }
+    });
+
+    test('los IDs de consumibles son unicos', () {
+      final ids = ShopCatalog.allConsumables.map((c) => c.id).toList();
+      expect(ids.toSet().length, ids.length);
+    });
+
+    test('nombre y descripcion en espanol para cada oferta', () {
+      for (final c in ShopCatalog.allConsumables) {
+        expect(c.name, isNotEmpty, reason: c.id);
+        expect(c.description, isNotEmpty, reason: c.id);
+      }
+      expect(byId('error_check').name, 'Revisar errores');
+      expect(byId('eagle_eye').name, 'Ojo de águila');
+      expect(byId('error_shield').name, 'Escudo de error');
+      expect(byId('time_freeze').name, 'Congelar tiempo');
+      expect(byId('revive').name, 'Revivir');
+    });
+
+    test('los packs son mas baratos por unidad que la compra suelta', () {
+      for (final t in ConsumableType.values) {
+        final offers = ShopCatalog.allConsumables.where((c) => c.type == t).toList();
+        final single = offers.firstWhere((c) => c.quantity == 1);
+        for (final pack in offers.where((c) => c.quantity > 1)) {
+          expect(pack.price / pack.quantity, lessThan(single.price), reason: pack.id);
+        }
+      }
+    });
+
+    test('offersFor devuelve las ofertas de un tipo ordenadas por cantidad', () {
+      final hints = ShopCatalog.offersFor(ConsumableType.hint);
+      expect(hints.map((c) => c.quantity), [1, 5, 15]);
     });
   });
 }
