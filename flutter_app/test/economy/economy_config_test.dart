@@ -147,7 +147,6 @@ void main() {
       expect([r.xp.min, r.xp.max], [8, 15]);
       expect([r.tokens.min, r.tokens.max], [3, 6]);
       expect([r.gems.min, r.gems.max], [3, 5]);
-      expect([r.previewXp, r.previewTokens, r.previewGems], [11, 3, 4]);
     });
 
     test('mythic 9x9 stage reward table', () {
@@ -155,7 +154,6 @@ void main() {
       expect([r.xp.min, r.xp.max], [100, 140]);
       expect([r.tokens.min, r.tokens.max], [24, 39]);
       expect([r.gems.min, r.gems.max], [18, 22]);
-      expect([r.previewXp, r.previewTokens, r.previewGems], [120, 33, 20]);
     });
 
     test('campaign tokens are three times the previous values (spec 5.1)', () {

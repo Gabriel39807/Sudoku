@@ -13,23 +13,17 @@ class RewardRange {
   int roll(math.Random rng) => min + rng.nextInt(max - min + 1);
 }
 
-/// Reward table of one campaign stage: the ranges rolled when a level is
-/// completed and the fixed numbers shown in the level preview.
+/// Reward table of one campaign stage: the ranges a level of the stage rolls
+/// its base reward in (see `CampaignRewardCalculator`).
 class StageReward {
   final RewardRange xp;
   final RewardRange tokens;
   final RewardRange gems;
-  final int previewXp;
-  final int previewTokens;
-  final int previewGems;
 
   const StageReward({
     required this.xp,
     required this.tokens,
     required this.gems,
-    required this.previewXp,
-    required this.previewTokens,
-    required this.previewGems,
   });
 }
 
@@ -255,81 +249,51 @@ class EconomyConfig {
     xp: RewardRange(8, 15),
     tokens: RewardRange(3, 6),
     gems: RewardRange(3, 5),
-    previewXp: 11,
-    previewTokens: 3,
-    previewGems: 4,
   );
   static const campaignIntermediate = StageReward(
     xp: RewardRange(15, 25),
     tokens: RewardRange(6, 9),
     gems: RewardRange(5, 7),
-    previewXp: 20,
-    previewTokens: 6,
-    previewGems: 6,
   );
   static const campaignAdvanced = StageReward(
     xp: RewardRange(25, 40),
     tokens: RewardRange(9, 15),
     gems: RewardRange(7, 9),
-    previewXp: 32,
-    previewTokens: 12,
-    previewGems: 8,
   );
   static const campaignAssisted = StageReward(
     xp: RewardRange(30, 45),
     tokens: RewardRange(9, 12),
     gems: RewardRange(7, 9),
-    previewXp: 38,
-    previewTokens: 9,
-    previewGems: 8,
   );
   static const campaignBeginner = StageReward(
     xp: RewardRange(35, 55),
     tokens: RewardRange(9, 15),
     gems: RewardRange(8, 10),
-    previewXp: 45,
-    previewTokens: 12,
-    previewGems: 9,
   );
   static const campaignIntermediate9 = StageReward(
     xp: RewardRange(45, 65),
     tokens: RewardRange(12, 18),
     gems: RewardRange(10, 12),
-    previewXp: 55,
-    previewTokens: 15,
-    previewGems: 11,
   );
   static const campaignAdvanced9 = StageReward(
     xp: RewardRange(55, 80),
     tokens: RewardRange(12, 21),
     gems: RewardRange(10, 12),
-    previewXp: 68,
-    previewTokens: 18,
-    previewGems: 11,
   );
   static const campaignExpert9 = StageReward(
     xp: RewardRange(65, 95),
     tokens: RewardRange(15, 24),
     gems: RewardRange(12, 15),
-    previewXp: 80,
-    previewTokens: 21,
-    previewGems: 14,
   );
   static const campaignEvil9 = StageReward(
     xp: RewardRange(80, 115),
     tokens: RewardRange(18, 30),
     gems: RewardRange(15, 18),
-    previewXp: 98,
-    previewTokens: 24,
-    previewGems: 17,
   );
   static const campaignMythic9 = StageReward(
     xp: RewardRange(100, 140),
     tokens: RewardRange(24, 39),
     gems: RewardRange(18, 22),
-    previewXp: 120,
-    previewTokens: 33,
-    previewGems: 20,
   );
 
   // ── Wheel ──────────────────────────────────────────────────────────────
