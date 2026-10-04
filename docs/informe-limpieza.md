@@ -552,8 +552,8 @@ cofre y marco con duplicados, el reclamo se guarda antes de pagar, dos victorias
 `daily_streak_bonus_provider_test` (9) y `streak_bonus_in_game_test` (2, con la partida real),
 `streak_progress_test` (8), `streak_tier_test` (3), `streak_rewards_test` (7), `streak_timeline_test` (4),
 `streak_hub_test` (13), `streak_button_test` (4), `streak_milestone_celebration_test` (11, incluye de la victoria a la
-pantalla) y `streak_snack_bars_test` (7). `flutter test --no-pub`: 545 pasan; falla 1 que no es de esta fase:
-`test/game/boss_game_test.dart` (archivo sin versionar del trabajo de jefes de campaña, a medias).
+pantalla) y `streak_snack_bars_test` (7). `flutter test --no-pub`: 571 pasan, 0 fallan al cerrar la fase (a mitad de camino llegó a fallar
+`test/game/boss_game_test.dart`, archivo sin versionar del trabajo de jefes de campaña, que no es de esta fase).
 `flutter analyze --no-pub`: sin avisos ni infos nuevos en lo tocado (de paso desaparece el info de `main.dart`).
 `audit_economy.py`: 31 OK / 3 FALLAN; los 2 ítems de la racha diaria pasan. Se adaptó su regex en un punto:
 el pago ya no está en `streak_provider.dart` sino en `streak_milestone_granter.dart`, así que ahora exige
