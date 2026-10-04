@@ -51,6 +51,9 @@ class LevelRewardGranter {
       for (final reward in pending) {
         grants.add(await _grantMilestone(reward, gems: 0, tokens: 0));
       }
+      // Backgrounds earned by level that were never unlocked (the inventory may
+      // have loaded before the saved level was known): unlock them silently.
+      await _unlockBackgroundsUpTo(currentLevel);
       return grants;
     });
   }
@@ -71,13 +74,42 @@ class LevelRewardGranter {
         .where((r) => !claimed.contains(r.level))
         .firstOrNull;
 
+    final LevelUpGrant grant;
     if (milestone != null) {
-      return _grantMilestone(milestone, gems: gems, tokens: tokens);
+      grant = await _grantMilestone(milestone, gems: gems, tokens: tokens);
+    } else {
+      final wallet = _ref.read(walletProvider.notifier);
+      await wallet.addGems(gems);
+      await wallet.addTokens(tokens);
+      grant = LevelUpGrant(level: level, gems: gems, tokens: tokens);
     }
-    final wallet = _ref.read(walletProvider.notifier);
-    await wallet.addGems(gems);
-    await wallet.addTokens(tokens);
-    return LevelUpGrant(level: level, gems: gems, tokens: tokens);
+    // After the milestone, so a background the milestone already gave is not
+    // announced twice.
+    return grant.withCosmetics(await _unlockBackgroundsUpTo(level));
+  }
+
+  /// Unlocks the backgrounds earned by level that the player does not own yet
+  /// and are due at [level] or earlier. Returns what it unlocked.
+  Future<List<GrantedCosmetic>> _unlockBackgroundsUpTo(int level) async {
+    final inventory = _ref.read(cosmeticInventoryProvider.notifier);
+    await inventory.ready;
+    final owned = _ref.read(cosmeticInventoryProvider).unlockedBackgrounds;
+    final due = BackgroundCatalog.all
+        .where((b) => b.unlockLevel != null && b.unlockLevel! <= level && !owned.contains(b.id))
+        .toList()
+      ..sort((a, b) => a.unlockLevel!.compareTo(b.unlockLevel!));
+    final unlocked = <GrantedCosmetic>[];
+    for (final bg in due) {
+      await inventory.unlockBackground(bg.id);
+      unlocked.add(GrantedCosmetic(
+        kind: MilestoneCosmeticKind.background,
+        id: bg.id,
+        name: bg.name,
+        rarity: bg.rarity,
+        assetPath: bg.assetPath,
+      ));
+    }
+    return unlocked;
   }
 
   Future<LevelUpGrant> _grantMilestone(

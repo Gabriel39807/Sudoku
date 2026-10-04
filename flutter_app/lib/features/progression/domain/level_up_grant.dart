@@ -61,6 +61,21 @@ class LevelUpGrant {
     this.skippedCosmetics = const [],
   });
 
+  /// This grant plus [extra] cosmetics (backgrounds unlocked by reaching the level).
+  LevelUpGrant withCosmetics(List<GrantedCosmetic> extra) {
+    if (extra.isEmpty) return this;
+    return LevelUpGrant(
+      level: level,
+      gems: gems,
+      tokens: tokens,
+      items: items,
+      rouletteSpins: rouletteSpins,
+      cosmetics: [...cosmetics, ...extra],
+      refundGems: refundGems,
+      skippedCosmetics: skippedCosmetics,
+    );
+  }
+
   /// Player-visible lines, one per thing received (not the cosmetics, which
   /// get their own unlock screen).
   List<String> get summaryLines => [

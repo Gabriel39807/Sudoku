@@ -251,6 +251,33 @@ void main() {
     });
   });
 
+  group('backgrounds earned by level', () {
+    test('reaching level 12 unlocks the epic background of that level and says so', () async {
+      final c = await start(level: 11, claimed: true);
+      await c.read(playerLevelProvider.notifier).addXp(xpBetween(11, 12));
+      expect(c.read(cosmeticInventoryProvider).unlockedBackgrounds, contains('shadow_glass'));
+      final grant = c.read(playerLevelProvider.notifier).lastGrants.single;
+      expect(grant.cosmetics.map((x) => x.id), ['shadow_glass']);
+      expect(grant.cosmetics.single.kind, MilestoneCosmeticKind.background);
+    });
+
+    test('a jump over several background levels unlocks every one passed', () async {
+      final c = await start(level: 3, claimed: true);
+      await c.read(playerLevelProvider.notifier).addXp(xpBetween(3, 9));
+      final unlocked = c.read(cosmeticInventoryProvider).unlockedBackgrounds;
+      expect(unlocked, containsAll(['obsidian_flare', 'crimson_rift']));
+      final granted = c.read(playerLevelProvider.notifier).lastGrants.expand((g) => g.cosmetics).map((x) => x.id);
+      expect(granted, containsAll(['obsidian_flare', 'crimson_rift']));
+    });
+
+    test('a background is not announced twice when the milestone already gave it', () async {
+      final c = await start(level: 24);
+      await c.read(playerLevelProvider.notifier).addXp(xpBetween(24, 25));
+      final granted = c.read(playerLevelProvider.notifier).lastGrants.expand((g) => g.cosmetics).toList();
+      expect(granted.map((x) => x.id).toSet().length, granted.length);
+    });
+  });
+
   group('each milestone is granted exactly once', () {
     test('reaching later levels does not repeat an earlier milestone', () async {
       final c = await start(level: 4);
