@@ -87,20 +87,20 @@ class ShopCatalog {
 
   static const List<ShopAvatar> premiumAvatarFrames = [
     // ── COMMON ──
-    ShopAvatar(id: 'frame_metallic', name: 'Metálico', gemCost: 450, rarity: 'common'),
-    ShopAvatar(id: 'frame_minimal', name: 'Minimal', gemCost: 500, rarity: 'common'),
+    ShopAvatar(id: 'frame_metallic', name: 'Metálico', gemCost: 150, rarity: 'common'),
+    ShopAvatar(id: 'frame_minimal', name: 'Minimal', gemCost: 200, rarity: 'common'),
     // ── RARE ──
-    ShopAvatar(id: 'frame_energy', name: 'Energía', gemCost: 700, rarity: 'rare'),
-    ShopAvatar(id: 'frame_crystal', name: 'Cristal', gemCost: 900, rarity: 'rare'),
+    ShopAvatar(id: 'frame_energy', name: 'Energía', gemCost: 400, rarity: 'rare'),
+    ShopAvatar(id: 'frame_crystal', name: 'Cristal', gemCost: 500, rarity: 'rare'),
     // ── EPIC ──
-    ShopAvatar(id: 'frame_neon', name: 'Neón', gemCost: 1200, rarity: 'epic'),
-    ShopAvatar(id: 'frame_cosmic', name: 'Anillo Cósmico', gemCost: 1600, rarity: 'epic'),
+    ShopAvatar(id: 'frame_neon', name: 'Neón', gemCost: 1000, rarity: 'epic'),
+    ShopAvatar(id: 'frame_cosmic', name: 'Anillo Cósmico', gemCost: 1200, rarity: 'epic'),
     // ── LEGENDARY ──
     ShopAvatar(id: 'frame_dragon', name: 'Aura de Dragón', gemCost: 2000, rarity: 'legendary'),
-    ShopAvatar(id: 'frame_phoenix', name: 'Llama de Fénix', gemCost: 2200, rarity: 'legendary'),
+    ShopAvatar(id: 'frame_phoenix', name: 'Llama de Fénix', gemCost: 2300, rarity: 'legendary'),
     // ── MYTHIC ──
-    ShopAvatar(id: 'frame_void', name: 'Orbital del Vacío', gemCost: 3000, rarity: 'mythic'),
-    ShopAvatar(id: 'frame_aether', name: 'Halo Etéreo', gemCost: 3500, rarity: 'mythic'),
+    ShopAvatar(id: 'frame_void', name: 'Orbital del Vacío', gemCost: 3500, rarity: 'mythic'),
+    ShopAvatar(id: 'frame_aether', name: 'Halo Etéreo', gemCost: 4000, rarity: 'mythic'),
   ];
 
   static const List<ShopConsumable> consumables = [

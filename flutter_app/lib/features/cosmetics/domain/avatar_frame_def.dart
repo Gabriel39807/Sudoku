@@ -60,7 +60,7 @@ class AvatarFrameCatalog {
     AvatarFrameDef(
       id: 'frame_metallic',
       name: 'Metálico',
-      gemCost: 450,
+      gemCost: 150,
       rarity: Rarity.common,
       primaryColor: Color(0xFFC0C0C0),
       secondaryColor: Color(0xFF808080),
@@ -70,7 +70,7 @@ class AvatarFrameCatalog {
     AvatarFrameDef(
       id: 'frame_minimal',
       name: 'Minimal',
-      gemCost: 500,
+      gemCost: 200,
       rarity: Rarity.common,
       primaryColor: Color(0xFFFFFFFF),
       secondaryColor: Color(0xFFCCCCCC),
@@ -82,7 +82,7 @@ class AvatarFrameCatalog {
     AvatarFrameDef(
       id: 'frame_energy',
       name: 'Energía',
-      gemCost: 700,
+      gemCost: 400,
       rarity: Rarity.rare,
       primaryColor: Color(0xFF00BFFF),
       secondaryColor: Color(0xFF1E90FF),
@@ -92,7 +92,7 @@ class AvatarFrameCatalog {
     AvatarFrameDef(
       id: 'frame_crystal',
       name: 'Cristal',
-      gemCost: 900,
+      gemCost: 500,
       rarity: Rarity.rare,
       primaryColor: Color(0xFFFF69B4),
       secondaryColor: Color(0xFFFF1493),
@@ -104,7 +104,7 @@ class AvatarFrameCatalog {
     AvatarFrameDef(
       id: 'frame_neon',
       name: 'Neón',
-      gemCost: 1200,
+      gemCost: 1000,
       rarity: Rarity.epic,
       primaryColor: Color(0xFF39FF14),
       secondaryColor: Color(0xFF00D4FF),
@@ -114,7 +114,7 @@ class AvatarFrameCatalog {
     AvatarFrameDef(
       id: 'frame_cosmic',
       name: 'Anillo Cósmico',
-      gemCost: 1600,
+      gemCost: 1200,
       rarity: Rarity.epic,
       primaryColor: Color(0xFF9B59B6),
       secondaryColor: Color(0xFF4B0082),
@@ -136,7 +136,7 @@ class AvatarFrameCatalog {
     AvatarFrameDef(
       id: 'frame_phoenix',
       name: 'Llama de Fénix',
-      gemCost: 2200,
+      gemCost: 2300,
       rarity: Rarity.legendary,
       primaryColor: Color(0xFFFF6347),
       secondaryColor: Color(0xFFFFD700),
@@ -148,7 +148,7 @@ class AvatarFrameCatalog {
     AvatarFrameDef(
       id: 'frame_void',
       name: 'Orbital del Vacío',
-      gemCost: 3000,
+      gemCost: 3500,
       rarity: Rarity.mythic,
       primaryColor: Color(0xFF000000),
       secondaryColor: Color(0xFFE91E63),
@@ -158,7 +158,7 @@ class AvatarFrameCatalog {
     AvatarFrameDef(
       id: 'frame_aether',
       name: 'Halo Etéreo',
-      gemCost: 3500,
+      gemCost: 4000,
       rarity: Rarity.mythic,
       primaryColor: Color(0xFFDDA0DD),
       secondaryColor: Color(0xFF87CEEB),
