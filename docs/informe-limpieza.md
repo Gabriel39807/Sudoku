@@ -252,6 +252,81 @@ widgets se probaron con `flutter test` (incluyendo la pantalla completa de la ti
 aspecto real (animaciones, colores sobre el tema, fluidez al desplazarse), ni el flujo con el modal de
 desbloqueo de cosméticos tras comprar.
 
+### Fase 4c — Ruleta
+
+Alcance: `lib/features/wheel/**`, los tests de la ruleta y las constantes de ruleta de `EconomyConfig`.
+
+**Qué cambió**
+
+1. **Precios de giro** 15 / 50 / 110 fichas por 1 / 4 / 10 giros (antes 5 / 15 / 30), en
+   `EconomyConfig.wheelTokenSpinPacks`. El texto «~N% eficiencia» de las tarjetas pasó a «Ahorras N%»
+   (17 % el pack de 4 y 27 % el de 10 frente a comprar giros sueltos).
+2. **Tabla de premios** en `EconomyConfig.wheelPrizes` (17 segmentos, peso total 121): fichas 5/10/20/40/75
+   (14/12/8/3/2), gemas 2/5/10/15 (14/12/8/4), pistas 1/2/3 (12/7/3), notas avanzadas 1/2 (5/2), x2 (3),
+   giro gratis (4) e «Intentar de nuevo» (8 = 6,6 %). Valor esperado: 5,12 fichas + 1,88 gemas por giro.
+   `wheel_reward.dart` construye los segmentos a partir de esa tabla; ahí quedan solo icono, etiqueta en
+   español, rareza del premio y color. `pickWeightedIndex({random})` acepta un `Random` para tests con semilla.
+   El orden de la tabla es el orden en la rueda, con los tipos intercalados para que dos vecinos no compartan color.
+3. **Premios que dan lo que dicen.** Error corregido: las notas avanzadas daban 3 gemas
+   (`wheel_provider.dart`). Ahora pistas y notas van al inventario con `addConsumable`.
+   `claimReward` devuelve un `WheelClaim` con lo que pasó de verdad (cantidad entregada, multiplicador,
+   compensación y un texto `notice` en español que muestra el popup).
+4. **Inventario lleno (decisión).** `addConsumable` descarta lo que pasa del tope. En vez de perderlo en
+   silencio, lo que no cabe se compensa en fichas al precio de tienda (`hintTokenCost` = 8 por pista,
+   `advancedNoteTokenCost` = 3 por nota), que es justo el valor con el que `economy_model.py` calcula el
+   retorno de la ruleta, así que el balance no cambia. El popup avisa: «Tu inventario de pistas está lleno.
+   Recibes +24 tokens a cambio.» o «Solo cupieron 1 de 3 pistas…». Alternativa descartada: perderlo con aviso
+   (castiga al jugador que ahorra pistas) o dar gemas (cambia el valor).
+5. **Qué hace «x2» (decisión).** Antes daba +1 gema y +1 ficha, que no es un x2. Ahora el premio x2 deja
+   armado un multiplicador guardado en `wheel_double_next` (clave nueva; si falta, falso, así que los datos
+   guardados antiguos cargan): el **siguiente** premio con cantidad (fichas, gemas, pistas, notas, giro gratis)
+   se duplica y el x2 se gasta. «Intentar de nuevo» no lo gasta (sigue activo); otro x2 no se acumula
+   (no es x4) pero tampoco se pierde. Con x2 y el inventario casi lleno se duplica primero y luego se aplica el
+   tope y la compensación. El popup ya muestra el premio duplicado y la cabecera muestra «x2 ACTIVO».
+   El x2 no está en la fórmula de 5,1 fichas del modelo (el modelo tampoco lo cuenta), así que sube el
+   retorno real un par de puntos; es la lectura más simple de «x2» y no cambia la tabla de la especificación.
+6. **Giros guardados.** El tope de 20 giros pasó a `EconomyConfig.wheelMaxStoredSpins` y la compra se rechaza
+   entera si no cabe (antes cobraba el pack completo y entregaba menos giros). `buyWithTokens` devuelve un
+   `SpinPurchaseOutcome`. El giro gratis (el de cada día y el premio «giro gratis») sí puede pasar del tope.
+7. **Giro gratuito diario** intacto. `WheelStorage` recibe dos ganchos de test (`windowIdOverride`,
+   `epochOverride`) porque `GlobalTimeService` usa NTP sin timeout y no se puede probar sin red.
+8. **Pantalla.** `roulette_modal.dart` pasó de 1213 a 399 líneas, con subwidgets en `presentation/widgets/`
+   (commit de refactor aparte, sin cambios de comportamiento). Pintor de la rueda compartido
+   (`wheel_painter.dart`) con degradado radial, divisores, borde dorado para jackpot y blanco para raros,
+   estrella en el premio de 75 fichas y etiqueta «icono + cantidad» (`x2`, `+1` para giro gratis, solo icono
+   para «intentar de nuevo»). La rueda ahora frena con `easeOutCubic` (antes giraba lineal y se detenía de golpe).
+   Etiquetas de premios en español (antes «Hint», «Try Again», «x2 Reward»).
+   Rareza de premio (`RewardRarity`, se mantiene): fichas 5-10 común, 20 medio, 40 raro, 75 jackpot;
+   gemas 2-5 común, 10 medio, 15 raro; pistas 1/2/3 común/medio/raro; notas 1/2 medio/raro;
+   x2 raro; giro gratis medio; vacío común.
+9. **Error corregido de paso** (`lucky_wheel_screen.dart`): cada giro volvía a registrar el listener de
+   estado de la animación, así que a partir del segundo giro `claimReward` se ejecutaba varias veces y el
+   premio se pagaba repetido. Ahora hay un solo listener y el premio se cobra una vez por giro.
+   Esta pantalla usa el mismo pintor y el mismo popup de resultado que el modal.
+
+**Tests** (71 de ruleta, todos en verde):
+`test/economy/wheel_test.dart` (20: pesos y cantidades de 5.6, suma 121, 6,6 %, precios, valor esperado exacto,
+muestreo con semilla fija de 200 000 giros con tolerancia, rarezas, etiquetas, colores vecinos, efecto de x2),
+`test/economy/wheel_claim_test.dart` (39: cada uno de los 17 premios entrega exactamente lo que muestra con
+`ProviderContainer` + prefs simuladas, inventario lleno y parcial, x2 en todos los casos, compra de los tres
+packs, límite de giros, giro gratis diario, estado guardado antiguo) y
+`test/economy/presentation/wheel_widgets_test.dart` (12: el pintor dibuja los 17 segmentos a tres tamaños,
+popup con x2, jackpot, vacío y aviso de inventario lleno, tienda de giros). Los 3 tests «objetivo de diseño»
+de `wheel_test.dart` pasan sin cambiar: ya eran coherentes con 5.6 (75 fichas = 5 giros de 15; EV 5,12).
+`economy_config_test.dart` pasa a esperar los precios nuevos.
+`audit_economy.py`: los 3 ítems de ruleta pasan. Solo se cambió dónde lee la tabla (ahora
+`EconomyConfig.wheelPrizes` en vez de `wheel_reward.dart`); los umbrales y los textos «(5 fichas)» /
+«hoy un giro cuesta 5» siguen como estaban y quedaron desactualizados (los umbrales siguen siendo válidos).
+
+**Qué no se pudo probar** (no se ejecutó en emulador ni dispositivo): el aspecto real y la fluidez de la
+rueda, el tamaño de los textos y emojis sobre cada segmento en pantallas pequeñas (solo se revisó una
+captura de test con tipografía de pruebas, sin emojis), el frenado de 4 s, el popup en pantallas bajas, la
+sincronización NTP y de conectividad del `WheelNotifier` real (los tests usan un notifier sin red),
+y el reinicio diario del giro gratis con el reloj real.
+
+**Pendiente / observado**: si se cierra la app entre el giro y «RECOGER» el premio se pierde (ya era así).
+Los botones «Ver anuncio» y «Comprar giros 3 / 10 / 25» del modal son maquetas «próximamente» y no se tocaron.
+
 ## Fase 5 — Tests y verificación continua
 _(pendiente)_
 
