@@ -458,6 +458,128 @@ y el reinicio diario del giro gratis con el reloj real.
 **Pendiente / observado**: si se cierra la app entre el giro y «RECOGER» el premio se pierde (ya era así).
 Los botones «Ver anuncio» y «Comprar giros 3 / 10 / 25» del modal son maquetas «próximamente» y no se tocaron.
 
+### Fase 4e — Racha diaria
+
+Alcance: `lib/features/challenge/**` (racha, hub, botón, celebración), `lib/features/economy/application/daily_streak_bonus_provider.dart`,
+la tabla de hitos de `EconomyConfig`, `lib/main.dart` (solo el arranque de la racha, los avisos y la celebración) y
+las líneas de la racha en `menu_screen.dart` y `stats_screen.dart`. No se tocó campaña, partida, `actions_widget`,
+`sudoku_board` ni el provider de aventura.
+
+**Diagnóstico confirmado** (antes de cambiar nada): la sección de recompensas de la racha solo dibujaba 6 tarjetas
+(«desbloqueado» si `currentStreak >= días`), los textos no coincidían con la spec 5.1 y `StreakTier.reward`
+los contradecía; nadie reclamaba ni entregaba nada. Además: los protectores se gastaban aunque no alcanzaran
+para cubrir los días perdidos y la racha se perdía igual; la racha guardada no caducaba (el menú y el hub mostraban el
+número viejo hasta la siguiente victoria); los avisos de `main.dart` usaban `ScaffoldMessenger.of(context)` con un
+contexto que está *encima* de `MaterialApp.router`, donde no hay `ScaffoldMessenger` (la API lo exige), así que
+nunca se mostraban; el hub tenía 3 protectores fijos y `completedToday: false` fijo; el `streakProvider` solo
+se cargaba si el menú lo observaba.
+
+**Qué cambió**
+
+1. **Hitos reales** (`EconomyConfig.dailyStreakMilestones`, spec 5.1; las únicas cifras que paga la racha):
+   3 d: 15 fichas · 7 d: 30 fichas + 1 protector + 5 % gemas · 14 d: 50 fichas + 25 gemas + 10 % XP ·
+   30 d: 100 fichas + 60 gemas + 1 giro + 10 % gemas · 60 d: 200 fichas + 120 gemas + cofre con cosmético Raro o mejor ·
+   100 d: 300 fichas + 200 gemas + marco Legendario. `StreakNotifier` decide *cuándo* toca un hito y
+   `StreakMilestoneGranter` lo paga (fichas, gemas, protector, giro con `WheelStorage.addExtraSpins`, cosmético).
+2. **Una sola vez por hito y por racha.** `claimedMilestones` se guarda dentro del JSON `daily_streak`
+   (`{currentStreak, bestStreak, lastDailyDate, claimedMilestones}`; la clave nueva es opcional y el JSON viejo
+   carga igual). **El reclamo se guarda ANTES de entregar**: si la entrega falla no se paga dos veces
+   (hay un test con un granter que lanza), y un fallo de entrega no rompe la victoria (se registra y sigue).
+3. **Protectores todo o nada**: se gastan solo si `protectores >= días perdidos`; si no alcanzan, la racha se
+   pierde y **no se gasta ninguno**. Cubierto: 1 protector para 1 día, 3 para 3, 1 para 2 (se pierde y se conserva).
+4. **Racha efectiva** (`DailyStreak.effectiveStreak(hoy, shields)`): 0 si faltan días que los protectores no cubren,
+   el número guardado si no. Lo usan el botón del menú, el hub, las estadísticas y los bonus pasivos. Se cuentan
+   días de calendario (no `Duration.inDays`, que falla en cambios de horario de 23 h) y un reloj puesto hacia atrás
+   ya no suma un día.
+5. **Bonus pasivos** (`dailyStreakBonusProvider` lee la racha efectiva; `GameNotifier` ya pasaba las fracciones):
+   ≥7 d +5 % gemas, ≥14 d +10 % XP, ≥30 d +10 % gemas. Test de integración con la partida real: racha de 14 días →
+   XP 195 → 214/215; racha perdida → 195.
+9. `StreakNotifier` ahora tiene `ready`, serializa las llamadas (daily + campaña a la vez cuentan una vez),
+   espera a la carga antes de mutar y no escribe estado si el contenedor ya se destruyó. `main.dart` lee el
+   provider al arrancar. El «hoy» es inyectable (`streakClockProvider`).
+6. **Celebración**: al pagar un hito aparece sobre cualquier pantalla (`StreakEventHost` en el `builder` de
+   `MaterialApp`, sin navigator) un panel con la llama, «¡RACHA DE N DÍAS!», una fila por cada cosa recibida
+   (fichas, gemas, protector, giro, cosmético con su rareza, devolución, bonus) y confeti; suena `streakReward`.
+   Se dispara igual desde una victoria del desafío diario y de la campaña porque ambas llaman a
+   `StreakNotifier.onDailyWin` (firma intacta); no se editó ningún archivo de campaña. Los eventos
+   (`streakEventProvider`) ahora son una **cola**, no un hueco: si una victoria gasta un protector y alcanza un hito,
+   se muestran ambos; los hitos de un jugador antiguo se muestran al arrancar aunque ninguna pantalla escuchara aún.
+7. **Avisos de protector / racha perdida** (`StreakSnackBarListener`): usan `appScaffoldMessengerKey`
+   (`lib/app/scaffold_messenger_key.dart`, pasado a `MaterialApp.scaffoldMessengerKey`), no un contexto superior.
+8. **Pantallas** («Racha diaria» en todos lados; «racha perfecta» es la otra): `streak_rewards.dart` lista
+   exactamente los 6 hitos de la spec con «RECLAMADO» / «PRÓXIMO» + días que faltan; `streak_timeline.dart`
+   pasó a ser el «próximo hito» con barra de progreso y lo que paga; el hub muestra título, estado de hoy
+   («Hoy ya sumaste tu día», «Gana hoy…», «Faltaste N días: tus protectores los cubrirán…», «Perdiste tu racha…»),
+   protectores reales contra el tope real (`EconomyConfig.maxStreakShields`), bonus activos y `completedToday`
+   real; el botón del menú muestra un punto ámbar si la racha sigue viva pero hoy no se ha sumado.
+   `StreakTier` ya no tiene el texto `reward` (contradecía la spec) y sus tramos empiezan en los días de hito
+   (3, 7, 14, 30), así que la llama crece justo cuando se paga una recompensa.
+
+**Decisiones**
+
+- **Perder la racha reinicia los hitos**: al perderla y empezar otra, `claimedMilestones` se vacía y se pueden
+  volver a ganar (3, 7, 14…). Alternativa descartada: pagar cada hito una sola vez en la vida de la cuenta; con ella,
+  quien pierde la racha en el día 40 nunca volvería a ver una recompensa por racha. Riesgo conocido: farmear
+  hitos perdiendo y rehaciendo la racha; limitado porque cada hito exige días reales consecutivos (3 d = 15 fichas).
+- **Jugadores que ya tenían racha**: el JSON viejo no trae `claimedMilestones`; en la primera carga se les paga
+  una vez los hitos ya alcanzados *de su racha vigente* (la efectiva; si ya la perdieron no reciben nada) y
+  se guarda la lista. Se les avisa con la misma celebración al abrir la app.
+- **No se acumulan, se reemplazan**: el 10 % de gemas del día 30 *sustituye* al 5 % del día 7 (no suma 15 %).
+  `tools/economy/economy_model.py` no modela estos porcentajes (solo fichas y gemas puntuales), así que no
+  desempata; se eligió lo conservador y coherente con la escala de la racha perfecta (×1,05…×1,20, mejor tramo).
+  El XP +10 % es único. Los dos viven en `EconomyConfig.dailyStreakGemBonusFor` / `dailyStreakXpBonusFor`.
+- **Protector con el inventario lleno** (tope 3): no se pierde; se compensa con el precio de tienda
+  (`streakShieldTokenCost` = 60 fichas) y la celebración lo dice («Protector de racha: inventario lleno, +60 fichas a cambio»).
+- **Cofre de 60 días**: cosmético al azar *no poseído* de avatares, marcos y fondos con rareza Rara o mejor.
+  La rareza se tira con las probabilidades del cofre de jefe de la spec 5.4 sin la parte Común: Raro 55 /
+  Épico 35 / Legendario 10 (`EconomyConfig.dailyStreakChestRarityWeights`); si no queda nada sin poseer de esa rareza se
+  baja a las otras; si lo tiene todo se devuelve el 35 % (`duplicateCosmeticRefund`) del precio de un avatar o marco
+  de la rareza tirada (el más barato; los fondos no tienen precio). Es independiente de los cofres de campaña.
+- **Marco de 100 días**: no existe un asset de «marco de racha». Se usa el marco Legendario ya existente
+  `frame_phoenix` («Llama de Fénix», 2300 gemas), el que mejor encaja con una racha; si ya lo tiene, otro Legendario
+  sin poseer (`frame_dragon`); si tiene los dos, devolución del 35 % del precio de `frame_phoenix` (805 gemas).
+  Hay que crear el asset dedicado si se quiere un marco exclusivo de racha.
+- **«Recuperar día» del calendario de trofeos** (`trophy_modal.dart`): cobra 20 fichas (o uno gratis) y rejuega el
+  desafío de una fecha pasada solo para completar el calendario; `daily_challenge_screen.dart` deliberadamente
+  no llama a `onDailyWin` en una recuperación. **No se tocó**: repararía la racha por 20 fichas, un tercio de lo que
+  cuesta un protector (60), dejaría sin sentido los protectores y permitiría reconstruir rachas para cobrar hitos.
+  Si el dueño quiere que repare la racha, hay que decidirlo aparte con un precio coherente con los protectores.
+
+**Tests** (129 nuevos en `test/challenge/`): `daily_streak_config_test` (12: tabla de la spec, pesos del cofre,
+reemplazo del bonus), `daily_streak_test` (17: JSON viejo y nuevo, racha efectiva, protectores, horario de verano),
+`streak_provider_test` (32: una sola vez por hito, reinicio tras perderla, jugador antiguo, protector lleno,
+cofre y marco con duplicados, el reclamo se guarda antes de pagar, dos victorias a la vez),
+`daily_streak_bonus_provider_test` (9) y `streak_bonus_in_game_test` (2, con la partida real),
+`streak_progress_test` (8), `streak_tier_test` (3), `streak_rewards_test` (7), `streak_timeline_test` (4),
+`streak_hub_test` (13), `streak_button_test` (4), `streak_milestone_celebration_test` (11, incluye de la victoria a la
+pantalla) y `streak_snack_bars_test` (7). `flutter test --no-pub`: 545 pasan; falla 1 que no es de esta fase:
+`test/game/boss_game_test.dart` (archivo sin versionar del trabajo de jefes de campaña, a medias).
+`flutter analyze --no-pub`: sin avisos ni infos nuevos en lo tocado (de paso desaparece el info de `main.dart`).
+`audit_economy.py`: 31 OK / 3 FALLAN; los 2 ítems de la racha diaria pasan. Se adaptó su regex en un punto:
+el pago ya no está en `streak_provider.dart` sino en `streak_milestone_granter.dart`, así que ahora exige
+`granter.grant` en el provider y `addGems`/`addTokens` en el granter. Las 3 que fallan son de campaña
+(jefes, `economy-audit.md`) y no pertenecen a esta fase.
+
+**Qué no se pudo probar** (no hay emulador ni dispositivo): el aspecto real de la celebración y del hub
+(solo hay tests de widget con tipografía de pruebas), el rendimiento del confeti y de los efectos de brillo en
+móviles de gama baja, el sonido `streakReward` real, que el `StreakEventHost` quede por encima de todas las
+pantallas en un recorrido real (está en el `builder` de `MaterialApp.router`, probado con un `MaterialApp` de
+test), el cambio de día con la app abierta y un cambio de zona horaria real.
+
+**Pendiente / observado**
+- «Hoy» sale del reloj del dispositivo (`DateTime.now()`), igual que antes: adelantar el reloj un día suma racha y
+  cobra hitos. La ruleta usa hora de servidor NTP; si se quiere cerrar este agujero hay que usar `GlobalTimeService`.
+- Si la app queda abierta pasada la medianoche, el menú sigue mostrando «hoy ya sumaste» hasta que algo reconstruya
+  el provider efectivo (un cambio de racha o de protectores).
+- Sospecha sin verificar fuera de esta fase: `RewardOverlayWidget` (cola de desbloqueos de `game_provider`) usa
+  `showDialog` con el contexto del `builder` de `MaterialApp.router`, que está encima del `Navigator`; si es así, esos
+  diálogos fallarían igual que los avisos de la racha. No se tocó (código de la partida).
+- `avatar_def.dart` conserva `unlockHint: 'Racha de 30 días'` en `legend_phoenix` (se vende en tienda; el texto no
+  se muestra en ningún sitio). Es un resto, no una promesa visible.
+- Historial de git: por estar el índice compartido con el trabajo de campaña, `daily_streak.dart` y los dos primeros
+  tests (`daily_streak_test`, `daily_streak_config_test`) quedaron dentro del commit `38bbf48` («refactor(campaign)…»).
+  El resto de commits de la racha se hizo con un índice privado para no repetirlo.
+
 ## Fase 5 — Tests y verificación continua
 _(pendiente)_
 
