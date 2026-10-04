@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../../campaign/domain/campaign_level_rules.dart';
 import '../../application/game_provider.dart';
 import '../../domain/game_state.dart';
 import '../../../settings/application/settings_provider.dart';
@@ -31,6 +32,12 @@ class ActionsWidget extends ConsumerWidget {
     final assistMode = ref.watch(
       settingsProvider.select((s) => s.assistMode),
     );
+    // Limits of the campaign level (boss mechanics): locked buttons stay visible
+    // with a lock so the player knows why they do not work.
+    final rules = ref.watch(gameProvider.select((state) => state.rules));
+    final notesLocked = rules != null && !rules.allowNotes;
+    final advNotesLocked = rules != null && !rules.allowAdvancedNotes;
+    final hintsLocked = rules?.boss != null && !rules!.boss!.allowHints;
     final isExtreme = assistMode == AssistMode.extreme;
     final isExpert = assistMode == AssistMode.expert;
     final showHints = remainingHints != 0 && !isExpert && !isExtreme;
@@ -53,17 +60,23 @@ class ActionsWidget extends ConsumerWidget {
       ),
       _ActionButton(
         icon: Icons.edit,
-        label: 'PENCIL',
+        label: notesLocked ? 'SIN NOTAS' : 'PENCIL',
         key: hintKeys?.notes,
         isActive: pencilMode,
-        onTap: () => ref.read(gameProvider.notifier).togglePencil(),
+        locked: notesLocked,
+        onTap: notesLocked
+            ? () => _showLockedMessage(context, rules, 'notas')
+            : () => ref.read(gameProvider.notifier).togglePencil(),
       ),
       _ActionButton(
         icon: Icons.auto_awesome,
-        label: 'ADV',
+        label: advNotesLocked ? 'SIN NOTAS' : 'ADV',
         key: hintKeys?.advNotes,
         isActive: advancedNotes,
-        onTap: () async {
+        locked: advNotesLocked,
+        onTap: advNotesLocked
+            ? () => _showLockedMessage(context, rules, 'notas avanzadas')
+            : () async {
           final ok = await ref.read(gameProvider.notifier).toggleAdvancedNotes();
           if (!ok && context.mounted) {
             final wantsShop = await _showNoAvancedNotesDialog(context);
@@ -71,7 +84,14 @@ class ActionsWidget extends ConsumerWidget {
           }
         },
       ),
-      if (showHints)
+      if (hintsLocked)
+        _ActionButton(
+          icon: Icons.lightbulb_outline,
+          label: 'SIN PISTAS',
+          locked: true,
+          onTap: () => _showLockedMessage(context, rules, 'pistas'),
+        )
+      else if (showHints)
         _ActionButton(
           icon: Icons.lightbulb_outline,
           label: hintLabel,
@@ -107,12 +127,22 @@ class ActionsWidget extends ConsumerWidget {
   }
 }
 
+void _showLockedMessage(BuildContext context, CampaignLevelRules? rules, String what) {
+  final boss = rules?.boss?.type.label ?? '';
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text('Jefe $boss: no se pueden usar $what en este nivel')),
+  );
+}
+
 class _ActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final bool isActive;
   final bool isDisabled;
+
+  /// The level forbids this action (boss rule): shown dimmed with a lock.
+  final bool locked;
 
   const _ActionButton({
     super.key,
@@ -121,11 +151,12 @@ class _ActionButton extends StatelessWidget {
     required this.onTap,
     this.isActive = false,
     this.isDisabled = false,
+    this.locked = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = isDisabled
+    final color = isDisabled || locked
         ? Colors.white24
         : isActive
         ? Theme.of(context).primaryColor
@@ -139,7 +170,16 @@ class _ActionButton extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 28, color: color),
+            if (locked)
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(icon, size: 28, color: color),
+                  const Icon(Icons.lock_outline, size: 16, color: Colors.redAccent),
+                ],
+              )
+            else
+              Icon(icon, size: 28, color: color),
             const SizedBox(height: 4),
             Text(
               label,
