@@ -2,7 +2,6 @@ import 'package:flutter_app/features/economy/application/wallet_provider.dart';
 import 'package:flutter_app/features/economy/domain/wallet.dart';
 import 'package:flutter_app/features/game/application/game_provider.dart';
 import 'package:flutter_app/features/game/domain/game_state.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/game_harness.dart';

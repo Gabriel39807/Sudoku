@@ -50,12 +50,22 @@ void main() {
       }
     });
 
+    test('tokens per game depend on the difficulty (spec 5.1)', () {
+      expect(EconomyConfig.gameTokensByDifficulty, {
+        'easy': 2,
+        'intermediate': 3,
+        'hard': 4,
+        'expert': 6,
+        'evil': 8,
+        'mythic': 12,
+      });
+      expect(EconomyConfig.dailyChallengeTokens, 10);
+    });
+
     test('bonuses for a clean game', () {
-      expect(EconomyConfig.gameBaseTokens, 1);
       expect(EconomyConfig.gamePerfectGemBonus, 0.20);
       expect(EconomyConfig.gameNoErrorsGemBonus, 0.15);
-      expect(EconomyConfig.gamePerfectBonusTokenChance, 0.25);
-      expect(EconomyConfig.gameRandomBonusTokenChance, 0.10);
+      expect(EconomyConfig.gamePerfectBonusTokens, 1);
     });
 
     test('perfect streak gem multiplier tiers', () {

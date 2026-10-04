@@ -80,8 +80,18 @@ class EconomyConfig {
     'daily': RewardRange(8, 10),
   };
 
-  /// Tokens every finished game pays.
-  static const gameBaseTokens = 1;
+  /// Tokens per finished game, by difficulty id.
+  static const gameTokensByDifficulty = <String, int>{
+    'easy': 2,
+    'intermediate': 3,
+    'hard': 4,
+    'expert': 6,
+    'evil': 8,
+    'mythic': 12,
+  };
+
+  /// Tokens the daily challenge pays (it has no difficulty of its own).
+  static const dailyChallengeTokens = 10;
 
   /// Extra gems (fraction of the base) for a game with no errors, no hints and
   /// no autocomplete.
@@ -91,11 +101,8 @@ class EconomyConfig {
   /// hints or autocomplete.
   static const gameNoErrorsGemBonus = 0.15;
 
-  /// Chance of one extra token on a perfect game.
-  static const gamePerfectBonusTokenChance = 0.25;
-
-  /// Chance of one extra token on any game (not stacked with the perfect one).
-  static const gameRandomBonusTokenChance = 0.10;
+  /// Guaranteed extra tokens on a perfect game (no errors, hints or autocomplete).
+  static const gamePerfectBonusTokens = 1;
 
   // ── Perfect-win streak (consecutive games without errors) ─────────────
 

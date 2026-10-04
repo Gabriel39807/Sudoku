@@ -113,23 +113,24 @@ check("Subir de nivel da fichas ademas de gemas", "addTokens" in pp.split("class
 
 # ---------------------------------------------------------------- ingresos
 print("\n== Ingresos")
-gp = read(F("game", "application", "game_provider.dart"))
-aw = gp.split("void _awardCoins")[1].split("\n  }\n")[0]
-check("Fichas por partida dependen de la dificultad (no fijas en 1)", "gameBaseTokens" not in aw)
+grc = read(F("economy", "domain", "game_reward_calculator.dart"))
+check("Fichas por partida dependen de la dificultad (no fijas en 1) y no hay ficha al azar",
+      "gameTokensByDifficulty" in grc and "nextDouble" not in grc and "gameBaseTokens" not in CONFIG)
 sp = read(F("challenge", "application", "streak_provider.dart"))
 check("La racha diaria otorga monedas/objetos (no solo texto)", "addGems" in sp or "addTokens" in sp or "grantStreakReward" in sp)
 rew = read(F("challenge", "presentation", "streak_rewards.dart"))
 promised_gems = "+5% GEMS" in rew
-uses_daily = "streakProvider" in aw
+hook = read(F("economy", "application", "daily_streak_bonus_provider.dart"))
+uses_daily = "streakProvider" in hook
 check("El bonus de gemas prometido por la racha diaria se aplica de verdad", not promised_gems or uses_daily,
-      "la UI promete '+5% GEMS' a 7 dias pero _awardCoins usa la racha 'perfecta' (adventureProvider)" if promised_gems and not uses_daily else "")
+      "la UI promete '+5% GEMS' a 7 dias pero dailyStreakBonusProvider (el gancho) aun no lee streakProvider" if promised_gems and not uses_daily else "")
 dm = read(F("progression", "domain", "daily_mission.dart"))
 check("Misiones diarias dan fichas", "tokensReward" in dm)
 
 # ---------------------------------------------------------------- ruleta
 print("\n== Ruleta")
-wh = read(F("wheel", "domain", "wheel_reward.dart"))
-segs = re.findall(r"id: '(\w+)'.*?amount: (\d+).*?weight: (\d+)", wh, re.S)
+# The prize table lives in EconomyConfig.wheelPrizes (wheel_reward.dart builds the segments from it).
+segs = re.findall(r"WheelPrizeSpec\('(\w+)', amount: (\d+), weight: (\d+)\)", CONFIG)
 tw = sum(int(s[2]) for s in segs)
 empty = sum(int(s[2]) for s in segs if s[0] == "empty")
 check("Ruleta: 'Try Again' <= 10% de probabilidad", empty / tw <= .10, f"{empty}/{tw} = {empty/tw*100:.1f}%")

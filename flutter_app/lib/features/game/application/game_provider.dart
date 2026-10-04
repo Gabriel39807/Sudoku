@@ -14,7 +14,6 @@ import '../../settings/application/settings_provider.dart';
 import '../../stats/application/stats_provider.dart';
 import '../../stats/data/stats_service.dart';
 import '../../progression/application/progression_provider.dart';
-import '../../progression/domain/xp_calculator.dart';
 import '../../progression/domain/achievement.dart';
 import '../../progression/domain/level_rewards.dart';
 import '../../progression/data/progression_storage.dart';
@@ -27,7 +26,8 @@ import '../data/save/global_saved_game.dart';
 import '../../../shared/rarity.dart';
 import '../../../shared/vibration_helper.dart';
 import '../../economy/application/wallet_provider.dart';
-import '../../economy/domain/economy_config.dart';
+import '../../economy/application/daily_streak_bonus_provider.dart';
+import '../../economy/domain/game_reward_calculator.dart';
 import '../../campaign/domain/sudoku_variant.dart';
 import '../../campaign/domain/campaign_level.dart';
 import '../../campaign/application/campaign_provider.dart';
@@ -43,9 +43,13 @@ class GameNotifier extends Notifier<GameState> {
   SudokuVariant? _campaignVariant;
   int _overlayPauseCount = 0;
   int _lastEarnedXp = 0;
+  GameReward? _lastReward;
 
   GameSessionContext? get currentContext => _currentContext;
   int get lastEarnedXp => _lastEarnedXp;
+
+  /// What the last won game paid (gems, tokens and XP), or null before a win.
+  GameReward? get lastReward => _lastReward;
   int get campaignLevel => _campaignLevel;
 
   void pauseTimer() { _timer?.cancel(); }
@@ -710,34 +714,6 @@ class GameNotifier extends Notifier<GameState> {
     unawaited(VibrationHelper.vibrateError());
   }
 
-  void _awardCoins(String difficulty) {
-    final rng = dart_math.Random();
-    final gemsBase = EconomyConfig.gameGemRanges[difficulty]?.roll(rng) ?? 0;
-    final baseTokens = EconomyConfig.gameBaseTokens;
-    var bonusToken = 0;
-    var finalGems = gemsBase;
-    var finalTokens = baseTokens;
-
-    if (state.errors == 0 && state.usedHints == 0 && !state.completedWithAutocomplete) {
-      finalGems = gemsBase + (gemsBase * EconomyConfig.gamePerfectGemBonus).round();
-      if (rng.nextDouble() < EconomyConfig.gamePerfectBonusTokenChance) bonusToken = 1;
-    } else if (state.errors == 0) {
-      finalGems = gemsBase + (gemsBase * EconomyConfig.gameNoErrorsGemBonus).round();
-    }
-
-    // Perfect-win streak bonus (consecutive games without errors).
-    final perfectStreak = ref.read(adventureProvider).streak.currentStreak;
-    final streakMultiplier = EconomyConfig.perfectStreakGemMultiplier(perfectStreak);
-    if (streakMultiplier != 1.0) {
-      finalGems = (finalGems * streakMultiplier).round();
-    }
-
-    if (rng.nextDouble() < EconomyConfig.gameRandomBonusTokenChance && bonusToken == 0) bonusToken = 1;
-    finalTokens += bonusToken;
-    unawaited(ref.read(walletProvider.notifier).addGems(finalGems));
-    unawaited(ref.read(walletProvider.notifier).addTokens(finalTokens));
-  }
-
   void undo() {
     if (!_canInput || state.undoStack.isEmpty) return;
     final oldState = state;
@@ -979,20 +955,31 @@ class GameNotifier extends Notifier<GameState> {
     state = state.copyWith(session: session.copyWith(status: GameStatus.won), clearLockedNumber: true);
     unawaited(ref.read(audioServiceProvider).play(AudioEvent.puzzleCompleted));
 
-    // Compute base XP (shared by normal, daily, and campaign)
-    var earnedXp = XpCalculator.compute(state).total;
-
-    if (_isDailyContext) {
-      earnedXp = (earnedXp * 1.20).round();
-    }
-
+    // The reward is computed once, by a pure calculator (shared by normal,
+    // daily and campaign; campaign only uses the XP figure for its result).
     final hasFirstWin = await ProgressionStorage.hasClaimedFirstWinToday();
     if (!hasFirstWin) {
-      earnedXp = (earnedXp * 1.30).round();
       await ProgressionStorage.markFirstWinClaimed();
     }
+    final streakBonus = ref.read(dailyStreakBonusProvider);
+    final reward = GameRewardCalculator.compute(
+      GameRewardInput(
+        difficulty: session.difficulty,
+        errors: state.errors,
+        hints: state.usedHints,
+        autoCompleted: state.completedWithAutocomplete,
+        elapsedSeconds: state.elapsedSeconds,
+        maxCombo: state.maxCombo,
+        perfectStreak: ref.read(adventureProvider).streak.currentStreak,
+        firstWinOfDay: !hasFirstWin,
+        dailyStreakGemBonus: streakBonus.gemFraction,
+        dailyStreakXpBonus: streakBonus.xpFraction,
+      ),
+      dart_math.Random(),
+    );
 
-    _lastEarnedXp = earnedXp;
+    _lastReward = reward;
+    _lastEarnedXp = reward.xp;
 
     if (_isCampaignContext) {
       await CampaignAutosave.clear();
@@ -1033,9 +1020,10 @@ class GameNotifier extends Notifier<GameState> {
       return;
     }
 
-    final levelUps = await ref.read(playerLevelProvider.notifier).addXp(earnedXp);
+    await ref.read(walletProvider.notifier).addGems(reward.gems);
+    await ref.read(walletProvider.notifier).addTokens(reward.tokens);
+    final levelUps = await ref.read(playerLevelProvider.notifier).addXp(reward.xp);
     _enqueueLevelUpRewards(levelUps);
-    _awardCoins(session.difficulty);
     if (levelUps > 0) {
       unawaited(ref.read(audioServiceProvider).play(AudioEvent.levelUp));
       final newLevel = ref.read(playerLevelProvider).level;
