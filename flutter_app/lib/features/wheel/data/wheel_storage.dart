@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/time/global_time_service.dart';
 
@@ -8,25 +9,43 @@ class WheelStorage {
   static const _freeUsedKey = 'wheel_free_used';
   static const _extraKey = 'wheel_extra_spins';
   static const _adSpinsKey = 'wheel_ad_spins';
+  static const _doubleNextKey = 'wheel_double_next';
+
+  /// Test seams: replace the server-clock lookups so the daily window can be
+  /// controlled without network. Always null in the app.
+  @visibleForTesting
+  static Future<String> Function()? windowIdOverride;
+  @visibleForTesting
+  static Future<int> Function()? epochOverride;
+
+  static Future<String> _windowId() async {
+    final override = windowIdOverride;
+    if (override != null) return override();
+    return (await GlobalTimeService.instance.currentDailyWindow()).windowId;
+  }
+
+  static Future<int> _serverEpoch() async {
+    final override = epochOverride;
+    if (override != null) return override();
+    return GlobalTimeService.instance.serverEpoch();
+  }
 
   // ── Free daily spin ─────────────────────────────────────────────────────
 
   static Future<bool> hasFreeSpinAvailable() async {
-    final service = GlobalTimeService.instance;
-    final window = await service.currentDailyWindow();
+    final windowId = await _windowId();
     final prefs = await SharedPreferences.getInstance();
     final storedWindow = prefs.getString(_dailyWindowKey);
-    if (storedWindow != window.windowId) return true; // New window = new free spin
+    if (storedWindow != windowId) return true; // New window = new free spin
     return !(prefs.getBool(_freeUsedKey) ?? false);
   }
 
   static Future<void> useFreeSpin() async {
-    final service = GlobalTimeService.instance;
-    final window = await service.currentDailyWindow();
+    final windowId = await _windowId();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_dailyWindowKey, window.windowId);
+    await prefs.setString(_dailyWindowKey, windowId);
     await prefs.setBool(_freeUsedKey, true);
-    await _recordSpinTime(await service.serverEpoch());
+    await _recordSpinTime(await _serverEpoch());
   }
 
   // ── Extra spins (from tokens/ads/rewards) ─────────────────────────────
@@ -71,6 +90,24 @@ class WheelStorage {
     return true;
   }
 
+  // ── Pending x2 ──────────────────────────────────────────────────────────
+
+  /// Whether the next prize that can be doubled will be doubled (see the
+  /// `x2_reward` prize). Saved states from before x2 existed have no key: false.
+  static Future<bool> isDoubleNextArmed() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_doubleNextKey) ?? false;
+  }
+
+  static Future<void> setDoubleNext(bool armed) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (armed) {
+      await prefs.setBool(_doubleNextKey, true);
+    } else {
+      await prefs.remove(_doubleNextKey);
+    }
+  }
+
   // ── Anti-exploit: epoch tracking ──────────────────────────────────────
 
   static Future<void> _recordSpinTime(int epoch) async {
@@ -106,5 +143,6 @@ class WheelStorage {
     await prefs.remove(_freeUsedKey);
     await prefs.remove(_extraKey);
     await prefs.remove(_adSpinsKey);
+    await prefs.remove(_doubleNextKey);
   }
 }

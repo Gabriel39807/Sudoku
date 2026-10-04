@@ -1,13 +1,24 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import '../domain/wheel_claim.dart';
 import '../domain/wheel_reward.dart';
 import '../data/wheel_storage.dart';
 import '../../economy/application/wallet_provider.dart';
+import '../../economy/domain/economy_config.dart';
 import '../../../core/time/global_time_service.dart';
-import '../../../ui/currency/currency_type.dart';
 
 enum WheelStatus { ready, spinning, reward, cooldown, offline }
+
+/// Result of trying to buy a spin pack with tokens.
+enum SpinPurchaseOutcome {
+  success,
+  insufficientTokens,
+
+  /// The pack would take the stored spins above `EconomyConfig.wheelMaxStoredSpins`.
+  /// Refused (not clamped) so the player never pays for spins that are dropped.
+  spinLimit,
+}
 
 class WheelState {
   final WheelStatus status;
@@ -20,6 +31,9 @@ class WheelState {
   final int adSpins;
   final int remainingSeconds;
 
+  /// A x2 prize is pending: the next prize that can be doubled is doubled.
+  final bool doubleNext;
+
   const WheelState({
     this.status = WheelStatus.cooldown,
     this.hasFreeSpin = false,
@@ -30,6 +44,7 @@ class WheelState {
     this.timeUntilReset = '',
     this.adSpins = 0,
     this.remainingSeconds = 0,
+    this.doubleNext = false,
   });
 
   WheelState copyWith({
@@ -43,6 +58,7 @@ class WheelState {
     String? timeUntilReset,
     int? adSpins,
     int? remainingSeconds,
+    bool? doubleNext,
   }) => WheelState(
     status: status ?? this.status,
     hasFreeSpin: hasFreeSpin ?? this.hasFreeSpin,
@@ -53,6 +69,7 @@ class WheelState {
     timeUntilReset: timeUntilReset ?? this.timeUntilReset,
     adSpins: adSpins ?? this.adSpins,
     remainingSeconds: remainingSeconds ?? this.remainingSeconds,
+    doubleNext: doubleNext ?? this.doubleNext,
   );
 
   bool get canSpin =>
@@ -98,6 +115,7 @@ class WheelNotifier extends Notifier<WheelState> {
     final hasFree = await WheelStorage.hasFreeSpinAvailable();
     final extras = await WheelStorage.getExtraSpins();
     final adSpins = await WheelStorage.getAdSpins();
+    final doubleNext = await WheelStorage.isDoubleNextArmed();
     final timeUntil = await service.timeUntilResetFormatted();
     final remainingDur = await service.timeUntilNextReset();
     final remainingSecs = remainingDur.inSeconds.clamp(0, 86400);
@@ -108,6 +126,7 @@ class WheelNotifier extends Notifier<WheelState> {
       hasFreeSpin: hasFree,
       extraSpins: extras,
       adSpins: adSpins,
+      doubleNext: doubleNext,
       isOnline: true,
       timeUntilReset: timeUntil,
       remainingSeconds: remainingSecs,
@@ -205,52 +224,94 @@ class WheelNotifier extends Notifier<WheelState> {
 
   // ── Claim ───────────────────────────────────────────────────────────────
 
-  Future<void> claimReward(WheelReward reward) async {
-    if (reward.isHint) {
-      await ref.read(walletProvider.notifier).addHints(reward.amount);
-    } else if (reward.isAdvancedNotes) {
-      await ref.read(walletProvider.notifier).addGems(3);
-    } else if (reward.isFreeSpin) {
-      await WheelStorage.addExtraSpins(1);
-      state = state.copyWith(extraSpins: await WheelStorage.getExtraSpins());
-    } else if (reward.isX2Reward) {
-      await ref.read(walletProvider.notifier).addGems(reward.amount);
-      await ref.read(walletProvider.notifier).addTokens(reward.amount);
-    } else if (reward.isEmpty) {
-      // no reward
-    } else if (reward.isCurrency && reward.currencyType == CurrencyType.tokens) {
-      await ref.read(walletProvider.notifier).addTokens(reward.amount);
-    } else {
-      await ref.read(walletProvider.notifier).addGems(reward.amount);
+  /// Gives the player what [reward] says and returns what really happened.
+  ///
+  /// - Tokens, gems and spins are added as shown.
+  /// - Hints and advanced notes go to the inventory. Units that do not fit
+  ///   (cap reached) are paid back in tokens at the shop price, and the claim
+  ///   says so ([WheelClaim.notice]).
+  /// - `x2_reward` arms a x2: the next prize that can be doubled is doubled.
+  ///   "Try again" and another x2 keep it pending (it is never lost or stacked).
+  Future<WheelClaim> claimReward(WheelReward reward) async {
+    final wallet = ref.read(walletProvider.notifier);
+    final pendingDouble = await WheelStorage.isDoubleNextArmed();
+    final multiplier = pendingDouble && reward.canBeDoubled ? 2 : 1;
+    final desired = reward.amountWith(multiplier);
+    var granted = 0;
+    var compensation = 0;
+
+    switch (reward.kind) {
+      case WheelPrizeKind.tokens:
+        await wallet.addTokens(desired);
+        granted = desired;
+      case WheelPrizeKind.gems:
+        await wallet.addGems(desired);
+        granted = desired;
+      case WheelPrizeKind.hints:
+      case WheelPrizeKind.advancedNotes:
+        final type = reward.consumable!;
+        granted = await wallet.addConsumable(type, desired);
+        compensation = WheelClaim.compensationTokensFor(type, desired - granted);
+        if (compensation > 0) await wallet.addTokens(compensation);
+      case WheelPrizeKind.freeSpin:
+        await WheelStorage.addExtraSpins(desired);
+        granted = desired;
+      case WheelPrizeKind.doubleNext:
+      case WheelPrizeKind.tryAgain:
+        break;
     }
 
-    final canDoAnything = state.hasFreeSpin || state.extraSpins > 0 || state.adSpins > 0;
+    final armed = reward.isX2Reward;
+    final keeps = pendingDouble && multiplier == 1 && !armed;
+    final doubleAfter = armed || keeps;
+    if (doubleAfter != pendingDouble) await WheelStorage.setDoubleNext(doubleAfter);
+
+    final extras = await WheelStorage.getExtraSpins();
+    final canDoAnything = state.hasFreeSpin || extras > 0 || state.adSpins > 0;
     state = state.copyWith(
       status: canDoAnything ? WheelStatus.ready : WheelStatus.cooldown,
+      extraSpins: extras,
+      doubleNext: doubleAfter,
       lastReward: reward,
       clearReward: false,
+    );
+    return WheelClaim(
+      reward: reward,
+      multiplier: multiplier,
+      desired: desired,
+      granted: granted,
+      compensationTokens: compensation,
+      armedDouble: armed,
+      keepsDouble: keeps,
     );
   }
 
   void clearReward() {
     state = state.copyWith(
       clearReward: true,
-      status: state.hasFreeSpin || state.extraSpins > 0 ? WheelStatus.ready : WheelStatus.cooldown,
+      status: state.hasFreeSpin || state.extraSpins > 0 || state.adSpins > 0
+          ? WheelStatus.ready
+          : WheelStatus.cooldown,
     );
   }
 
   Future<void> refreshExtraSpins() async {
     final extras = await WheelStorage.getExtraSpins();
     final adSpins = await WheelStorage.getAdSpins();
-    state = state.copyWith(extraSpins: extras, adSpins: adSpins);
+    final doubleNext = await WheelStorage.isDoubleNextArmed();
+    state = state.copyWith(extraSpins: extras, adSpins: adSpins, doubleNext: doubleNext);
   }
 
-  Future<void> buyWithTokens(int cost, int spins) async {
+  /// Buys [spins] spins for [cost] tokens. Nothing is charged unless the
+  /// outcome is [SpinPurchaseOutcome.success].
+  Future<SpinPurchaseOutcome> buyWithTokens(int cost, int spins) async {
+    final stored = await WheelStorage.getExtraSpins();
+    if (stored + spins > EconomyConfig.wheelMaxStoredSpins) return SpinPurchaseOutcome.spinLimit;
     final ok = await ref.read(walletProvider.notifier).spendTokens(cost);
-    if (ok) {
-      await WheelStorage.addExtraSpins(spins);
-      final extras = await WheelStorage.getExtraSpins();
-      state = state.copyWith(extraSpins: extras, status: WheelStatus.ready);
-    }
+    if (!ok) return SpinPurchaseOutcome.insufficientTokens;
+    await WheelStorage.addExtraSpins(spins);
+    final extras = await WheelStorage.getExtraSpins();
+    state = state.copyWith(extraSpins: extras, status: WheelStatus.ready);
+    return SpinPurchaseOutcome.success;
   }
 }
