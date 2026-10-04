@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../economy/application/wallet_provider.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/daily_mission.dart';
+import '../../progression/presentation/reward_chips.dart';
 import '../../challenge/application/streak_provider.dart';
 import '../../onboarding/application/onboarding_provider.dart';
 import '../../campaign/application/campaign_provider.dart';
@@ -419,7 +420,7 @@ class _CircularNav extends StatelessWidget {
               children: [
                 Text('MISIONES DIARIAS', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 2, color: Theme.of(context).primaryColor)).animate().fade(duration: 300.ms).slideY(begin: -0.2, duration: 300.ms),
                 const SizedBox(height: 4),
-                const Text('Completa desafíos para ganar XP y futuras recompensas', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white54)).animate().fade(delay: 100.ms, duration: 300.ms),
+                const Text('Completa desafíos para ganar XP, gemas y fichas', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.white54)).animate().fade(delay: 100.ms, duration: 300.ms),
                 const SizedBox(height: 16),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 320),
@@ -680,15 +681,12 @@ class _MissionCard extends StatelessWidget {
               Expanded(child: Text(mission.title,
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14,
                       color: done ? Colors.greenAccent : Colors.white))),
-              if (!done) ...[
-                Text('+${mission.xpReward} XP',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold,
-                        color: Colors.greenAccent.shade200)),
-                const SizedBox(width: 4),
-                Text('+${mission.gemsReward}',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold,
-                        color: Colors.amber.shade200)),
-              ],
+              if (!done)
+                RewardChips(
+                  xp: mission.xpReward,
+                  gems: mission.gemsReward,
+                  tokens: mission.tokensReward,
+                ),
             ],
           ),
           const SizedBox(height: 4),
@@ -702,7 +700,7 @@ class _MissionCard extends StatelessWidget {
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold,
                       color: done ? Colors.greenAccent : Colors.white)),
               if (done)
-                _RewardPopup(xp: mission.xpReward, gems: mission.gemsReward)
+                _RewardPopup(xp: mission.xpReward, gems: mission.gemsReward, tokens: mission.tokensReward)
               else
                 const SizedBox.shrink(),
             ],
@@ -732,35 +730,20 @@ class _MissionCard extends StatelessWidget {
 class _RewardPopup extends StatelessWidget {
   final int xp;
   final int gems;
-  const _RewardPopup({required this.xp, required this.gems});
+  final int tokens;
+  const _RewardPopup({required this.xp, required this.gems, required this.tokens});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF2E7D32), Color(0xFF388E3C)],
-            ),
-            borderRadius: BorderRadius.circular(99),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('+$xp XP',
-                  style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900,
-                      color: Colors.white)),
-              const SizedBox(width: 4),
-              Text('+$gems',
-                  style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900,
-                      color: Colors.amberAccent)),
-            ],
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF2E7D32), Color(0xFF388E3C)],
         ),
-      ],
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: RewardChips(xp: xp, gems: gems, tokens: tokens, fontSize: 9),
     ).animate().scale(curve: Curves.easeOutBack, duration: 500.ms)
         .then().shake(duration: 300.ms);
   }
