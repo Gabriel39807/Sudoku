@@ -252,6 +252,137 @@ widgets se probaron con `flutter test` (incluyendo la pantalla completa de la ti
 aspecto real (animaciones, colores sobre el tema, fluidez al desplazarse), ni el flujo con el modal de
 desbloqueo de cosméticos tras comprar.
 
+### Fase 4b — XP, ingresos, niveles y misiones
+
+Alcance: XP por partida (5.2), ingresos por partida (5.1), subir de nivel y hitos (5.1 + 5.5), misiones
+diarias (5.7) y la pantalla de victoria. No incluye la racha diaria, la campaña, los cofres ni los efectos
+en partida de los consumibles nuevos.
+
+**Qué cambió**
+
+1. **XP (5.2).** `XpCalculator.fromStats(XpInput)` es una función pura con la fórmula exacta
+   `round(base × max(0,25, m))`. Se quitaron los topes por dificultad (`xpMaxByDifficulty`) y los bonus
+   planos de filas/columnas/bloques. Bases 40/65/100/150/220/330; la curva de nivel no cambió. Los 18 valores
+   de la tabla del spec están en `test/progression/xp_calculator_test.dart`. Redondeo: el modelo en Python usa
+   `round()` (mitades al par) y la tabla del spec sale de ahí (p. ej. experto con 1 error = 142, no 143), así
+   que la función redondea mitades al par sobre el mismo `double` para que juego y modelo coincidan en los 18
+   valores. Una dificultad desconocida (`daily`, el reto diario) se paga como `easy`, igual que antes.
+2. **Ingresos por partida (5.1).** `GameRewardCalculator.compute(GameRewardInput, Random)`
+   (`economy/domain/game_reward_calculator.dart`) devuelve `GameReward {gems, tokens, xp, perfect, xpResult,
+   dailyBonusApplied, firstWinBonusApplied}`. Fichas fijas por dificultad (2/3/4/6/8/12; reto diario 10) y
+   +1 ficha segura en partida perfecta; se quitaron las tiradas al azar del 10 % y del 25 %. Gemas sin cambio
+   (rango + 20 % perfecta / + 15 % sin errores + multiplicador de la racha de victorias perfectas).
+   `GameNotifier._checkWin` solo aplica el resultado a la cartera y a `addXp`. Se conservaron el ×1,20 del reto
+   diario y el ×1,30 de la primera victoria del día (existían antes); se aplican una sola vez, en ese orden.
+3. **Pistas.** `useHint` y `_revealCell` incrementaban `usedHints` (cada pista contaba doble) y
+   `session.hintsUsed` nunca se actualizaba, así que `GameResult`/estadísticas/«perfecta» ignoraban las pistas.
+   Ahora una pista cuenta una vez y `usedHints` y `session.hintsUsed` van iguales. Además el contador de
+   pistas gratis bajaba de 0 a −1 al gastar una pista de la cartera, y −1 significa «ilimitadas»: el resto de la
+   partida las pistas eran gratis. Ahora se queda en 0. Reiniciar el tablero también pone `hintsUsed` a 0.
+   Consecuencia visible: las estadísticas y el logro «sin pistas» ahora ven las pistas de verdad.
+4. **Subir de nivel (5.1).** `LevelRewardGranter` paga por cada nivel ganado 10/15/20 gemas (2–24 / 25–49 /
+   50+) y 10/15 fichas (hasta 49 / 50+), también en saltos de varios niveles. `PlayerLevelNotifier.addXp` sigue
+   devolviendo el número de niveles (la campaña y las lecciones no cambian) y deja el detalle en `lastGrants`.
+5. **Hitos de nivel (5.5).** Tabla hasta el nivel 100 en `level_rewards.dart` y se otorgan de verdad:
+   consumibles con `addConsumable`, giros con `WheelStorage.addExtraSpins`, y avatares, marcos y fondos
+   desbloqueados en sus inventarios (persistidos). Cada hito se reclama una sola vez (niveles reclamados en
+   `progression_claimed_milestones`, guardados antes de entregar). Los jugadores que ya estaban por encima de un
+   hito reciben los que les faltan una sola vez, al cargar. El cosmético concreto es el primero de esa rareza
+   que el jugador no tiene; si ya los tiene todos recibe el 35 % del precio en gemas
+   (`EconomyConfig.duplicateCosmeticRefund`). Los fondos se desbloquean por nivel: raros 4 y 8, épicos 12, 18 y
+   25, legendarios 35, 50, 65 y 80 (antes 2–30). Esto también corre cuando el XP viene de misiones o lecciones.
+   El overlay de subida de nivel lista lo que se otorgó de verdad (gemas, fichas, objetos, giros; «inventario
+   lleno» si el tope recortó), y cada cosmético sale con su propia pantalla de desbloqueo.
+6. **Misiones diarias (5.7).** Las recompensas ya no se vuelven a sortear en el constructor (cambiaban en cada
+   `copyWith` y en cada carga y nada las pagaba). Ahora se derivan del día y del id con un generador de semilla
+   fija, se guardan (`xpReward`, `gemsReward`, `tokensReward`, `rewardClaimed`) y se leen de forma compatible
+   con datos viejos. Fichas 5/8/12/20 por dificultad. Se pagan una vez (gemas + fichas + XP) al completar la
+   misión; el XP puede subir de nivel. `MissionNotifier` tiene `ready` y `updateProgressBatch` (una partida
+   actualiza todas sus misiones en una sola llamada y se paga junto). El menú muestra XP, gemas y fichas.
+7. **Pantalla de victoria.** Nueva tarjeta «RECOMPENSAS» con XP, gemas y fichas de la partida (cuenta
+   animada), la nota de partida perfecta, los niveles subidos con lo que dieron y las misiones completadas con lo
+   que pagaron. El desglose de XP usa los modificadores reales de la fórmula. En campaña no se muestra la
+   tarjeta (la campaña paga con su propia tabla).
+8. **Escrituras tras la carga.** `PlayerLevelNotifier`, `MissionNotifier` y los inventarios de avatares y fondos
+   exponen `ready` y sus escrituras lo esperan (mismo patrón que la cartera): ya no se puede pisar el progreso
+   guardado con un `addXp` temprano ni perder la primera victoria de la sesión por misiones sin cargar.
+
+**API para los otros agentes**
+
+- Gancho de la racha diaria (por partida): `dailyStreakBonusProvider`
+  (`economy/application/daily_streak_bonus_provider.dart`, `Provider<DailyStreakBonus>`) devuelve hoy
+  `DailyStreakBonus.none`. `DailyStreakBonus({double gemFraction = 0, double xpFraction = 0})` (0,05 = +5 %).
+  Para activarlo basta con que ese provider lea `streakProvider` y devuelva las fracciones; `GameNotifier` ya
+  las pasa a `GameRewardInput.dailyStreakGemBonus` / `dailyStreakXpBonus`.
+- `GameNotifier.lastReward` (`GameReward?`), `lastLevelUps` (`List<LevelUpGrant>`), `lastCompletedMissions`.
+- `PlayerLevelNotifier.ready`, `.lastGrants`; `LevelRewardGranter.grantLevels(from, to)` y
+  `.claimPendingMilestones(level)`; `MissionNotifier.updateProgressBatch(Map<String,int>)` devuelve
+  `MissionBatchResult {completed, gems, tokens, xp, levelsGained}`.
+- La campaña sigue obteniendo su XP de `CampaignNotifier.completeLevel` (tablas `EconomyConfig.campaign*`) y
+  llamando a `addXp`: ahora esa llamada también paga las gemas/fichas del nivel y los hitos. En
+  `_checkWin` la rama de campaña no se tocó; solo usa `reward.xp` para `GameResult.xpEarned` (como antes usaba el
+  XP del calculador, que no es el XP que la campaña realmente da: queda para el agente de campaña).
+
+**Contradicciones del spec y decisiones (para el dueño)**
+
+- **«Un hito al menos cada 10 niveles hasta el 100»** (5.5) contradice la propia tabla (60 → 75 → 100). Para que
+  el test de diseño pase se añadieron dos hitos que no están en la tabla: **65** (fondo legendario, el nivel en
+  que el spec desbloquea uno) y **90** (3 escudos de error, igual que el nivel 60). Si no se quieren, hay que
+  relajar el test.
+- La regla anterior de `audit_economy.py` «una recompensa cada 5 niveles hasta el 50» contradice la tabla
+  (30 → 40 → 50); se cambió a «cada 10 niveles hasta el 100», que es la que dice el spec.
+- **Fondos legendarios en 40 y 75**: la tabla da un «Fondo Legendario» en esos niveles, pero el spec desbloquea
+  los legendarios por nivel en 35/50/65/80 y solo hay 4. Se entrega el primero no desbloqueado (el de 50 llega
+  en el 40 y el de 80 en el 75); en 50 y 80 no hay nada nuevo que desbloquear.
+- **Fondo Mítico del nivel 100**: no existe ningún fondo mítico ni asset. Se usa el legendario más cercano que
+  no tenga el jugador; si los tiene todos (lo normal a nivel 100) no se entrega nada y queda como
+  `skippedCosmetics` en el resultado. El avatar mítico (`mythic_aether`) sí existe. No se generó ninguna imagen.
+- El tope de inventario recorta las recompensas: el nivel 100 da 5 «revivir» con tope 3, entra 3 (el
+  overlay lo dice como «inventario lleno»). Es una discrepancia del spec (5 > tope 3).
+- El reto diario se paga como `easy` en XP porque su sesión se llama `daily` (como antes); si debe usar la
+  dificultad real del tablero hay que pasar `currentContext.dataset`.
+
+**Evidencia**
+
+- `flutter test --no-pub`: antes (inicio de la fase) 151 tests, 146 OK y 5 fallaban (3 de ruleta, 2 de hitos de
+  nivel); ahora 338 OK, 0 fallan (los de ruleta los arregló el agente de ruleta). Tests nuevos de esta fase: XP
+  (29, incluidos los 18 valores del spec), calculador de recompensas (15), pistas (3, comprobado en ROJO contra el
+  código anterior: 2 en vez de 1, 4 en vez de 2, −1 en vez de 0), recompensas desde `GameNotifier` (4, con una
+  partida real hasta ganar), hitos y niveles (34), misiones (18), fondos por nivel (5), widgets (overlay,
+  fichas de recompensa, tarjeta y pantalla de victoria completa; 11).
+- `flutter analyze --no-pub`: 28 issues (0 errores, 0 warnings), igual que la línea base.
+- `audit_economy.py`: 29 OK / 5 FALLAN de 34 (antes de la fase 17 OK / 14). Pasan XP (4 checks), recompensas de
+  nivel (4), fichas por partida, misiones con fichas y ruleta. Siguen fallando: racha diaria (2, fase de racha),
+  jefes de campaña (1) y los 2 de `docs/economy-audit.md`. Se adaptó el script (lee el calculador y el
+  otorgador en vez de `_awardCoins` y de `addTokens` en el notifier; y la regla de hitos, ver arriba).
+- `economy_model.py` vs el juego (jugador regular, 6 partidas/día): gemas por partida 65,6 = 65,6 y fichas por
+  partida 25,3 = 25,3 (idénticas). La renta total del modelo es 97,2 gemas, 67,2 fichas y 566 XP; el juego hoy da
+  93,1 gemas y 60,3 fichas porque falta la racha diaria (aporta 4,1 gemas y 7,0 fichas por día de media y la
+  hace otro agente). XP: el modelo supone que *todas* las partidas tienen 1 error (505 XP de partidas); con la
+  mitad de partidas perfectas, que es el supuesto de gemas y fichas, el juego da 625 (+24 %). Además el juego
+  suma el ×1,30 de la primera victoria del día y el ×1,20 del reto diario, que el modelo no tiene. Las misiones
+  del juego pagan más XP que los 60 del modelo (media de 49 por misión, unos 148 por tres misiones completadas)
+  y más fichas/gemas (30,8 fichas y 25,1 gemas por tres misiones si se completan todas, contra 25 y 18,5 del
+  modelo, que supone una fácil, una media y una difícil). No se tocó el modelo.
+
+**Riesgos y qué NO se pudo probar**
+
+- Nada se ejecutó en emulador ni dispositivo: la tarjeta de recompensas, el overlay de nivel y el menú de
+  misiones se probaron con widget tests (incluida la pantalla de victoria completa y 320 px de ancho sin
+  overflow), pero no se vio el aspecto real, las animaciones ni el flujo completo con los diálogos de
+  desbloqueo encadenados.
+- Los giros de ruleta de los hitos se guardan en `WheelStorage`; si la pantalla de la ruleta ya estaba en
+  memoria no se refresca hasta que lee el almacenamiento.
+- Las subidas de nivel por lecciones de la academia pagan los hitos pero no muestran el overlay
+  (`lesson_screen.dart` ignora el resultado de `addXp`).
+- Jugadores que ya habían superado hitos reciben todo de golpe y en silencio al primer arranque (sin overlay,
+  para no encadenar 11 pantallas); los hitos se ven en el inventario.
+- Los hitos que otorgan pistas cuando el jugador ya tiene muchas se recortan al tope (se informa en el
+  overlay de la subida de nivel, no en el arranque con pagos atrasados).
+- Una misión ya completada hoy con la versión anterior se paga una vez al cargar (nunca se había pagado).
+- `EconomyConfig.duplicateCosmeticRefund` (0,35) lo puede necesitar también el agente de cofres: es la misma
+  regla del spec 5.4; hay que reutilizarla en vez de declarar otra.
+
 ### Fase 4c — Ruleta
 
 Alcance: `lib/features/wheel/**`, los tests de la ruleta y las constantes de ruleta de `EconomyConfig`.
