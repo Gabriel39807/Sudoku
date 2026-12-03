@@ -5,7 +5,11 @@ import '../application/reward_queue_provider.dart';
 import '../../cosmetics/domain/unlock_reward.dart';
 
 class RewardOverlayWidget extends ConsumerStatefulWidget {
-  const RewardOverlayWidget({super.key});
+  const RewardOverlayWidget({super.key, required this.navigatorKey});
+
+  /// Key of the app's root Navigator. This widget is mounted above it, so its
+  /// own context cannot open dialogs.
+  final GlobalKey<NavigatorState> navigatorKey;
 
   @override
   ConsumerState<RewardOverlayWidget> createState() =>
@@ -30,11 +34,14 @@ class _RewardOverlayWidgetState extends ConsumerState<RewardOverlayWidget> {
     _isShowing = true;
     try {
       while (mounted) {
+        // Checked before dequeuing, so a reward is not lost without a Navigator.
+        final navigatorContext = widget.navigatorKey.currentContext;
+        if (navigatorContext == null) break;
         final item = ref.read(rewardQueueProvider.notifier).dequeue();
         if (item == null) break;
         dev.log('[RewardOverlay] Showing reward: ${item.reward.title}');
         final result = await showDialog<String>(
-          context: context,
+          context: navigatorContext,
           barrierDismissible: false,
           barrierColor: Colors.transparent,
           builder: (_) => CosmeticUnlockModalContent(reward: item.reward),

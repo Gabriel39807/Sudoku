@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'app/navigator_key.dart';
 import 'app/router/router.dart';
 import 'app/scaffold_messenger_key.dart';
 import 'app/theme/theme.dart';
@@ -38,7 +39,7 @@ class SudokuApp extends ConsumerWidget {
         builder: (context, child) => Stack(
           children: [
             ?child,
-            const RewardOverlayWidget(),
+            RewardOverlayWidget(navigatorKey: appNavigatorKey),
             // Daily-streak milestones: shown over any screen, whichever win paid them.
             const StreakEventHost(),
           ],

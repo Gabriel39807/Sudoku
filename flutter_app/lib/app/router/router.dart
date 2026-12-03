@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import '../navigator_key.dart';
 import '../../core/theme/game_background_wrapper.dart';
 import '../../features/menu/presentation/menu_screen.dart';
 import '../../features/difficulty/presentation/difficulty_screen.dart';
@@ -22,6 +23,7 @@ import '../../features/onboarding/presentation/intro_screen.dart';
 import '../../features/onboarding/presentation/gradual_unlock_screen.dart';
 
 final goRouter = GoRouter(
+  navigatorKey: appNavigatorKey,
   initialLocation: '/',
   routes: [
     GoRoute(
