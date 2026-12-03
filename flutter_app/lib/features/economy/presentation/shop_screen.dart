@@ -82,7 +82,7 @@ class ShopScreen extends ConsumerWidget {
   ) {
     final types = <ConsumableType>[];
     for (final offer in offers) {
-      if (!types.contains(offer.type)) types.add(offer.type);
+      if (offer.type.isForSale && !types.contains(offer.type)) types.add(offer.type);
     }
     return [
       for (final type in types)

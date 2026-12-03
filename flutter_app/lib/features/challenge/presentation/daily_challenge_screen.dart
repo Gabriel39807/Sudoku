@@ -9,6 +9,7 @@ import '../../game/presentation/game_screen.dart';
 import '../../settings/application/settings_provider.dart';
 import '../data/daily_challenge_service.dart';
 import '../data/daily_challenge_storage.dart';
+import '../../game/presentation/widgets/revive_offer.dart';
 import '../application/streak_provider.dart';
 import '../../../shared/widgets/game_exit_dialog.dart';
 import '../domain/trophy_collection.dart';
@@ -162,6 +163,8 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
           if (!mounted) return;
           context.pushReplacement('/victory', extra: 'daily');
         });
+      } else {
+        await offerRevive(context, ref);
       }
     });
   }

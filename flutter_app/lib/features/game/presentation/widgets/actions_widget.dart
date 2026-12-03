@@ -8,6 +8,7 @@ import '../../../settings/application/settings_provider.dart';
 import '../../../settings/domain/settings_model.dart';
 import '../../../../shared/widgets/game_modal_card.dart';
 import '../../../../features/smart_hints/domain/hint_target_keys.dart';
+import '../../../economy/application/wallet_provider.dart';
 
 class ActionsWidget extends ConsumerWidget {
   final VoidCallback? onShopRequested;
@@ -38,6 +39,10 @@ class ActionsWidget extends ConsumerWidget {
     final notesLocked = rules != null && !rules.allowNotes;
     final advNotesLocked = rules != null && !rules.allowAdvancedNotes;
     final hintsLocked = rules?.boss != null && !rules!.boss!.allowHints;
+    final shieldStock = ref.watch(walletProvider.select((w) => w.errorShieldConsumables));
+    final freezeStock = ref.watch(walletProvider.select((w) => w.timeFreezeConsumables));
+    final shieldActive = ref.watch(gameProvider.select((s) => s.mistakeShields > 0));
+    final freezeActive = ref.watch(gameProvider.select((s) => s.freezeMs > 0));
     final isExtreme = assistMode == AssistMode.extreme;
     final isExpert = assistMode == AssistMode.expert;
     final showHints = remainingHints != 0 && !isExpert && !isExtreme;
@@ -106,6 +111,24 @@ class ActionsWidget extends ConsumerWidget {
               if (wantsShop) onShopRequested?.call();
             }
           },
+        ),
+      if (shieldStock > 0 || shieldActive)
+        _ActionButton(
+          icon: Icons.gpp_good_outlined,
+          label: shieldActive ? 'ESCUDO ON' : 'ESCUDO $shieldStock',
+          isActive: shieldActive,
+          onTap: shieldActive
+              ? null
+              : () => ref.read(gameProvider.notifier).useErrorShield(),
+        ),
+      if (freezeStock > 0 || freezeActive)
+        _ActionButton(
+          icon: Icons.ac_unit,
+          label: freezeActive ? 'CONGELADO' : 'CONGELAR $freezeStock',
+          isActive: freezeActive,
+          onTap: freezeActive
+              ? null
+              : () => ref.read(gameProvider.notifier).useTimeFreeze(),
         ),
       if (!isExtreme)
         _ActionButton(

@@ -3,6 +3,7 @@ import 'dart:math' as dart_math;
 import 'dart:developer' as dev;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../economy/domain/consumable_type.dart';
 import '../domain/game_state.dart';
 import '../domain/game_session_context.dart';
 import '../domain/note_helpers.dart';
@@ -478,6 +479,46 @@ class GameNotifier extends Notifier<GameState> {
     _startTimer();
     _autosave();
     return true;
+  }
+
+  // ── Consumables ──────────────────────────────────────────────────────────
+
+  bool _spendingBooster = false;
+
+  Future<bool> useErrorShield() => _spendBooster(
+        ConsumableType.errorShield,
+        canApply: () => state.status == GameStatus.playing && state.mistakeShields == 0,
+        apply: addMistakeShield,
+      );
+
+  Future<bool> useTimeFreeze() => _spendBooster(
+        ConsumableType.timeFreeze,
+        canApply: () => state.status == GameStatus.playing && state.freezeMs == 0,
+        apply: () => freezeClock(const Duration(seconds: EconomyConfig.timeFreezeSeconds)),
+      );
+
+  Future<bool> useRevive() => _spendBooster(
+        ConsumableType.revive,
+        canApply: () => state.status == GameStatus.lost,
+        apply: revive,
+      );
+
+  /// Takes one unit from the wallet and applies it. Nothing is spent when the
+  /// effect cannot be applied or another one is still being spent.
+  Future<bool> _spendBooster(
+    ConsumableType type, {
+    required bool Function() canApply,
+    required void Function() apply,
+  }) async {
+    if (_spendingBooster || !canApply()) return false;
+    _spendingBooster = true;
+    try {
+      if (!await ref.read(walletProvider.notifier).consumeConsumable(type)) return false;
+      apply();
+      return true;
+    } finally {
+      _spendingBooster = false;
+    }
   }
 
   // ── Helpers de tracking ──────────────────────────────────────────────────

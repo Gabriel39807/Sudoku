@@ -17,6 +17,7 @@ import '../data/game_autosave.dart';
 import 'widgets/sudoku_board.dart';
 import 'widgets/keypad_widget.dart';
 import 'widgets/actions_widget.dart';
+import 'widgets/revive_offer.dart';
 import '../data/save/global_saved_game.dart';
 import '../../../shared/widgets/game_exit_dialog.dart';
 import '../../../shared/widgets/pause_dialog.dart';
@@ -168,11 +169,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     _gameOverSub?.cancel();
     _gameOverSub = ref.read(gameProvider.notifier).gameOverEvent.listen((won) {
       if (!mounted) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
         if (won) {
           context.pushReplacement('/victory', extra: widget.difficulty);
         } else {
+          if (await offerRevive(context, ref) || !mounted) return;
           context.pushReplacement('/defeat', extra: widget.difficulty);
         }
       });

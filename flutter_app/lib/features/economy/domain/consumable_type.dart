@@ -17,5 +17,8 @@ enum ConsumableType {
   final String pluralLabel;
   final int cap;
 
+  /// False while the game gives the item no effect: the shop does not offer it.
+  bool get isForSale => this != errorCheck && this != eagleEye;
+
   const ConsumableType(this.label, this.pluralLabel, this.cap);
 }

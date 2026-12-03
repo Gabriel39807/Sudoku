@@ -9,6 +9,7 @@ import '../../game/presentation/widgets/actions_widget.dart';
 import '../domain/campaign_level.dart';
 import '../domain/sudoku_variant.dart';
 import '../../game/domain/defeat_reason.dart';
+import '../../game/presentation/widgets/revive_offer.dart';
 import 'widgets/boss_intro.dart';
 import 'widgets/campaign_header.dart';
 import 'widgets/campaign_stats_bar.dart';
@@ -84,7 +85,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
 
   void _listenToGameOver() {
     _gameOverSub?.cancel();
-    _gameOverSub = ref.read(gameProvider.notifier).gameOverEvent.listen((won) {
+    _gameOverSub = ref.read(gameProvider.notifier).gameOverEvent.listen((won) async {
       if (!mounted) return;
       if (won) {
         final gameState = ref.read(gameProvider);
@@ -96,6 +97,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
           _result = ref.read(gameProvider.notifier).lastCampaignResult;
         });
       } else {
+        if (await offerRevive(context, ref) || !mounted) return;
         setState(() {
           _levelComplete = true;
           _isDefeat = true;
