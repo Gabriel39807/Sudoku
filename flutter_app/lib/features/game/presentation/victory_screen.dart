@@ -1,3 +1,4 @@
+import '../../menu/presentation/widgets/sunburst.dart';
 import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,6 +50,7 @@ class VictoryScreen extends ConsumerWidget {
                     isAutocomplete: isAutocomplete,
                     xpResult: xpResult,
                     earnedXp: earnedXp,
+                    assistXp: reward?.assistXp ?? 0,
                   ).animate().fade(duration: 600.ms).scale(begin: const Offset(0.9, 0.9), curve: Curves.easeOut),
 
                   const SizedBox(height: 24),
@@ -124,8 +126,9 @@ class _HeaderHero extends StatelessWidget {
   final bool isAutocomplete;
   final XpResult xpResult;
   final int earnedXp;
+  final int assistXp;
 
-  const _HeaderHero({required this.victoryType, required this.accentColor, required this.isAutocomplete, required this.xpResult, required this.earnedXp});
+  const _HeaderHero({this.assistXp = 0, required this.victoryType, required this.accentColor, required this.isAutocomplete, required this.xpResult, required this.earnedXp});
 
   @override
   Widget build(BuildContext context) {
@@ -161,14 +164,30 @@ class _HeaderHero extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
       child: Column(
         children: [
-          Icon(icon, size: 56, color: accentColor),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Sunburst(
+              size: 110,
+              color: accentColor.withValues(alpha: 0.55),
+              child: Container(
+                width: 104,
+                height: 104,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color.alphaBlend(accentColor.withValues(alpha: 0.8), const Color(0xFF200A52)),
+                  border: Border.all(color: Colors.white, width: 4),
+                ),
+                child: Icon(icon, size: 60, color: Colors.white),
+              ).animate().scale(begin: const Offset(0.2, 0.2), duration: 700.ms, curve: Curves.elasticOut),
+            ),
+          ),
           const SizedBox(height: 12),
-          CandyBanner(title, color: CandyColors.pink, fontSize: 24),
+          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(title, color: CandyColors.pink, fontSize: 28)),
           const SizedBox(height: 6),
           Text(subtitle, style: const TextStyle(fontSize: 13, color: Colors.white)),
           const SizedBox(height: 20),
           // XP breakdown
-          _XpBreakdown(xpResult: xpResult, accentColor: accentColor, earnedXp: earnedXp),
+          _XpBreakdown(xpResult: xpResult, accentColor: accentColor, earnedXp: earnedXp, assistXp: assistXp),
         ],
       ),
       ),
@@ -182,14 +201,15 @@ class _XpBreakdown extends StatelessWidget {
   final XpResult xpResult;
   final Color accentColor;
   final int earnedXp;
+  final int assistXp;
 
-  const _XpBreakdown({required this.xpResult, required this.accentColor, required this.earnedXp});
+  const _XpBreakdown({required this.assistXp, required this.xpResult, required this.accentColor, required this.earnedXp});
 
   @override
   Widget build(BuildContext context) {
     final isDaily = xpResult.difficulty == 'daily';
-    final hasBonus = earnedXp != xpResult.total;
-    final bonusDiff = earnedXp - xpResult.total;
+    final bonusDiff = earnedXp - assistXp - xpResult.total;
+    final hasBonus = bonusDiff != 0;
 
     final items = <_BreakdownLine>[
       _BreakdownLine('${xpResult.difficulty.toUpperCase()} — Base', '', xpResult.base),
@@ -208,6 +228,10 @@ class _XpBreakdown extends StatelessWidget {
       items.add(_BreakdownLine('Bonus Diario', '+20%', bonusDiff));
     } else if (hasBonus) {
       items.add(_BreakdownLine('1er Victoria del Día', '+30%', bonusDiff));
+    }
+
+    if (assistXp > 0) {
+      items.add(_BreakdownLine('Bonus por modo', '', assistXp));
     }
 
     items.add(_BreakdownLine('', '', 0, isDivider: true));

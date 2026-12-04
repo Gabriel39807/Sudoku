@@ -1,142 +1,219 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import '../domain/campaign_level.dart';
-import '../application/campaign_provider.dart';
-import 'widgets/campaign_level_tile.dart';
-import 'widgets/campaign_stage_header.dart';
-import 'tutorial_screen.dart';
 
+import '../../../shared/widgets/candy.dart';
+import '../application/adventure_provider.dart';
+import '../application/campaign_provider.dart';
+import '../domain/adventure_content.dart';
+import '../domain/campaign_level.dart';
+import '../domain/campaign_progress.dart';
+import '../domain/chest.dart';
+import 'world_background.dart';
+
+/// The world map: one card per world with its progress and chests.
 class CampaignScreen extends ConsumerWidget {
   const CampaignScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(campaignProvider);
+    final chests = ref.watch(adventureProvider).chests;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.pop(),
+      body: CandyBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 12, 4),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      onPressed: () => Navigator.maybePop(context),
+                    ),
+                    const Expanded(
+                      child: Center(child: FittedBox(child: CandyBanner('MUNDOS', fontSize: 24))),
+                    ),
+                    const SizedBox(width: 40),
+                  ],
+                ),
+              ),
+              Text(
+                '${progress.completedCount}/${progress.totalCount} niveles completados',
+                style: TextStyle(fontFamily: CandyFonts.body, fontWeight: FontWeight.w800, color: Colors.white),
+              ),
+              const SizedBox(height: 6),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final columns = box.maxWidth >= 1000 ? 3 : (box.maxWidth >= 640 ? 2 : 1);
+                    return GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 24),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns,
+                        mainAxisExtent: 148,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                      ),
+                      itemCount: CampaignStage.values.length,
+                      itemBuilder: (context, i) => _PopIn(
+                        index: i,
+                        child: _WorldCard(stage: CampaignStage.values[i], progress: progress, chests: chests),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
-        title: Column(
+      ),
+    );
+  }
+}
+
+class _WorldCard extends StatelessWidget {
+  final CampaignStage stage;
+  final CampaignProgress progress;
+  final Map<String, WorldChest> chests;
+
+  const _WorldCard({required this.stage, required this.progress, required this.chests});
+
+  @override
+  Widget build(BuildContext context) {
+    final biome = BiomeConfig.forStageNum(stage.datasetStage);
+    final open = progress.isUnlocked(stage.levelStart);
+    var done = 0;
+    var stars = 0;
+    for (var l = stage.levelStart; l <= stage.levelEnd; l++) {
+      final result = progress.resultFor(l);
+      if (result != null && result.completed) {
+        done++;
+        stars += result.stars;
+      }
+    }
+    final worldChests = chestsForStage(stage);
+    bool isOpened(WorldChest c) => chests[c.id]?.claimed ?? false;
+    final opened = worldChests.where(isOpened).length;
+    final waiting = worldChests.any((c) => !isOpened(c) && chestReady(c, progress));
+    final status = stage.comingSoon
+        ? 'Próximamente'
+        : !open
+            ? 'Completá el mundo anterior'
+            : '$done/${stage.levelCount} niveles · $stars ⭐';
+    final accent = open ? Color(biome.accentColor) : CandyColors.disabled;
+
+    return GestureDetector(
+      key: Key('world-${stage.datasetStage}'),
+      onTap: open ? () => context.push('/campaign/world', extra: stage.datasetStage) : null,
+      child: CandyPanel(
+        accent: accent,
+        tinted: open,
+        padding: EdgeInsets.zero,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Text(
-              'CAMPAÑA',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
+            if (open) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: WorldScenery(stageNum: stage.datasetStage, animate: false),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  gradient: const LinearGradient(colors: [Color(0xB31B0F3D), Color(0x401B0F3D)]),
+                ),
+              ),
+            ],
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+          children: [
+            Opacity(opacity: open ? 1 : 0.45, child: Text(biome.icon, style: const TextStyle(fontSize: 48))),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: SizedBox(
+                  width: 220,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        biome.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontFamily: CandyFonts.display, fontSize: 19, color: Colors.white),
+                      ),
+                      Text(
+                        '${stage.name} · ${stage.variant.boardSize}×${stage.variant.boardSize}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: Colors.white70),
+                      ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(99),
+                        child: LinearProgressIndicator(
+                          value: done / stage.levelCount,
+                          minHeight: 9,
+                          backgroundColor: Colors.black38,
+                          color: accent,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        status,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                      ),
+                      if (!stage.comingSoon)
+                        Text(
+                          waiting ? '🎁 ¡Cofre listo!' : '🎁 $opened/${worldChests.length} cofres',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                            color: waiting ? CandyColors.gold : Colors.white70,
+                          ),
+                        ),
+                    ],
                   ),
+                ),
+              ),
             ),
-            Text(
-              '${progress.completedCount}/${progress.totalCount} niveles completados',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
+            Icon(open ? Icons.chevron_right : Icons.lock, color: Colors.white),
+          ],
+        ),
             ),
           ],
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
-        children: [
-          _buildGlobalProgress(context, progress),
-          ...CampaignStage.values.map((stage) => _buildStage(context, ref, stage, progress)),
-        ],
-      ),
     );
   }
+}
 
-  Widget _buildGlobalProgress(BuildContext context, dynamic progress) {
-    final total = progress.totalCount;
-    final pct = total > 0 ? progress.completedCount / total : 0.0;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: pct),
-              duration: 600.ms,
-              curve: Curves.easeOutCubic,
-              builder: (context, value, _) => LinearProgressIndicator(
-                value: value,
-                minHeight: 8,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  Theme.of(context).primaryColor,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${progress.completedCount} / $total completados',
-            style: const TextStyle(fontSize: 12, color: Colors.white54),
-          ),
-        ],
-      ),
+/// Cards arrive one after another, growing into place.
+class _PopIn extends StatelessWidget {
+  final int index;
+  final Widget child;
+
+  const _PopIn({required this.index, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+    final delay = (index % 6) * 0.1;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 900),
+      curve: Interval(delay, 1, curve: Curves.easeOutBack),
+      child: child,
+      builder: (context, t, child) => Transform.scale(scale: 0.6 + 0.4 * t, child: child),
     );
-  }
-
-  Widget _buildStage(BuildContext context, WidgetRef ref, CampaignStage stage, dynamic progress) {
-    final start = stage.levelStart;
-    final end = stage.levelEnd;
-    final levels = List.generate(end - start + 1, (i) => start + i);
-    final completedInStage = levels.where((l) => progress.isCompleted(l)).length;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CampaignStageHeader(
-          stage: stage,
-          completedInStage: completedInStage,
-          totalInStage: levels.length,
-        ),
-        // Coming soon worlds have no boards: header only, no level tiles.
-        ...(stage.comingSoon ? const <int>[] : levels).map((level) {
-          final unlocked = progress.isUnlocked(level);
-          final result = progress.resultFor(level);
-          final needsTutorial = stage == CampaignStage.miniSudoku && level <= 3 && result == null;
-
-          return CampaignLevelTile(
-            level: level,
-            stage: stage,
-            unlocked: unlocked,
-            result: result,
-            onTap: () => _onLevelTap(context, ref, level, stage, needsTutorial),
-          );
-        }),
-      ],
-    );
-  }
-
-  void _onLevelTap(BuildContext context, WidgetRef ref, int level, CampaignStage stage, bool needsTutorial) {
-    if (needsTutorial) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => TutorialScreen(
-            level: level,
-            variant: stage.variant,
-            onComplete: () {
-              Navigator.pop(context);
-              context.push('/campaign-game', extra: {
-                'level': level,
-                'variant': stage.variant.name,
-              });
-            },
-          ),
-        ),
-      );
-    } else {
-      context.push('/campaign-game', extra: {
-        'level': level,
-        'variant': stage.variant.name,
-      });
-    }
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../domain/sudoku_variant.dart';
 import '../domain/campaign_level.dart';
+import '../domain/chest.dart';
 import '../../onboarding/application/onboarding_provider.dart';
 import '../../game/application/game_provider.dart';
 import 'campaign_game_screen.dart';
@@ -66,6 +67,16 @@ class _CampaignShellScreenState extends ConsumerState<CampaignShellScreen> {
         context.pushReplacement('/gradual-unlock');
         return;
       }
+    }
+
+    // The last level of a world leads to its celebration and crown chest.
+    final finished = worldFinishedBy(currentLevel);
+    if (finished != null) {
+      final router = GoRouter.of(context);
+      router.go('/');
+      router.push('/campaign');
+      router.push('/campaign/world', extra: finished.datasetStage);
+      return;
     }
 
     final stage = CampaignStage.fromLevel(nextLevel);

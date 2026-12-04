@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:confetti/confetti.dart';
 import '../domain/adventure_content.dart';
+import '../../../shared/widgets/candy.dart';
 import '../domain/chest.dart';
 import 'widgets/chest_reward_lines.dart';
+import 'widgets/chest_show.dart';
+import 'world_background.dart';
 
 class WorldCompletionScreen extends StatefulWidget {
   final BiomeConfig biome;
@@ -23,142 +25,71 @@ class WorldCompletionScreen extends StatefulWidget {
   State<WorldCompletionScreen> createState() => _WorldCompletionScreenState();
 }
 
-class _WorldCompletionScreenState extends State<WorldCompletionScreen>
-    with TickerProviderStateMixin {
-  late AnimationController _ctrl;
-  late AnimationController _particleCtrl;
-  late ConfettiController _confettiCtrl;
-  bool _showRewards = false;
+class _WorldCompletionScreenState extends State<WorldCompletionScreen> {
+  final ConfettiController _confetti = ConfettiController(duration: const Duration(seconds: 4));
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 2));
-    _particleCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3));
-    _confettiCtrl = ConfettiController(duration: const Duration(seconds: 4));
-    _ctrl.forward();
-    _particleCtrl.repeat(reverse: true);
-    _confettiCtrl.play();
-    Future.delayed(const Duration(seconds: 1), () {
-      if (mounted) setState(() => _showRewards = true);
-    });
+    _confetti.play();
   }
 
   @override
   void dispose() {
-    _ctrl.dispose();
-    _particleCtrl.dispose();
-    _confettiCtrl.dispose();
+    _confetti.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final primary = Color(widget.biome.primaryColor);
     final accent = Color(widget.biome.accentColor);
 
     return Material(
-      color: Colors.black,
+      color: const Color(0xFF1B0F3D),
       child: Stack(
         children: [
-          // Background gradient
-          AnimatedBuilder(
-            animation: _particleCtrl,
-            builder: (_, child) {
-              final pulse = CurvedAnimation(parent: _particleCtrl, curve: Curves.easeInOut).value;
-              return Container(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: Alignment.center,
-                    radius: 0.5 + pulse * 0.3,
-                    colors: [
-                      primary.withValues(alpha: 0.3),
-                      Colors.black,
-                    ],
-                  ),
-                ),
-                child: child,
-              );
-            },
-            child: Center(
-              child: FadeTransition(
-                opacity: CurvedAnimation(parent: _ctrl, curve: Curves.easeIn),
-                child: ScaleTransition(
-                  scale: CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Giant chest
-                      Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(colors: [
-                            accent.withValues(alpha: 0.4),
-                            accent.withValues(alpha: 0.05),
-                          ]),
-                          boxShadow: [
-                            BoxShadow(color: accent.withValues(alpha: 0.3), blurRadius: 60, spreadRadius: 10),
-                          ],
+          Positioned.fill(child: WorldScenery(stageNum: widget.stageNum)),
+          // Dims the landscape so the chest and its rewards stand out.
+          const Positioned.fill(child: ColoredBox(color: Color(0x661B0F3D))),
+          Positioned.fill(
+            child: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 520),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const FittedBox(child: CandyBanner('MUNDO COMPLETADO', fontSize: 24)),
+                        const SizedBox(height: 8),
+                        Text('${widget.biome.icon} ${widget.biome.name}',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontFamily: CandyFonts.display,
+                                fontSize: 22,
+                                color: Colors.white,
+                                shadows: candyTextShadow)),
+                        ChestShow(
+                          type: ChestType.completion,
+                          lines: chestRewardLines(widget.result),
+                          buttonLabel: 'CONTINUAR',
+                          onDone: () => Navigator.pop(context),
                         ),
-                        child: Icon(Icons.card_giftcard, size: 56, color: accent),
-                      ),
-                      const SizedBox(height: 24),
-                      Text(widget.biome.name,
-                          style: const TextStyle(fontSize: 14, letterSpacing: 3, color: Colors.white54)),
-                      const SizedBox(height: 8),
-                      const Text('MUNDO COMPLETADO',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 32,
-                            letterSpacing: 6,
-                            color: Colors.white,
-                          )),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: List.generate(3, (_) =>
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 4),
-                            child: Icon(Icons.star, color: Colors.amber, size: 28),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 32),
-                      if (_showRewards) ...[
-                        for (final line in chestRewardLines(widget.result)) ...[
-                          _buildRewardRow(line.icon, line.text, line.color),
-                          const SizedBox(height: 8),
-                        ],
-                        const SizedBox(height: 40),
-                        SizedBox(
-                          width: 240,
-                          child: ElevatedButton(
-                            onPressed: () => Navigator.pop(context),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: accent.withValues(alpha: 0.3),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            ),
-                            child: const Text('CONTINUAR', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 3)),
-                          ),
-                        ).animate().fade(duration: 500.ms).slideY(begin: 0.4),
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          // Confetti
           Align(
             alignment: Alignment.topCenter,
             child: ConfettiWidget(
-              confettiController: _confettiCtrl,
+              confettiController: _confetti,
               blastDirectionality: BlastDirectionality.explosive,
               shouldLoop: false,
-              colors: [accent, primary, Colors.amber, Colors.white],
+              colors: [accent, CandyColors.pink, CandyColors.gold, Colors.white],
               numberOfParticles: 40,
               maxBlastForce: 30,
               minBlastForce: 5,
@@ -168,24 +99,5 @@ class _WorldCompletionScreenState extends State<WorldCompletionScreen>
         ],
       ),
     );
-  }
-
-  Widget _buildRewardRow(IconData icon, String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.15)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 22, color: color),
-          const SizedBox(width: 10),
-          Text(text, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: color)),
-        ],
-      ),
-    ).animate().fade(duration: 400.ms).slideX(begin: 0.3);
   }
 }

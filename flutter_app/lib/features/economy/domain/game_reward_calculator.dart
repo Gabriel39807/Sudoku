@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../../progression/domain/xp_calculator.dart';
+import '../../settings/domain/settings_model.dart';
 import 'economy_config.dart';
 
 /// Everything the reward of a won game depends on.
@@ -32,6 +33,9 @@ class GameRewardInput {
   final bool assisted;
   final bool timeFrozen;
 
+  /// Least demanding assist mode used during the game.
+  final AssistMode assistMode;
+
   /// Difficulty the XP is paid by, when it is not [difficulty] (the daily
   /// challenge pays by the difficulty of its board).
   final String? xpDifficulty;
@@ -50,6 +54,7 @@ class GameRewardInput {
     this.assisted = false,
     this.timeFrozen = false,
     this.xpDifficulty,
+    this.assistMode = AssistMode.classic,
   });
 
   bool get isDaily => difficulty == GameRewardCalculator.dailyDifficultyId;
@@ -81,6 +86,10 @@ class GameReward {
   final XpResult xpResult;
   final bool dailyBonusApplied;
   final bool firstWinBonusApplied;
+  final AssistMode assistMode;
+
+  /// XP the assist mode added.
+  final int assistXp;
 
   const GameReward({
     required this.gems,
@@ -90,6 +99,8 @@ class GameReward {
     required this.xpResult,
     required this.dailyBonusApplied,
     required this.firstWinBonusApplied,
+    this.assistMode = AssistMode.classic,
+    this.assistXp = 0,
   });
 }
 
@@ -121,12 +132,25 @@ class GameRewardCalculator {
       gems = (gems * (1 + input.dailyStreakGemBonus)).round();
     }
 
+    final gemBonus = EconomyConfig.assistGemMultiplier[input.assistMode.name];
+    if (gemBonus != null) {
+      gems = (gems * gemBonus).round();
+    }
+    final guessing = input.errors >= EconomyConfig.guessingErrorThreshold;
+    if (guessing) {
+      gems = (gems / 2).round();
+    }
+
     // Tokens: fixed by difficulty (the daily challenge has its own amount) and
     // one guaranteed extra token for a perfect game. Nothing is random.
     final baseTokens = input.isDaily
         ? EconomyConfig.dailyChallengeTokens
         : (EconomyConfig.gameTokensByDifficulty[input.difficulty] ?? 0);
-    final tokens = baseTokens + (perfect && baseTokens > 0 ? EconomyConfig.gamePerfectBonusTokens : 0);
+    var tokens = baseTokens + (perfect && baseTokens > 0 ? EconomyConfig.gamePerfectBonusTokens : 0);
+
+    if (guessing) {
+      tokens ~/= 2;
+    }
 
     // XP: the 5.2 formula, then the daily challenge and first-win multipliers
     // (they existed before), then the daily-streak hook.
@@ -142,6 +166,9 @@ class GameRewardCalculator {
       xp = (xp * (1 + input.dailyStreakXpBonus)).round();
     }
 
+    final beforeAssist = xp;
+    xp = (xp * (EconomyConfig.assistXpMultiplier[input.assistMode.name] ?? 1)).round();
+
     return GameReward(
       gems: gems,
       tokens: tokens,
@@ -150,6 +177,8 @@ class GameRewardCalculator {
       xpResult: xpResult,
       dailyBonusApplied: input.isDaily,
       firstWinBonusApplied: input.firstWinOfDay,
+      assistMode: input.assistMode,
+      assistXp: xp - beforeAssist,
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../../../menu/presentation/widgets/sunburst.dart';
 
 class StarsRow extends StatefulWidget {
   final int stars;
@@ -29,8 +30,10 @@ class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: List.generate(3, (i) {
         final filled = i < widget.stars;
         final isMissing = !filled && widget.starCount == 2 && i == 2;
@@ -43,12 +46,12 @@ class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
         Widget star;
         if (filled && widget.stars == 3) {
           // 3★: full entrance + shimmer
-          star = Icon(Icons.star, size: 56, color: color);
+          star = Icon(Icons.star, size: 66, color: color);
           star = star.animate().scale(delay: (i * 150).ms, duration: 400.ms, curve: Curves.easeOutBack)
               .then().shimmer(delay: 600.ms, duration: 2500.ms, color: Colors.white.withValues(alpha: 0.3));
         } else if (filled) {
           // 1★ or 2★: entrance
-          star = Icon(Icons.star, size: 56, color: color);
+          star = Icon(Icons.star, size: 66, color: color);
           star = star.animate().scale(delay: (i * 150).ms, duration: 400.ms, curve: Curves.easeOutBack);
         } else if (isMissing && widget.stars == 2) {
           // The missing 3rd star for 2★: soft pulse
@@ -56,7 +59,7 @@ class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
             animation: _pulseCtrl,
             builder: (context, _) => Opacity(
               opacity: 0.5 + _pulseCtrl.value * 0.3,
-              child: Icon(Icons.star_border, size: 56, color: Colors.white.withValues(alpha: 0.6)),
+              child: Icon(Icons.star_border, size: 66, color: Colors.white.withValues(alpha: 0.6)),
             ),
           );
         } else if (widget.stars == 1 && i < 2) {
@@ -65,18 +68,25 @@ class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
             animation: _pulseCtrl,
             builder: (context, _) => Opacity(
               opacity: 0.3 + _pulseCtrl.value * 0.15,
-              child: Icon(Icons.star_border, size: 56, color: Colors.white.withValues(alpha: 0.5)),
+              child: Icon(Icons.star_border, size: 66, color: Colors.white.withValues(alpha: 0.5)),
             ),
           );
         } else {
-          star = Icon(Icons.star_border, size: 56, color: Colors.white.withValues(alpha: 0.4));
+          star = Icon(Icons.star_border, size: 66, color: Colors.white.withValues(alpha: 0.4));
         }
+        // The middle star sits higher and bigger, like a podium.
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: star,
+          padding: EdgeInsets.only(left: 4, right: 4, bottom: i == 1 ? 16 : 0),
+          child: Transform.scale(scale: i == 1 ? 1.3 : 1.05, child: star),
         );
       }),
     );
+    final padded = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      child: FittedBox(fit: BoxFit.scaleDown, child: row),
+    );
+    if (widget.stars == 0) return padded;
+    return Sunburst(size: 130, color: const Color(0x88FFD23F), child: padded);
   }
 }
 

@@ -89,6 +89,7 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
   }
 
   void _triggerGlow({int? row, int? col, int? block}) {
+    if (!ref.read(settingsProvider).boardAnimations) return;
     _glowController?.dispose();
     _glowController = AnimationController(
       vsync: this,
@@ -356,9 +357,10 @@ class _CellWidget extends ConsumerWidget {
         : null;
     final lockNum = gameState.lockedNumber;
     final showPositionHighlights = lockNum == null && hasSelection;
-    final isSameRow = showPositionHighlights && gameState.selectedRow == cell.row;
-    final isSameCol = showPositionHighlights && gameState.selectedCol == cell.col;
-    final isSameBlock = showPositionHighlights &&
+    final showRegion = showPositionHighlights && settings.highlightRegion;
+    final isSameRow = showRegion && gameState.selectedRow == cell.row;
+    final isSameCol = showRegion && gameState.selectedCol == cell.col;
+    final isSameBlock = showRegion &&
         (gameState.selectedRow! ~/ sh) == (cell.row ~/ sh) &&
         (gameState.selectedCol! ~/ sw) == (cell.col ~/ sw);
     final isSameNumber = lockNum != null

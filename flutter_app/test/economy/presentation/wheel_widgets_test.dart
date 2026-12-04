@@ -7,6 +7,7 @@ import 'package:flutter_app/features/wheel/domain/wheel_reward.dart';
 import 'package:flutter_app/features/wheel/presentation/widgets/result_overlay.dart';
 import 'package:flutter_app/features/wheel/presentation/widgets/token_shop.dart';
 import 'package:flutter_app/features/wheel/presentation/widgets/wheel_painter.dart';
+import 'package:flutter_app/shared/widgets/candy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 WheelReward byId(String id) => wheelSegments.firstWhere((s) => s.reward.id == id).reward;
@@ -16,7 +17,7 @@ Future<void> pumpOverlay(
   WheelReward reward, {
   int multiplier = 1,
   WheelClaim? claim,
-  bool claimed = false,
+  VoidCallback? onDone,
 }) async {
   final ctrl = AnimationController(vsync: tester, duration: const Duration(milliseconds: 500))..value = 1;
   addTearDown(ctrl.dispose);
@@ -25,10 +26,8 @@ Future<void> pumpOverlay(
       reward: reward,
       multiplier: multiplier,
       claim: claim,
-      claimed: claimed,
       popupCtrl: ctrl,
-      onClaim: () {},
-      onContinue: () {},
+      onDone: onDone ?? () {},
     ),
   ));
 }
@@ -69,7 +68,7 @@ void main() {
       expect(find.text('+20'), findsOneWidget);
       expect(find.text('Tokens'), findsOneWidget);
       expect(find.textContaining('x2 ACTIVO'), findsOneWidget);
-      expect(find.text('RECOGER'), findsOneWidget);
+      expect(find.text('¡RECOGER!'), findsOneWidget);
     });
 
     testWidgets('jackpot prize is labelled', (tester) async {
@@ -81,7 +80,7 @@ void main() {
     testWidgets('try again has no amount and no claim button', (tester) async {
       await pumpOverlay(tester, byId('empty'));
       expect(find.text('Intentar de nuevo'), findsOneWidget);
-      expect(find.text('RECOGER'), findsNothing);
+      expect(find.text('¡RECOGER!'), findsNothing);
       expect(find.text('CONTINUAR'), findsOneWidget);
     });
 
@@ -94,10 +93,22 @@ void main() {
         granted: 1,
         compensationTokens: 16,
       );
-      await pumpOverlay(tester, reward, claim: claim, claimed: true);
+      await pumpOverlay(tester, reward, claim: claim);
       expect(find.textContaining('Solo cupieron 1 de 3 pistas'), findsOneWidget);
       expect(find.textContaining('+16 tokens'), findsOneWidget);
-      expect(find.text('RECOGIDO'), findsOneWidget);
+      expect(find.text('¡RECOGER!'), findsOneWidget);
+    });
+
+    testWidgets('one screen with one button, in the candy style', (tester) async {
+      var done = 0;
+      await pumpOverlay(tester, byId('token_10'), onDone: () => done++);
+      expect(find.byType(CandyButton), findsOneWidget);
+      expect(find.byType(CandyPanel), findsOneWidget);
+      expect(find.byType(CandyBanner), findsOneWidget);
+      await tester.tap(find.text('¡RECOGER!'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(done, 1);
+      expect(find.text('CONTINUAR'), findsNothing);
     });
 
     testWidgets('x2 prize explains what it does', (tester) async {

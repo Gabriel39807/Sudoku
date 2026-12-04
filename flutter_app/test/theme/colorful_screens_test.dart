@@ -41,7 +41,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
-    for (final label in ['Misiones', 'Logros', 'Perfil', 'Tienda', 'Estilo', 'Academia', 'Datos']) {
+    for (final label in ['Misiones', 'Logros', 'Perfil', 'TIENDA', 'Estilo', 'Academia', 'Datos']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
     expect(tester.takeException(), isNull);

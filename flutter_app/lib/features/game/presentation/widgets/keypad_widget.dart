@@ -1,3 +1,5 @@
+import 'game_area_layout.dart';
+import '../../../../shared/widgets/candy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,10 +26,14 @@ class KeypadWidget extends ConsumerWidget {
         final h = constraints.maxHeight;
         // Tablets have room for bigger keys.
         final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
-        final keyHeight = (h * (1.0 / (rows + (tablet ? 0.5 : 1))))
-            .clamp(40.0, tablet ? 104.0 : 72.0);
+        // Beside the board the keys fill the column, width and height.
+        final wide = GameAreaLayout.isWide(context);
+        final keyHeight = wide
+            ? (h / rows - 8).clamp(30.0, 150.0)
+            : (h * (1.0 / (rows + (tablet ? 0.5 : 1))))
+                .clamp(40.0, tablet ? 104.0 : 72.0);
         final fontSize = (keyHeight * 0.38).clamp(14.0, tablet ? 40.0 : 26.0);
-        final keyWidth = keyHeight * (tablet ? 1.5 : 1.2);
+        final keyWidth = wide ? double.infinity : keyHeight * (tablet ? 1.5 : 1.2);
         const spacing = 6.0;
 
         return Center(
@@ -43,6 +49,7 @@ class KeypadWidget extends ConsumerWidget {
                     if (number > digits) return const Spacer();
                     final digitComplete = (completedDigits[number] ?? 0) >= config.boardSize;
                     return Flexible(
+                      fit: wide ? FlexFit.tight : FlexFit.loose,
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: spacing / 2),
                         child: SizedBox(
@@ -126,16 +133,11 @@ class _KeypadButtonState extends State<_KeypadButton> {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = Theme.of(context).primaryColor;
-    final borderColor = widget.isLocked ? activeColor
-        : widget.isComplete ? Colors.greenAccent.withValues(alpha: 0.3)
-        : const Color(0xFF5B4BB7);
-    final bgColor = widget.isComplete ? Colors.greenAccent.withValues(alpha: 0.08)
-        : widget.isLocked ? activeColor.withValues(alpha: 0.18)
-        : _isHolding ? activeColor.withValues(alpha: 0.10)
-        : Theme.of(context).cardTheme.color;
-    final textColor = widget.isComplete ? Colors.greenAccent.withValues(alpha: 0.5)
-        : widget.isLocked ? activeColor : activeColor;
+    final face = widget.isComplete ? const Color(0xFF4A6B63)
+        : widget.isLocked ? CandyColors.gold
+        : _isHolding ? CandyColors.pink
+        : CandyColors.purple;
+    final textColor = Colors.white.withValues(alpha: widget.isComplete ? 0.45 : 1);
     final usedFontSize = widget.isLocked ? widget.fontSize * 1.15 : widget.fontSize;
 
     return MouseRegion(
@@ -151,12 +153,17 @@ class _KeypadButtonState extends State<_KeypadButton> {
           child: AnimatedContainer(
             duration: 300.ms,
             decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: borderColor, width: widget.isLocked ? 2 : 1),
-              boxShadow: widget.isLocked
-                  ? [BoxShadow(color: activeColor.withValues(alpha: 0.3), blurRadius: 10, spreadRadius: 1)]
-                  : null,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color.lerp(face, Colors.white, 0.3)!, face],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: widget.isComplete ? 0.25 : 0.9),
+                width: widget.isLocked ? 3 : 2,
+              ),
+              boxShadow: const [BoxShadow(color: Color(0x99200A52), offset: Offset(0, 4))],
             ),
             child: Container(
               alignment: Alignment.center,
@@ -165,7 +172,9 @@ class _KeypadButtonState extends State<_KeypadButton> {
                 style: TextStyle(
                   fontSize: usedFontSize,
                   color: textColor,
-                  fontWeight: widget.isComplete ? FontWeight.w300 : widget.isLocked ? FontWeight.w900 : FontWeight.bold,
+                  fontFamily: CandyFonts.display,
+                  shadows: widget.isComplete ? null : candyTextShadow,
+                  fontWeight: widget.isComplete ? FontWeight.w300 : FontWeight.w900,
                 ),
                 child: Text(widget.number.toString())
                     .animate(target: widget.isLocked ? 1 : 0)

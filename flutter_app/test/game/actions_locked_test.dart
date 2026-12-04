@@ -25,8 +25,8 @@ void main() {
     await pumpActions(tester, 300);
     expect(find.text('SIN NOTAS'), findsNWidgets(2));
     expect(find.text('SIN PISTAS'), findsOneWidget);
-    expect(find.text('PENCIL'), findsNothing);
-    expect(find.text('ADV'), findsNothing);
+    expect(find.text('LÁPIZ'), findsNothing);
+    expect(find.text('NOTAS+'), findsNothing);
     expect(find.byIcon(Icons.lock_outline), findsNWidgets(3));
   });
 
@@ -39,14 +39,14 @@ void main() {
 
   testWidgets('a normal level keeps its note buttons', (tester) async {
     await pumpActions(tester, 30);
-    expect(find.text('PENCIL'), findsOneWidget);
-    expect(find.text('ADV'), findsOneWidget);
+    expect(find.text('LÁPIZ'), findsOneWidget);
+    expect(find.text('NOTAS+'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsNothing);
   });
 
   testWidgets('a perfect boss keeps the notes', (tester) async {
     await pumpActions(tester, 250);
-    expect(find.text('PENCIL'), findsOneWidget);
+    expect(find.text('LÁPIZ'), findsOneWidget);
     expect(find.byIcon(Icons.lock_outline), findsNothing);
   });
 }

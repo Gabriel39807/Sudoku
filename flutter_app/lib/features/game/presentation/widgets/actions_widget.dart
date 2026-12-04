@@ -1,3 +1,5 @@
+import 'game_area_layout.dart';
+import '../../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -74,7 +76,7 @@ class ActionsWidget extends ConsumerWidget {
       ),
       _ActionButton(
         icon: Icons.edit,
-        label: notesLocked ? 'SIN NOTAS' : 'PENCIL',
+        label: notesLocked ? 'SIN NOTAS' : 'LÁPIZ',
         key: hintKeys?.notes,
         isActive: pencilMode,
         locked: notesLocked,
@@ -84,7 +86,7 @@ class ActionsWidget extends ConsumerWidget {
       ),
       _ActionButton(
         icon: Icons.auto_awesome,
-        label: advNotesLocked ? 'SIN NOTAS' : 'ADV',
+        label: advNotesLocked ? 'SIN NOTAS' : 'NOTAS+',
         key: hintKeys?.advNotes,
         isActive: advancedNotes,
         locked: advNotesLocked,
@@ -154,12 +156,16 @@ class ActionsWidget extends ConsumerWidget {
     // On tablets the row grows to use the width; on phones it only shrinks.
     final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
 
-    return Center(
+    return Padding(
+      // Keeps the panel off the screen edges.
+      padding: EdgeInsets.symmetric(horizontal: GameAreaLayout.isWide(context) ? 3 : 12),
+      child: Center(
+      heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: tablet ? 640 : double.infinity),
         child: SizedBox(
         // A fixed height lets the FittedBox grow the row, not only shrink it.
-        height: tablet ? 84 : null,
+        height: tablet ? 96 : null,
         child: FittedBox(
         fit: tablet ? BoxFit.contain : BoxFit.scaleDown,
         child: Container(
@@ -177,6 +183,7 @@ class ActionsWidget extends ConsumerWidget {
       ),
       ),
       ),
+    ),
     );
   }
 }
@@ -208,39 +215,62 @@ class _ActionButton extends StatelessWidget {
     this.locked = false,
   });
 
+  static final _colors = <IconData, Color>{
+    Icons.undo: CandyColors.blue,
+    Icons.backspace_outlined: CandyColors.red,
+    Icons.edit: CandyColors.purple,
+    Icons.auto_awesome: Color(0xFF14B8A6),
+    Icons.lightbulb_outline: CandyColors.orange,
+    Icons.gpp_good_outlined: CandyColors.green,
+    Icons.ac_unit: Color(0xFF38BDF8),
+    Icons.pause: CandyColors.pink,
+  };
+
   @override
   Widget build(BuildContext context) {
-    final color = isDisabled || locked
-        ? Colors.white24
-        : isActive
-        ? Theme.of(context).primaryColor
-        : Colors.white70;
+    final dim = isDisabled || locked;
+    final color = dim ? const Color(0xFF6E679E) : _colors[icon] ?? CandyColors.blue;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (locked)
-              Stack(
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color.lerp(color, Colors.white, 0.28)!, color],
+                ),
+                border: Border.all(
+                  color: isActive ? CandyColors.gold : Colors.white.withValues(alpha: dim ? 0.35 : 0.95),
+                  width: isActive ? 3.5 : 2,
+                ),
+                boxShadow: const [BoxShadow(color: Color(0x80200A52), offset: Offset(0, 3))],
+              ),
+              child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  Icon(icon, size: 28, color: color),
-                  const Icon(Icons.lock_outline, size: 16, color: Colors.redAccent),
+                  Icon(icon, size: 24, color: Colors.white.withValues(alpha: dim ? 0.55 : 1)),
+                  if (locked) const Icon(Icons.lock_outline, size: 17, color: Colors.redAccent),
                 ],
-              )
-            else
-              Icon(icon, size: 28, color: color),
-            const SizedBox(height: 4),
+              ),
+            ),
+            const SizedBox(height: 5),
             Text(
               label,
               style: TextStyle(
-                fontSize: 10,
-                fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-                color: color,
+                fontFamily: CandyFonts.display,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+                color: isActive ? CandyColors.gold : Colors.white.withValues(alpha: dim ? 0.6 : 1),
               ),
             ),
           ],

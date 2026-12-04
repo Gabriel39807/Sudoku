@@ -4,6 +4,7 @@ import '../../../shared/rarity.dart';
 import '../../economy/domain/economy_config.dart';
 import '../../progression/domain/level_up_grant.dart';
 import 'campaign_level.dart';
+import 'campaign_progress.dart';
 
 enum ChestType { mini, world, boss, completion }
 
@@ -153,6 +154,31 @@ List<WorldChest> chestsForStage(CampaignStage stage) {
 /// The chests placed at [level] (usually none or one).
 List<WorldChest> chestsAtLevel(int level) =>
     chestsForStage(CampaignStage.fromLevel(level)).where((c) => c.level == level).toList();
+
+/// A chest can be opened once the level it sits on was completed.
+bool chestReady(WorldChest chest, CampaignProgress progress) => progress.isCompleted(chest.level);
+
+/// The first chest of [stage] whose level is still to be completed, or null.
+WorldChest? nextChest(CampaignStage stage, CampaignProgress progress) {
+  final ahead = chestsForStage(stage).where((c) => !chestReady(c, progress)).toList()
+    ..sort((a, b) => a.level.compareTo(b.level));
+  return ahead.isEmpty ? null : ahead.first;
+}
+
+/// Levels of [stage] still to be completed to reach [chest].
+int levelsToChest(CampaignStage stage, WorldChest chest, CampaignProgress progress) {
+  var left = 0;
+  for (var l = stage.levelStart; l <= chest.level; l++) {
+    if (!progress.isCompleted(l)) left++;
+  }
+  return left;
+}
+
+/// The world whose last level is [level], or null.
+CampaignStage? worldFinishedBy(int level) {
+  final stage = CampaignStage.fromLevel(level);
+  return stage.levelEnd == level ? stage : null;
+}
 
 /// The chest with [id], or null.
 WorldChest? chestById(String id) {

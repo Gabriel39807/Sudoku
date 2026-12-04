@@ -14,6 +14,8 @@ import '../../features/challenge/presentation/daily_challenge_screen.dart';
 import '../../features/economy/presentation/shop_screen.dart';
 import '../../features/wheel/presentation/lucky_wheel_screen.dart';
 import '../../features/campaign/presentation/campaign_screen.dart';
+import '../../features/campaign/presentation/world_screen.dart';
+import '../../features/campaign/domain/campaign_level.dart';
 import '../../features/campaign/presentation/campaign_shell_screen.dart';
 import '../../features/campaign/domain/sudoku_variant.dart';
 import '../../features/learning/presentation/academy_screen.dart';
@@ -79,6 +81,15 @@ final goRouter = GoRouter(
         GoRoute(
           path: '/campaign',
           builder: (context, state) => const CampaignScreen(),
+        ),
+        GoRoute(
+          path: '/campaign/world',
+          builder: (context, state) => WorldScreen(
+            stage: CampaignStage.values.firstWhere(
+              (s) => s.datasetStage == state.extra,
+              orElse: () => CampaignStage.miniSudoku,
+            ),
+          ),
         ),
         GoRoute(
           path: '/academy',

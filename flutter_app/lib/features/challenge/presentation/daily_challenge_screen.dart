@@ -1,3 +1,5 @@
+import '../../../shared/widgets/candy.dart';
+import '../../game/presentation/widgets/game_hud.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -329,16 +331,18 @@ class _DailyGameContentState extends ConsumerState<_DailyGameContent> {
                     children: [
                       Column(
                         children: [
-                          _DailyHeader(
-                            state: state,
-                            onExit: widget.onExit,
-                          ),
-                          SessionStatsBarWidget(
-                            stats: state.sessionStats,
-                            mode: settings.assistMode,
-                          ),
                           Expanded(
                             child: GameAreaLayout(
+                              header: GameScoreboard(
+                                header: _DailyHeader(
+                                  state: state,
+                                  onExit: widget.onExit,
+                                ),
+                                stats: SessionStatsBarWidget(
+                                  stats: state.sessionStats,
+                                  mode: settings.assistMode,
+                                ),
+                              ),
                               board: const BoardAreaWidget(),
                               controls: ControlsAreaWidget(
                                 showAutoComplete: false,
@@ -386,49 +390,13 @@ class _DailyHeader extends StatelessWidget {
     final diff = DailyChallengeService.currentDifficulty?.toUpperCase() ?? '???';
     final boardId = DailyChallengeService.currentBoardId ?? '';
 
-    return SizedBox(
-      height: 64,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('DESAFÍO DIARIO · $diff',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
-                        color: Theme.of(context).primaryColor)),
-                Text('$dateStr · $boardId',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11, color: Colors.white54)),
-              ],
-            )),
-            Row(
-              children: [
-                const Icon(Icons.timer_outlined, size: 14, color: Colors.white54),
-                const SizedBox(width: 4),
-                Text(_fmtTime(state.elapsedSeconds),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w500, fontSize: 16)),
-                const SizedBox(width: 16),
-                IconButton(
-                  icon: const Icon(Icons.exit_to_app, size: 20),
-                  onPressed: onExit,
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+    return GameHud(
+      eyebrow: 'DESAFÍO DIARIO',
+      title: difficultyLabel(diff),
+      caption: '$dateStr · $boardId',
+      color: CandyColors.blue,
+      clock: GameClock(text: _fmtTime(state.elapsedSeconds)),
+      onExit: onExit,
     );
   }
 

@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/candy.dart';
 import '../domain/streak_tier.dart';
 
 class StreakButton extends StatefulWidget {
@@ -57,15 +58,15 @@ class _StreakButtonState extends State<StreakButton> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 50,
-      height: 50,
+      width: 66,
+      height: 66,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           if (_hasLife)
             StreakGlowRing(
               tier: _tier,
-              radius: 28,
+              radius: 36,
               active: true,
             ),
           StreakParticles(
@@ -78,20 +79,20 @@ class _StreakButtonState extends State<StreakButton> with SingleTickerProviderSt
                   message: _tooltip,
                   child: InkWell(
                     onTap: widget.onTap,
-                    borderRadius: BorderRadius.circular(26),
+                    borderRadius: BorderRadius.circular(33),
                     child: Container(
-                      width: 50,
-                      height: 50,
+                      width: 66,
+                      height: 66,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: _hasLife
-                              ? const [Color(0xFFFFB02E), Color(0xFFE8452C)]
-                              : const [Color(0xFF8C86B8), Color(0xFF4F4980)],
+                              ? const [Color(0xFFFFD23F), Color(0xFFFF9F1C), Color(0xFFE8452C)]
+                              : const [Color(0xFFB4AEDD), Color(0xFF8C86B8), Color(0xFF4F4980)],
                         ),
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: Border.all(color: Colors.white, width: 3),
                         boxShadow: [
                           BoxShadow(
                             color: _tier.glowColor.withValues(
@@ -116,8 +117,8 @@ class _StreakButtonState extends State<StreakButton> with SingleTickerProviderSt
               child: IgnorePointer(
                 child: Container(
                   key: const ValueKey('streak-pending-dot'),
-                  width: 10,
-                  height: 10,
+                  width: 15,
+                  height: 15,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: const Color(0xFFFFB300),
@@ -132,30 +133,24 @@ class _StreakButtonState extends State<StreakButton> with SingleTickerProviderSt
   }
 
   Widget _buildButtonContent() {
-    if (!_hasLife) {
-      return const Center(
-        child: Text('\u{1F525}', style: TextStyle(fontSize: 18, color: Colors.white24)),
-      );
-    }
-
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        SizedBox(
-          height: 20,
-          child: Center(
-            child: Text('\u{1F525}', style: TextStyle(
-              fontSize: 14 * _tier.flameScale,
+        Text('\u{1F525}',
+            style: TextStyle(
+              fontSize: _hasLife ? 20 : 22,
+              height: 1.1,
+              color: _hasLife ? null : Colors.white54,
             )),
-          ),
-        ),
         Text(
-          '${widget.streak}',
+          _hasLife ? '${widget.streak}' : 'RACHA',
           style: TextStyle(
-            fontSize: _tier.label == 'M\u00edtico' ? 15 : 14,
+            fontFamily: CandyFonts.display,
+            fontSize: _hasLife ? 20 : 11,
+            height: 1.1,
             fontWeight: FontWeight.w900,
             color: Colors.white,
-            letterSpacing: -0.5,
+            shadows: candyTextShadow,
           ),
         ),
       ],
@@ -288,8 +283,8 @@ class StreakGlowRing extends StatelessWidget {
     if (!active) return const SizedBox.shrink();
 
     return Positioned(
-      left: -3,
-      top: -3,
+      left: -6,
+      top: -6,
       child: CustomPaint(
         size: Size(radius * 2 + 6, radius * 2 + 6),
         painter: _GlowRingPainter(color: tier.accentColor, opacity: 0.22),

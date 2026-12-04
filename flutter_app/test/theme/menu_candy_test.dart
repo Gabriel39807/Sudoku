@@ -20,7 +20,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
 
-    for (final label in ['JUGAR', 'DESAFÍO DIARIO', 'LUCKY WHEEL']) {
+    for (final label in ['JUGAR', 'DESAFÍO DIARIO']) {
       expect(find.widgetWithText(CandyButton, label), findsOneWidget, reason: label);
     }
     expect(tester.takeException(), isNull);

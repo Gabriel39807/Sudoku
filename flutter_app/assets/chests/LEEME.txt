@@ -1,0 +1,11 @@
+Arte de los cofres (opcional). Si un archivo no esta, el juego dibuja el cofre por codigo.
+
+PNG con fondo TRANSPARENTE, cuadrado, idealmente 512x512:
+
+  mini.png        mini_open.png         (comun)
+  world.png       world_open.png        (raro)
+  boss.png        boss_open.png         (epico)
+  completion.png  completion_open.png   (legendario)
+
+Las versiones _open son opcionales: sin ellas se usa la imagen cerrada.
+Despues de agregar imagenes hay que volver a instalar la app.

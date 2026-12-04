@@ -1,257 +1,296 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import '../domain/adventure_content.dart';
 
-class WorldBackground extends StatelessWidget {
+import 'widgets/chest_show.dart' show starPath;
+
+/// What floats in the air of a world.
+enum _Float { leaf, page, spark, petal }
+
+/// What grows on the hills of a world.
+enum _Prop { tree, books, column, flower }
+
+class _Look {
+  final List<Color> sky;
+  final Color far, near, accent;
+  final _Float float;
+  final _Prop prop;
+
+  const _Look(this.sky, this.far, this.near, this.accent, this.float, this.prop);
+}
+
+const _looks = <_Look>[
+  // Forest
+  _Look([Color(0xFF4FC3F7), Color(0xFFB2F5C8)], Color(0xFF66CC7A), Color(0xFF2E9E57), Color(0xFFFFE066),
+      _Float.leaf, _Prop.tree),
+  // Academy
+  _Look([Color(0xFF3949AB), Color(0xFFB388FF)], Color(0xFF7E57C2), Color(0xFF4527A0), Color(0xFFFF80AB),
+      _Float.page, _Prop.books),
+  // Temple at sunset
+  _Look([Color(0xFFFF6F91), Color(0xFFFFD27F)], Color(0xFFE0915A), Color(0xFFA9552F), Color(0xFFFFF3B0),
+      _Float.spark, _Prop.column),
+  // Meadow
+  _Look([Color(0xFF29B6F6), Color(0xFFFFF59D)], Color(0xFF9CCC65), Color(0xFF558B2F), Color(0xFFFF8A65),
+      _Float.petal, _Prop.flower),
+];
+
+/// Illustration of a world (a top-down map).
+String worldArt(int stageNum) => 'assets/worlds/world_$stageNum.jpg';
+
+/// Background of a world: its illustration, which travels with [scroll] as the
+/// player goes down the levels, and things floating in the air. A painted
+/// landscape stands in while there is no illustration. Only [animate] scenes
+/// move on their own.
+class WorldScenery extends StatefulWidget {
   final int stageNum;
-  final ScrollController scrollCtrl;
+  final ScrollController? scroll;
+  final bool animate;
 
-  const WorldBackground({super.key, required this.stageNum, required this.scrollCtrl});
+  const WorldScenery({super.key, required this.stageNum, this.scroll, this.animate = true});
+
+  @override
+  State<WorldScenery> createState() => _WorldSceneryState();
+}
+
+class _WorldSceneryState extends State<WorldScenery> with SingleTickerProviderStateMixin {
+  late final AnimationController _clock =
+      AnimationController(vsync: this, duration: const Duration(seconds: 20));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!widget.animate || MediaQuery.of(context).disableAnimations) {
+      _clock.stop();
+    } else if (!_clock.isAnimating) {
+      _clock.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 600),
-      switchInCurve: Curves.easeInOut,
-      switchOutCurve: Curves.easeInOut,
-      child: _BiomeBackground(key: ValueKey(stageNum), stageNum: stageNum, scrollCtrl: scrollCtrl),
+    final look = _looks[(widget.stageNum - 1) % _looks.length];
+    final hills = RepaintBoundary(child: CustomPaint(painter: _HillsPainter(look), size: Size.infinite));
+
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: look.sky),
+            ),
+          ),
+          RepaintBoundary(child: CustomPaint(painter: _SkyPainter(look, _clock))),
+          hills,
+          _ArtStrip(art: worldArt(widget.stageNum), scroll: widget.scroll),
+          RepaintBoundary(child: CustomPaint(painter: _FloatPainter(look, _clock))),
+        ],
+      ),
     );
   }
 }
 
-class _BiomeBackground extends StatelessWidget {
-  final int stageNum;
-  final ScrollController scrollCtrl;
+/// The illustration at full width, repeated downwards. Every other copy is
+/// upside down so the joins match.
+class _ArtStrip extends StatelessWidget {
+  final String art;
+  final ScrollController? scroll;
 
-  const _BiomeBackground({super.key, required this.stageNum, required this.scrollCtrl});
+  const _ArtStrip({required this.art, required this.scroll});
+
+  /// Height of the art for each unit of width (2:3 images).
+  static const _tall = 1.5;
 
   @override
-  Widget build(BuildContext context) {
-    final biome = BiomeConfig.forStageNum(stageNum);
-    return AnimatedBuilder(
-      animation: scrollCtrl,
-      builder: (_, child) {
-        final offset = scrollCtrl.hasClients ? scrollCtrl.offset : 0.0;
-        return Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(biome.primaryColor).withValues(alpha: 0.7),
-                Color(biome.backgroundColor).withValues(alpha: 0.9),
-                Color(biome.secondaryColor).withValues(alpha: 0.7),
-              ],
-              stops: const [0.0, 0.4, 1.0],
-            ),
-          ),
-          child: Stack(
-            children: [
-              CustomPaint(
-                size: Size.infinite,
-                painter: _AmbientPainter(
-                  biome: biome,
-                  offset: offset * 0.1,
-                  seed: stageNum * 137,
-                ),
-              ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0.25),
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: 0.45),
-                        ],
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          final height = box.maxWidth * _tall;
+          Widget strip(double offset) {
+            final first = (offset / height).floor();
+            final last = ((offset + box.maxHeight) / height).floor();
+            return Stack(
+              children: [
+                for (var i = first; i <= last; i++)
+                  Positioned(
+                    key: Key('scenery-tile-$i'),
+                    top: i * height - offset,
+                    left: 0,
+                    width: box.maxWidth,
+                    height: height,
+                    child: Transform.flip(
+                      flipY: i.isOdd,
+                      child: Image.asset(
+                        art,
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
                     ),
                   ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+              ],
+            );
+          }
+
+          final controller = scroll;
+          if (controller == null) return strip(0);
+          return AnimatedBuilder(
+            animation: controller,
+            builder: (context, _) => strip(controller.hasClients ? math.max(0, controller.offset) : 0),
+          );
+        },
+      );
 }
 
-class _AmbientPainter extends CustomPainter {
-  final BiomeConfig biome;
-  final double offset;
-  final int seed;
+/// Sun with turning rays and clouds crossing the sky.
+class _SkyPainter extends CustomPainter {
+  final _Look look;
+  final Animation<double> clock;
 
-  _AmbientPainter({required this.biome, required this.offset, required this.seed});
+  _SkyPainter(this.look, this.clock) : super(repaint: clock);
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-    final rng = math.Random(seed);
+    final unit = size.shortestSide;
+    final sun = Offset(size.width * 0.84, size.height * 0.2);
+    final ray = Paint()..color = Colors.white.withValues(alpha: 0.14);
+    final rays = Rect.fromCircle(center: sun, radius: unit * 0.38);
+    for (var i = 0; i < 12; i++) {
+      canvas.drawArc(rays, i * math.pi / 6 + clock.value * math.pi / 3, math.pi / 12, true, ray);
+    }
+    canvas.drawCircle(sun, unit * 0.09, Paint()..color = look.accent);
 
-    switch (biome.particleType) {
-      case 'leaf': _drawForest(canvas, size, rng);
-      case 'book': _drawAcademy(canvas, size, rng);
-      case 'ember': _drawEmbers(canvas, size, rng);
-      case 'snow': _drawSnow(canvas, size, rng);
-      case 'sparkle': _drawSparkle(canvas, size, rng);
-      case 'skull': _drawShadow(canvas, size, rng);
-      case 'phoenix': _drawMythic(canvas, size, rng);
-      case 'dust': _drawDust(canvas, size, rng);
-      default: _drawDust(canvas, size, rng);
-    }
-  }
-
-  // ── Stage 1: Bosque — hojas verdes, polen, tree silhouettes ─────────
-  void _drawForest(Canvas canvas, Size size, math.Random rng) {
-    for (var i = 0; i < 28; i++) {
-      final float = math.sin(offset * 0.015 + i * 0.73) * 0.5 + 0.5;
-      final x = (rng.nextDouble() * size.width + offset * 0.08) % size.width;
-      final y = (rng.nextDouble() * size.height + float * 20) % size.height;
-      final paint = Paint()..color = Color.lerp(
-        const Color(0xFF2E7D32), const Color(0xFF81C784), float,
-      )!.withValues(alpha: 0.2 + float * 0.3);
-      final angle = offset * 0.008 + i * 1.3;
-      canvas.save();
-      canvas.translate(x + math.sin(angle) * 12, y);
-      canvas.rotate(angle);
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(-4, -2, 8, 4), const Radius.circular(2)), paint);
-      canvas.restore();
-    }
-    // Polen (tiny yellow dots)
-    final polen = Paint()..color = const Color(0xFFFDD835).withValues(alpha: 0.15);
-    for (var i = 0; i < 15; i++) {
-      final float = math.sin(offset * 0.02 + i * 1.1) * 0.5 + 0.5;
-      final x = (rng.nextDouble() * size.width + offset * 0.05) % size.width;
-      final y = (rng.nextDouble() * size.height + float * 10) % size.height;
-      canvas.drawCircle(Offset(x, y), 0.8 + float, polen);
-    }
-  }
-
-  // ── Stage 2: Academia — partículas azules, símbolos de libro ─────────
-  void _drawAcademy(Canvas canvas, Size size, math.Random rng) {
-    final bluePaint = Paint()..color = const Color(0xFF42A5F5).withValues(alpha: 0.25);
-    for (var i = 0; i < 22; i++) {
-      final float = math.sin(offset * 0.02 + i * 0.9) * 0.5 + 0.5;
-      final x = (rng.nextDouble() * size.width + offset * 0.06) % size.width;
-      final y = (rng.nextDouble() * size.height + float * 12) % size.height;
-      canvas.drawCircle(Offset(x, y), 1.0 + float * 2.0, bluePaint);
-    }
-    // Brillo estrellas
-    for (var i = 0; i < 10; i++) {
-      final float = math.sin(offset * 0.025 + i * 2.0) * 0.5 + 0.5;
-      final x = (rng.nextDouble() * size.width + offset * 0.03) % size.width;
-      final y = (rng.nextDouble() * size.height * 0.4) % size.height;
-      if (float > 0.5) {
-        final paint = Paint()..color = Colors.white.withValues(alpha: (float - 0.5) * 0.6);
-        canvas.drawCircle(Offset(x, y), 0.5 + float, paint);
-      }
-    }
-  }
-
-  // ── Stage 3: Templo — polvo dorado, campanas ────────────────────────
-  void _drawDust(Canvas canvas, Size size, math.Random rng) {
-    for (var i = 0; i < 20; i++) {
-      final float = math.sin(offset * 0.01 + i * 0.83) * 0.5 + 0.5;
-      final x = (rng.nextDouble() * size.width + offset * 0.05) % size.width;
-      final y = (rng.nextDouble() * size.height + float * 8) % size.height;
-      final paint = Paint()
-        ..color = Color.lerp(const Color(0xFFD4A574), const Color(0xFFFFD54F), float)!
-            .withValues(alpha: 0.08 + float * 0.12);
-      canvas.drawCircle(Offset(x + math.sin(offset * 0.015 + i) * 3, y), 1.0 + float * 2.5, paint);
-    }
-  }
-
-  // ── Stage 6: Montañas — niebla, copos ───────────────────────────────
-  void _drawSnow(Canvas canvas, Size size, math.Random rng) {
-    final large = Paint()..color = Colors.white.withValues(alpha: 0.08);
-    final small = Paint()..color = Colors.white.withValues(alpha: 0.15);
-    for (var i = 0; i < 30; i++) {
-      final float = math.sin(offset * 0.02 + i * 0.6) * 0.5 + 0.5;
-      final x = (rng.nextDouble() * size.width + offset * 0.12) % size.width;
-      final y = (rng.nextDouble() * size.height + float * 15) % size.height;
-      final p = i % 3 == 0 ? large : small;
-      canvas.drawCircle(Offset(x, y + float * 5), 0.5 + float * 1.5, p);
-    }
-  }
-
-  // ── Stage 7: Ciudad/Advanced — sparkle, circuitos ──────────────────
-  void _drawSparkle(Canvas canvas, Size size, math.Random rng) {
-    for (var i = 0; i < 25; i++) {
-      final float = math.sin(offset * 0.018 + i * 1.1) * 0.5 + 0.5;
-      final alpha = 0.15 + float * 0.5;
-      final paint = Paint()..color = const Color(0xFFB388FF).withValues(alpha: alpha);
-      final x = (rng.nextDouble() * size.width + offset * 0.07) % size.width;
-      final y = (rng.nextDouble() * size.height) % size.height;
-      canvas.drawCircle(Offset(x + math.sin(offset * 0.02 + i) * 5, y), 0.5 + float * 1.5, paint);
-      if (float > 0.65) {
-        paint.style = PaintingStyle.stroke;
-        paint.strokeWidth = 0.3;
-        canvas.drawCircle(Offset(x, y), 2.0 + float * 2.0, paint);
-        paint.style = PaintingStyle.fill;
-      }
-    }
-  }
-
-  // ── Stage 8: Fortaleza — brasas, llamas ─────────────────────────────
-  void _drawEmbers(Canvas canvas, Size size, math.Random rng) {
-    for (var i = 0; i < 22; i++) {
-      final float = math.sin(offset * 0.025 + i * 0.9) * 0.5 + 0.5;
-      final x = (rng.nextDouble() * size.width + offset * 0.06) % size.width;
-      final y = (rng.nextDouble() * size.height * 0.7 + size.height * 0.3) % size.height;
-      final paint = Paint()
-        ..color = Color.lerp(const Color(0xFFFF6E40), const Color(0xFFFFD54F), float)!
-            .withValues(alpha: 0.15 + float * 0.45);
-      canvas.drawCircle(Offset(x + rng.nextDouble() * 4 - 2, y - float * 25), 1.0 + float * 2.5, paint);
-    }
-    // Glow inferior
-    final glow = Paint()..shader = RadialGradient(
-      center: Alignment.bottomCenter,
-      colors: [const Color(0xFFFF6E40).withValues(alpha: 0.1), Colors.transparent],
-    ).createShader(Rect.fromLTWH(0, size.height * 0.6, size.width, size.height * 0.4));
-    canvas.drawRect(Rect.fromLTWH(0, size.height * 0.6, size.width, size.height * 0.4), glow);
-  }
-
-  // ── Stage 9: Evil — sombras, púrpura ──────────────────────────────
-  void _drawShadow(Canvas canvas, Size size, math.Random rng) {
-    for (var i = 0; i < 20; i++) {
-      final float = math.sin(offset * 0.015 + i * 0.8) * 0.5 + 0.5;
-      final x = (rng.nextDouble() * size.width + offset * 0.04) % size.width;
-      final y = (rng.nextDouble() * size.height + float * 10) % size.height;
-      final paint = Paint()..color = const Color(0xFF7B1FA2).withValues(alpha: 0.1 + float * 0.2);
-      canvas.drawCircle(Offset(x + math.sin(offset * 0.012 + i) * 6, y), 1.5 + float * 3.0, paint);
-    }
-    // Neblina púrpura inferior
-    final mist = Paint()..shader = RadialGradient(
-      center: const Alignment(0.5, 1.0),
-      colors: [const Color(0xFF4A148C).withValues(alpha: 0.15), Colors.transparent],
-    ).createShader(Rect.fromLTWH(0, size.height * 0.3, size.width, size.height * 0.7));
-    canvas.drawRect(Rect.fromLTWH(0, size.height * 0.3, size.width, size.height * 0.7), mist);
-  }
-
-  // ── Stage 10: Mythic — estrellas, fénix, brillos ───────────────────
-  void _drawMythic(Canvas canvas, Size size, math.Random rng) {
-    for (var i = 0; i < 25; i++) {
-      final float = math.sin(offset * 0.016 + i * 1.3) * 0.5 + 0.5;
-      final x = (rng.nextDouble() * size.width + offset * 0.05) % size.width;
-      final y = (rng.nextDouble() * size.height) % size.height;
-      final paint = Paint()
-        ..color = Color.lerp(const Color(0xFFFF6F00), const Color(0xFFFFD54F), float)!
-            .withValues(alpha: 0.1 + float * 0.35);
-      canvas.drawCircle(Offset(x + math.sin(offset * 0.02 + i) * 7, y), 0.8 + float * 2.5, paint);
-      if (float > 0.7) {
-        paint.strokeWidth = 0.5;
-        paint.style = PaintingStyle.stroke;
-        canvas.drawCircle(Offset(x, y), 3.0 + float * 3.0, paint);
-        paint.style = PaintingStyle.fill;
-      }
+    final cloud = Paint()..color = Colors.white.withValues(alpha: 0.75);
+    for (var i = 0; i < 4; i++) {
+      final w = unit * (0.16 + 0.04 * (i % 3));
+      final x = ((i * 0.31 + clock.value * (i.isEven ? 1 : 2)) % 1) * (size.width + w * 2) - w;
+      final y = size.height * (0.1 + 0.1 * i);
+      canvas.drawOval(Rect.fromCenter(center: Offset(x, y), width: w, height: w * 0.34), cloud);
+      canvas.drawCircle(Offset(x - w * 0.12, y - w * 0.08), w * 0.18, cloud);
+      canvas.drawCircle(Offset(x + w * 0.14, y - w * 0.05), w * 0.14, cloud);
     }
   }
 
   @override
-  bool shouldRepaint(_AmbientPainter old) =>
-    old.biome.particleType != biome.particleType || (old.offset - offset).abs() > 0.5;
+  bool shouldRepaint(_SkyPainter old) => old.look != look;
+}
+
+class _HillsPainter extends CustomPainter {
+  final _Look look;
+  const _HillsPainter(this.look);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final unit = size.shortestSide;
+    double farY(double x) => size.height * 0.66 + math.sin(x / size.width * math.pi * 3) * size.height * 0.06;
+    double nearY(double x) => size.height * 0.82 + math.cos(x / size.width * math.pi * 2.4) * size.height * 0.05;
+
+    void hill(double Function(double) y, Color color) {
+      final path = Path()..moveTo(0, size.height + 40);
+      for (var i = 0; i <= 48; i++) {
+        final x = size.width * i / 48;
+        path.lineTo(x, y(x));
+      }
+      path
+        ..lineTo(size.width, size.height + 40)
+        ..close();
+      canvas.drawPath(path, Paint()..color = color);
+    }
+
+    hill(farY, look.far);
+    for (final f in [0.08, 0.3, 0.72, 0.93]) {
+      _prop(canvas, Offset(size.width * f, farY(size.width * f) + 4), unit * 0.09);
+    }
+    hill(nearY, look.near);
+    for (final f in [0.17, 0.5, 0.84]) {
+      _prop(canvas, Offset(size.width * f, nearY(size.width * f) + 8), unit * 0.13);
+    }
+  }
+
+  /// One prop standing at [at], [s] tall.
+  void _prop(Canvas canvas, Offset at, double s) {
+    Paint fill(Color c) => Paint()..color = c;
+    final dark = Color.lerp(look.near, Colors.black, 0.25)!;
+    final light = Color.lerp(look.far, Colors.white, 0.45)!;
+    RRect box(double l, double t, double w, double h) => RRect.fromRectAndRadius(
+        Rect.fromLTWH(at.dx + l * s, at.dy + t * s, w * s, h * s), Radius.circular(s * 0.06));
+
+    switch (look.prop) {
+      case _Prop.tree:
+        canvas.drawRRect(box(-0.07, -0.45, 0.14, 0.45), fill(const Color(0xFF8D5A3B)));
+        canvas.drawCircle(at + Offset(0, -s * 0.75), s * 0.38, fill(dark));
+        canvas.drawCircle(at + Offset(-s * 0.1, -s * 0.85), s * 0.22, fill(light));
+      case _Prop.books:
+        const colors = [Color(0xFFFF5C8A), Color(0xFFFFD54F), Color(0xFF4DD0E1)];
+        for (var i = 0; i < 3; i++) {
+          canvas.drawRRect(box(-0.4 + i * 0.07, -0.22 * (i + 1), 0.72, 0.2), fill(colors[i]));
+        }
+      case _Prop.column:
+        canvas.drawRRect(box(-0.16, -0.9, 0.32, 0.9), fill(const Color(0xFFFFF1D6)));
+        canvas.drawRRect(box(-0.26, -1.02, 0.52, 0.14), fill(const Color(0xFFFFE0A3)));
+        for (final x in [-0.08, 0.04]) {
+          canvas.drawRRect(box(x, -0.86, 0.04, 0.8), fill(const Color(0xFFD9B27C)));
+        }
+      case _Prop.flower:
+        canvas.drawRRect(box(-0.03, -0.55, 0.06, 0.55), fill(dark));
+        final head = at + Offset(0, -s * 0.62);
+        for (var i = 0; i < 5; i++) {
+          final a = i * math.pi * 2 / 5;
+          canvas.drawCircle(head + Offset(math.cos(a), math.sin(a)) * s * 0.17, s * 0.14, fill(look.accent));
+        }
+        canvas.drawCircle(head, s * 0.11, fill(const Color(0xFFFFE066)));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HillsPainter old) => old.look != look;
+}
+
+/// Leaves, pages, sparks or petals drifting across the screen.
+class _FloatPainter extends CustomPainter {
+  final _Look look;
+  final Animation<double> clock;
+
+  _FloatPainter(this.look, this.clock) : super(repaint: clock);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rng = math.Random(look.prop.index + 3);
+    for (var i = 0; i < 26; i++) {
+      final baseX = rng.nextDouble();
+      final baseY = rng.nextDouble();
+      final laps = 1 + rng.nextInt(3);
+      // Sparks rise, everything else falls.
+      final travel = (baseY + clock.value * laps * (look.float == _Float.spark ? -1 : 1)) % 1;
+      final sway = math.sin(clock.value * math.pi * 2 * (laps + 2) + i) * 18;
+      final s = 5 + rng.nextDouble() * 7;
+      canvas.save();
+      canvas.translate(baseX * size.width + sway, travel * size.height);
+      canvas.rotate(clock.value * math.pi * 2 * laps + i);
+      switch (look.float) {
+        case _Float.leaf:
+          canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: s * 2, height: s),
+              Paint()..color = (i.isEven ? const Color(0xFFC5E1A5) : look.accent).withValues(alpha: 0.9));
+        case _Float.page:
+          canvas.drawRRect(
+              RRect.fromRectAndRadius(
+                  Rect.fromCenter(center: Offset.zero, width: s * 1.3, height: s * 1.7), const Radius.circular(2)),
+              Paint()..color = Colors.white.withValues(alpha: 0.7));
+        case _Float.spark:
+          canvas.drawPath(starPath(s), Paint()..color = look.accent.withValues(alpha: 0.9));
+        case _Float.petal:
+          canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: s * 1.6, height: s),
+              Paint()..color = (i.isEven ? const Color(0xFFFFB3C7) : Colors.white).withValues(alpha: 0.9));
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FloatPainter old) => old.look != look;
 }

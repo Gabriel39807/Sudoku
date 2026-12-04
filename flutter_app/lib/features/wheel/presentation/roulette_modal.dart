@@ -124,6 +124,7 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
         _claimResult = null;
         _resultReward = _pendingReward;
       });
+      _claim();
     }
   }
 
@@ -163,7 +164,15 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
     try {
       final claim = await ref.read(wheelProvider.notifier).claimReward(_resultReward!);
       if (mounted) setState(() => _claimResult = claim);
-    } catch (_) {}
+    } catch (_) {
+      // The button tries again.
+      _claimed = false;
+    }
+  }
+
+  Future<void> _finishPrize() async {
+    await _claim();
+    if (mounted) _close();
   }
 
   void _close() {
@@ -259,10 +268,8 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
                                 reward: _resultReward!,
                                 multiplier: _resultMultiplier,
                                 claim: _claimResult,
-                                claimed: _claimed,
                                 popupCtrl: _popupCtrl,
-                                onClaim: _claim,
-                                onContinue: _close,
+                                onDone: _finishPrize,
                               ),
                             ),
                         ],

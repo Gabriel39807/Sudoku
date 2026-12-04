@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+import '../../../../shared/widgets/candy.dart';
+import '../../../game/presentation/widgets/game_hud.dart';
 
 import '../../domain/sudoku_variant.dart';
 
@@ -37,77 +38,23 @@ class CampaignHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final left = countdown;
-    return SizedBox(
-      height: 64,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('CAMPAÑA · NIVEL $level',
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  Text(
-                    bossLabel == null ? '${variant.boardSize}x${variant.boardSize}' : 'JEFE · $bossLabel',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: bossLabel == null ? FontWeight.normal : FontWeight.bold,
-                      color: bossLabel == null ? Colors.white54 : Colors.orangeAccent,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Row(
-              children: [
-                if (left != null)
-                  _clock(left, countdown: true)
-                else if (showTimer)
-                  _clock(elapsed, countdown: false),
-                IconButton(
-                  icon: const Icon(Icons.exit_to_app, size: 20),
-                  onPressed: onExit,
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _clock(int seconds, {required bool countdown}) {
-    final urgent = countdown && seconds <= urgentSeconds;
-    final critical = countdown && seconds <= criticalSeconds;
-    Widget text = Text(
-      _fmt(seconds),
-      style: TextStyle(
-        fontWeight: urgent ? FontWeight.w900 : FontWeight.w500,
-        fontSize: urgent ? 20 : 16,
-        color: urgent ? Colors.redAccent : null,
-      ),
-    );
-    if (critical) {
-      text = text.animate(onPlay: (c) => c.repeat(reverse: true)).scale(
-            begin: const Offset(1, 1),
-            end: const Offset(1.15, 1.15),
-            duration: 450.ms,
-          );
-    }
-    return Row(
-      children: [
-        Icon(countdown ? Icons.hourglass_bottom : Icons.timer_outlined,
-            size: 14, color: urgent ? Colors.redAccent : Colors.white54),
-        const SizedBox(width: 4),
-        text,
-        const SizedBox(width: 12),
-      ],
+    return GameHud(
+      eyebrow: 'CAMPAÑA',
+      title: 'NIVEL $level',
+      color: bossLabel == null ? CandyColors.pink : CandyColors.orange,
+      caption: bossLabel == null ? '${variant.boardSize}x${variant.boardSize}' : 'JEFE · $bossLabel',
+      highlightCaption: bossLabel != null,
+      clock: left != null
+          ? GameClock(
+              text: _fmt(left),
+              icon: Icons.hourglass_bottom,
+              urgent: left <= urgentSeconds,
+              critical: left <= criticalSeconds,
+            )
+          : showTimer
+              ? GameClock(text: _fmt(elapsed))
+              : null,
+      onExit: onExit,
     );
   }
 

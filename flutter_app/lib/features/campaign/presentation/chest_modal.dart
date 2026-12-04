@@ -1,11 +1,13 @@
-import '../../../shared/widgets/candy.dart';
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
+
+import '../../../shared/widgets/candy.dart';
 import '../domain/chest.dart';
 import 'widgets/chest_reward_lines.dart';
+import 'widgets/chest_show.dart';
+import 'widgets/kawaii_chest.dart';
 
-class ChestOpenModal extends StatefulWidget {
+/// Full screen opening of one chest.
+class ChestOpenModal extends StatelessWidget {
   final WorldChest chest;
 
   /// What opening the chest really gave.
@@ -14,284 +16,45 @@ class ChestOpenModal extends StatefulWidget {
   const ChestOpenModal({super.key, required this.chest, required this.result});
 
   @override
-  State<ChestOpenModal> createState() => _ChestOpenModalState();
-}
-
-class _ChestOpenModalState extends State<ChestOpenModal>
-    with TickerProviderStateMixin {
-  late AnimationController _shakeCtrl;
-  late AnimationController _scaleCtrl;
-  late AnimationController _glowCtrl;
-  late AnimationController _rayCtrl;
-  late AnimationController _particleBurstCtrl;
-  bool _opened = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _shakeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
-    _scaleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
-    _glowCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2));
-    _rayCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
-    _particleBurstCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
-    _shakeCtrl.repeat(reverse: true);
-    _scaleCtrl.forward();
-    _glowCtrl.repeat(reverse: true);
-    Future.delayed(const Duration(milliseconds: 1200), () {
-      if (mounted) {
-        _shakeCtrl.stop();
-        _rayCtrl.forward();
-        _particleBurstCtrl.forward();
-        setState(() => _opened = true);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _shakeCtrl.dispose();
-    _scaleCtrl.dispose();
-    _glowCtrl.dispose();
-    _rayCtrl.dispose();
-    _particleBurstCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final chestLabel = switch (widget.chest.type) {
+    final title = switch (chest.type) {
       ChestType.mini => 'Cofre pequeño',
       ChestType.world => 'Cofre del mundo',
       ChestType.boss => 'Cofre de jefe',
       ChestType.completion => '¡Cofre de la corona!',
     };
-    final chestColor = switch (widget.chest.type) {
-      ChestType.mini => Colors.cyan,
-      ChestType.world => Colors.amber,
-      ChestType.boss => Colors.deepOrange,
-      ChestType.completion => Colors.purple,
-    };
-
     return Material(
-      color: Colors.transparent,
+      color: const Color(0xFF1B0F3D),
       child: CandyBackdrop(
-        color: Color.lerp(chestColor, CandyColors.purple, 0.55)!,
-        child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: ScaleTransition(
-          scale: CurvedAnimation(parent: _scaleCtrl, curve: Curves.easeOutBack),
-          child: FadeTransition(
-            opacity: _scaleCtrl,
-            child: AnimatedBuilder(
-              animation: _glowCtrl,
-              builder: (_, child) {
-                final glow = CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut).value;
-                return Container(
-                  constraints: const BoxConstraints(maxWidth: 360),
-                  padding: const EdgeInsets.all(32),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        CandyColors.wellTop,
-                        CandyColors.wellBottom,
-                      ],
-                    ),
-                    border: Border.all(
-                      color: Color.lerp(chestColor, Colors.white, glow * 0.5)!,
-                      width: 4,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: chestColor.withValues(alpha: 0.2 + glow * 0.3),
-                        blurRadius: 40 + glow * 20,
-                        spreadRadius: 3 + glow * 5,
-                      ),
+        color: Color.lerp(chestColorFor(chest.type), CandyColors.purple, 0.55)!,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (result.reward.isJackpot) ...[
+                      const CandyBanner('¡JACKPOT!', color: CandyColors.orange),
+                      const SizedBox(height: 10),
                     ],
-                  ),
-                  child: child,
-                );
-              },
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _opened
-                      ? _buildOpenedContent(chestLabel, chestColor)
-                      : _buildClosedContent(chestColor),
-                ],
+                    FittedBox(child: CandyBanner(title)),
+                    const SizedBox(height: 8),
+                    ChestShow(
+                      type: chest.type,
+                      lines: chestRewardLines(result),
+                      buttonLabel: 'RECOGER',
+                      onDone: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
           ),
         ),
       ),
-      ),
     );
   }
-
-  Widget _buildClosedContent(Color chestColor) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Ray effect behind chest
-        AnimatedBuilder(
-          animation: _glowCtrl,
-          builder: (_, child) {
-            final glow = CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut).value;
-            return CustomPaint(
-              size: const Size(120, 120),
-              painter: _RayPainter(color: chestColor, progress: glow),
-              child: child,
-            );
-          },
-          child: AnimatedBuilder(
-            animation: _shakeCtrl,
-            builder: (_, child) {
-              final shakeValue = math.sin(_shakeCtrl.value * math.pi * 4) * 4.0;
-              return Transform.translate(offset: Offset(shakeValue, 0), child: child);
-            },
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [
-                  chestColor.withValues(alpha: 0.3),
-                  chestColor.withValues(alpha: 0.05),
-                ]),
-                boxShadow: [
-                  BoxShadow(color: chestColor.withValues(alpha: 0.2), blurRadius: 30),
-                ],
-              ),
-              child: Icon(Icons.inventory_2_outlined, size: 48, color: chestColor),
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        Text('ABRIENDO...',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-              color: Colors.white,
-            )).animate().fade().shake(duration: 800.ms),
-      ],
-    );
-  }
-
-  Widget _buildOpenedContent(String chestLabel, Color chestColor) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (widget.result.reward.isJackpot)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            margin: const EdgeInsets.only(bottom: 12),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFFFF6F00), Color(0xFFD32F2F)]),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [BoxShadow(color: Colors.orange.withValues(alpha: 0.5), blurRadius: 24)],
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.auto_awesome, color: Colors.white, size: 20),
-                SizedBox(width: 8),
-                Text('¡JACKPOT!', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 3, color: Colors.white)),
-              ],
-            ),
-          ).animate().scale(duration: 500.ms, curve: Curves.easeOutBack),
-        if (!widget.result.reward.isJackpot)
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [
-                chestColor,
-                chestColor.withValues(alpha: 0.1),
-              ]),
-            ),
-            child: const Icon(Icons.inventory, size: 36, color: Colors.white),
-          ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
-        const SizedBox(height: 12),
-        Text(chestLabel,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
-              color: Colors.white,
-              shadows: candyTextShadow,
-            )).animate().fade(duration: 400.ms),
-        const SizedBox(height: 20),
-        ..._buildRewards(),
-        const SizedBox(height: 24),
-        CandyButton(
-          label: 'RECOGER',
-          height: 58,
-          expand: true,
-          onPressed: () => Navigator.pop(context),
-        ).animate().fade(duration: 400.ms, delay: 800.ms).slideY(begin: 0.3),
-      ],
-    );
-  }
-
-  List<Widget> _buildRewards() {
-    final items = <Widget>[];
-    for (final line in chestRewardLines(widget.result)) {
-      final i = items.length;
-      items.add(
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: line.color.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: line.color.withValues(alpha: 0.15)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(line.icon, size: 18, color: line.color),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(line.text,
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: line.color)),
-              ),
-            ],
-          ),
-        ).animate().fade(delay: (i * 120).ms, duration: 400.ms).slideX(begin: 0.2),
-      );
-    }
-    return items;
-  }
-}
-
-class _RayPainter extends CustomPainter {
-  final Color color;
-  final double progress;
-  _RayPainter({required this.color, required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    for (var i = 0; i < 12; i++) {
-      final angle = (i / 12) * math.pi * 2;
-      final len = 20 + progress * 30;
-      final alpha = ((1.0 - progress) * 0.4).clamp(0.0, 0.4);
-      paint.color = color.withValues(alpha: alpha);
-      canvas.drawLine(
-        center + Offset(math.cos(angle) * 35, math.sin(angle) * 35),
-        center + Offset(math.cos(angle) * (35 + len), math.sin(angle) * (35 + len)),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RayPainter old) => old.progress != progress;
 }

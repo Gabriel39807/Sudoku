@@ -277,6 +277,15 @@ class EconomyConfig {
     tokens: RewardRange(9, 15),
     gems: RewardRange(7, 9),
   );
+  /// Extra pay for playing a harder assist mode. Not used in the campaign,
+  /// whose levels set their own limits.
+  static const assistXpMultiplier = {'expert': 1.10, 'extreme': 1.25};
+  static const assistGemMultiplier = {'extreme': 1.20};
+
+  /// From this many mistakes on, gems and tokens are halved: with unlimited
+  /// mistakes a board could be solved by guessing.
+  static const guessingErrorThreshold = 6;
+
   static const campaignAssisted = StageReward(
     xp: RewardRange(105, 135),
     tokens: RewardRange(9, 12),

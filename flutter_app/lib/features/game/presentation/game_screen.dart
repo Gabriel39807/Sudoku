@@ -1,3 +1,6 @@
+import 'widgets/game_controls.dart';
+import '../../../shared/widgets/candy.dart';
+import 'widgets/game_hud.dart';
 import 'dart:async';
 import 'dart:developer' as dev;
 import 'package:flutter/material.dart';
@@ -387,10 +390,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                       children: [
                         Column(
                           children: [
-                            GameHeaderWidget(state: state, settings: settings, onExit: () => _showExitDialog(context)),
-                            SessionStatsBarWidget(stats: state.sessionStats, mode: settings.assistMode),
                             Expanded(
                               child: GameAreaLayout(
+                                header: GameScoreboard(
+                                  header: GameHeaderWidget(state: state, settings: settings, onExit: () => _showExitDialog(context)),
+                                  stats: SessionStatsBarWidget(stats: state.sessionStats, mode: settings.assistMode),
+                                ),
                                 board: BoardAreaWidget(),
                                 controls: ControlsAreaWidget(
                                   showAutoComplete: showAutoComplete,
@@ -477,31 +482,13 @@ class ControlsAreaWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Stack(
-      children: [
-        Column(
-          children: [
-            const SizedBox(height: 8),
-            ActionsWidget(
-              onShopRequested: () => context.push('/shop'),
-              hintKeys: hintKeys,
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
-                child: KeypadWidget(),
-              ),
-            ),
-          ],
-        ),
-        if (showAutoComplete)
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 52,
-              child: AutoCompleteButtonWidget(onTap: onAutoComplete),
-          ),
-      ],
+    return GameControls(
+      actions: ActionsWidget(
+        onShopRequested: () => context.push('/shop'),
+        hintKeys: hintKeys,
+      ),
+      extra: showAutoComplete ? AutoCompleteButtonWidget(onTap: onAutoComplete) : null,
+      keypad: const KeypadWidget(),
     );
   }
 }
@@ -514,17 +501,13 @@ class AutoCompleteButtonWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: SizedBox(
-        width: 200,
-        child: OutlinedButton.icon(
-          icon: const Icon(Icons.auto_fix_high, size: 16),
-          label: const Text('AUTO COMPLETE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-          style: OutlinedButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            side: BorderSide(color: Theme.of(context).primaryColor.withValues(alpha: 0.5)),
-          ),
-          onPressed: onTap,
-        ),
+      child: CandyButton(
+        label: 'AUTO COMPLETAR',
+        icon: Icons.auto_fix_high,
+        color: CandyColors.orange,
+        height: 46,
+        fontSize: 14,
+        onPressed: onTap,
       ),
     ).animate().fade(duration: 300.ms).scale(begin: const Offset(0.85, 0.85));
   }
@@ -541,40 +524,12 @@ class GameHeaderWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SizedBox(
-      height: 64,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(state.difficulty, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  ],
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                const Icon(Icons.timer_outlined, size: 14, color: Colors.white54),
-                const SizedBox(width: 4),
-                Text(_fmtTime(state.elapsedSeconds), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
-                const SizedBox(width: 16),
-                IconButton(
-                  icon: const Icon(Icons.exit_to_app, size: 20),
-                  onPressed: onExit,
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+    return GameHud(
+      eyebrow: 'PARTIDA',
+      title: difficultyLabel(state.difficulty),
+      color: CandyColors.pink,
+      clock: GameClock(text: _fmtTime(state.elapsedSeconds)),
+      onExit: onExit,
     );
   }
 
@@ -600,31 +555,13 @@ class SessionStatsBarWidget extends StatelessWidget {
     final maxErrors = switch (mode) { AssistMode.classic => 999, AssistMode.extreme => 1, _ => 3 };
     final accuracyStr = '${(stats.accuracy * 100).toStringAsFixed(0)}%';
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          _pill('⏱ ${stats.elapsedSeconds}s'),
-          _pill('✕ ${stats.errors}/$maxErrors'),
-          _pill('◻ ${stats.remainingCells}'),
-          if (stats.currentCombo > 1) _pill('🔥 x${stats.currentCombo}', color: Colors.orangeAccent),
-          _pill('🎯 $accuracyStr'),
-        ].map((w) => w.animate().fade(duration: 300.ms)).toList(),
-      ),
-    );
-  }
-
-  Widget _pill(String text, {Color? color}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: (color ?? Colors.white).withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(text, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: color ?? Colors.white70)),
-    );
+    final errors = maxErrors > 99 ? '✕ ${stats.errors}' : '✕ ${stats.errors}/$maxErrors';
+    return GameStatsRow([
+      GameStat('CELDAS', '${stats.remainingCells}', color: CandyColors.purple),
+      GameStat('ERRORES', errors, color: CandyColors.red),
+      if (stats.currentCombo > 1)
+        GameStat('COMBO', 'x${stats.currentCombo}', color: CandyColors.orange),
+      GameStat('PRECISIÓN', accuracyStr, color: CandyColors.green),
+    ]);
   }
 }
-
-

@@ -79,6 +79,10 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pump(const Duration(seconds: 3));
 
+    // The defeat first offers a revive.
+    await tester.tap(find.text('NO, GRACIAS'));
+    await tester.pump(const Duration(seconds: 3));
+
     expect(find.text('EL JEFE TE DERROTÓ'), findsOneWidget);
     expect(find.text('REINTENTAR'), findsOneWidget);
     await tester.runAsync(() => finishCampaignGame(notifier));

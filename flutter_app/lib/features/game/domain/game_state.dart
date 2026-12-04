@@ -4,6 +4,7 @@ import 'note_helpers.dart';
 import 'session_stats.dart';
 import '../../campaign/domain/campaign_level_rules.dart';
 import '../../campaign/domain/sudoku_variant.dart';
+import '../../settings/domain/settings_model.dart';
 
 export 'defeat_reason.dart';
 export 'game_session.dart' show GameSession;
@@ -126,6 +127,9 @@ class GameState {
   final int revivesUsed;
   final int boughtHintsUsed;
 
+  /// Least demanding assist mode used in any move of this game.
+  final AssistMode? rewardMode;
+
   /// A shield or a revive means the game was not won clean.
   bool get boosterAssisted => shieldsUsed > 0 || revivesUsed > 0;
 
@@ -238,6 +242,7 @@ class GameState {
     this.freezesUsed = 0,
     this.revivesUsed = 0,
     this.boughtHintsUsed = 0,
+    this.rewardMode,
   });
 
   factory GameState.loading(String difficulty) =>
@@ -253,6 +258,7 @@ class GameState {
         'freezesUsed': freezesUsed,
         'revivesUsed': revivesUsed,
         'boughtHintsUsed': boughtHintsUsed,
+        if (rewardMode != null) 'rewardMode': rewardMode!.index,
       };
 
   /// This state with the [boosters] of a saved game; old saves have none.
@@ -264,9 +270,13 @@ class GameState {
         freezesUsed: saved['freezesUsed'] as int? ?? 0,
         revivesUsed: saved['revivesUsed'] as int? ?? 0,
         boughtHintsUsed: saved['boughtHintsUsed'] as int? ?? 0,
+        rewardMode: saved['rewardMode'] == null
+            ? null
+            : AssistMode.values[saved['rewardMode'] as int],
       );
 
   GameState copyWith({
+    AssistMode? rewardMode,
     GameSession? session,
     bool clearSession = false,
     int? selectedRow,
@@ -309,6 +319,7 @@ class GameState {
     int? boughtHintsUsed,
   }) {
     return GameState(
+      rewardMode: rewardMode ?? this.rewardMode,
       session: clearSession ? null : (session ?? this.session),
       selectedRow: clearSelection ? null : (selectedRow ?? this.selectedRow),
       selectedCol: clearSelection ? null : (selectedCol ?? this.selectedCol),

@@ -1,3 +1,5 @@
+import '../../game/presentation/widgets/game_controls.dart';
+import '../../game/presentation/widgets/game_hud.dart';
 import '../../../shared/widgets/game_exit_dialog.dart' show GameExitAction;
 import '../../../shared/widgets/candy.dart';
 import 'dart:async';
@@ -165,38 +167,32 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                       children: [
                         Column(
                           children: [
-                            CampaignHeader(
-                              level: widget.level,
-                              variant: widget.variant,
-                              showTimer: showTimer,
-                              elapsed: state.elapsedSeconds,
-                              countdown: state.countdownRemaining,
-                              bossLabel: state.rules?.boss?.type.label,
-                              onExit: () => _showExitDialog(context),
-                            ),
-                            CampaignStatsBar(
-                              stats: state.sessionStats,
-                              maxMistakes: state.rules?.maxMistakes,
-                            ),
                             Expanded(
                               child: GameAreaLayout(
+                                header: GameScoreboard(
+                                  header: CampaignHeader(
+                                    level: widget.level,
+                                    variant: widget.variant,
+                                    showTimer: showTimer,
+                                    elapsed: state.elapsedSeconds,
+                                    countdown: state.countdownRemaining,
+                                    bossLabel: state.rules?.boss?.type.label,
+                                    onExit: () => _showExitDialog(context),
+                                  ),
+                                  stats: CampaignStatsBar(
+                                    stats: state.sessionStats,
+                                    maxMistakes: state.rules?.maxMistakes,
+                                  ),
+                                ),
                                 board: Center(
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 16),
                                     child: SudokuBoardWidget(fog: state.rules?.fog ?? false).animate().fade(duration: 400.ms).scale(begin: Offset(0.95, 0.95)),
                                   ),
                                 ),
-                                controls: Column(
-                                  children: [
-                                    const SizedBox(height: 8),
-                                    const ActionsWidget(),
-                                    Expanded(
-                                      child: Padding(
-                                        padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
-                                        child: KeypadWidget(),
-                                      ),
-                                    ),
-                                  ],
+                                controls: const GameControls(
+                                  actions: ActionsWidget(),
+                                  keypad: KeypadWidget(),
                                 ),
                               ),
                             ),

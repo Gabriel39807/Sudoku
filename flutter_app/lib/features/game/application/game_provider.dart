@@ -145,6 +145,15 @@ class GameNotifier extends Notifier<GameState> {
 
   AssistMode get _mode => ref.read(settingsProvider).assistMode;
 
+  /// The mode the game is paid by: the least demanding one used so far (the
+  /// enum goes from classic to extreme).
+  AssistMode get _lowestMode {
+    final used = state.rewardMode;
+    return used == null || _mode.index < used.index ? _mode : used;
+  }
+
+  void _noteAssistMode() => state = state.copyWith(rewardMode: _lowestMode);
+
   /// Limits of the campaign level being played (null outside the campaign).
   /// Derived from the level number, so a restored game gets them again.
   CampaignLevelRules? get _levelRules =>
@@ -780,6 +789,7 @@ class GameNotifier extends Notifier<GameState> {
   }
 
   void _handleNumber(GameSession session, int idx, int r, int c, int number) {
+    _noteAssistMode();
     final oldState = state;
     final oldValue = session.currentBoard[idx];
     final newValue = oldValue == number ? 0 : number;
@@ -800,7 +810,7 @@ class GameNotifier extends Notifier<GameState> {
         _comboEvent.add(newStreak);
         unawaited(ref.read(audioServiceProvider).play(AudioEvent.numberPlaced));
         updatedNotes = NoteHelpers.afterNumberPlacement(
-          updatedNotes, idx, newValue, oldState.advancedNotesEnabled, newBoard, session.solution, config: session.config,
+          updatedNotes, idx, newValue, settings.autoCandidates && oldState.advancedNotesEnabled, newBoard, session.solution, config: session.config,
         );
       } else {
         newStreak = 0; _comboEvent.add(0);
@@ -1007,6 +1017,7 @@ class GameNotifier extends Notifier<GameState> {
       if (!await ref.read(walletProvider.notifier).consumeHint()) return HintResult.noHints;
       state = state.copyWith(boughtHintsUsed: state.boughtHintsUsed + 1);
     }
+    _noteAssistMode();
     _revealCell(session, idx, r, c);
     unawaited(_recordHintUsed(session.difficulty));
     return HintResult.applied;
@@ -1198,6 +1209,7 @@ class GameNotifier extends Notifier<GameState> {
         elapsedSeconds: state.elapsedSeconds,
         maxCombo: state.maxCombo,
         assisted: state.boosterAssisted,
+        assistMode: _lowestMode,
         timeFrozen: state.freezesUsed > 0,
         xpDifficulty: _isDailyContext ? _currentContext!.dataset : null,
         perfectStreak: ref.read(adventureProvider).perfectStreak.currentStreak,
