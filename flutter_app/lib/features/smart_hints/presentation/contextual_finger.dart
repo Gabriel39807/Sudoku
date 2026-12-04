@@ -175,7 +175,7 @@ class _ContextualFingerState extends State<ContextualFinger>
                         constraints: const BoxConstraints(maxWidth: 200),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1A1A2E).withValues(alpha: 0.92),
+                          color: const Color(0xFF2E2463).withValues(alpha: 0.92),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: Colors.white.withValues(alpha: 0.15),

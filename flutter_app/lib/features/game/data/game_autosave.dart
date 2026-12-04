@@ -27,6 +27,7 @@ class GameAutosave {
       'elapsed': session.elapsed.inMilliseconds,
       'paused': session.paused,
       'status': session.status.index,
+      ...state.boosters,
       'correctStreak': state.correctStreak,
       'maxCombo': state.maxCombo,
       'hintsUsed': state.usedHints,
@@ -98,7 +99,7 @@ class GameAutosave {
         status: status,
       );
 
-      return GameState(
+      final gameState = GameState(
         session: session,
         isLoading: false,
         correctStreak: d['correctStreak'] as int? ?? 0,
@@ -121,6 +122,7 @@ class GameAutosave {
               )
             : null,
       );
+      return gameState.withBoosters(d);
     } catch (e) {
       await clear();
       return null;

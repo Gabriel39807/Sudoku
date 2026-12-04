@@ -1,7 +1,9 @@
+import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../game/presentation/widgets/gem_frame.dart';
 import '../application/cosmetics_provider.dart';
 import '../application/cosmetic_inventory_provider.dart';
 import '../application/avatar_inventory_provider.dart';
@@ -16,7 +18,6 @@ import '../../../core/theme/theme_palette.dart';
 import '../../../shared/rarity.dart';
 import '../../customization/application/customization_provider.dart';
 import '../../customization/domain/game_background_theme.dart';
-import '../../game/presentation/widgets/video_frame_widget.dart';
 import 'widgets/player_profile_avatar.dart';
 
 class CustomizationScreen extends ConsumerStatefulWidget {
@@ -52,51 +53,141 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
   Widget build(BuildContext context) {
     final avatarInv = ref.watch(avatarInventoryProvider);
 
+    final preview = _AvatarPreviewWidget(
+      key: const ValueKey('avatar-preview'),
+      avatarId: avatarInv.selectedAvatarId,
+      frameId: avatarInv.selectedFrameId,
+    );
+    final catalogue = Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+          child: _CandyTabs(controller: _tabController),
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabController,
+            children: const [
+              _AvatarsTab(),
+              _AvatarFramesTab(),
+              _FondosTab(),
+              _TemasTab(),
+            ],
+          ),
+        ),
+      ],
+    );
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, size: 20),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
-        title: const Text('PERSONALIZAR',
-            style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
+        title: const Text('PERSONALIZAR'),
         centerTitle: true,
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(text: 'Avatares'),
-            Tab(text: 'Marcos'),
-            Tab(text: 'Fondos'),
-            Tab(text: 'Temas'),
-          ],
-        ),
       ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return Column(
-              children: [
-                SizedBox(
-                  height: 140,
-                  child: _AvatarPreviewWidget(
-                    avatarId: avatarInv.selectedAvatarId,
-                    frameId: avatarInv.selectedFrameId,
-                  ),
-                ),
-                Expanded(
-                  child: TabBarView(
-                    controller: _tabController,
+      body: CandySheet(
+        colors: const [Color(0xFF12849B), Color(0xFF4F46B5), Color(0xFFB53C7C)],
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, box) => box.maxWidth >= 640
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _AvatarsTab(),
-                      _AvatarFramesTab(),
-                      _FondosTab(),
-                      _TemasTab(),
+                      SizedBox(
+                        width: 260,
+                        child: Padding(padding: const EdgeInsets.all(10), child: preview),
+                      ),
+                      Expanded(child: catalogue),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        child: preview,
+                      ),
+                      Expanded(child: catalogue),
                     ],
                   ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The four sections as big pills, each with its own color.
+class _CandyTabs extends StatelessWidget {
+  final TabController controller;
+  const _CandyTabs({required this.controller});
+
+  static const _tabs = [
+    ('Avatares', Icons.face, CandyColors.pink),
+    ('Marcos', Icons.filter_frames, CandyColors.orange),
+    ('Fondos', Icons.landscape, CandyColors.green),
+    ('Temas', Icons.palette, CandyColors.blue),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) => Row(
+        children: [
+          for (var i = 0; i < _tabs.length; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: _tab(i),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tab(int i) {
+    final (label, icon, color) = _tabs[i];
+    final active = controller.index == i;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => controller.animateTo(i),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: active
+                ? [CandyColors.lighten(color), color]
+                : [CandyColors.darken(color, 0.4), CandyColors.darken(color, 0.55)],
+          ),
+          border: Border.all(
+            color: active ? Colors.white : Colors.white30,
+            width: active ? 2.5 : 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: Colors.white, size: 22),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontFamily: CandyFonts.display,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                  shadows: candyTextShadow,
                 ),
-              ],
-            );
-          },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -110,93 +201,92 @@ class _AvatarPreviewWidget extends StatelessWidget {
   final String? frameId;
 
   const _AvatarPreviewWidget({
+    super.key,
     required this.avatarId,
     required this.frameId,
   });
 
   @override
   Widget build(BuildContext context) {
-    final avatar =
-        avatarId != null ? AvatarCatalog.byId(avatarId!) : null;
-    final frame =
-        frameId != null ? AvatarFrameCatalog.byId(frameId!) : null;
+    final avatar = avatarId != null ? AvatarCatalog.byId(avatarId!) : null;
+    final frame = frameId != null ? AvatarFrameCatalog.byId(frameId!) : null;
 
-    return Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(width: 24),
-          PlayerProfileAvatar(
+    return CandyPanel(
+      accent: avatar?.rarity.color ?? CandyColors.gold,
+      padding: const EdgeInsets.all(12),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // Narrow side column: stacked; full width: side by side.
+          final stacked = box.maxWidth < 300;
+          final picture = PlayerProfileAvatar(
             avatarId: avatarId,
             frameId: frameId,
-            size: 80,
+            size: stacked ? 150 : 80,
             showBreathing: true,
-          ),
-          const SizedBox(width: 20),
-          Column(
+          );
+          final names = Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment:
+                stacked ? CrossAxisAlignment.center : CrossAxisAlignment.start,
             children: [
               if (avatar != null)
                 Text(
                   avatar.name,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
+                    fontFamily: CandyFonts.display,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
                   ),
                 ),
               if (avatar != null)
-                Container(
-                  margin: const EdgeInsets.only(top: 4),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: avatar.rarity.color.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(99),
-                    border: Border.all(
-                        color: avatar.rarity.color.withValues(alpha: 0.3)),
-                  ),
-                  child: Text(
-                    avatar.rarity.label,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
-                      color: avatar.rarity.color,
-                    ),
-                  ),
-                ),
+                _Pill(text: avatar.rarity.label, color: avatar.rarity.color),
               if (frame != null && frame.id != 'none')
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: frame.rarity.color,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        frame.name,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: frame.rarity.color.withValues(alpha: 0.8),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: _Pill(text: frame.name, color: frame.rarity.color),
                 ),
             ],
-          ),
-          const SizedBox(width: 24),
-        ],
+          );
+          return stacked
+              ? SizedBox(
+                  width: double.infinity,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [picture, const SizedBox(height: 10), names],
+                  ),
+                )
+              : Row(
+                  children: [
+                    picture,
+                    const SizedBox(width: 18),
+                    Expanded(child: names),
+                  ],
+                );
+        },
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  final String text;
+  final Color color;
+  const _Pill({required this.text, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: CandyColors.darken(color, 0.25),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: CandyColors.lighten(color, 0.3), width: 1.5),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
       ),
     );
   }
@@ -280,143 +370,112 @@ class _AvatarSection extends StatelessWidget {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
     }
 
-    return SliverToBoxAdapter(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-            child: _SectionHeader(title: title),
-          ),
-          SizedBox(
-            height: 88,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: avatars.length,
-              itemBuilder: (context, index) {
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(child: _SectionHeader(title: title)),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 132,
+              mainAxisExtent: 132,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
                 final avatar = avatars[index];
                 final owned = inv.ownsAvatar(avatar.id);
-                final selected = inv.selectedAvatarId == avatar.id;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: _AvatarItem(
-                    avatar: avatar,
-                    owned: owned,
-                    selected: selected,
-                    onTap: owned
-                        ? () => notifier.selectAvatar(avatar.id)
-                        : null,
+                return _CollectibleTile(
+                  name: avatar.name,
+                  color: avatar.rarity.color,
+                  owned: owned,
+                  selected: inv.selectedAvatarId == avatar.id,
+                  onTap: owned ? () => notifier.selectAvatar(avatar.id) : null,
+                  picture: PlayerProfileAvatar(
+                    avatarId: avatar.id,
+                    frameId: null,
+                    size: 56,
+                    showGlow: false,
+                    showBreathing: false,
                   ),
                 );
               },
+              childCount: avatars.length,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _AvatarItem extends StatelessWidget {
-  final AvatarDef avatar;
+/// One avatar or avatar frame of the collection.
+class _CollectibleTile extends StatelessWidget {
+  final String name;
+  final Color color;
   final bool owned;
   final bool selected;
   final VoidCallback? onTap;
+  final Widget picture;
 
-  const _AvatarItem({
-    required this.avatar,
+  const _CollectibleTile({
+    required this.name,
+    required this.color,
     required this.owned,
     required this.selected,
-    this.onTap,
+    required this.onTap,
+    required this.picture,
   });
 
   @override
   Widget build(BuildContext context) {
-    final rarityColor = avatar.rarity.color;
-
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: 200.ms,
-        width: 76,
+        padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: selected
-              ? rarityColor.withValues(alpha: 0.12)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected
-                ? rarityColor
-                : owned
-                    ? rarityColor.withValues(alpha: 0.3)
-                    : Colors.white12,
-            width: selected ? 2.5 : 1,
+          borderRadius: BorderRadius.circular(20),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              CandyColors.darken(color, owned ? 0.1 : 0.5),
+              CandyColors.darken(color, owned ? 0.55 : 0.7),
+            ],
           ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: avatar.rarity.glowColor.withValues(alpha: 0.2),
-                    blurRadius: 8,
-                  ),
-                ]
-              : null,
+          border: Border.all(
+            color: selected ? CandyColors.gold : CandyColors.lighten(color, 0.2),
+            width: selected ? 4 : 1.5,
+          ),
         ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            SizedBox(
-              width: 44,
-              height: 44,
-              child: PlayerProfileAvatar(
-                avatarId: avatar.id,
-                frameId: null,
-                size: 32,
-                showGlow: false,
-                showBreathing: false,
+            Expanded(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Opacity(opacity: owned ? 1 : 0.5, child: FittedBox(child: picture)),
+                  if (!owned) const Icon(Icons.lock, size: 28, color: Colors.white),
+                  if (selected)
+                    const Align(
+                      alignment: Alignment.topRight,
+                      child: Icon(Icons.check_circle, size: 22, color: CandyColors.gold),
+                    ),
+                ],
               ),
             ),
-            const SizedBox(height: 3),
             Text(
-              avatar.name,
-              style: TextStyle(
-                fontSize: 8,
-                fontWeight: FontWeight.w600,
-                color: selected
-                    ? rarityColor
-                    : owned
-                        ? Colors.white70
-                        : Colors.white38,
-              ),
+              name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
             ),
-            const SizedBox(height: 1),
-            if (selected)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
-                decoration: BoxDecoration(
-                  color: rarityColor.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  '✓',
-                  style: TextStyle(
-                      fontSize: 7,
-                      fontWeight: FontWeight.bold,
-                      color: rarityColor),
-                ),
-              )
-            else if (!owned)
-              const Padding(
-                padding: EdgeInsets.only(top: 1),
-                child:
-                    Icon(Icons.lock, size: 8, color: Colors.white24),
-              )
-            else
-              const SizedBox(height: 11),
           ],
         ),
       ),
@@ -483,17 +542,14 @@ class _AvatarFramesTab extends ConsumerWidget {
           notifier: notifier,
         ),
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-            child: _SectionHeader(title: 'MARCOS DE TABLERO'),
-          ),
+          child: _SectionHeader(title: 'MARCOS DE TABLERO'),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           sliver: SliverGrid(
             gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+                const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 220,
               childAspectRatio: 1.1,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
@@ -540,146 +596,42 @@ class _FrameSection extends StatelessWidget {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
     }
 
-    return SliverToBoxAdapter(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
-            child: _SectionHeader(title: title),
-          ),
-          SizedBox(
-            height: 88,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: frames.length,
-              itemBuilder: (context, index) {
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(child: _SectionHeader(title: title)),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 132,
+              mainAxisExtent: 132,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
                 final frame = frames[index];
                 final owned = inv.ownsFrame(frame.id);
-                final selected = inv.selectedFrameId == frame.id;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: _FrameItem(
-                    frame: frame,
-                    owned: owned,
-                    selected: selected,
-                    onTap: owned
-                        ? () => notifier.selectFrame(frame.id)
-                        : null,
+                return _CollectibleTile(
+                  name: frame.name,
+                  color: frame.rarity.color,
+                  owned: owned,
+                  selected: inv.selectedFrameId == frame.id,
+                  onTap: owned ? () => notifier.selectFrame(frame.id) : null,
+                  picture: PlayerProfileAvatar(
+                    avatarId: null,
+                    frameId: frame.id,
+                    size: 56,
+                    showGlow: false,
+                    showBreathing: false,
                   ),
                 );
               },
+              childCount: frames.length,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FrameItem extends StatelessWidget {
-  final AvatarFrameDef frame;
-  final bool owned;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  const _FrameItem({
-    required this.frame,
-    required this.owned,
-    required this.selected,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final rarityColor = frame.rarity.color;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: 200.ms,
-        width: 76,
-        decoration: BoxDecoration(
-          color: selected
-              ? rarityColor.withValues(alpha: 0.12)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected
-                ? rarityColor
-                : owned
-                    ? rarityColor.withValues(alpha: 0.3)
-                    : Colors.white12,
-            width: selected ? 2.5 : 1,
-          ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: frame.rarity.glowColor.withValues(alpha: 0.2),
-                    blurRadius: 8,
-                  ),
-                ]
-              : null,
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 44,
-              height: 44,
-              child: PlayerProfileAvatar(
-                avatarId: null,
-                frameId: frame.id,
-                size: 32,
-                showGlow: false,
-                showBreathing: false,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              frame.name,
-              style: TextStyle(
-                fontSize: 8,
-                fontWeight: FontWeight.w600,
-                color: selected
-                    ? rarityColor
-                    : owned
-                        ? Colors.white70
-                        : Colors.white38,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 1),
-            if (selected)
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 0),
-                decoration: BoxDecoration(
-                  color: rarityColor.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(99),
-                ),
-                child: Text(
-                  '✓',
-                  style: TextStyle(
-                      fontSize: 7,
-                      fontWeight: FontWeight.bold,
-                      color: rarityColor),
-                ),
-              )
-            else if (!owned)
-              const Padding(
-                padding: EdgeInsets.only(top: 1),
-                child:
-                    Icon(Icons.lock, size: 8, color: Colors.white24),
-              )
-            else
-              const SizedBox(height: 11),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }
@@ -716,18 +668,15 @@ class _FondosTab extends ConsumerWidget {
       slivers: [
         if (unlocked.isNotEmpty) ...[
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-              child: _SectionHeader(title: 'FONDOS DESBLOQUEADOS'),
-            ),
+            child: _SectionHeader(title: 'FONDOS DESBLOQUEADOS'),
           ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverGrid(
               gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.85,
+                  const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 220,
+              childAspectRatio: 0.85,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
               ),
@@ -755,19 +704,16 @@ class _FondosTab extends ConsumerWidget {
         ],
         if (locked.isNotEmpty) ...[
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-              child: _SectionHeader(title: 'FONDOS POR DESBLOQUEAR'),
-            ),
+            child: _SectionHeader(title: 'FONDOS POR DESBLOQUEAR'),
           ),
           SliverPadding(
             padding: const EdgeInsets.only(
                 left: 16, right: 16, bottom: 24),
             sliver: SliverGrid(
               gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.85,
+                  const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 220,
+              childAspectRatio: 0.85,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
               ),
@@ -805,17 +751,14 @@ class _FondosTab extends ConsumerWidget {
           ),
         ],
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-            child: _SectionHeader(title: 'FONDOS GLOBALES'),
-          ),
+          child: _SectionHeader(title: 'FONDOS GLOBALES'),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           sliver: SliverGrid(
             gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+                const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 220,
               childAspectRatio: 1.5,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
@@ -840,15 +783,24 @@ class _SectionHeader extends StatelessWidget {
   final String title;
   const _SectionHeader({required this.title});
 
+  static const _colors = [
+    CandyColors.pink,
+    CandyColors.blue,
+    CandyColors.purple,
+    CandyColors.orange,
+    CandyColors.green,
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.bold,
-        letterSpacing: 2,
-        color: Theme.of(context).primaryColor,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: CandyBanner(title,
+              color: _colors[title.length % _colors.length], fontSize: 14),
+        ),
       ),
     );
   }
@@ -872,10 +824,10 @@ class _BackgroundCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderColor = equipped
-        ? const Color(0xFF7A5FFF)
+        ? CandyColors.gold
         : unlocked
             ? _rarityColor(background.rarity).withValues(alpha: 0.4)
-            : const Color(0xFF2B2B2B);
+            : const Color(0xFF5B4BB7);
     final borderWidth = equipped ? 3.0 : unlocked ? 1.5 : 1.0;
     final tapEnabled = !equipped && onTap != null;
     final isLocked = !unlocked;
@@ -886,14 +838,14 @@ class _BackgroundCard extends StatelessWidget {
         duration: 200.ms,
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color ??
-              const Color(0xFF1E1E1E),
-          borderRadius: BorderRadius.circular(12),
+              const Color(0xFF2E2463),
+          borderRadius: BorderRadius.circular(20),
           border:
               Border.all(color: borderColor, width: borderWidth),
           boxShadow: equipped
               ? [
                   BoxShadow(
-                      color: const Color(0xFF7A5FFF)
+                      color: CandyColors.gold
                           .withValues(alpha: 0.35),
                       blurRadius: 12,
                       spreadRadius: 1)
@@ -917,7 +869,7 @@ class _BackgroundCard extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(Icons.lock,
-                              color: Colors.white38, size: 28),
+                              color: Colors.white70, size: 28),
                           const SizedBox(height: 6),
                           Padding(
                             padding:
@@ -927,7 +879,7 @@ class _BackgroundCard extends StatelessWidget {
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white54,
+                                color: Colors.white70,
                               ),
                             ),
                           ),
@@ -946,11 +898,11 @@ class _BackgroundCard extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF7A5FFF),
+                          color: CandyColors.gold,
                           borderRadius: BorderRadius.circular(99),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF7A5FFF)
+                              color: CandyColors.gold
                                   .withValues(alpha: 0.6),
                               blurRadius: 8,
                               spreadRadius: 1,
@@ -960,7 +912,7 @@ class _BackgroundCard extends StatelessWidget {
                         child: const Text(
                           'ACTIVO',
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 1,
                           ),
@@ -985,12 +937,12 @@ class _BackgroundCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Row(
+                  Wrap(
                     children: [
                       Text(
                         background.rarity.label,
                         style: TextStyle(
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1,
                           color: _rarityColor(background.rarity),
@@ -1001,8 +953,8 @@ class _BackgroundCard extends StatelessWidget {
                         Text(
                           'TOCA PARA MÁS INFO',
                           style: TextStyle(
-                            fontSize: 7,
-                            color: Colors.white.withValues(alpha: 0.3),
+                            fontSize: 9,
+                            color: Colors.white,
                             letterSpacing: 1,
                           ),
                         ),
@@ -1046,9 +998,9 @@ class _BackgroundCard extends StatelessWidget {
           Text(
             '$playerLevel / $level',
             style: const TextStyle(
-                fontSize: 9,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Colors.white54),
+                color: Colors.white70),
           ),
         ],
       ),
@@ -1071,17 +1023,14 @@ class _TemasTab extends ConsumerWidget {
       physics: const ClampingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: _SectionHeader(title: 'PALETAS DE COLOR'),
-          ),
+          child: _SectionHeader(title: 'PALETAS DE COLOR'),
         ),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverGrid(
             gridDelegate:
-                const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
+                const SliverGridDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: 220,
               childAspectRatio: 1.3,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
@@ -1121,12 +1070,12 @@ class _FrameCard extends StatelessWidget {
         duration: 200.ms,
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color ??
-              const Color(0xFF1E1E1E),
-          borderRadius: BorderRadius.circular(12),
+              const Color(0xFF2E2463),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF7A5FFF)
-                : const Color(0xFF2B2B2B),
+                ? CandyColors.gold
+                : const Color(0xFF5B4BB7),
             width: isSelected ? 3 : 1,
           ),
         ),
@@ -1139,10 +1088,10 @@ class _FrameCard extends StatelessWidget {
                 child: SizedBox(
                   width: 80,
                   height: 80,
-                  child: frame.type == FrameType.premiumVideo
-                      ? VideoFrameWidget(
+                  child: GemFrameStyle.of(frame.id) != null
+                      ? GemFrame(
                           key: ValueKey(frame.id),
-                          assetPath: frame.framePath,
+                          style: GemFrameStyle.of(frame.id)!,
                         )
                       : Image.asset(frame.framePath,
                           fit: BoxFit.contain),
@@ -1156,15 +1105,19 @@ class _FrameCard extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(frame.name,
-                      style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600)),
+                  Flexible(
+                    child: Text(frame.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600)),
+                  ),
                   if (frame.rarity != 'common')
                     Text(
                       frame.rarity.toUpperCase(),
                       style: TextStyle(
-                        fontSize: 9,
+                        fontSize: 11,
                         color: _frameRarityColor(frame.rarity),
                         fontWeight: FontWeight.bold,
                       ),
@@ -1183,9 +1136,9 @@ class _FrameCard extends StatelessWidget {
       case 'rare':
         return const Color(0xFFD7B45A);
       case 'uncommon':
-        return const Color(0xFF7A5FFF);
+        return CandyColors.gold;
       default:
-        return Colors.white54;
+        return Colors.white70;
     }
   }
 }
@@ -1204,7 +1157,8 @@ class _PaletteCard extends ConsumerWidget {
       child: AnimatedContainer(
         duration: 200.ms,
         decoration: BoxDecoration(
-          color: palette.primary.withValues(alpha: 0.08),
+          color: Color.alphaBlend(
+              palette.primary.withValues(alpha: 0.45), const Color(0xCC200A52)),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected
@@ -1239,7 +1193,7 @@ class _PaletteCard extends ConsumerWidget {
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
-                  color: selected ? palette.accent : Colors.white70,
+                  color: Colors.white,
                 )),
             if (selected) ...[
               const SizedBox(height: 4),
@@ -1254,7 +1208,7 @@ class _PaletteCard extends ConsumerWidget {
                 ),
                 child: Text('ACTIVA',
                     style: TextStyle(
-                        fontSize: 9,
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1,
                         color: palette.accent)),
@@ -1304,7 +1258,7 @@ class _GlobalBgCard extends ConsumerWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? Colors.white : Colors.white24,
+            color: selected ? Colors.white : Colors.white60,
             width: selected ? 3 : 1,
           ),
           boxShadow: selected

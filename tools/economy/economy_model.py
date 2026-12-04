@@ -47,10 +47,9 @@ def level_gems(l): return 10 if l < 25 else 15 if l < 50 else 20
 def level_tokens(l): return 10 if l < 50 else 15
 
 def xp_for_level(l):
-    if l >= 50: return 7130 + (l - 50) * 250
-    if l >= 26: return 2630 + (l - 25) * 180
-    if l >= 11: return 950 + (l - 11) * 120
-    return {1: 100, 2: 150, 3: 200, 4: 260, 5: 330, 6: 410, 7: 500, 8: 600, 9: 710, 10: 830}[l]
+    if l <= 10: return [100, 150, 200, 260, 330, 410, 500, 600, 710, 830][l - 1]
+    if l <= 30: return 830 + (l - 10) * 80
+    return min(2430 + (l - 30) * 30, 4000)
 cum_xp = lambda l: sum(xp_for_level(i) for i in range(1, l))
 
 def income(p):

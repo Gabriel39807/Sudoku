@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../shared/rarity.dart';
+import '../../../../shared/widgets/candy.dart';
 import '../../../../ui/currency/currency_type.dart';
 import 'price_button.dart';
 import 'rarity_chip.dart';
 
-/// Card of a cosmetic sold for gems (background, frame, avatar, avatar frame).
+/// Tile of a cosmetic sold for gems (background, frame, avatar, avatar frame).
 class ShopCosmeticCard extends StatelessWidget {
   final Widget leading;
   final String name;
@@ -32,44 +33,54 @@ class ShopCosmeticCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: owned ? 0.03 : 0.05),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: owned
-              ? Colors.greenAccent.withValues(alpha: 0.2)
-              : rarity.color.withValues(alpha: 0.15),
-        ),
-      ),
-      child: Row(
+    return CandyPanel(
+      accent: owned ? CandyColors.green : rarity.color,
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          leading,
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          SizedBox(height: 84, child: Center(child: leading)),
+          const SizedBox(height: 8),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 16,
+              color: Colors.white,
+              shadows: candyTextShadow,
+            ),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    RarityChip(rarity: rarity),
-                    if (kind != null) ...[
-                      const SizedBox(width: 8),
-                      Text(kind!, style: const TextStyle(fontSize: 11, color: Colors.white38)),
-                    ],
-                  ],
-                ),
+                RarityChip(rarity: rarity),
+                if (kind != null) ...[
+                  const SizedBox(width: 6),
+                  Text(kind!, style: const TextStyle(fontSize: 11, color: Colors.white)),
+                ],
               ],
             ),
           ),
+          const SizedBox(height: 10),
           if (owned)
-            const Text('PROPIEDAD',
-                style: TextStyle(
-                    fontSize: 11, fontWeight: FontWeight.bold, color: Colors.greenAccent))
+            const SizedBox(
+              height: 44,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.check_circle, size: 18, color: Colors.white),
+                  SizedBox(width: 6),
+                  Text('PROPIEDAD',
+                      style: TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
+                ],
+              ),
+            )
           else
             PriceButton(
               currency: CurrencyType.gems,
@@ -79,6 +90,6 @@ class ShopCosmeticCard extends StatelessWidget {
             ),
         ],
       ),
-    ).animate().fade(duration: 300.ms).slideX(begin: 0.05);
+    ).animate().fade(duration: 300.ms).scale(begin: const Offset(0.92, 0.92));
   }
 }

@@ -1,0 +1,171 @@
+import '../../../shared/widgets/candy.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../cosmetics/application/avatar_inventory_provider.dart';
+import '../../cosmetics/application/cosmetic_inventory_provider.dart';
+import '../../cosmetics/domain/unlock_reward.dart';
+
+/// Full screen with everything earned at once, one card per reward.
+class RewardSummaryDialog extends StatelessWidget {
+  final List<UnlockReward> rewards;
+  const RewardSummaryDialog({super.key, required this.rewards});
+
+  @override
+  Widget build(BuildContext context) {
+    final best = rewards
+        .map((r) => r.rarity)
+        .reduce((a, b) => a.index >= b.index ? a : b);
+    return Dialog.fullscreen(
+      child: CandyBackdrop(
+        color: Color.lerp(best.color, CandyColors.purple, 0.55)!,
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const SizedBox(height: 8),
+                CandyBanner(
+                  rewards.length == 1 ? '¡NUEVO DESBLOQUEO!' : '¡${rewards.length} DESBLOQUEOS!',
+                  fontSize: 24,
+                ).animate().fade(duration: 300.ms).slideY(begin: 0.3, end: 0),
+                Expanded(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 16,
+                        runSpacing: 16,
+                        children: [
+                          for (var i = 0; i < rewards.length; i++)
+                            _RewardTile(reward: rewards[i])
+                                .animate(delay: (120 * i).ms)
+                                .fade(duration: 300.ms)
+                                .scale(
+                                  begin: const Offset(0.85, 0.85),
+                                  curve: Curves.easeOutBack,
+                                ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: 320,
+                  child: CandyButton(
+                    label: 'CONTINUAR',
+                    height: 60,
+                    fontSize: 22,
+                    expand: true,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RewardTile extends ConsumerStatefulWidget {
+  final UnlockReward reward;
+  const _RewardTile({required this.reward});
+
+  @override
+  ConsumerState<_RewardTile> createState() => _RewardTileState();
+}
+
+class _RewardTileState extends ConsumerState<_RewardTile> {
+  bool _equipped = false;
+
+  /// How to equip this reward, or null when it is not something to wear.
+  Future<void> Function()? get _equip {
+    final id = widget.reward.cosmeticId;
+    return switch (widget.reward.type) {
+      RewardType.background => () =>
+          ref.read(cosmeticInventoryProvider.notifier).equipBackground(id),
+      RewardType.avatar => () =>
+          ref.read(avatarInventoryProvider.notifier).selectAvatar(id),
+      RewardType.frame => () =>
+          ref.read(avatarInventoryProvider.notifier).selectFrame(id),
+      RewardType.boardFrame || RewardType.achievement || RewardType.levelUp => null,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reward = widget.reward;
+    final rarity = reward.rarity;
+    final lines = (reward.metadata?['lines'] as List?)?.cast<String>() ?? const <String>[];
+    final equip = _equip;
+
+    return SizedBox(
+      width: 240,
+      child: CandyPanel(
+      accent: rarity.color,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 120,
+            child: FittedBox(fit: BoxFit.scaleDown, child: RewardPreview(reward)),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            reward.title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+          ),
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+            decoration: BoxDecoration(
+              color: CandyColors.darken(rarity.color, 0.15),
+              borderRadius: BorderRadius.circular(99),
+            ),
+            child: Text(
+              rarity.label,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white),
+            ),
+          ),
+          if (reward.description.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              reward.description,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, color: Colors.white),
+            ),
+          ],
+          for (final line in lines)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                line,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+              ),
+            ),
+          if (equip != null) ...[
+            const SizedBox(height: 12),
+            CandyButton(
+              label: _equipped ? 'EQUIPADO' : 'EQUIPAR',
+              color: CandyColors.blue,
+              height: 46,
+              fontSize: 16,
+              onPressed: _equipped
+                  ? null
+                  : () async {
+                      await equip();
+                      if (mounted) setState(() => _equipped = true);
+                    },
+            ),
+          ],
+        ],
+      ),
+      ),
+    );
+  }
+}

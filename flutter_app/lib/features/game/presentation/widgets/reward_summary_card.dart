@@ -1,3 +1,4 @@
+import '../../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import '../../../../ui/currency/currency_assets.dart';
 import '../../../../ui/currency/currency_type.dart';
@@ -32,24 +33,18 @@ class RewardSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
+      child: CandyPanel(
+      accent: accentColor,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color ?? const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accentColor.withValues(alpha: 0.35)),
-        boxShadow: [
-          BoxShadow(color: accentColor.withValues(alpha: 0.12), blurRadius: 18, spreadRadius: 1),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'RECOMPENSAS',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, letterSpacing: 3, fontWeight: FontWeight.bold, color: accentColor),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white),
           ),
           const SizedBox(height: 14),
           Row(
@@ -104,6 +99,7 @@ class RewardSummaryCard extends StatelessWidget {
           ],
         ],
       ),
+      ),
     );
   }
 }
@@ -136,9 +132,9 @@ class _RewardTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
+        color: Colors.white.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        border: Border.all(color: color, width: 2),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -160,7 +156,7 @@ class _RewardTile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 10, letterSpacing: 1.5, color: Colors.white54),
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white),
           ),
         ],
       ),

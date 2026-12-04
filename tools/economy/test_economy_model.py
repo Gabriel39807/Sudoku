@@ -54,8 +54,8 @@ class TestProposedEconomy(unittest.TestCase):
             self.assertLess(c[k], r[k]); self.assertLess(r[k], d[k])
 
     def test_level_curve_matches_dart(self):
-        self.assertEqual(m.cum_xp(100), 810810)
-        self.assertEqual(m.xp_for_level(50), 7130)
+        self.assertEqual(m.cum_xp(100), 273190)
+        self.assertEqual(m.xp_for_level(50), 3030)
 
 
 if __name__ == "__main__":

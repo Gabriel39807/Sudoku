@@ -188,7 +188,7 @@ class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
           height: double.infinity,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Color(0xFF121212),
+            color: Color(0xFF1D1650),
           ),
         ),
       ),

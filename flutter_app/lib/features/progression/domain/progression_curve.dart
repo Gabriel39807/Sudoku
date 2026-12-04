@@ -3,24 +3,22 @@ enum ProgressionTier { onboarding, midgame, longGame, endgame }
 class ProgressionCurve {
   ProgressionCurve._();
 
-  static const _midgameBase = 830 + 1 * 120; // level 11→12
-  static const _longGameBase = 830 + 15 * 120; // = 2630, level 26→27
-  static const _endgameBase = 2630 + 25 * 180; // = 7130, level 51→52
+  static const _midgameStep = 80;
+  static const _longGameStep = 30;
+  static const maxXpPerLevel = 4000;
 
-  /// XP needed to go from [level] to [level+1].
-  /// Values build on previous tiers:
-  ///   onboarding: specific table
-  ///   midgame (11-25): 830 + (level-10) * 120
-  ///   long game (26-50): 2630 + (level-25) * 180
-  ///   endgame (50+): 7130 + (level-50) * 250
+  /// XP needed to go from [level] to [level+1]:
+  ///   1-10: onboarding table
+  ///   11-30: 830 + (level-10) * 80
+  ///   31+: 2430 + (level-30) * 30, never more than [maxXpPerLevel], so the
+  ///   game can go on forever at a steady pace
   static int xpForLevel(int level) {
-    if (level >= 50) return _endgameBase + (level - 50) * 250;
-    if (level >= 26) return _longGameBase + (level - 25) * 180;
-    if (level >= 11) return _midgameBase + (level - 11) * 120;
-    return _onboardingXp(level);
+    if (level <= 10) return _onboardingXp(level);
+    if (level <= 30) return 830 + (level - 10) * _midgameStep;
+    final xp = 2430 + (level - 30) * _longGameStep;
+    return xp > maxXpPerLevel ? maxXpPerLevel : xp;
   }
 
-  /// Total cumulative XP required to reach level [level] (level 1 = 0).
   static int cumulativeXp(int level) {
     if (level <= 1) return 0;
     var total = 0;

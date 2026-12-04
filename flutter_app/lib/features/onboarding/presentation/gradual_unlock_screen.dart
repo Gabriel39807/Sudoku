@@ -90,7 +90,7 @@ class _GradualUnlockScreenState extends ConsumerState<GradualUnlockScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF0D0D1A), Color(0xFF1A0A2E), Color(0xFF0D0D1A)],
+            colors: [Color(0xFF1D1650), Color(0xFF1A0A2E), Color(0xFF1D1650)],
           ),
         ),
         child: SafeArea(

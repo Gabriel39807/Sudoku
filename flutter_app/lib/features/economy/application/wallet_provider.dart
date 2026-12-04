@@ -67,6 +67,16 @@ class WalletNotifier extends Notifier<Wallet> {
     return outcome;
   }
 
+  /// Buys a whole pack. Nothing is charged unless the outcome is success.
+  Future<PurchaseOutcome> buyPack(ShopPack pack) async {
+    await _ready;
+    final outcome = ConsumablePurchase.checkPack(state, pack);
+    if (outcome != PurchaseOutcome.success) return outcome;
+    state = ConsumablePurchase.applyPack(state, pack);
+    await WalletStorage.save(state);
+    return outcome;
+  }
+
   /// Grants [amount] units of [type] (for example as a reward). The inventory
   /// never goes above the cap of the type: extra units are dropped.
   /// Returns how many units were actually added.

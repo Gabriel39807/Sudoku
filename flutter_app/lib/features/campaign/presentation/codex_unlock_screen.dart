@@ -64,7 +64,7 @@ class _CodexUnlockScreenState extends State<CodexUnlockScreen>
                   end: Alignment.bottomRight,
                   colors: [
                     tierColor.withValues(alpha: 0.15),
-                    const Color(0xFF1A1A2E),
+                    const Color(0xFF2E2463),
                   ],
                 ),
                 border: Border.all(color: tierColor.withValues(alpha: 0.3), width: 1.5),

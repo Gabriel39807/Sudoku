@@ -1,5 +1,7 @@
 import '../domain/lesson.dart';
 import '../domain/lesson_category.dart';
+import '../domain/technique_finder.dart';
+import 'lesson_builder.dart';
 
 /// Board data for visual demos + interactive practice.
 class _BoardDef {
@@ -22,7 +24,41 @@ class _BoardDef {
   });
 }
 
-/// Registry of all 60 techniques with exercise bank (3-phase).
+/// A lesson that builds its boards the first time it is opened: searching the
+/// positions is too slow to do for every lesson when the academy opens.
+// The late fields override the base ones on purpose, to stay lazy.
+// ignore_for_file: overridden_fields
+class _GeneratedTechnique extends LessonTechnique {
+  final TechniqueKind kind;
+
+  _GeneratedTechnique(LessonTechnique base, this.kind)
+      : super(
+          id: base.id,
+          name: base.name,
+          description: base.description,
+          whatItSolves: base.whatItSolves,
+          whenToUse: base.whenToUse,
+          category: base.category,
+          orderInCategory: base.orderInCategory,
+          explanation: base.explanation,
+          conceptCards: base.conceptCards,
+          masteryThreshold: base.masteryThreshold,
+        );
+
+  @override
+  late final List<LessonStep> demonstration = LessonBuilder.demonstration(kind);
+
+  @override
+  late final List<LessonExercise> exercises = LessonBuilder.exercises(kind);
+
+  @override
+  bool get hasInteractiveBoard => true;
+
+  @override
+  bool get hasExercises => true;
+}
+
+/// Registry of all 65 techniques with exercise bank (3-phase).
 class LessonTechniqueRegistry {
   // ══════════════════════════════════════════════════════════════════
   // HELPERS
@@ -217,7 +253,86 @@ class LessonTechniqueRegistry {
   // TECHNIQUE LIST
   // ══════════════════════════════════════════════════════════════════
 
-  static List<LessonTechnique> all() => [
+  /// Lessons whose practice comes from real, verified puzzle positions.
+  static const coveredKinds = <String, TechniqueKind>{
+    'full_house': TechniqueKind.fullHouse,
+    'last_remaining_cell': TechniqueKind.fullHouse,
+    'counting_1to9': TechniqueKind.fullHouse,
+    'naked_single': TechniqueKind.nakedSingle,
+    'pencil_marks_intro': TechniqueKind.nakedSingle,
+    'hidden_single': TechniqueKind.hiddenSingle,
+    'cross_hatching': TechniqueKind.hiddenSingle,
+    'scanning': TechniqueKind.hiddenSingle,
+    'lone_number': TechniqueKind.hiddenSingle,
+    'pointing_pairs': TechniqueKind.pointing,
+    'locked_candidates': TechniqueKind.pointing,
+    'box_line_reduction': TechniqueKind.claiming,
+    'box_line_reduction_basic': TechniqueKind.claiming,
+    'intersection_removal': TechniqueKind.claiming,
+    'naked_pair': TechniqueKind.nakedPair,
+    'hidden_pair': TechniqueKind.hiddenPair,
+    'naked_triple': TechniqueKind.nakedTriple,
+    'hidden_triple': TechniqueKind.hiddenTriple,
+    'naked_quad': TechniqueKind.nakedQuad,
+    'hidden_quad': TechniqueKind.hiddenQuad,
+    'x_wing_basic': TechniqueKind.xWing,
+    'x_wing_advanced': TechniqueKind.xWing,
+    'swordfish_basic': TechniqueKind.swordfish,
+    'swordfish': TechniqueKind.swordfish,
+    'jellyfish': TechniqueKind.jellyfish,
+    'y_wing_basic': TechniqueKind.xyWing,
+    'xy_wing': TechniqueKind.xyWing,
+    'xyz_wing': TechniqueKind.xyzWing,
+    'skyscraper': TechniqueKind.skyscraper,
+    'string_kite': TechniqueKind.stringKite,
+    'turbot_fish': TechniqueKind.turbotFish,
+    'empty_rectangle': TechniqueKind.emptyRectangle,
+    'w_wing': TechniqueKind.wWing,
+    'remote_pairs': TechniqueKind.remotePairs,
+    'simple_coloring': TechniqueKind.coloringTrap,
+    'simple_coloring_advanced': TechniqueKind.coloringWrap,
+    'xy_chain': TechniqueKind.xyChain,
+    'x_cycle': TechniqueKind.xCycle,
+    'nishio': TechniqueKind.nishio,
+    'bowman_bingo': TechniqueKind.bowmanBingo,
+    'trial_and_error': TechniqueKind.trialAndError,
+    'forcing_chain': TechniqueKind.forcingChain,
+    'dynamic_forcing_chains': TechniqueKind.dynamicForcing,
+    'template': TechniqueKind.template,
+    'pattern_overlay': TechniqueKind.patternOverlay,
+    'als_basics': TechniqueKind.alsBasics,
+    'als_xz': TechniqueKind.alsXz,
+    'aic_basics': TechniqueKind.aicBasics,
+    'aic_full': TechniqueKind.aicFull,
+    'nice_loops_basics': TechniqueKind.niceLoopBasics,
+    'nice_loops_full': TechniqueKind.niceLoopFull,
+    'unique_rectangle': TechniqueKind.uniqueRectangle,
+    'bug_plus_one': TechniqueKind.bugPlusOne,
+    'finned_x_wing': TechniqueKind.finnedXWing,
+    'wxyz_wing': TechniqueKind.wxyzWing,
+    'multiple_colors': TechniqueKind.multipleColors,
+    'grouped_x_cycles': TechniqueKind.groupedChain,
+    'grouped_aic': TechniqueKind.groupedAic,
+    'death_blossom': TechniqueKind.deathBlossom,
+    'kraken_fish': TechniqueKind.krakenFish,
+    'sue_de_coq': TechniqueKind.sueDeCoq,
+    'mug': TechniqueKind.mug,
+    'gurths_symmetrical': TechniqueKind.gurth,
+  };
+
+  static final List<LessonTechnique> _all = List.unmodifiable([
+    for (final lesson in _written) _withRealPractice(lesson),
+  ]);
+
+  static List<LessonTechnique> all() => _all;
+
+  static LessonTechnique _withRealPractice(LessonTechnique lesson) {
+    final kind = coveredKinds[lesson.id];
+    if (kind == null) return lesson;
+    return _GeneratedTechnique(lesson, kind);
+  }
+
+  static List<LessonTechnique> get _written => [
     _nakedSingle,
     _hiddenSingle,
     _fullHouse,
@@ -258,6 +373,10 @@ class LessonTechniqueRegistry {
     _aicBasics,
     _niceLoopsBasics,
     _groupedXCycles,
+    _uniqueRectangle,
+    _bugPlusOne,
+    _finnedXWing,
+    _wxyzWing,
     _aicFull,
     _niceLoopsFull,
     _xyChain,
@@ -268,6 +387,7 @@ class LessonTechniqueRegistry {
     _deathBlossom,
     _forcingChain,
     _dynamicForcingChains,
+    _sueDeCoq,
     _nishio,
     _bowmanBingo,
     _template,
@@ -1049,6 +1169,50 @@ class LessonTechniqueRegistry {
   // EXPERT
   // ══════════════════════════════════════════════════════════════════
 
+  static final _uniqueRectangle = LessonTechnique(
+    id: 'unique_rectangle',
+    name: 'Rectángulo Único (Unique Rectangle)',
+    description: 'Cuatro esquinas con el mismo par darían dos soluciones: eso no puede pasar.',
+    whatItSolves: 'Usa que el puzzle tiene una sola solución.',
+    whenToUse: 'Cuando tres esquinas de un rectángulo tienen el mismo par.',
+    category: LessonCategory.advanced,
+    orderInCategory: 16,
+    explanation: 'Cuatro esquinas con el mismo par darían dos soluciones: eso no puede pasar.',
+  );
+
+  static final _bugPlusOne = LessonTechnique(
+    id: 'bug_plus_one',
+    name: 'BUG+1',
+    description: 'Todas las celdas vacías tienen dos candidatos menos una, que tiene tres.',
+    whatItSolves: 'Decide esa celda de tres candidatos.',
+    whenToUse: 'Al final de un puzzle difícil.',
+    category: LessonCategory.advanced,
+    orderInCategory: 17,
+    explanation: 'Todas las celdas vacías tienen dos candidatos menos una, que tiene tres.',
+  );
+
+  static final _finnedXWing = LessonTechnique(
+    id: 'finned_x_wing',
+    name: 'X-Wing con Aleta (Finned X-Wing)',
+    description: 'Un X-Wing al que le sobran celdas en una caja.',
+    whatItSolves: 'Elimina dentro de la caja de la aleta.',
+    whenToUse: 'Cuando un X-Wing casi se forma.',
+    category: LessonCategory.advanced,
+    orderInCategory: 18,
+    explanation: 'Un X-Wing al que le sobran celdas en una caja.',
+  );
+
+  static final _wxyzWing = LessonTechnique(
+    id: 'wxyz_wing',
+    name: 'Ala-WXYZ (WXYZ-Wing)',
+    description: 'Un pivote y tres alas que reparten cuatro números.',
+    whatItSolves: 'Elimina el número común a las alas.',
+    whenToUse: 'Después del Ala-XYZ.',
+    category: LessonCategory.advanced,
+    orderInCategory: 19,
+    explanation: 'Un pivote y tres alas que reparten cuatro números.',
+  );
+
   static final _aicFull = LessonTechnique(
     id: 'aic_full', name: 'AIC Completo',
     description: 'AIC con todos los tipos de enlaces.',
@@ -1082,10 +1246,11 @@ class LessonTechniqueRegistry {
 
   static final _xCycle = LessonTechnique(
     id: 'x_cycle', name: 'X-Cycle',
-    description: 'Cadena del mismo candidato en ciclo.',
-    whatItSolves: 'Elimina si longitud impar.', whenToUse: 'Cuando X-Wing forma ciclo.',
+    description: 'Cadena de un solo número que alterna enlaces fuertes y débiles.',
+    whatItSolves: 'Elimina el número de celdas que ven ambas puntas.',
+    whenToUse: 'Cuando un número tiene varias parejas únicas.',
     category: LessonCategory.expert, orderInCategory: 4,
-    explanation: 'X-Wing y Swordfish son casos de X-Cycles.',
+    explanation: 'Al menos una de las dos puntas de la cadena es verdadera.',
     demonstration: _demo3(_bdXWing),
     exercises: _practiceFrom('x_wing', 'X-Wing'),
   );
@@ -1158,6 +1323,17 @@ class LessonTechniqueRegistry {
   // ══════════════════════════════════════════════════════════════════
   // MASTER
   // ══════════════════════════════════════════════════════════════════
+
+  static final _sueDeCoq = LessonTechnique(
+    id: 'sue_de_coq',
+    name: 'Sue de Coq',
+    description: 'Dos celdas de una caja y una línea reparten cuatro números con dos socias.',
+    whatItSolves: 'Limpia a la vez la línea y la caja.',
+    whenToUse: 'Cuando dos celdas juntas suman cuatro candidatos.',
+    category: LessonCategory.expert,
+    orderInCategory: 11,
+    explanation: 'Una socia en la línea y otra en la caja se reparten los cuatro números.',
+  );
 
   static final _nishio = LessonTechnique(
     id: 'nishio', name: 'Nishio',

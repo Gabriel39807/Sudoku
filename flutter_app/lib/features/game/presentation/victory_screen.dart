@@ -1,3 +1,4 @@
+import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -152,41 +153,24 @@ class _HeaderHero extends StatelessWidget {
       _ => 'Sudoku resuelto',
     };
 
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            accentColor.withValues(alpha: 0.2),
-            accentColor.withValues(alpha: 0.05),
-            Colors.transparent,
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: accentColor.withValues(alpha: 0.3)),
-      ),
+      child: CandyPanel(
+      accent: accentColor,
+      radius: 28,
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 20),
       child: Column(
         children: [
           Icon(icon, size: 56, color: accentColor),
           const SizedBox(height: 12),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: accentColor,
-              letterSpacing: 2,
-            ),
-          ),
+          CandyBanner(title, color: CandyColors.pink, fontSize: 24),
           const SizedBox(height: 6),
-          Text(subtitle, style: const TextStyle(fontSize: 13, color: Colors.white60)),
+          Text(subtitle, style: const TextStyle(fontSize: 13, color: Colors.white)),
           const SizedBox(height: 20),
           // XP breakdown
           _XpBreakdown(xpResult: xpResult, accentColor: accentColor, earnedXp: earnedXp),
         ],
+      ),
       ),
     );
   }
@@ -309,13 +293,8 @@ class _XpBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return CandyPanel(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color ?? const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF2B2B2B)),
-      ),
       child: Column(
         children: [
           Row(
@@ -372,18 +351,13 @@ class _StatsGrid extends StatelessWidget {
         : (81 - (state.session?.currentBoard.where((v) => v == 0).length ?? 0)) /
             state.elapsedSeconds;
 
-    return Container(
+    return CandyPanel(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color ?? const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF2B2B2B)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text('RESULTADO',
-              style: TextStyle(fontSize: 12, letterSpacing: 2, color: Colors.white54)),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white)),
           const SizedBox(height: 12),
           _statRow('Tiempo total', _fmtTime(state.elapsedSeconds)),
           _statRow('Precisión', '${(accuracy * 100).toStringAsFixed(1)}%'),
@@ -459,13 +433,8 @@ class BoardDimensionAwareHeatmap extends StatelessWidget {
       }
     }
 
-    return Container(
+    return CandyPanel(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color ?? const Color(0xFF1E1E1E),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF2B2B2B)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -575,87 +544,66 @@ class _ActionButtons extends ConsumerWidget {
     if (isDaily) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 48),
-        child: SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.emoji_events, size: 18),
-            label: const Text('CONTINUAR',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              side: BorderSide(color: Colors.amber.withValues(alpha: 0.5)),
-            ),
-            onPressed: () => context.go('/'),
-          ),
+        child: CandyButton(
+          label: 'CONTINUAR',
+          icon: Icons.emoji_events,
+          color: CandyColors.green,
+          height: 60,
+          expand: true,
+          onPressed: () => context.go('/'),
         ),
       );
     }
 
+    Future<void> replay() async {
+      if (!context.mounted) return;
+      await Future.microtask(() {});
+      if (!context.mounted) return;
+      notifier.restartCurrentBoard();
+      if (isCampaign) {
+        final level = ctx!.progress!;
+        final variant = CampaignStage.fromLevel(level).variant.name;
+        context.pushReplacement('/campaign-game', extra: {'level': level, 'variant': variant});
+      } else {
+        context.pushReplacement('/game', extra: difficulty);
+      }
+    }
+
+    Future<void> next() async {
+      if (!context.mounted) return;
+      await Future.microtask(() {});
+      if (!context.mounted) return;
+      context.pushReplacement('/game', extra: difficulty);
+    }
+
+    Future<void> home() async {
+      if (!context.mounted) return;
+      await Future.microtask(() {});
+      if (!context.mounted) return;
+      context.go('/');
+    }
+
+    Widget button(String label, IconData icon, Color color, VoidCallback onPressed) => Expanded(
+          child: CandyButton(
+            label: label,
+            icon: icon,
+            color: color,
+            height: 56,
+            fontSize: 15,
+            expand: true,
+            onPressed: onPressed,
+          ),
+        );
+
     return Row(
       children: [
-        Expanded(
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.replay, size: 18),
-            label: const Text('REPLAY',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
-            ),
-            onPressed: () async {
-              if (!context.mounted) return;
-              await Future.microtask(() {});
-              if (!context.mounted) return;
-              notifier.restartCurrentBoard();
-              if (isCampaign) {
-                final level = ctx!.progress!;
-                final variant = CampaignStage.fromLevel(level).variant.name;
-                context.pushReplacement('/campaign-game', extra: {'level': level, 'variant': variant});
-              } else {
-                context.pushReplacement('/game', extra: difficulty);
-              }
-            },
-          ),
-        ),
+        button('REPLAY', Icons.replay, CandyColors.blue, replay),
         if (!isCampaignOrDaily) ...[
-          const SizedBox(width: 12),
-          Expanded(
-            child: OutlinedButton.icon(
-              icon: const Icon(Icons.skip_next, size: 18),
-              label: const Text('SIGUIENTE',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                side: BorderSide(
-                    color: Theme.of(context).primaryColor.withValues(alpha: 0.5)),
-              ),
-              onPressed: () async {
-                if (!context.mounted) return;
-                await Future.microtask(() {});
-                if (!context.mounted) return;
-                context.pushReplacement('/game', extra: difficulty);
-              },
-            ),
-          ),
+          const SizedBox(width: 10),
+          button('SIGUIENTE', Icons.skip_next, CandyColors.green, next),
         ],
-        const SizedBox(width: 12),
-        Expanded(
-          child: OutlinedButton.icon(
-            icon: const Icon(Icons.menu, size: 18),
-            label: Text(isCampaign ? 'CAMPAÑA' : 'MENÚ',
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
-            ),
-            onPressed: () async {
-              if (!context.mounted) return;
-              await Future.microtask(() {});
-              if (!context.mounted) return;
-              context.go('/');
-            },
-          ),
-        ),
+        const SizedBox(width: 10),
+        button(isCampaign ? 'CAMPAÑA' : 'MENÚ', Icons.menu, CandyColors.purple, home),
       ],
     );
   }

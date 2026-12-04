@@ -115,9 +115,9 @@ class AppPalette {
   static const _white70 = Color(0xB3FFFFFF);
 
 
-  static const _surface = Color(0xFF1E1E1E);
-  static const _background = Color(0xFF121212);
-  static const _border = Color(0xFF2B2B2B);
+  static const _surface = Color(0xFF2E2463);
+  static const _background = Color(0xFF1D1650);
+  static const _border = Color(0xFF5B4BB7);
 
   static final AppPalette classic = AppPalette(
     label: 'Classic',

@@ -4,9 +4,10 @@ import 'boss_rules.dart';
 /// rules every level has (by level number) combined with the mechanics of its
 /// boss, if it is one. The game reads this, it does not hard-code limits.
 ///
-/// - Levels up to 10: unlimited mistakes, free hints.
-/// - Levels 11 to 25: 5 mistakes, no hints.
-/// - Levels above 25: 3 mistakes, no hints and no pause.
+/// - Every level allows hints (a few free ones, see `EconomyConfig`).
+/// - Levels up to 10: unlimited mistakes.
+/// - Levels 11 to 25: 5 mistakes.
+/// - Levels above 25: 3 mistakes and no pause.
 /// - A boss tightens them (see [BossRules]); it never loosens them.
 class CampaignLevelRules {
   final int level;
@@ -41,7 +42,7 @@ class CampaignLevelRules {
     return CampaignLevelRules(
       level: level,
       maxMistakes: _tighter(baseMistakes, boss?.maxMistakes),
-      allowHints: level <= 10 && (boss?.allowHints ?? true),
+      allowHints: boss?.allowHints ?? true,
       allowPause: level <= 25,
       allowNotes: boss?.allowNotes ?? true,
       allowAdvancedNotes: boss?.allowAdvancedNotes ?? true,

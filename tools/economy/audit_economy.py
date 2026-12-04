@@ -92,12 +92,11 @@ check("La funcion pura XpCalculator.fromStats existe", "static XpResult fromStat
 print("\n== Curva de nivel")
 cur = read(F("progression", "domain", "progression_curve.dart"))
 def xpl(l):
-    if l >= 50: return 7130 + (l - 50) * 250
-    if l >= 26: return 2630 + (l - 25) * 180
-    if l >= 11: return 950 + (l - 11) * 120
-    return {1:100,2:150,3:200,4:260,5:330,6:410,7:500,8:600,9:710,10:830}[l]
-check("La curva coincide con las constantes del codigo", "7130 + (level - 50) * 250" in cur or "_endgameBase + (level - 50) * 250" in cur)
-check("XP por nivel siempre crece", all(xpl(l + 1) > xpl(l) for l in range(1, 120)))
+    if l <= 10: return [100, 150, 200, 260, 330, 410, 500, 600, 710, 830][l - 1]
+    if l <= 30: return 830 + (l - 10) * 80
+    return min(2430 + (l - 30) * 30, 4000)
+check("La curva coincide con las constantes del codigo", all(c in cur for c in ("_midgameStep = 80", "_longGameStep = 30", "maxXpPerLevel = 4000")))
+check("XP por nivel nunca baja", all(xpl(l + 1) >= xpl(l) for l in range(1, 120)))
 cum100 = sum(xpl(l) for l in range(1, 100))
 check("XP total hasta nivel 100 es alcanzable (< 1.000.000)", cum100 < 1_000_000, f"{cum100:,} XP")
 

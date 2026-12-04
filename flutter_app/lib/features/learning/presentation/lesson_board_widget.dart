@@ -31,6 +31,10 @@ class LessonBoardWidget extends StatefulWidget {
     this.onCellTap,
   });
 
+  /// Side of the board on a [screen]: it must fit both ways.
+  static double sizeFor(Size screen) =>
+      math.min(math.min(screen.width - 64, screen.height * 0.52), 560);
+
   @override
   State<LessonBoardWidget> createState() => _LessonBoardWidgetState();
 }
@@ -121,7 +125,7 @@ class _LessonBoardPainter extends CustomPainter {
   }
 
   void _drawGrid(Canvas canvas, Size size, double cellW, double cellH) {
-    final bgPaint = Paint()..color = const Color(0xFF1A1A2E);
+    final bgPaint = Paint()..color = const Color(0xFF2E2463);
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
   }
 
@@ -209,9 +213,9 @@ class _LessonBoardPainter extends CustomPainter {
             style: TextStyle(
               color: eliminated
                   ? Colors.red.withValues(alpha: 0.4)
-                  : Colors.white.withValues(alpha: 0.55),
-              fontSize: cellW * 0.22,
-              fontWeight: FontWeight.w400,
+                  : Colors.white.withValues(alpha: 0.9),
+              fontSize: cellW * 0.24,
+              fontWeight: FontWeight.w600,
               decoration: eliminated ? TextDecoration.lineThrough : null,
               decorationColor: Colors.red.withValues(alpha: 0.6),
               decorationThickness: 1.5,

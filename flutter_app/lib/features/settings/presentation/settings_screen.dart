@@ -1,3 +1,4 @@
+import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../settings/application/settings_provider.dart';
@@ -19,13 +20,13 @@ class SettingsScreen extends ConsumerWidget {
             style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
         centerTitle: true,
       ),
-      body: ListView(
+      body: CandySheet(child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           // ── ASSIST MODE ──────────────────────────────────────────
           const Text(
             'MODO DE ASISTENCIA',
-            style: TextStyle(fontSize: 12, letterSpacing: 2, color: Colors.white54),
+            style: TextStyle(fontSize: 12, letterSpacing: 2, color: Colors.white70),
           ),
           const SizedBox(height: 12),
           _AssistModeSelector(
@@ -39,7 +40,7 @@ class SettingsScreen extends ConsumerWidget {
           // ── GAMEPLAY ─────────────────────────────────────────────
           const Text(
             'GAMEPLAY',
-            style: TextStyle(fontSize: 12, letterSpacing: 2, color: Colors.white54),
+            style: TextStyle(fontSize: 12, letterSpacing: 2, color: Colors.white70),
           ),
           const SizedBox(height: 12),
           _SettingsSwitch(
@@ -118,7 +119,7 @@ class SettingsScreen extends ConsumerWidget {
           // ── DATOS ────────────────────────────────────────────────
           const Text(
             'DATOS',
-            style: TextStyle(fontSize: 12, letterSpacing: 2, color: Colors.white54),
+            style: TextStyle(fontSize: 12, letterSpacing: 2, color: Colors.white70),
           ),
           const SizedBox(height: 12),
           _SettingsTile(
@@ -162,7 +163,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 
@@ -175,7 +176,7 @@ class SettingsScreen extends ConsumerWidget {
     };
     return Padding(
       padding: const EdgeInsets.only(left: 8),
-      child: Text(text, style: const TextStyle(fontSize: 12, color: Colors.white54, fontStyle: FontStyle.italic)),
+      child: Text(text, style: const TextStyle(fontSize: 12, color: Colors.white70, fontStyle: FontStyle.italic)),
     );
   }
 
@@ -256,8 +257,8 @@ class _SettingsTile extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(vertical: 8),
       leading: Icon(icon, color: iconColor, size: 28),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 12)),
-      trailing: const Icon(Icons.chevron_right, color: Colors.white24),
+      subtitle: Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+      trailing: const Icon(Icons.chevron_right, color: Colors.white60),
       onTap: onTap,
     );
   }
@@ -354,7 +355,7 @@ class _SettingsSwitch extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(vertical: 4),
       leading: Icon(icon, color: iconColor, size: 28),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-      subtitle: Text(subtitle, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      subtitle: Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 12)),
       trailing: Switch(
         value: value,
         onChanged: onChanged,

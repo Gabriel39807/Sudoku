@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../../../shared/widgets/candy.dart';
 import '../../../../ui/currency/currency_assets.dart';
 import '../../domain/consumable_purchase.dart';
 import '../../domain/consumable_type.dart';
@@ -38,18 +39,10 @@ class ConsumableCard extends StatelessWidget {
     final full = ConsumablePurchase.space(wallet, type) == 0;
     final unitOffer = offers.where((o) => o.quantity == 1).firstOrNull;
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: full
-              ? Colors.greenAccent.withValues(alpha: 0.25)
-              : visual.color.withValues(alpha: 0.18),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: CandyPanel(
+      accent: full ? CandyColors.green : visual.color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -62,10 +55,11 @@ class ConsumableCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(type.label,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w900, fontSize: 17, color: Colors.white)),
                     const SizedBox(height: 2),
                     Text(unitOffer?.description ?? offers.first.description,
-                        style: const TextStyle(fontSize: 11, color: Colors.white54)),
+                        style: const TextStyle(fontSize: 12, color: Colors.white)),
                   ],
                 ),
               ),
@@ -94,6 +88,7 @@ class ConsumableCard extends StatelessWidget {
           ),
         ],
       ),
+      ),
     ).animate().fade(duration: 300.ms).slideX(begin: 0.05);
   }
 
@@ -118,18 +113,15 @@ class _IconTile extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            visual.color.withValues(alpha: 0.30),
-            visual.color.withValues(alpha: 0.08),
-          ],
+          colors: [CandyColors.lighten(visual.color), visual.color],
         ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: visual.color.withValues(alpha: 0.35)),
+        border: Border.all(color: Colors.white, width: 2),
         boxShadow: [
           BoxShadow(color: visual.color.withValues(alpha: 0.18), blurRadius: 12),
         ],
       ),
-      child: Icon(visual.icon, size: 26, color: visual.color),
+      child: Icon(visual.icon, size: 28, color: Colors.white),
     );
   }
 }
@@ -155,14 +147,13 @@ class _StockLabel extends StatelessWidget {
         Text('$count/$cap',
             style: TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 15,
-                color: full ? Colors.greenAccent : color)),
+                fontSize: 16,
+                color: Colors.white)),
         if (full)
           const Text('LLENO',
               style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 1,
                   color: Colors.greenAccent)),
       ],
     );
@@ -187,8 +178,8 @@ class _StockBar extends StatelessWidget {
         curve: Curves.easeOutCubic,
         builder: (context, value, _) => LinearProgressIndicator(
           value: value,
-          minHeight: 6,
-          backgroundColor: Colors.white.withValues(alpha: 0.08),
+          minHeight: 10,
+          backgroundColor: Colors.white.withValues(alpha: 0.2),
           valueColor: AlwaysStoppedAnimation<Color>(color),
         ),
       ),
@@ -214,54 +205,64 @@ class _OfferChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = outcome == PurchaseOutcome.success;
-    final currencyColor = CurrencyAssets.colorFor(offer.currency);
-    final color = enabled ? currencyColor : Colors.white24;
+    final color = enabled ? CandyColors.green : CandyColors.disabled;
+    final radius = BorderRadius.circular(14);
 
     return Material(
       key: ValueKey('offer_${offer.id}'),
-      color: enabled ? currencyColor.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.03),
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: enabled ? onBuy : () => onRefused(outcome),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: enabled ? currencyColor.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.08),
-            ),
+      type: MaterialType.transparency,
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [CandyColors.lighten(color), color],
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('x${offer.quantity}',
-                  style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: enabled ? Colors.white : Colors.white38)),
-              const SizedBox(height: 2),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(CurrencyAssets.iconFor(offer.currency), size: 14, color: color),
-                  const SizedBox(width: 4),
-                  Text('${offer.price}',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: color)),
-                ],
-              ),
-              SizedBox(
-                height: 14,
-                child: discountPercent > 0
-                    ? Text('-$discountPercent%',
-                        style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            color: enabled ? Colors.greenAccent : Colors.white24))
-                    : null,
-              ),
-            ],
+          border: Border.all(color: Colors.white.withValues(alpha: 0.55), width: 1.5),
+          boxShadow: [BoxShadow(color: CandyColors.darken(color), offset: const Offset(0, 4))],
+        ),
+        child: InkWell(
+          borderRadius: radius,
+          onTap: enabled ? onBuy : () => onRefused(outcome),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('x${offer.quantity}',
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(CurrencyAssets.iconFor(offer.currency), size: 16, color: Colors.white),
+                      const SizedBox(width: 4),
+                      Text('${offer.price}',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 17,
+                              color: Colors.white,
+                              shadows: candyTextShadow)),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 15,
+                  child: discountPercent > 0
+                      ? Text('-$discountPercent%',
+                          style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                              shadows: candyTextShadow))
+                      : null,
+                ),
+              ],
+            ),
           ),
         ),
       ),

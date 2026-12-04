@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/game/application/game_provider.dart';
 import '../../features/game/domain/session_stats.dart';
+import 'candy.dart';
 
 class PauseOverlayWidget extends ConsumerWidget {
   final String difficulty;
@@ -18,86 +19,54 @@ class PauseOverlayWidget extends ConsumerWidget {
 
     return Positioned.fill(
       child: Container(
-        color: Colors.black.withValues(alpha: 0.75),
+        color: const Color(0xD92A1466),
         child: Center(
           child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 340),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardTheme.color ?? const Color(0xFF1E1E1E),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-                ),
-                child: Stack(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.pause_circle_outline, size: 44, color: Colors.white70)
-                              .animate().fade(duration: 300.ms).scale(begin: Offset(0, 0), duration: 300.ms),
-                          const SizedBox(height: 14),
-                          const Text('PAUSA',
-                              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 4))
-                              .animate().fade(delay: 100.ms, duration: 300.ms).slideY(begin: -0.2, duration: 300.ms),
-                          const SizedBox(height: 24),
-                          _PauseStats(stats: stats)
-                              .animate().fade(delay: 200.ms, duration: 300.ms).slideY(begin: 0.15, duration: 300.ms),
-                          const SizedBox(height: 28),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => ref.read(gameProvider.notifier).togglePause(),
-                              icon: const Icon(Icons.play_arrow, size: 20),
-                              label: const Text('CONTINUAR', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
-                              style: ElevatedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              ),
-                            ),
-                          ).animate().fade(delay: 300.ms, duration: 300.ms).slideX(begin: -0.1),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              onPressed: onRestart ?? (() => ref.read(gameProvider.notifier).restartCurrentBoard()),
-                              icon: const Icon(Icons.refresh, size: 18),
-                              label: const Text('REINICIAR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                side: BorderSide(color: Colors.amber.shade400),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                              ),
-                            ),
-                          ).animate().fade(delay: 350.ms, duration: 300.ms).slideX(begin: 0.1),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            child:                           TextButton.icon(
-                              onPressed: onExit,
-                              icon: const Icon(Icons.exit_to_app, size: 18, color: Colors.redAccent),
-                              label: const Text('SALIR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.5, color: Colors.redAccent)),
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                              ),
-                            ),
-                          ).animate().fade(delay: 400.ms, duration: 300.ms),
-                        ],
-                      ),
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CandyBanner('PAUSA', color: CandyColors.orange, fontSize: 30)
+                      .animate().fade(duration: 300.ms).scale(curve: Curves.easeOutBack),
+                  const SizedBox(height: 16),
+                  CandyPanel(
+                    accent: CandyColors.pink,
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _PauseStats(stats: stats),
+                        const SizedBox(height: 20),
+                        CandyButton(
+                          label: 'CONTINUAR',
+                          icon: Icons.play_arrow_rounded,
+                          expand: true,
+                          height: 58,
+                          onPressed: () => ref.read(gameProvider.notifier).togglePause(),
+                        ),
+                        const SizedBox(height: 12),
+                        CandyButton(
+                          label: 'REINICIAR',
+                          icon: Icons.refresh,
+                          color: CandyColors.orange,
+                          expand: true,
+                          onPressed: onRestart ??
+                              (() => ref.read(gameProvider.notifier).restartCurrentBoard()),
+                        ),
+                        const SizedBox(height: 12),
+                        CandyButton(
+                          label: 'SALIR',
+                          icon: Icons.exit_to_app,
+                          color: CandyColors.red,
+                          expand: true,
+                          onPressed: onExit,
+                        ),
+                      ],
                     ),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: IconButton(
-                        icon: const Icon(Icons.close, size: 22, color: Colors.white54),
-                        onPressed: () => ref.read(gameProvider.notifier).togglePause(),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ),
-                  ],
-                ),
+                  ).animate().fade(delay: 100.ms).slideY(begin: 0.1),
+                ],
               ),
             ),
           ),
@@ -120,25 +89,28 @@ class _PauseStats extends StatelessWidget {
         ? '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}'
         : '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-      ),
-      child: Wrap(
-        spacing: 16,
-        runSpacing: 12,
-        alignment: WrapAlignment.spaceAround,
-        children: [
-          _SmallStat(label: 'Tiempo', value: timeStr),
-          _SmallStat(label: 'Errores', value: '${stats.errors}'),
-          _SmallStat(label: 'Pistas', value: '${stats.remainingHints}'),
-          _SmallStat(label: 'Completado', value: '${stats.completionPercent.toStringAsFixed(0)}%'),
-          _SmallStat(label: 'Racha', value: 'x${stats.currentCombo}'),
-        ],
-      ),
+    Widget stat(String label, String value, Color color) => Container(
+          width: 92,
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 1.5),
+          ),
+          child: _SmallStat(label: label, value: value),
+        );
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      children: [
+        stat('Tiempo', timeStr, CandyColors.blue),
+        stat('Errores', '${stats.errors}', CandyColors.red),
+        stat('Pistas', '${stats.remainingHints}', CandyColors.orange),
+        stat('Completado', '${stats.completionPercent.toStringAsFixed(0)}%', CandyColors.green),
+        stat('Racha', 'x${stats.currentCombo}', CandyColors.purple),
+      ],
     );
   }
 }
@@ -153,9 +125,11 @@ class _SmallStat extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        Text(value,
+            style: const TextStyle(
+                fontSize: 20, fontWeight: FontWeight.w900, color: Colors.white, shadows: candyTextShadow)),
         const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.white54)),
+        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white)),
       ],
     );
   }

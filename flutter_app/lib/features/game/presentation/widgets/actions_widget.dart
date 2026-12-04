@@ -9,12 +9,16 @@ import '../../../settings/domain/settings_model.dart';
 import '../../../../shared/widgets/game_modal_card.dart';
 import '../../../../features/smart_hints/domain/hint_target_keys.dart';
 import '../../../economy/application/wallet_provider.dart';
+import '../../../economy/domain/economy_config.dart';
 
 class ActionsWidget extends ConsumerWidget {
   final VoidCallback? onShopRequested;
   final HintTargetKeys? hintKeys;
 
   const ActionsWidget({super.key, this.onShopRequested, this.hintKeys});
+
+  /// Dark panel behind the buttons: the landscape under them can be bright.
+  static const panelKey = ValueKey('actions_panel');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,12 +47,17 @@ class ActionsWidget extends ConsumerWidget {
     final freezeStock = ref.watch(walletProvider.select((w) => w.timeFreezeConsumables));
     final shieldActive = ref.watch(gameProvider.select((s) => s.mistakeShields > 0));
     final freezeActive = ref.watch(gameProvider.select((s) => s.freezeMs > 0));
+    final shieldsLeft = ref.watch(gameProvider.select((s) => s.shieldsUsed < EconomyConfig.maxErrorShieldsPerGame));
+    final freezesLeft = ref.watch(gameProvider.select((s) => s.freezesUsed < EconomyConfig.maxTimeFreezesPerGame));
+    final boughtLeft = EconomyConfig.maxBoughtHintsPerGame -
+        ref.watch(gameProvider.select((s) => s.boughtHintsUsed));
+    final hintStock = ref.watch(walletProvider.select((w) => w.hintConsumables));
     final isExtreme = assistMode == AssistMode.extreme;
     final isExpert = assistMode == AssistMode.expert;
-    final showHints = remainingHints != 0 && !isExpert && !isExtreme;
+    final showHints = !isExpert && !isExtreme && (rules?.allowHints ?? true);
     final hintLabel = remainingHints < 0
         ? 'PISTA ILIM'
-        : 'PISTA $remainingHints';
+        : 'PISTA ${remainingHints > 0 ? remainingHints : hintStock.clamp(0, boughtLeft)}';
 
     final buttons = <Widget>[
       _ActionButton(
@@ -106,13 +115,17 @@ class ActionsWidget extends ConsumerWidget {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Selecciona una casilla')),
               );
+            } else if (result == HintResult.limitReached && context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Llegaste al límite de pistas de esta partida')),
+              );
             } else if (result == HintResult.noHints && context.mounted) {
               final wantsShop = await _showNoHintsDialog(context);
               if (wantsShop) onShopRequested?.call();
             }
           },
         ),
-      if (shieldStock > 0 || shieldActive)
+      if ((shieldStock > 0 && shieldsLeft) || shieldActive)
         _ActionButton(
           icon: Icons.gpp_good_outlined,
           label: shieldActive ? 'ESCUDO ON' : 'ESCUDO $shieldStock',
@@ -121,7 +134,7 @@ class ActionsWidget extends ConsumerWidget {
               ? null
               : () => ref.read(gameProvider.notifier).useErrorShield(),
         ),
-      if (freezeStock > 0 || freezeActive)
+      if ((freezeStock > 0 && freezesLeft) || freezeActive)
         _ActionButton(
           icon: Icons.ac_unit,
           label: freezeActive ? 'CONGELADO' : 'CONGELAR $freezeStock',
@@ -138,13 +151,31 @@ class ActionsWidget extends ConsumerWidget {
         ),
     ];
 
+    // On tablets the row grows to use the width; on phones it only shrinks.
+    final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+
     return Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: buttons,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: tablet ? 640 : double.infinity),
+        child: SizedBox(
+        // A fixed height lets the FittedBox grow the row, not only shrink it.
+        height: tablet ? 84 : null,
+        child: FittedBox(
+        fit: tablet ? BoxFit.contain : BoxFit.scaleDown,
+        child: Container(
+          key: panelKey,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xB30B1020),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: buttons,
+          ),
         ),
+      ),
+      ),
       ),
     );
   }

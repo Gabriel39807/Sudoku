@@ -18,13 +18,22 @@ class GameModalCard extends StatelessWidget {
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
+      // The theme gives dialogs a border; the card draws its own.
+      shape: const RoundedRectangleBorder(),
       insetAnimationDuration: 300.ms,
       insetAnimationCurve: Curves.easeOutCubic,
       child: Container(
         decoration: BoxDecoration(
-          color: Theme.of(context).cardTheme.color ?? const Color(0xFF1E1E1E),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF9B3FC8), Color(0xFF4B45C4), Color(0xFF0F7C95)],
+          ),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: Colors.white, width: 3),
+          boxShadow: const [
+            BoxShadow(color: Color(0x99200A52), offset: Offset(0, 8), blurRadius: 18),
+          ],
         ),
         child: Stack(
           children: [
@@ -41,7 +50,7 @@ class GameModalCard extends StatelessWidget {
                 top: 8,
                 right: 8,
                 child: IconButton(
-                  icon: const Icon(Icons.close, size: 22, color: Colors.white54),
+                  icon: const Icon(Icons.close, size: 22, color: Colors.white),
                   onPressed: onClose,
                   visualDensity: VisualDensity.compact,
                 ),

@@ -104,6 +104,7 @@ class GameSession {
   factory GameSession.restore({
     required String boardId,
     required String difficulty,
+    BoardConfig config = BoardConfig.normal9,
     required List<int> initialBoard,
     required List<int> currentBoard,
     required List<int> solution,
@@ -120,6 +121,7 @@ class GameSession {
     return GameSession._(
       boardId: boardId,
       difficulty: difficulty,
+      config: config,
       initialBoard: initialBoard,
       currentBoard: currentBoard,
       solution: solution,

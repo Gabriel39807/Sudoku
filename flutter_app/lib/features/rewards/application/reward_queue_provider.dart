@@ -3,23 +3,21 @@ import '../../cosmetics/domain/unlock_reward.dart';
 
 class QueuedRewardItem {
   final UnlockReward reward;
-  final void Function(String action)? onResult;
-  QueuedRewardItem({required this.reward, this.onResult});
+  QueuedRewardItem({required this.reward});
 }
 
 class RewardQueueNotifier extends Notifier<List<QueuedRewardItem>> {
   @override
   List<QueuedRewardItem> build() => [];
 
-  void enqueue(UnlockReward reward, {void Function(String action)? onResult}) {
-    state = [...state, QueuedRewardItem(reward: reward, onResult: onResult)];
+  void enqueue(UnlockReward reward) {
+    state = [...state, QueuedRewardItem(reward: reward)];
   }
 
-  QueuedRewardItem? dequeue() {
-    if (state.isEmpty) return null;
-    final first = state.first;
-    state = state.sublist(1);
-    return first;
+  List<QueuedRewardItem> dequeueAll() {
+    final items = state;
+    if (items.isNotEmpty) state = [];
+    return items;
   }
 }
 

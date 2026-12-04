@@ -43,12 +43,12 @@ class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
         Widget star;
         if (filled && widget.stars == 3) {
           // 3★: full entrance + shimmer
-          star = Icon(Icons.star, size: 44, color: color);
+          star = Icon(Icons.star, size: 56, color: color);
           star = star.animate().scale(delay: (i * 150).ms, duration: 400.ms, curve: Curves.easeOutBack)
               .then().shimmer(delay: 600.ms, duration: 2500.ms, color: Colors.white.withValues(alpha: 0.3));
         } else if (filled) {
           // 1★ or 2★: entrance
-          star = Icon(Icons.star, size: 44, color: color);
+          star = Icon(Icons.star, size: 56, color: color);
           star = star.animate().scale(delay: (i * 150).ms, duration: 400.ms, curve: Curves.easeOutBack);
         } else if (isMissing && widget.stars == 2) {
           // The missing 3rd star for 2★: soft pulse
@@ -56,7 +56,7 @@ class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
             animation: _pulseCtrl,
             builder: (context, _) => Opacity(
               opacity: 0.5 + _pulseCtrl.value * 0.3,
-              child: Icon(Icons.star_border, size: 44, color: Colors.white.withValues(alpha: 0.25)),
+              child: Icon(Icons.star_border, size: 56, color: Colors.white.withValues(alpha: 0.6)),
             ),
           );
         } else if (widget.stars == 1 && i < 2) {
@@ -65,11 +65,11 @@ class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
             animation: _pulseCtrl,
             builder: (context, _) => Opacity(
               opacity: 0.3 + _pulseCtrl.value * 0.15,
-              child: Icon(Icons.star_border, size: 44, color: Colors.white.withValues(alpha: 0.2)),
+              child: Icon(Icons.star_border, size: 56, color: Colors.white.withValues(alpha: 0.5)),
             ),
           );
         } else {
-          star = Icon(Icons.star_border, size: 44, color: Colors.white.withValues(alpha: 0.1));
+          star = Icon(Icons.star_border, size: 56, color: Colors.white.withValues(alpha: 0.4));
         }
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -107,7 +107,6 @@ class PlatinumBadge extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w900,
-                letterSpacing: 2,
                 color: Colors.black87,
               )),
         ],

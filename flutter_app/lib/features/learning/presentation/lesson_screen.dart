@@ -8,6 +8,7 @@ import '../domain/lesson_category.dart';
 import '../data/lesson_catalog.dart';
 import '../application/learning_provider.dart';
 import 'lesson_board_widget.dart';
+import '../../../shared/widgets/candy.dart';
 import '../../../shared/widgets/game_modal_card.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/achievement.dart';
@@ -318,12 +319,13 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: CandyButton(
+                label: 'VOLVER A LA ACADEMIA',
+                expand: true,
                 onPressed: () {
                   Navigator.pop(ctx);
                   Navigator.pop(context);
                 },
-                child: const Text('VOLVER A LA ACADEMIA'),
               ),
             ),
           ],
@@ -349,74 +351,94 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(lesson.name,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+            style: const TextStyle(
+                fontFamily: CandyFonts.display,
+                fontSize: 20,
+                fontWeight: FontWeight.w800)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: switch (_phase) {
-        _LessonPhase.explanation => _buildExplanationPhase(lesson, catColor),
-        _LessonPhase.demonstration =>
-            _buildDemonstrationPhase(lesson, catColor),
-        _LessonPhase.practice => _buildPracticePhase(lesson, catColor),
-      },
+      body: SafeArea(
+        child: CandySheet(
+          child: SizedBox.expand(
+            child: switch (_phase) {
+              _LessonPhase.explanation =>
+                _buildExplanationPhase(lesson, catColor),
+              _LessonPhase.demonstration =>
+                _buildDemonstrationPhase(lesson, catColor),
+              _LessonPhase.practice => _buildPracticePhase(lesson, catColor),
+            },
+          ),
+        ),
+      ),
     );
   }
+
+  /// Scrollable column of a phase, kept readable on wide screens.
+  Widget _phasePage(List<Widget> children) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(10, 16, 10, 32),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(children: children),
+        ),
+      ),
+    );
+  }
+
+  Widget _text(String value, {double size = 16}) => Text(
+        value,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: size,
+          fontWeight: FontWeight.w500,
+          color: Colors.white,
+          height: 1.45,
+        ),
+      );
+
+  Widget _panel(Color accent, Widget child) => SizedBox(
+        width: double.infinity,
+        child: CandyPanel(accent: accent, tinted: true, child: child),
+      );
 
   // ── Phase 1: Explanation ────────────────────────────────────────
 
   Widget _buildExplanationPhase(LessonTechnique lesson, Color catColor) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        children: [
-          const SizedBox(height: 16),
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: catColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Text(
-                lesson.category.label,
-                style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w800,
-                  letterSpacing: 1.5, color: catColor,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            lesson.name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            lesson.explanation.isNotEmpty ? lesson.explanation : lesson.description,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14, color: Colors.white.withValues(alpha: 0.7), height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Center(
-            child: SizedBox(
-              width: 240, height: 50,
-              child: ElevatedButton.icon(
-                onPressed: _goToDemonstration,
-                icon: const Icon(Icons.play_arrow, size: 20),
-                label: const Text('VER DEMOSTRACIÓN'),
-              ),
-            ),
-          ),
-          const SizedBox(height: 40),
-        ],
+    return _phasePage([
+      CandyBanner(lesson.category.label.toUpperCase(), color: catColor),
+      const SizedBox(height: 20),
+      Text(
+        lesson.name,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontFamily: CandyFonts.display,
+          fontSize: 32,
+          height: 1.15,
+          fontWeight: FontWeight.w900,
+          color: Colors.white,
+          shadows: candyTextShadow,
+        ),
       ),
-    );
+      const SizedBox(height: 18),
+      _panel(
+        catColor,
+        _text(
+          lesson.explanation.isNotEmpty ? lesson.explanation : lesson.description,
+          size: 18,
+        ),
+      ),
+      const SizedBox(height: 24),
+      CandyButton(
+        label: 'VER DEMOSTRACIÓN',
+        icon: Icons.play_arrow,
+        height: 58,
+        onPressed: _goToDemonstration,
+      ),
+    ]);
   }
 
   // ── Phase 2: Demonstration ──────────────────────────────────────
@@ -427,104 +449,68 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
 
     final step = steps[_demoStep.clamp(0, steps.length - 1)];
     final isLast = _demoStep >= steps.length - 1;
-    final totalSteps = steps.length;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+    return _phasePage([
+      CandyBanner(
+        'DEMOSTRACIÓN · ${_demoStep + 1}/${steps.length}',
+        color: catColor,
+        fontSize: 16,
+      ),
+      const SizedBox(height: 14),
+      LessonBoardWidget(
+        boardValues: step.boardValues,
+        candidates: step.candidates,
+        highlights: step.highlights,
+        eliminations: step.eliminations,
+        arrows: step.arrows,
+        size: LessonBoardWidget.sizeFor(MediaQuery.sizeOf(context)),
+      ),
+      const SizedBox(height: 14),
+      _panel(
+        catColor,
+        Column(
+          children: [
+            Text(
+              step.title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: CandyFonts.display,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: CandyColors.gold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            _text(step.description),
+          ],
+        ),
+      ),
+      const SizedBox(height: 18),
+      Row(
         children: [
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: catColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Text(
-                'DEMOSTRACIÓN · $_demoStep/$totalSteps',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1,
-                  color: catColor,
-                ),
+          if (_demoStep > 0) ...[
+            Expanded(
+              child: CandyButton(
+                label: 'ANTERIOR',
+                icon: Icons.arrow_back,
+                color: CandyColors.blue,
+                expand: true,
+                onPressed: _onDemoPrev,
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          LessonBoardWidget(
-            boardValues: step.boardValues,
-            candidates: step.candidates,
-            highlights: step.highlights,
-            eliminations: step.eliminations,
-            arrows: step.arrows,
-            size: MediaQuery.of(context).size.width - 64,
-          ),
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.touch_app, size: 16, color: catColor),
-                    const SizedBox(width: 8),
-                    Text(
-                      step.title,
-                      style: TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w700,
-                        color: catColor,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  step.description,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.6),
-                    height: 1.4,
-                  ),
-                ),
-              ],
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            child: CandyButton(
+              label: isLast ? 'IR A LA PRÁCTICA' : 'SIGUIENTE',
+              icon: isLast ? Icons.check : Icons.arrow_forward,
+              expand: true,
+              onPressed: isLast ? _onDemoComplete : _onDemoNext,
             ),
           ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              if (_demoStep > 0)
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _onDemoPrev,
-                    icon: const Icon(Icons.arrow_back, size: 16),
-                    label: const Text('ANTERIOR'),
-                  ),
-                ),
-              if (_demoStep > 0) const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: isLast ? _onDemoComplete : _onDemoNext,
-                  icon: Icon(
-                    isLast ? Icons.check : Icons.arrow_forward,
-                    size: 16,
-                  ),
-                  label: Text(isLast ? 'IR A LA PRÁCTICA' : 'SIGUIENTE'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 40),
         ],
       ),
-    );
+    ]);
   }
 
   // ── Phase 3: Practice ───────────────────────────────────────────
@@ -539,229 +525,131 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         ex.boardValues.any((v) => v != 0) ||
         ex.candidates.isNotEmpty;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: catColor.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Text(
-                'PRÁCTICA',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1,
-                  color: catColor,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
+    return _phasePage([
+      CandyBanner('PRÁCTICA', color: catColor, fontSize: 16),
+      const SizedBox(height: 14),
 
-          // Question
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.04),
-              borderRadius: BorderRadius.circular(14),
-              border:
-                  Border.all(color: Colors.white.withValues(alpha: 0.06)),
-            ),
-            child: Text(
-              ex.question,
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.white.withValues(alpha: 0.9),
-                height: 1.4,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
+      // Question
+      _panel(catColor, _text(ex.question, size: 17)),
+      const SizedBox(height: 16),
 
-          // Board (if used in this practice)
-          if (hasBoard) ...[
-            LessonBoardWidget(
-              boardValues: ex.boardValues,
-              candidates: ex.candidates,
-              highlights: ex.highlights,
-              eliminations: ex.eliminations,
-              size: MediaQuery.of(context).size.width - 64,
-              interactive: ex.type == PracticeType.tapCell ||
-                  ex.type == PracticeType.tapCells,
-              selectedCells: _selectedCells,
-              allowedTargets: ex.allowedTargets,
-              onCellTap: _onCellTap,
-            ),
-            const SizedBox(height: 16),
-          ],
+      // Board (if used in this practice)
+      if (hasBoard) ...[
+        LessonBoardWidget(
+          boardValues: ex.boardValues,
+          candidates: ex.candidates,
+          highlights: ex.highlights,
+          eliminations: ex.eliminations,
+          size: LessonBoardWidget.sizeFor(MediaQuery.sizeOf(context)),
+          interactive: ex.type == PracticeType.tapCell ||
+              ex.type == PracticeType.tapCells,
+          selectedCells: _selectedCells,
+          allowedTargets: ex.allowedTargets,
+          onCellTap: _onCellTap,
+        ),
+        const SizedBox(height: 16),
+      ],
 
-          // Multi-select confirm button (tapCells mode)
-          if (ex.type == PracticeType.tapCells) ...[
-            SizedBox(
-              width: 200,
-              child: ElevatedButton.icon(
-                onPressed: _selectedCells.isEmpty ? null : _confirmSelection,
-                icon: const Icon(Icons.check, size: 16),
-                label: const Text('CONFIRMAR'),
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
+      // Candidate value buttons (tapCandidate mode)
+      if (ex.type == PracticeType.tapCandidate) ...[
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: List.generate(9, (i) => _valueKey(i + 1, catColor)),
+        ),
+        const SizedBox(height: 16),
+      ],
 
-          // Candidate value buttons (tapCandidate mode)
-          if (ex.type == PracticeType.tapCandidate) ...[
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              alignment: WrapAlignment.center,
-              children: List.generate(9, (i) {
-                final val = i + 1;
-                final selected = _selectedValues.contains(val);
-                return GestureDetector(
-                  onTap: () => _onValueTap(val),
-                  child: AnimatedContainer(
-                    duration: 200.ms,
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? catColor.withValues(alpha: 0.3)
-                          : Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: selected
-                            ? catColor.withValues(alpha: 0.6)
-                            : Colors.white.withValues(alpha: 0.12),
-                      ),
-                    ),
-                    child: Center(
-                      child: Text(
-                        '$val',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight:
-                              selected ? FontWeight.bold : FontWeight.normal,
-                          color: selected ? Colors.white : Colors.white54,
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: 200,
-              child: ElevatedButton.icon(
-                onPressed: _selectedValues.isEmpty ? null : _confirmSelection,
-                icon: const Icon(Icons.check, size: 16),
-                label: const Text('CONFIRMAR'),
-              ),
-            ),
-          ],
+      // Multi-select confirm button
+      if (ex.type == PracticeType.tapCells ||
+          ex.type == PracticeType.tapCandidate)
+        CandyButton(
+          label: 'CONFIRMAR',
+          icon: Icons.check,
+          onPressed: (ex.type == PracticeType.tapCells
+                      ? _selectedCells
+                      : _selectedValues)
+                  .isEmpty
+              ? null
+              : _confirmSelection,
+        ),
 
-          // Feedback
-          if (_showFeedback) ...[
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: _feedbackIsCorrect
-                    ? Colors.greenAccent.withValues(alpha: 0.1)
-                    : Colors.redAccent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: _feedbackIsCorrect
-                      ? Colors.greenAccent.withValues(alpha: 0.3)
-                      : Colors.redAccent.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      // Feedback
+      if (_showFeedback) ...[
+        const SizedBox(height: 16),
+        _panel(
+          _feedbackIsCorrect ? CandyColors.green : CandyColors.red,
+          Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        _feedbackIsCorrect
-                            ? Icons.check_circle
-                            : Icons.error,
-                        size: 18,
-                        color: _feedbackIsCorrect
-                            ? Colors.greenAccent
-                            : Colors.redAccent,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        _feedbackIsCorrect ? '¡Correcto!' : 'Incorrecto',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: _feedbackIsCorrect
-                              ? Colors.greenAccent
-                              : Colors.redAccent,
-                        ),
-                      ),
-                    ],
+                  Icon(
+                    _feedbackIsCorrect ? Icons.check_circle : Icons.error,
+                    size: 26,
+                    color: Colors.white,
                   ),
-                  if (!_feedbackIsCorrect) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      ex.feedbackIncorrect,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.white.withValues(alpha: 0.7),
-                      ),
+                  const SizedBox(width: 8),
+                  Text(
+                    _feedbackIsCorrect ? '¡Correcto!' : 'Incorrecto',
+                    style: const TextStyle(
+                      fontFamily: CandyFonts.display,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.white,
                     ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: _resetPractice,
-                        icon: const Icon(Icons.refresh, size: 16),
-                        label: const Text('INTENTAR DE NUEVO'),
-                      ),
-                    ),
-                  ],
+                  ),
                 ],
               ),
-            ),
-          ],
-
-          // Correct feedback summary
-          if (_practiceDone && _feedbackIsCorrect) ...[
-            const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.greenAccent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Colors.greenAccent.withValues(alpha: 0.3),
+              const SizedBox(height: 6),
+              _text(_feedbackIsCorrect
+                  ? ex.feedbackCorrect
+                  : ex.feedbackIncorrect),
+              if (!_feedbackIsCorrect) ...[
+                const SizedBox(height: 10),
+                CandyButton(
+                  label: 'INTENTAR DE NUEVO',
+                  icon: Icons.refresh,
+                  color: CandyColors.orange,
+                  onPressed: _resetPractice,
                 ),
-              ),
-              child: Text(
-                ex.feedbackCorrect,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.white.withValues(alpha: 0.85),
-                ),
-              ),
-            ),
-          ],
+              ],
+            ],
+          ),
+        ),
+      ],
+    ]);
+  }
 
-          const SizedBox(height: 40),
-        ],
+  Widget _valueKey(int value, Color color) {
+    final selected = _selectedValues.contains(value);
+    return GestureDetector(
+      onTap: () => _onValueTap(value),
+      child: AnimatedContainer(
+        duration: 200.ms,
+        width: 52,
+        height: 52,
+        decoration: BoxDecoration(
+          color: selected ? CandyColors.gold : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white, width: 2),
+          boxShadow: [
+            BoxShadow(color: CandyColors.darken(color), offset: const Offset(0, 4)),
+          ],
+        ),
+        child: Center(
+          child: Text(
+            '$value',
+            style: const TextStyle(
+              fontFamily: CandyFonts.display,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF2A0F66),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
-
-

@@ -22,6 +22,8 @@ class GlobalSavedGame {
   final int correctMoves;
   final int noteUsageCount;
   final bool advancedNotesEnabled;
+  /// See `GameState.boosters`.
+  final Map<String, dynamic> boosters;
   final bool advancedNotesUnlockedForRun;
   final Map<int, int> cellTimeMs;
   final Map<int, Set<int>>? manualNotes;
@@ -49,6 +51,7 @@ class GlobalSavedGame {
     required this.correctMoves,
     required this.noteUsageCount,
     required this.advancedNotesEnabled,
+    this.boosters = const {},
     required this.advancedNotesUnlockedForRun,
     required this.cellTimeMs,
     this.manualNotes,
@@ -82,6 +85,7 @@ class GlobalSavedGame {
     'correctMoves': correctMoves,
     'noteUsageCount': noteUsageCount,
     'advancedNotesEnabled': advancedNotesEnabled,
+    'boosters': boosters,
     'advancedNotesUnlockedForRun': advancedNotesUnlockedForRun,
     'cellTimeMs': cellTimeMs.map((k, v) => MapEntry(k.toString(), v)),
     'manualNotes': manualNotes?.map((k, v) => MapEntry(k.toString(), v.toList())),
@@ -113,6 +117,7 @@ class GlobalSavedGame {
       correctMoves: json['correctMoves'] as int? ?? 0,
       noteUsageCount: json['noteUsageCount'] as int? ?? 0,
       advancedNotesEnabled: json['advancedNotesEnabled'] as bool? ?? false,
+      boosters: json['boosters'] as Map<String, dynamic>? ?? const {},
       advancedNotesUnlockedForRun: json['advancedNotesUnlockedForRun'] as bool? ?? false,
       cellTimeMs: (json['cellTimeMs'] as Map<String, dynamic>? ?? {})
           .map((k, v) => MapEntry(int.parse(k), v as int)),

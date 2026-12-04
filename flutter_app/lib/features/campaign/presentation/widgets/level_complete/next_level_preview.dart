@@ -50,8 +50,7 @@ class NextLevelPreview extends StatelessWidget {
             children: [
               Text('PRÓXIMO',
                   style: TextStyle(
-                    fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 2,
-                    color: isBossNext ? Colors.orange.shade300 : const Color(0xFFFFD700).withValues(alpha: 0.6),
+                    fontSize: 9, fontWeight: FontWeight.bold,                    color: isBossNext ? Colors.orange.shade300 : const Color(0xFFFFD700).withValues(alpha: 0.6),
                   )),
             ],
           ),
@@ -160,8 +159,7 @@ class ChapterCompletionBadge extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('CAPÍTULO $chapterNumber COMPLETADO',
-                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, letterSpacing: 2,
-                      color: Colors.amber.withValues(alpha: 0.7))),
+                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold,                      color: Colors.amber.withValues(alpha: 0.7))),
               Text(chapterName,
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),
             ],

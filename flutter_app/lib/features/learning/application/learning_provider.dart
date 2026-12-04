@@ -1,8 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/learning_progress.dart';
 import '../domain/lesson_category.dart';
 import '../data/lesson_catalog.dart';
 import '../data/lesson_storage.dart';
+
+/// Opens every lesson in a test build:
+/// `flutter build apk --debug --dart-define=UNLOCK_LESSONS=true`.
+/// Always false in release, so it cannot reach the store.
+final unlockAllLessonsProvider = Provider<bool>(
+  (ref) => kDebugMode && const bool.fromEnvironment('UNLOCK_LESSONS'),
+);
 
 class LearningNotifier extends Notifier<Map<String, LessonProgress>> {
   @override
@@ -32,6 +40,7 @@ class LearningNotifier extends Notifier<Map<String, LessonProgress>> {
   bool isUnlocked(String lessonId) {
     final lesson = LessonTechniqueRegistry.byId(lessonId);
     if (lesson == null) return false;
+    if (ref.read(unlockAllLessonsProvider)) return true;
     if (lesson.category == LessonCategory.beginner) return true;
     final catIndex = lesson.category.index;
     final prevProgress = state.values.where((p) {

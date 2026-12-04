@@ -38,15 +38,15 @@ enum LessonCategory {
   int get color {
     switch (this) {
       case LessonCategory.beginner:
-        return 0xFF66BB6A;
+        return 0xFF3DCB4F;
       case LessonCategory.intermediate:
-        return 0xFF42A5F5;
+        return 0xFF2EA8FF;
       case LessonCategory.advanced:
-        return 0xFFAB47BC;
+        return 0xFF8E5BFF;
       case LessonCategory.expert:
-        return 0xFFFF7043;
+        return 0xFFFF9F1C;
       case LessonCategory.master:
-        return 0xFFFFD600;
+        return 0xFFFF4FA3;
     }
   }
 

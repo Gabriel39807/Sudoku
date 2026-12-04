@@ -1,8 +1,11 @@
+import '../../../shared/widgets/game_exit_dialog.dart' show GameExitAction;
+import '../../../shared/widgets/candy.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../game/application/game_provider.dart';
+import '../../game/presentation/widgets/game_area_layout.dart';
 import '../../game/presentation/widgets/sudoku_board.dart';
 import '../../game/presentation/widgets/keypad_widget.dart';
 import '../../game/presentation/widgets/actions_widget.dart';
@@ -132,7 +135,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 700),
+                constraints: BoxConstraints(maxWidth: GameAreaLayout.maxContentWidth(context)),
               child: state.isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : state.session == null
@@ -176,27 +179,25 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                               maxMistakes: state.rules?.maxMistakes,
                             ),
                             Expanded(
-                              flex: 58,
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  child: SudokuBoardWidget(fog: state.rules?.fog ?? false).animate().fade(duration: 400.ms).scale(begin: Offset(0.95, 0.95)),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              flex: 42,
-                              child: Column(
-                                children: [
-                                  const SizedBox(height: 8),
-                                  const ActionsWidget(),
-                                  Expanded(
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
-                                      child: KeypadWidget(),
-                                    ),
+                              child: GameAreaLayout(
+                                board: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    child: SudokuBoardWidget(fog: state.rules?.fog ?? false).animate().fade(duration: 400.ms).scale(begin: Offset(0.95, 0.95)),
                                   ),
-                                ],
+                                ),
+                                controls: Column(
+                                  children: [
+                                    const SizedBox(height: 8),
+                                    const ActionsWidget(),
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
+                                        child: KeypadWidget(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -305,53 +306,56 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
   }
 
   Future<void> _showExitDialog(BuildContext context) async {
-    final result = await showDialog<bool>(
+    final result = await showDialog<GameExitAction>(
       context: context,
       builder: (ctx) => GameModalCard(
-        onClose: () => Navigator.pop(ctx, false),
+        onClose: () => Navigator.pop(ctx, GameExitAction.cancel),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.exit_to_app, size: 40, color: Colors.white54),
+              const Icon(Icons.exit_to_app, size: 48, color: CandyColors.gold),
               const SizedBox(height: 16),
               const Text('SALIR DEL NIVEL',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2)),
               const SizedBox(height: 8),
-              const Text('Perderás el progreso de este nivel.',
+              const Text('Guardá para seguir después donde lo dejaste.\nSi abandonás, perdés el progreso del nivel.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: Colors.white54)),
+                  style: TextStyle(fontSize: 14, color: Colors.white)),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: const Text('SALIR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
-                ),
+              CandyButton(
+                label: 'GUARDAR Y SALIR',
+                icon: Icons.save,
+                expand: true,
+                onPressed: () => Navigator.pop(ctx, GameExitAction.save),
               ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: const Text('SEGUIR JUGANDO', style: TextStyle(fontSize: 13, color: Colors.white54)),
-                ),
+              const SizedBox(height: 12),
+              CandyButton(
+                label: 'ABANDONAR',
+                icon: Icons.delete_outline,
+                color: CandyColors.red,
+                expand: true,
+                onPressed: () => Navigator.pop(ctx, GameExitAction.abandon),
+              ),
+              const SizedBox(height: 12),
+              CandyButton(
+                label: 'SEGUIR JUGANDO',
+                icon: Icons.play_arrow_rounded,
+                color: CandyColors.blue,
+                expand: true,
+                onPressed: () => Navigator.pop(ctx, GameExitAction.cancel),
               ),
             ],
           ),
         ),
       ),
     );
-    if (result == true && mounted) {
+    if (!mounted) return;
+    if (result == GameExitAction.save) {
+      await ref.read(gameProvider.notifier).leaveCampaignSaved();
+      if (mounted) widget.onHome?.call();
+    } else if (result == GameExitAction.abandon) {
       ref.read(gameProvider.notifier).abandonGame();
       ref.read(campaignProvider.notifier).clearRun();
       widget.onHome?.call();
@@ -376,21 +380,17 @@ class _CampaignPauseOverlay extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.pause, size: 48, color: Colors.white54),
+                const Icon(Icons.pause_circle_filled, size: 64, color: CandyColors.gold),
                 const SizedBox(height: 16),
                 Text('NIVEL $level PAUSADO',
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2)),
                 const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () => ref.read(gameProvider.notifier).togglePause(),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    ),
-                    child: const Text('CONTINUAR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
-                  ),
+                CandyButton(
+                  label: 'CONTINUAR',
+                  icon: Icons.play_arrow_rounded,
+                  expand: true,
+                  height: 58,
+                  onPressed: () => ref.read(gameProvider.notifier).togglePause(),
                 ),
               ],
             ),

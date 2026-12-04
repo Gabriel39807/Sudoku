@@ -36,7 +36,7 @@ class WheelCircle extends StatelessWidget {
             ),
             padding: const EdgeInsets.all(2),
             child: Container(
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF0D1117)),
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF1D1650)),
             ),
           ),
         ),
@@ -48,7 +48,7 @@ class WheelCircle extends StatelessWidget {
           width: 32, height: 32,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const RadialGradient(colors: [Color(0xFF5A5A5A), Color(0xFF1A1A1A)]),
+            gradient: const RadialGradient(colors: [Color(0xFF5A5A5A), Color(0xFF261D57)]),
             border: Border.all(color: const Color(0xFFD4AF37).withValues(alpha: 0.6), width: 2),
             boxShadow: [BoxShadow(color: palette.wheelAccent.withValues(alpha: 0.4), blurRadius: 8, spreadRadius: 2)],
           ),

@@ -76,7 +76,7 @@ class _StreakMilestoneCelebrationState extends ConsumerState<StreakMilestoneCele
                       gradient: const LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Color(0xFF3D1A00), Color(0xFF1A1A1A), Color(0xFF2A0A0A)],
+                        colors: [Color(0xFF3D1A00), Color(0xFF261D57), Color(0xFF2A0A0A)],
                       ),
                       border: Border.all(color: tier.flameColor.withValues(alpha: 0.5 + _glow.value * 0.3), width: 1.5),
                       boxShadow: [

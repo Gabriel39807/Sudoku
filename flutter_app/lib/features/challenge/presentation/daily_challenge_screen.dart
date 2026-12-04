@@ -6,6 +6,7 @@ import '../../game/application/game_provider.dart';
 import '../../game/domain/game_state.dart';
 import '../../../shared/widgets/pause_dialog.dart';
 import '../../game/presentation/game_screen.dart';
+import '../../game/presentation/widgets/game_area_layout.dart';
 import '../../settings/application/settings_provider.dart';
 import '../data/daily_challenge_service.dart';
 import '../data/daily_challenge_storage.dart';
@@ -134,7 +135,7 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
         completedWithAutocomplete: savedData['completedWithAutocomplete'] as bool? ?? false,
         autoCompleteUsed: savedData['autoCompleteUsed'] as int? ?? 0,
       );
-      await ref.read(gameProvider.notifier).restoreGame(restored);
+      await ref.read(gameProvider.notifier).restoreGame(restored.withBoosters(savedData));
     } catch (_) {
       // if restore fails, already have fresh board from initDaily
     }
@@ -298,6 +299,7 @@ class _DailyGameContentState extends ConsumerState<_DailyGameContent> {
          'elapsed': next.session!.elapsed.inMilliseconds,
          'paused': next.session!.paused,
          'status': next.session!.status.index,
+         ...next.boosters,
          'correctStreak': next.correctStreak,
          'maxCombo': next.maxCombo,
          'hintsUsed': next.usedHints,
@@ -318,7 +320,9 @@ class _DailyGameContentState extends ConsumerState<_DailyGameContent> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
+            constraints: BoxConstraints(
+              maxWidth: GameAreaLayout.maxContentWidth(context),
+            ),
             child: state.isLoading || state.session == null
                 ? const Center(child: CircularProgressIndicator())
                 : Stack(
@@ -333,16 +337,15 @@ class _DailyGameContentState extends ConsumerState<_DailyGameContent> {
                             stats: state.sessionStats,
                             mode: settings.assistMode,
                           ),
-                          const Expanded(
-                            flex: 58,
-                            child: BoardAreaWidget(),
-                          ),
                           Expanded(
-                            flex: 42,
-                            child: ControlsAreaWidget(
-                              showAutoComplete: false,
-                              onAutoComplete: () =>
-                                  ref.read(gameProvider.notifier).autoComplete(),
+                            child: GameAreaLayout(
+                              board: const BoardAreaWidget(),
+                              controls: ControlsAreaWidget(
+                                showAutoComplete: false,
+                                onAutoComplete: () => ref
+                                    .read(gameProvider.notifier)
+                                    .autoComplete(),
+                              ),
                             ),
                           ),
                         ],
@@ -390,20 +393,24 @@ class _DailyHeader extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
+            Expanded(child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('DESAFÍO DIARIO · $diff',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 2,
                         color: Theme.of(context).primaryColor)),
                 Text('$dateStr · $boardId',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 11, color: Colors.white54)),
               ],
-            ),
+            )),
             Row(
               children: [
                 const Icon(Icons.timer_outlined, size: 14, color: Colors.white54),

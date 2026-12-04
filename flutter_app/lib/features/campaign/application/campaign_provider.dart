@@ -87,10 +87,20 @@ class CampaignNotifier extends Notifier<CampaignProgress> {
   /// [CampaignRewardCalculator]: the first clear pays everything, a replay only
   /// the improvement). The progress is saved before anything is credited, so a
   /// failure in between can never pay a level twice.
-  Future<CampaignResult> completeLevel(int level, int timeSeconds, int mistakes) async {
+  Future<CampaignResult> completeLevel(
+    int level,
+    int timeSeconds,
+    int mistakes, {
+    RunAids aids = const RunAids(),
+  }) async {
     await _ready;
     final stage = CampaignStage.fromLevel(level);
-    final stars = CampaignStarRules.compute(level: level, timeSeconds: timeSeconds, mistakes: mistakes);
+    final stars = CampaignStarRules.compute(
+      level: level,
+      timeSeconds: timeSeconds,
+      mistakes: mistakes,
+      aids: aids,
+    );
     final previous = state.resultFor(level);
     final paid = CampaignRewardCalculator.payout(level: level, stars: stars, previous: previous);
     final firstClear = previous == null || !previous.completed;

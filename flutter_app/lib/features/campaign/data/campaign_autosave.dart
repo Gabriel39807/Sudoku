@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../game/domain/game_state.dart';
@@ -5,6 +6,10 @@ import '../domain/sudoku_variant.dart';
 
 class CampaignAutosave {
   static const _key = 'autosave_campaign';
+
+  /// Bumped when a save appears or disappears, so whoever offers "resume"
+  /// reads it again.
+  static final changes = ValueNotifier<int>(0);
 
   static Future<void> save(GameState state, int level, SudokuVariant variant) async {
     final session = state.session;
@@ -30,6 +35,7 @@ class CampaignAutosave {
       'elapsed': session.elapsed.inMilliseconds,
       'paused': session.paused,
       'status': session.status.index,
+      ...state.boosters,
       'correctStreak': state.correctStreak,
       'maxCombo': state.maxCombo,
       'hintsUsed': state.usedHints,
@@ -43,7 +49,9 @@ class CampaignAutosave {
       'manualNotes': state.manualNotes
           ?.map((k, v) => MapEntry(k.toString(), v.toList())),
     };
+    final isNew = !prefs.containsKey(_key);
     await prefs.setString(_key, jsonEncode(data));
+    if (isNew) changes.value++;
   }
 
   static Future<({GameState state, int level, SudokuVariant variant})?> restore() async {
@@ -58,7 +66,8 @@ class CampaignAutosave {
       final currentBoard = (d['currentBoard'] as List<dynamic>).cast<int>();
       final initialBoard = (d['initialBoard'] as List<dynamic>).cast<int>();
       final solution = (d['solution'] as List<dynamic>).cast<int>();
-      if (currentBoard.length != 81 || initialBoard.length != 81 || solution.length != 81) {
+      final cells = variant.config.totalCells;
+      if (currentBoard.length != cells || initialBoard.length != cells || solution.length != cells) {
         await clear();
         return null;
       }
@@ -79,6 +88,7 @@ class CampaignAutosave {
       final session = GameSession.restore(
         boardId: boardId,
         difficulty: d['difficulty'] as String,
+        config: variant.config,
         initialBoard: initialBoard,
         currentBoard: currentBoard,
         solution: solution,
@@ -114,7 +124,7 @@ class CampaignAutosave {
             : null,
       );
 
-      return (state: gameState, level: level, variant: variant);
+      return (state: gameState.withBoosters(d), level: level, variant: variant);
     } catch (e) {
       await clear();
       return null;
@@ -123,6 +133,6 @@ class CampaignAutosave {
 
   static Future<void> clear() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_key);
+    if (await prefs.remove(_key)) changes.value++;
   }
 }

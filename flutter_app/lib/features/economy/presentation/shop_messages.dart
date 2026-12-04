@@ -29,6 +29,21 @@ class ShopMessages {
     return 'No hay espacio para ${item.quantity} ${_units(item)}: tienes $count/$cap';
   }
 
+  static String packPurchased(ShopPack pack) => '¡${pack.name} añadido a tu inventario!';
+
+  /// Why [pack] cannot be bought.
+  static String packRefused(ShopPack pack, Wallet wallet) {
+    for (final MapEntry(key: type, value: amount) in pack.contents.entries) {
+      final count = wallet.countOf(type);
+      if (count + amount > type.cap) {
+        return 'No hay espacio para ${pack.name}: tienes $count/${type.cap} ${type.pluralLabel}';
+      }
+    }
+    final balance = pack.currency == CurrencyType.gems ? wallet.gems : wallet.tokens;
+    return 'Te faltan ${pack.price - balance} ${CurrencyAssets.labelFor(pack.currency)} '
+        'para comprar ${pack.name}';
+  }
+
   /// Shown when a cosmetic cannot be paid with gems.
   static const insufficientGems = 'No tienes suficientes GEMS';
 }

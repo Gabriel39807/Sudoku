@@ -28,6 +28,14 @@ class GameRewardInput {
   /// (0.10 = +10 %). Zero until the streak milestones grant it.
   final double dailyStreakXpBonus;
 
+  /// A shield or a revive was used.
+  final bool assisted;
+  final bool timeFrozen;
+
+  /// Difficulty the XP is paid by, when it is not [difficulty] (the daily
+  /// challenge pays by the difficulty of its board).
+  final String? xpDifficulty;
+
   const GameRewardInput({
     required this.difficulty,
     required this.errors,
@@ -39,20 +47,25 @@ class GameRewardInput {
     this.firstWinOfDay = false,
     this.dailyStreakGemBonus = 0.0,
     this.dailyStreakXpBonus = 0.0,
+    this.assisted = false,
+    this.timeFrozen = false,
+    this.xpDifficulty,
   });
 
   bool get isDaily => difficulty == GameRewardCalculator.dailyDifficultyId;
 
   /// No errors, no hints and no autocomplete.
-  bool get isPerfect => errors == 0 && hints == 0 && !autoCompleted;
+  bool get isPerfect => errors == 0 && hints == 0 && !autoCompleted && !assisted;
 
   XpInput get xpInput => XpInput(
-        difficulty: difficulty,
+        difficulty: xpDifficulty ?? difficulty,
         errors: errors,
         hints: hints,
         autoCompleted: autoCompleted,
         elapsedSeconds: elapsedSeconds,
         maxCombo: maxCombo,
+        assisted: assisted,
+        timeFrozen: timeFrozen,
       );
 }
 
@@ -97,7 +110,7 @@ class GameRewardCalculator {
     var gems = gemsBase;
     if (perfect) {
       gems = gemsBase + (gemsBase * EconomyConfig.gamePerfectGemBonus).round();
-    } else if (input.errors == 0) {
+    } else if (input.errors == 0 && !input.assisted) {
       gems = gemsBase + (gemsBase * EconomyConfig.gameNoErrorsGemBonus).round();
     }
     final streakMultiplier = EconomyConfig.perfectStreakGemMultiplier(input.perfectStreak);

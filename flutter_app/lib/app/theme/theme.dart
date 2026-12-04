@@ -1,9 +1,37 @@
+import '../../shared/widgets/candy.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import '../../core/theme/game_background_wrapper.dart';
 import '../../core/theme/theme_palette.dart';
+
+TextTheme _textTheme(AppPalette palette) {
+  final base = ThemeData.dark().textTheme.apply(
+        fontFamily: CandyFonts.body,
+        bodyColor: palette.textPrimary,
+        displayColor: palette.textPrimary,
+      );
+  TextStyle? display(TextStyle? style) => style?.copyWith(fontFamily: CandyFonts.display);
+  return base.copyWith(
+    displayLarge: display(base.displayLarge),
+    displayMedium: display(base.displayMedium),
+    displaySmall: display(base.displaySmall),
+    headlineLarge: display(base.headlineLarge),
+    headlineMedium: display(base.headlineMedium),
+    headlineSmall: display(base.headlineSmall),
+    titleLarge: display(base.titleLarge),
+  );
+}
 
 ThemeData buildTheme(AppPalette palette) {
   return ThemeData.dark().copyWith(
-    scaffoldBackgroundColor: palette.background,
+    // Transparent: each page is painted over a landscape (see below).
+    scaffoldBackgroundColor: Colors.transparent,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: LandscapePageTransitions(ZoomPageTransitionsBuilder()),
+        TargetPlatform.iOS: LandscapePageTransitions(CupertinoPageTransitionsBuilder()),
+      },
+    ),
     primaryColor: palette.primary,
     colorScheme: ColorScheme.dark(
       primary: palette.primary,
@@ -12,10 +40,16 @@ ThemeData buildTheme(AppPalette palette) {
       error: palette.danger,
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: palette.background,
+      backgroundColor: Colors.transparent,
       foregroundColor: palette.textPrimary,
       elevation: 0,
       centerTitle: true,
+      titleTextStyle: TextStyle(
+        fontFamily: CandyFonts.display,
+        fontSize: 22,
+        fontWeight: FontWeight.w800,
+        color: palette.textPrimary,
+      ),
     ),
     cardTheme: CardThemeData(
       color: palette.cardBackground,
@@ -36,10 +70,7 @@ ThemeData buildTheme(AppPalette palette) {
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 32),
       ),
     ),
-    textTheme: ThemeData.dark().textTheme.apply(
-          bodyColor: palette.textPrimary,
-          displayColor: palette.textPrimary,
-        ),
+    textTheme: _textTheme(palette),
     dividerColor: palette.border,
     focusColor: palette.accent,
     highlightColor: palette.glow.withValues(alpha: 0.1),

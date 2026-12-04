@@ -1,3 +1,4 @@
+import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../campaign/application/campaign_provider.dart';
@@ -46,6 +47,20 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
   static const _pageCount = 10;
 
+  /// One hue per tab: it paints the tab chip and tints the whole sheet.
+  static const _tabColors = [
+    CandyColors.purple,
+    CandyColors.green,
+    CandyColors.blue,
+    CandyColors.orange,
+    CandyColors.red,
+    Color(0xFFB14BE0),
+    Color(0xFFE0A100),
+    CandyColors.pink,
+    Color(0xFF14B8A6),
+    Color(0xFF5B7CFA),
+  ];
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -61,11 +76,18 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         leading: BackButton(onPressed: () => Navigator.of(context).pop()),
         title: Text(
           _titleForPage(statsAsync.asData?.value),
-          style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2, fontSize: 16),
+          style: const TextStyle(
+              fontFamily: CandyFonts.display, fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 22),
         ),
         centerTitle: true,
       ),
-      body: statsAsync.when(
+      body: CandySheet(
+        colors: [
+          CandyColors.darken(_tabColors[_currentPage], 0.2),
+          CandyColors.darken(_tabColors[_currentPage], 0.55),
+          const Color(0xFF2A1B6E),
+        ],
+        child: statsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (stats) => Column(
@@ -88,7 +110,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -164,22 +186,22 @@ class _TabBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? Theme.of(context).primaryColor.withValues(alpha: 0.2)
-                        : Colors.white.withValues(alpha: 0.04),
+                        ? _StatsScreenState._tabColors[i]
+                        : _StatsScreenState._tabColors[i].withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(99),
-                    border: isActive
-                        ? Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.5))
-                        : null,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: isActive ? 1 : 0.25),
+                      width: isActive ? 2.5 : 1,
+                    ),
                   ),
                   child: Text(
                     label.toUpperCase(),
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
-                      fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
+                      fontWeight: FontWeight.w900,
                       letterSpacing: 1,
-                      color: isActive
-                          ? Theme.of(context).primaryColor
-                          : Colors.white.withValues(alpha: 0.5),
+                      color: Colors.white,
+                      shadows: candyTextShadow,
                     ),
                   ),
                 ),
@@ -266,33 +288,39 @@ class _HeroMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Theme.of(context).primaryColor.withValues(alpha: 0.25),
-            Theme.of(context).primaryColor.withValues(alpha: 0.05),
-          ],
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFC83D), Color(0xFFFF7A45), Color(0xFFFF4FA3)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: Theme.of(context).primaryColor.withValues(alpha: 0.3),
-        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 3),
+        boxShadow: const [BoxShadow(color: Color(0x66200A52), offset: Offset(0, 5))],
       ),
       child: Row(
         children: [
-          Icon(icon, size: 48, color: Theme.of(context).primaryColor),
+          Icon(icon, size: 56, color: Colors.white),
           const SizedBox(width: 20),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: const TextStyle(fontSize: 13, color: Colors.white60)),
-              const SizedBox(height: 6),
+              Text(label.toUpperCase(),
+                  style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 3,
+                      color: Colors.white,
+                      shadows: candyTextShadow)),
               Text(
                 value,
-                style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, letterSpacing: 1),
+                style: const TextStyle(
+                    fontFamily: CandyFonts.display,
+                    fontSize: 52,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    shadows: candyTextShadow),
               ),
             ],
           ),
@@ -310,19 +338,8 @@ class _StatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: const TextStyle(fontSize: 14, color: Colors.white70)),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-        ],
-      ),
-    );
+    final (icon, color) = _statStyle(label);
+    return CandyStatTile(label: label, value: value, icon: icon, color: color);
   }
 }
 
@@ -331,7 +348,7 @@ class _DividerLine extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+      child: Divider(color: Colors.white.withValues(alpha: 0.35), height: 10, thickness: 2),
     );
   }
 }
@@ -542,18 +559,7 @@ class _Card extends StatelessWidget {
   const _Card({required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color ?? Colors.white10,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF2B2B2B)),
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => child;
 }
 
 class _MetricItem extends StatelessWidget {
@@ -564,16 +570,8 @@ class _MetricItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: const TextStyle(fontSize: 14, color: Colors.white70)),
-          Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        ],
-      ),
-    );
+    final (icon, color) = _statStyle(label);
+    return CandyStatTile(label: label, value: value, icon: icon, color: color);
   }
 }
 
@@ -672,7 +670,7 @@ class _ProgressCard extends StatelessWidget {
         border: Border.all(
           color: progress.unlocked
               ? Colors.greenAccent.withValues(alpha: 0.3)
-              : const Color(0xFF2B2B2B),
+              : const Color(0xFF5B4BB7),
         ),
       ),
       child: Column(
@@ -680,7 +678,7 @@ class _ProgressCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 20, color: progress.unlocked ? Colors.greenAccent : Colors.white54),
+              Icon(icon, size: 20, color: progress.unlocked ? Colors.greenAccent : Colors.white70),
               const SizedBox(width: 10),
               Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 2)),
               const Spacer(),
@@ -966,7 +964,7 @@ class _CampaignHeroCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: Icon(
                     filled ? Icons.star : Icons.star_border,
-                    color: filled ? Colors.amber : Colors.white24,
+                    color: filled ? Colors.amber : Colors.white60,
                     size: 24,
                   ),
                 );
@@ -1042,39 +1040,11 @@ class _CampaignStatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 16, color: color ?? Colors.amber.shade300),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.white.withValues(alpha: 0.7),
-                ),
-              ),
-            ),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: color ?? Colors.white,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return CandyStatTile(
+      label: label,
+      value: value,
+      icon: icon,
+      color: color ?? _statStyle(label).$2,
     );
   }
 }
@@ -1095,7 +1065,7 @@ class _CampaignRewardSummary extends StatelessWidget {
         gradient: LinearGradient(
           colors: [
             const Color(0xFF1A2A1A).withValues(alpha: 0.6),
-            const Color(0xFF1A1A2E).withValues(alpha: 0.6),
+            const Color(0xFF2E2463).withValues(alpha: 0.6),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1162,4 +1132,23 @@ String _fmtTime(int seconds) {
     return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
   }
   return '${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+}
+
+/// Icon and color by what the figure is about.
+(IconData, Color) _statStyle(String label) {
+  final text = label.toLowerCase();
+  bool has(String word) => text.contains(word);
+  if (has('derrota') || has('error')) return (Icons.close_rounded, CandyColors.red);
+  if (has('abandon')) return (Icons.logout_rounded, const Color(0xFF8A7BB8));
+  if (has('pista')) return (Icons.lightbulb_rounded, CandyColors.orange);
+  if (has('tiempo')) return (Icons.timer_rounded, CandyColors.blue);
+  if (has('racha') || has('combo')) return (Icons.local_fire_department_rounded, const Color(0xFFFF6B35));
+  if (has('perfect') || has('platin') || has('estrella') || has('★')) {
+    return (Icons.star_rounded, const Color(0xFFE0A100));
+  }
+  if (has('victoria') || has('jefe')) return (Icons.emoji_events_rounded, CandyColors.green);
+  if (has('rate') || has('%')) return (Icons.percent_rounded, const Color(0xFF14B8A6));
+  if (has('autocomplete')) return (Icons.auto_fix_high_rounded, CandyColors.pink);
+  if (has('nota')) return (Icons.edit_rounded, const Color(0xFF5B7CFA));
+  return (Icons.grid_view_rounded, CandyColors.purple);
 }

@@ -144,14 +144,14 @@ void main() {
 
     test('4x4 stage reward table', () {
       const r = EconomyConfig.campaignMiniSudoku;
-      expect([r.xp.min, r.xp.max], [8, 15]);
+      expect([r.xp.min, r.xp.max], [32, 48]);
       expect([r.tokens.min, r.tokens.max], [3, 6]);
       expect([r.gems.min, r.gems.max], [3, 5]);
     });
 
     test('mythic 9x9 stage reward table', () {
       const r = EconomyConfig.campaignMythic9;
-      expect([r.xp.min, r.xp.max], [100, 140]);
+      expect([r.xp.min, r.xp.max], [210, 260]);
       expect([r.tokens.min, r.tokens.max], [24, 39]);
       expect([r.gems.min, r.gems.max], [18, 22]);
     });

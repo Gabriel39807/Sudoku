@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app/features/cosmetics/domain/unlock_reward.dart';
 import 'package:flutter_app/features/rewards/application/reward_queue_provider.dart';
 import 'package:flutter_app/features/rewards/presentation/reward_overlay_widget.dart';
+import 'package:flutter_app/features/rewards/presentation/reward_summary_dialog.dart';
 import 'package:flutter_app/shared/rarity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,8 +39,10 @@ void main() {
     container.read(rewardQueueProvider.notifier).enqueue(_reward);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+    // Lets the entrance animation of the dialog finish.
+    await tester.pump(const Duration(seconds: 1));
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(CosmeticUnlockModalContent), findsOneWidget);
+    expect(find.byType(RewardSummaryDialog), findsOneWidget);
   });
 }

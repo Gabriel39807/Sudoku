@@ -15,6 +15,12 @@ class XpInput {
   final int elapsedSeconds;
   final int maxCombo;
 
+  /// A shield or a revive was used.
+  final bool assisted;
+
+  /// The clock was frozen at some point.
+  final bool timeFrozen;
+
   const XpInput({
     required this.difficulty,
     required this.errors,
@@ -22,10 +28,12 @@ class XpInput {
     required this.autoCompleted,
     required this.elapsedSeconds,
     required this.maxCombo,
+    this.assisted = false,
+    this.timeFrozen = false,
   });
 
   /// A game with no errors, no hints and no autocomplete.
-  bool get isClean => errors == 0 && hints == 0 && !autoCompleted;
+  bool get isClean => errors == 0 && hints == 0 && !autoCompleted && !assisted;
 }
 
 enum XpModifierKind {
@@ -81,6 +89,8 @@ class XpCalculator {
       autoCompleted: state.completedWithAutocomplete,
       elapsedSeconds: state.elapsedSeconds,
       maxCombo: state.maxCombo,
+      assisted: state.boosterAssisted,
+      timeFrozen: state.freezesUsed > 0,
     ));
   }
 
@@ -101,7 +111,9 @@ class XpCalculator {
 
     // elapsed < fraction * target; the epsilon absorbs float noise in target * 0.8.
     final fastLimit = target * EconomyConfig.xpFastTargetFraction;
-    if (input.elapsedSeconds < fastLimit - 1e-9) {
+    if (input.timeFrozen) {
+      // No speed bonus with a frozen clock.
+    } else if (input.elapsedSeconds < fastLimit - 1e-9) {
       modifiers.add(const XpModifier(XpModifierKind.fastFinish, EconomyConfig.xpFastBonus));
     } else if (input.elapsedSeconds < target) {
       modifiers.add(const XpModifier(XpModifierKind.underTarget, EconomyConfig.xpUnderTargetBonus));

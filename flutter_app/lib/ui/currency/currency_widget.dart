@@ -122,29 +122,45 @@ class _CurrencyWidgetState extends State<CurrencyWidget>
   }
 
   Widget _buildPill(IconData icon, Color color, String label, bool isGem) {
+    final badge = widget.size * 1.7;
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: widget.size * 0.4,
-        vertical: widget.size * 0.25,
-      ),
+      padding: EdgeInsets.fromLTRB(3, 3, widget.size * 0.7, 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color, Color.lerp(color, const Color(0xFF1B0B4B), 0.45)!],
+        ),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: const [BoxShadow(color: Color(0x66200A52), offset: Offset(0, 3))],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildIcon(icon, color, isGem),
+          Container(
+            width: badge,
+            height: badge,
+            decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+            child: Icon(icon, size: widget.size * 1.1, color: color),
+          ),
           const SizedBox(width: 6),
-          _buildAmount(color),
+          Text(
+            '${widget.amount}',
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: widget.size * 0.9,
+              color: Colors.white,
+              shadows: const [Shadow(color: Color(0x99200A52), offset: Offset(0, 2))],
+            ),
+          ),
           if (widget.showLabel) ...[
             const SizedBox(width: 4),
             Text(
               label,
               style: TextStyle(
                 fontSize: widget.size * 0.45,
-                color: color.withValues(alpha: 0.6),
+                color: Colors.white,
                 letterSpacing: 1,
               ),
             ),

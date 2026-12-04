@@ -15,6 +15,24 @@ Future<void> show(WidgetTester tester, UnlockReward reward) async {
 }
 
 void main() {
+  testWidgets('the unlock modal names the reward once, centred in its card', (tester) async {
+    await show(
+      tester,
+      const UnlockReward(
+        id: 'first_win',
+        type: RewardType.achievement,
+        rarity: Rarity.common,
+        title: 'Primera Victoria',
+        cosmeticId: 'first_win',
+      ),
+    );
+    expect(find.text('Primera Victoria'), findsOneWidget);
+    expect(
+      tester.getCenter(find.byIcon(Icons.emoji_events)).dx,
+      moreOrLessEquals(400, epsilon: 1),
+    );
+  });
+
   testWidgets('the level-up overlay lists what the level really paid', (tester) async {
     await show(
       tester,

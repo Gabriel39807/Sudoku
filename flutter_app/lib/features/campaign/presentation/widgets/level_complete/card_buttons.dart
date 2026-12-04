@@ -1,3 +1,4 @@
+import '../../../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -136,7 +137,7 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback onPressed;
   final int delay;
 
-  const PrimaryButton({super.key, 
+  const PrimaryButton({super.key,
     required this.label,
     required this.glowCtrl,
     this.color,
@@ -146,25 +147,18 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
-      child: AnimatedBuilder(
-        animation: glowCtrl,
-        builder: (context, _) => ElevatedButton(
-          onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: color ?? Theme.of(context).primaryColor,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            elevation: 8 + glowCtrl.value * 4,
-            shadowColor: (color ?? Theme.of(context).primaryColor)
-                .withValues(alpha: 0.3 + glowCtrl.value * 0.2),
-          ),
-          child: Text(label,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 2)),
-        ),
+    // The glow controller makes the main action breathe.
+    return AnimatedBuilder(
+      animation: glowCtrl,
+      builder: (context, child) =>
+          Transform.scale(scale: 1 + glowCtrl.value * 0.03, child: child),
+      child: CandyButton(
+        label: label,
+        color: color ?? CandyColors.green,
+        height: 60,
+        fontSize: 20,
+        expand: true,
+        onPressed: onPressed,
       ),
     ).animate().fade(delay: delay.ms, duration: 400.ms).slideY(begin: 0.2, delay: delay.ms, duration: 400.ms);
   }
@@ -203,44 +197,16 @@ class SecondaryButton extends StatelessWidget {
     if (invisible) {
       return const Expanded(child: SizedBox.shrink());
     }
-    if (strong) {
-      return Expanded(
-        child: ElevatedButton(
-          onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.amber.withValues(alpha: 0.12),
-            foregroundColor: Colors.amber.shade200,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            side: BorderSide(color: Colors.amber.withValues(alpha: 0.25)),
-            elevation: 0,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.auto_awesome, size: 11, color: Colors.amber.shade200),
-              const SizedBox(width: 4),
-              Text(label,
-                  style: TextStyle(
-                    fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1,
-                    color: Colors.amber.shade200,
-                  )),
-            ],
-          ),
-        ),
-      ).animate().fade(delay: delay.ms, duration: 400.ms);
-    }
     return Expanded(
-      child: OutlinedButton(
+      child: CandyButton(
+        label: label,
+        icon: strong ? Icons.auto_awesome : null,
+        color: strong ? CandyColors.orange : CandyColors.blue,
+        height: 48,
+        fontSize: 14,
+        expand: true,
         onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
-        ),
-        child: Text(label,
-            style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.45), fontWeight: FontWeight.bold)),
-      ),
-    ).animate().fade(delay: delay.ms, duration: 400.ms);
+      ).animate().fade(delay: delay.ms, duration: 400.ms),
+    );
   }
 }

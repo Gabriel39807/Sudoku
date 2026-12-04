@@ -4,6 +4,7 @@ import 'dart:developer' as dev;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../economy/domain/consumable_type.dart';
+import '../../campaign/domain/campaign_star_rules.dart';
 import '../domain/game_state.dart';
 import '../domain/game_session_context.dart';
 import '../domain/note_helpers.dart';
@@ -76,6 +77,7 @@ class GameNotifier extends Notifier<GameState> {
   /// Daily missions the last won game completed (already paid).
   List<DailyMission> get lastCompletedMissions => List.unmodifiable(_lastCompletedMissions);
   int get campaignLevel => _campaignLevel;
+  SudokuVariant? get campaignVariant => _campaignVariant;
 
   void pauseTimer() { _timer?.cancel(); }
 
@@ -250,7 +252,7 @@ class GameNotifier extends Notifier<GameState> {
         origin: 'CampaignGameScreen',
         progress: level,
       );
-      final maxHints = _canUseHints ? -1 : 0;
+      final maxHints = _canUseHints ? EconomyConfig.campaignFreeHints : 0;
       state = GameState(
         session: session,
         isLoading: false,
@@ -278,7 +280,7 @@ class GameNotifier extends Notifier<GameState> {
     try {
       final restored = await CampaignAutosave.restore();
       if (restored == null) {
-        state = GameState(isLoading: false, errorMessage: 'No saved game found.');
+        state = GameState(isLoading: false, errorMessage: 'No hay ninguna partida guardada.');
         return;
       }
       _campaignLevel = restored.level;
@@ -294,7 +296,9 @@ class GameNotifier extends Notifier<GameState> {
         origin: 'CampaignGameScreen',
         progress: level,
       );
-      final maxHints = _canUseHints ? -1 : 0;
+      // Saves of unlimited hints (-1) get the free ones of today.
+      final saved = restored.state.remainingHints;
+      final maxHints = !_canUseHints ? 0 : (saved < 0 ? EconomyConfig.campaignFreeHints : saved);
       state = restored.state.copyWith(
         isLoading: false,
         remainingHints: maxHints,
@@ -305,7 +309,7 @@ class GameNotifier extends Notifier<GameState> {
     } catch (e, st) {
       dev.log('[GameProvider] restoreCampaign ERROR: $e\n$st');
       _currentContext = null;
-      state = GameState(isLoading: false, errorMessage: 'Error restoring campaign game.');
+      state = GameState(isLoading: false, errorMessage: 'No se pudo recuperar la partida guardada.');
     }
   }
 
@@ -487,20 +491,36 @@ class GameNotifier extends Notifier<GameState> {
 
   Future<bool> useErrorShield() => _spendBooster(
         ConsumableType.errorShield,
-        canApply: () => state.status == GameStatus.playing && state.mistakeShields == 0,
-        apply: addMistakeShield,
+        canApply: () =>
+            state.status == GameStatus.playing &&
+            state.mistakeShields == 0 &&
+            state.shieldsUsed < EconomyConfig.maxErrorShieldsPerGame,
+        apply: () {
+          addMistakeShield();
+          state = state.copyWith(shieldsUsed: state.shieldsUsed + 1);
+        },
       );
 
   Future<bool> useTimeFreeze() => _spendBooster(
         ConsumableType.timeFreeze,
-        canApply: () => state.status == GameStatus.playing && state.freezeMs == 0,
-        apply: () => freezeClock(const Duration(seconds: EconomyConfig.timeFreezeSeconds)),
+        canApply: () =>
+            state.status == GameStatus.playing &&
+            state.freezeMs == 0 &&
+            state.freezesUsed < EconomyConfig.maxTimeFreezesPerGame,
+        apply: () {
+          freezeClock(const Duration(seconds: EconomyConfig.timeFreezeSeconds));
+          state = state.copyWith(freezesUsed: state.freezesUsed + 1);
+        },
       );
 
   Future<bool> useRevive() => _spendBooster(
         ConsumableType.revive,
-        canApply: () => state.status == GameStatus.lost,
-        apply: revive,
+        canApply: () =>
+            state.status == GameStatus.lost && state.revivesUsed < EconomyConfig.maxRevivesPerGame,
+        apply: () {
+          revive();
+          state = state.copyWith(revivesUsed: state.revivesUsed + 1);
+        },
       );
 
   /// Takes one unit from the wallet and applies it. Nothing is spent when the
@@ -515,6 +535,7 @@ class GameNotifier extends Notifier<GameState> {
     try {
       if (!await ref.read(walletProvider.notifier).consumeConsumable(type)) return false;
       apply();
+      _autosave();
       return true;
     } finally {
       _spendingBooster = false;
@@ -974,17 +995,18 @@ class GameNotifier extends Notifier<GameState> {
 
   Future<HintResult> useHint() async {
     if (!_canInput || !_canUseHints) return HintResult.ignored;
-    if (state.remainingHints == 0) {
-      final wallet = ref.read(walletProvider);
-      if (wallet.hintConsumables <= 0) return HintResult.noHints;
-      await ref.read(walletProvider.notifier).consumeHint();
-    }
     final r = state.selectedRow;
     final c = state.selectedCol;
     if (r == null || c == null) return HintResult.noSelection;
     final session = state.session!;
     final idx = r * session.config.boardSize + c;
     if (session.fixedCells.contains(idx) || session.currentBoard[idx] != 0) return HintResult.ignored;
+    // A bought hint is only spent once there is a cell to reveal.
+    if (state.remainingHints == 0) {
+      if (state.boughtHintsUsed >= EconomyConfig.maxBoughtHintsPerGame) return HintResult.limitReached;
+      if (!await ref.read(walletProvider.notifier).consumeHint()) return HintResult.noHints;
+      state = state.copyWith(boughtHintsUsed: state.boughtHintsUsed + 1);
+    }
     _revealCell(session, idx, r, c);
     unawaited(_recordHintUsed(session.difficulty));
     return HintResult.applied;
@@ -1017,6 +1039,7 @@ class GameNotifier extends Notifier<GameState> {
        correctStreak: state.correctStreak, maxCombo: state.maxCombo,
        totalMoves: state.totalMoves, correctMoves: state.correctMoves,
        noteUsageCount: state.noteUsageCount, advancedNotesEnabled: state.advancedNotesEnabled,
+       boosters: state.boosters,
        advancedNotesUnlockedForRun: state.advancedNotesUnlockedForRun,
        cellTimeMs: Map<int, int>.from(state.cellTimeMs),
       manualNotes: state.manualNotes != null ? Map<int, Set<int>>.from(state.manualNotes!) : null,
@@ -1047,6 +1070,21 @@ class GameNotifier extends Notifier<GameState> {
   /// shows a loading spinner instead of a blank frame).
   void startLoading() {
     state = state.copyWith(isLoading: true);
+  }
+
+  /// Leaves a campaign level keeping it: unlike [abandonGame], the save stays
+  /// and it does not count as an abandoned game.
+  Future<void> leaveCampaignSaved() async {
+    final session = state.session;
+    final variant = _campaignVariant;
+    if (session == null || variant == null || !_isCampaignContext) return;
+    _timer?.cancel();
+    _overlayPauseCount = 0;
+    final snapshot = state.copyWith(session: session.copyWith(paused: false));
+    final level = _campaignLevel;
+    _currentContext = null;
+    state = const GameState();
+    await CampaignAutosave.save(snapshot, level, variant);
   }
 
   /// Lightweight session cleanup for navigating between campaign levels.
@@ -1159,6 +1197,9 @@ class GameNotifier extends Notifier<GameState> {
         autoCompleted: state.completedWithAutocomplete,
         elapsedSeconds: state.elapsedSeconds,
         maxCombo: state.maxCombo,
+        assisted: state.boosterAssisted,
+        timeFrozen: state.freezesUsed > 0,
+        xpDifficulty: _isDailyContext ? _currentContext!.dataset : null,
         perfectStreak: ref.read(adventureProvider).perfectStreak.currentStreak,
         firstWinOfDay: !hasFirstWin,
         dailyStreakGemBonus: streakBonus.gemFraction,
@@ -1199,7 +1240,7 @@ class GameNotifier extends Notifier<GameState> {
       elapsedSeconds: session.elapsed.inSeconds,
       hintsUsed: session.hintsUsed,
       maxCombo: state.maxCombo,
-      perfect: session.mistakes == 0 && session.hintsUsed == 0 && !state.completedWithAutocomplete,
+      perfect: session.mistakes == 0 && session.hintsUsed == 0 && !state.completedWithAutocomplete && !state.boosterAssisted,
       completedWithAutocomplete: state.completedWithAutocomplete,
       totalNoteUsage: state.noteUsageCount,
       xpEarned: _lastEarnedXp,
@@ -1219,6 +1260,12 @@ class GameNotifier extends Notifier<GameState> {
       _campaignLevel,
       session.elapsed.inSeconds,
       session.mistakes,
+      aids: RunAids(
+        revived: state.revivesUsed > 0,
+        shield: state.shieldsUsed > 0,
+        hint: state.usedHints > 0,
+        frozen: state.freezesUsed > 0,
+      ),
     );
     _lastCampaignResult = campaignResult;
     // The XP of the result is what the campaign really credited (zero on a
@@ -1243,7 +1290,7 @@ class GameNotifier extends Notifier<GameState> {
       elapsedSeconds: session.elapsed.inSeconds,
       hintsUsed: session.hintsUsed,
       maxCombo: state.maxCombo,
-      perfect: session.mistakes == 0 && session.hintsUsed == 0 && !state.completedWithAutocomplete,
+      perfect: session.mistakes == 0 && session.hintsUsed == 0 && !state.completedWithAutocomplete && !state.boosterAssisted,
       completedWithAutocomplete: state.completedWithAutocomplete,
       totalNoteUsage: state.noteUsageCount,
       xpEarned: _lastEarnedXp,

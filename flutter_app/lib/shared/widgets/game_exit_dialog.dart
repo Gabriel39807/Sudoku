@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/game/application/game_provider.dart';
 import '../../features/game/domain/game_state.dart';
+import 'candy.dart';
 import 'game_modal_card.dart';
 import 'gameplay_overlay_guard.dart';
 
@@ -123,14 +124,15 @@ class _GameExitBody extends StatelessWidget {
         const SizedBox(height: 16),
         Text('SALIR DE PARTIDA',
             style: TextStyle(
-                fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2,
+                fontFamily: CandyFonts.display,
+                fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: 1,
                 color: Colors.amber.shade200))
             .animate().fade(delay: 100.ms, duration: 300.ms).slideY(begin: -0.2, duration: 300.ms),
         const SizedBox(height: 20),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: 0.22),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
           ),
@@ -151,40 +153,28 @@ class _GameExitBody extends StatelessWidget {
             style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.6)))
             .animate().fade(delay: 300.ms, duration: 300.ms),
         const SizedBox(height: 24),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: onSave,
-            icon: const Icon(Icons.save, size: 18),
-            label: const Text('GUARDAR PARTIDA', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-          ),
+        CandyButton(
+          label: 'GUARDAR PARTIDA',
+          icon: Icons.save,
+          expand: true,
+          onPressed: onSave,
         ).animate().fade(delay: 350.ms, duration: 300.ms).slideX(begin: -0.1),
         const SizedBox(height: 10),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: onAbandon,
-            icon: const Icon(Icons.delete_outline, size: 18),
-            label: const Text('ABANDONAR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              side: BorderSide(color: Colors.redAccent.shade200),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-          ),
+        CandyButton(
+          label: 'ABANDONAR',
+          icon: Icons.delete_outline,
+          color: CandyColors.red,
+          expand: true,
+          onPressed: onAbandon,
         ).animate().fade(delay: 400.ms, duration: 300.ms).slideX(begin: 0.1),
         const SizedBox(height: 10),
-        SizedBox(
-          width: double.infinity,
-          child: TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('CONTINUAR JUGANDO',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white54)),
-          ),
+        CandyButton(
+          label: 'CONTINUAR JUGANDO',
+          color: CandyColors.blue,
+          expand: true,
+          height: 46,
+          fontSize: 14,
+          onPressed: () => Navigator.pop(context),
         ).animate().fade(delay: 450.ms, duration: 300.ms),
       ],
     );
@@ -215,35 +205,28 @@ class _GameResumeBody extends StatelessWidget {
             .animate().fade().scale(begin: const Offset(0, 0)),
         const SizedBox(height: 16),
         Text(title,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2,
+            style: TextStyle(
+                fontFamily: CandyFonts.display, fontSize: 24, fontWeight: FontWeight.w800,
                 color: titleColor)),
         const SizedBox(height: 12),
         Text(subtitle,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 13, color: Colors.white70)),
         const SizedBox(height: 24),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-            child: const Text('CONTINUAR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
-          ),
+        CandyButton(
+          label: 'CONTINUAR',
+          icon: Icons.play_arrow_rounded,
+          expand: true,
+          onPressed: () => Navigator.pop(context, true),
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton(
-            onPressed: () => Navigator.pop(context, false),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-            child: const Text('NUEVA PARTIDA', style: TextStyle(fontSize: 13, color: Colors.white54)),
-          ),
+        CandyButton(
+          label: 'NUEVA PARTIDA',
+          color: CandyColors.orange,
+          expand: true,
+          height: 46,
+          fontSize: 14,
+          onPressed: () => Navigator.pop(context, false),
         ),
       ],
     );
@@ -262,11 +245,11 @@ class _StatItem extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 16, color: Colors.white54),
+        Icon(icon, size: 20, color: CandyColors.gold),
         const SizedBox(height: 6),
         if (value.isNotEmpty)
           Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        Text(label, style: const TextStyle(fontSize: 10, color: Colors.white54)),
+        Text(label, style: const TextStyle(fontSize: 11, color: Colors.white)),
       ],
     );
   }

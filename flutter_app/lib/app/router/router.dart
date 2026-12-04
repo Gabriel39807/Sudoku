@@ -1,6 +1,5 @@
 import 'package:go_router/go_router.dart';
 import '../navigator_key.dart';
-import '../../core/theme/game_background_wrapper.dart';
 import '../../features/menu/presentation/menu_screen.dart';
 import '../../features/difficulty/presentation/difficulty_screen.dart';
 import '../../features/game/presentation/game_screen.dart';
@@ -35,7 +34,7 @@ final goRouter = GoRouter(
       builder: (context, state) => const GradualUnlockScreen(),
     ),
     ShellRoute(
-      builder: (context, state, child) => GameBackgroundWrapper(child: child),
+      builder: (context, state, child) => child,
       routes: [
         GoRoute(
           path: '/',
@@ -91,7 +90,7 @@ final goRouter = GoRouter(
         ),
       ],
     ),
-    // Routes WITHOUT global background
+    // Full-screen game routes
     GoRoute(
       path: '/game',
       builder: (context, state) {

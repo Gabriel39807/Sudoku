@@ -51,8 +51,8 @@ class ProgressionStorage {
   static Future<Map<String, Achievement>> loadAchievements() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_achievementsKey);
-    if (raw == null) return {};
-    final map = jsonDecode(raw) as Map<String, dynamic>;
+    // A new player has nothing saved but still has every achievement to see.
+    final map = raw == null ? <String, dynamic>{} : jsonDecode(raw) as Map<String, dynamic>;
     final result = <String, Achievement>{};
     for (final e in map.entries) {
       result[e.key] = Achievement.fromJson(e.key, e.value as Map<String, dynamic>);

@@ -22,8 +22,12 @@ class KeypadWidget extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final h = constraints.maxHeight;
-        final keyHeight = (h * (1.0 / (rows + 1))).clamp(40.0, 72.0);
-        final fontSize = (keyHeight * 0.35).clamp(14.0, 26.0);
+        // Tablets have room for bigger keys.
+        final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+        final keyHeight = (h * (1.0 / (rows + (tablet ? 0.5 : 1))))
+            .clamp(40.0, tablet ? 104.0 : 72.0);
+        final fontSize = (keyHeight * 0.38).clamp(14.0, tablet ? 40.0 : 26.0);
+        final keyWidth = keyHeight * (tablet ? 1.5 : 1.2);
         const spacing = 6.0;
 
         return Center(
@@ -42,7 +46,7 @@ class KeypadWidget extends ConsumerWidget {
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: spacing / 2),
                         child: SizedBox(
-                          width: keyHeight * 1.2,
+                          width: keyWidth,
                           height: keyHeight,
                           child: _KeypadButton(
                             number: number,
@@ -125,7 +129,7 @@ class _KeypadButtonState extends State<_KeypadButton> {
     final activeColor = Theme.of(context).primaryColor;
     final borderColor = widget.isLocked ? activeColor
         : widget.isComplete ? Colors.greenAccent.withValues(alpha: 0.3)
-        : const Color(0xFF2B2B2B);
+        : const Color(0xFF5B4BB7);
     final bgColor = widget.isComplete ? Colors.greenAccent.withValues(alpha: 0.08)
         : widget.isLocked ? activeColor.withValues(alpha: 0.18)
         : _isHolding ? activeColor.withValues(alpha: 0.10)

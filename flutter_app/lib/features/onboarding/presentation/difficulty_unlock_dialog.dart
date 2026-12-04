@@ -104,8 +104,8 @@ class _DifficultyUnlockDialogState extends State<DifficultyUnlockDialog>
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        const Color(0xFF1A1A2E),
-                        const Color(0xFF16213E),
+                        const Color(0xFF2E2463),
+                        const Color(0xFF342A6E),
                       ],
                     ),
                     border: Border.all(

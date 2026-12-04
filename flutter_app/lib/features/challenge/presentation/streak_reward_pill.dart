@@ -56,7 +56,7 @@ class StreakRewardPill extends StatelessWidget {
               style: TextStyle(
                 fontSize: fontSize,
                 fontWeight: FontWeight.w700,
-                color: dimmed ? Colors.white38 : Colors.white.withValues(alpha: 0.92),
+                color: dimmed ? Colors.white70 : Colors.white.withValues(alpha: 0.92),
               ),
             ),
           ),

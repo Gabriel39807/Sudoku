@@ -172,7 +172,8 @@ class _CampaignLevelCompleteCardState extends ConsumerState<CampaignLevelComplet
     final motiMsg = _motivationalMessages[widget.level % _motivationalMessages.length];
 
     return Material(
-      color: Colors.black87,
+      // Purple veil: the level stays visible behind, never a black screen.
+      color: const Color(0xE63B2792),
       child: Stack(
         children: [
           if (showParticles)

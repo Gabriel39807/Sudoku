@@ -35,6 +35,27 @@ class ConsumablePurchase {
     return PurchaseOutcome.success;
   }
 
+  /// Whether the whole [pack] can be bought now: every part must fit.
+  static PurchaseOutcome checkPack(Wallet wallet, ShopPack pack) {
+    for (final MapEntry(key: type, value: amount) in pack.contents.entries) {
+      if (amount > space(wallet, type)) return PurchaseOutcome.inventoryFull;
+    }
+    final balance = pack.currency == CurrencyType.gems ? wallet.gems : wallet.tokens;
+    if (balance < pack.price) return PurchaseOutcome.insufficientFunds;
+    return PurchaseOutcome.success;
+  }
+
+  /// Wallet after buying [pack]. Call only when [checkPack] returned success.
+  static Wallet applyPack(Wallet wallet, ShopPack pack) {
+    var result = pack.currency == CurrencyType.gems
+        ? wallet.copyWith(gems: wallet.gems - pack.price)
+        : wallet.copyWith(tokens: wallet.tokens - pack.price);
+    for (final MapEntry(key: type, value: amount) in pack.contents.entries) {
+      result = result.withConsumable(type, result.countOf(type) + amount);
+    }
+    return result;
+  }
+
   /// Wallet after buying [item]. Call only when [check] returned success.
   static Wallet apply(Wallet wallet, ShopConsumable item) {
     final paid = item.currency == CurrencyType.gems

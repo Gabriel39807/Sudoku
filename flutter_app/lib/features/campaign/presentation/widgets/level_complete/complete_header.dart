@@ -38,13 +38,12 @@ class HeaderSection extends StatelessWidget {
               style: const TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 22,
-                letterSpacing: 2,
-                color: Colors.redAccent,
+                color: Colors.white,
               )).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
           Text(defeat?.subtitle ?? 'Nivel $level · Reintenta para avanzar',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Colors.white54),
+              style: const TextStyle(fontSize: 13, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
         ] else if (isBoss) ...[
           Icon(Icons.whatshot, size: 34, color: Colors.orange.shade400)
@@ -55,12 +54,11 @@ class HeaderSection extends StatelessWidget {
               style: const TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 22,
-                letterSpacing: 3,
                 color: Colors.amber,
               )).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
           Text('${bossType?.label ?? ''} · ${bossType?.description ?? ''}',
-              style: const TextStyle(fontSize: 11, color: Colors.white54, letterSpacing: 1),
+              style: const TextStyle(fontSize: 11, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
         ] else if (stars == 3) ...[
           Text('PERFECTO',
@@ -68,12 +66,11 @@ class HeaderSection extends StatelessWidget {
               style: const TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 24,
-                letterSpacing: 4,
                 color: Color(0xFFFFD700),
               )).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
           Text('Nivel $level · $stageName',
-              style: const TextStyle(fontSize: 13, color: Colors.white54),
+              style: const TextStyle(fontSize: 13, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
         ] else if (stars == 2) ...[
           Text('NIVEL SUPERADO',
@@ -81,12 +78,11 @@ class HeaderSection extends StatelessWidget {
               style: const TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 22,
-                letterSpacing: 3,
                 color: Colors.white,
               )).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
           Text('Nivel $level · $stageName',
-              style: const TextStyle(fontSize: 13, color: Colors.white54),
+              style: const TextStyle(fontSize: 13, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
         ] else ...[
           Text('NIVEL SUPERADO',
@@ -94,16 +90,15 @@ class HeaderSection extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 22,
-                letterSpacing: 3,
                 color: Colors.amber.shade200,
               )).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
           Text('Todavía podés mejorar este nivel',
-              style: const TextStyle(fontSize: 12, color: Colors.white54),
+              style: const TextStyle(fontSize: 12, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
           const SizedBox(height: 2),
           Text('Nivel $level · $stageName',
-              style: const TextStyle(fontSize: 12, color: Colors.white38),
+              style: const TextStyle(fontSize: 12, color: Colors.white),
           ).animate().fade(delay: 450.ms, duration: 400.ms),
         ],
       ],

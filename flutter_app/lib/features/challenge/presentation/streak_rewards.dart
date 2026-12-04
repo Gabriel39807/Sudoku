@@ -58,10 +58,10 @@ class _StreakRewardsState extends State<StreakRewards>
               child: Text(
                 'RECOMPENSAS DE LA RACHA DIARIA',
                 style: TextStyle(
-                  fontSize: 9,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: Colors.white.withValues(alpha: 0.92),
                 ),
               ),
             ),
@@ -112,10 +112,10 @@ class _MilestoneCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
       decoration: BoxDecoration(
         color: _claimed
-            ? accent.withValues(alpha: 0.07)
+            ? Color.alphaBlend(accent.withValues(alpha: 0.3), const Color(0x99200A52))
             : _next
-                ? accent.withValues(alpha: 0.10 + pulse * 0.05)
-                : Colors.white.withValues(alpha: 0.02),
+                ? Color.alphaBlend(accent.withValues(alpha: 0.2 + pulse * 0.1), const Color(0x99200A52))
+                : const Color(0x80200A52),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _claimed
@@ -149,7 +149,7 @@ class _MilestoneCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
-                    color: _claimed || _next ? accent : Colors.white38,
+                    color: _claimed || _next ? accent : Colors.white70,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -158,7 +158,7 @@ class _MilestoneCard extends StatelessWidget {
                   runSpacing: 5,
                   children: [
                     for (final item in items)
-                      StreakRewardPill(item: item, dimmed: !_claimed && !_next, fontSize: 10.5),
+                      StreakRewardPill(item: item, dimmed: !_claimed && !_next, fontSize: 13),
                   ],
                 ),
               ],
@@ -211,7 +211,7 @@ class _Badge extends StatelessWidget {
             ? Icon(Icons.check_rounded, size: 20, color: accent)
             : next
                 ? const Text('🔥', style: TextStyle(fontSize: 16))
-                : const Icon(Icons.lock_rounded, size: 15, color: Colors.white24),
+                : const Icon(Icons.lock_rounded, size: 15, color: Colors.white70),
       ),
     );
   }
@@ -243,14 +243,14 @@ class _StatusTag extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             daysLeft == 1 ? 'Falta 1 día' : 'Faltan $daysLeft días',
-            style: TextStyle(fontSize: 9, color: Colors.white.withValues(alpha: 0.55)),
+            style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.92)),
           ),
         ],
       );
     }
     return Text(
       'En $daysLeft d',
-      style: const TextStyle(fontSize: 9, color: Colors.white24),
+      style: const TextStyle(fontSize: 12, color: Colors.white70),
     );
   }
 
@@ -264,7 +264,7 @@ class _StatusTag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w900, letterSpacing: 1, color: color),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1, color: color),
       ),
     );
   }

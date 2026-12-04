@@ -14,6 +14,7 @@ import '../domain/game_state.dart';
 import '../domain/game_session_context.dart';
 import '../domain/session_stats.dart';
 import '../data/game_autosave.dart';
+import 'widgets/game_area_layout.dart';
 import 'widgets/sudoku_board.dart';
 import 'widgets/keypad_widget.dart';
 import 'widgets/actions_widget.dart';
@@ -119,7 +120,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           completedWithAutocomplete: globalSave.completedWithAutocomplete,
           autoCompleteUsed: globalSave.autoCompleteUsed,
         );
-        await ref.read(gameProvider.notifier).restoreGame(state);
+        await ref.read(gameProvider.notifier).restoreGame(state.withBoosters(globalSave.boosters));
         return;
       }
     }
@@ -201,7 +202,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     };
 
 // Listen for game state changes to detect mistakes and actions
-    ref.listen(gameProvider, (prev, next) {
+    ref.listenManual(gameProvider, (prev, next) {
       if (prev == null || next.session == null) return;
 
       if (next.errors > _lastMistakeCount) {
@@ -368,7 +369,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           child: SafeArea(
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 700),
+              constraints: BoxConstraints(maxWidth: GameAreaLayout.maxContentWidth(context)),
               child: state.errorMessage != null
                   ? Center(
                       child: Padding(
@@ -389,15 +390,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                             GameHeaderWidget(state: state, settings: settings, onExit: () => _showExitDialog(context)),
                             SessionStatsBarWidget(stats: state.sessionStats, mode: settings.assistMode),
                             Expanded(
-                              flex: 58,
-                              child: BoardAreaWidget(),
-                            ),
-                            Expanded(
-                              flex: 42,
-                              child: ControlsAreaWidget(
-                                showAutoComplete: showAutoComplete,
-                                onAutoComplete: () => ref.read(gameProvider.notifier).autoComplete(),
-                                hintKeys: _hintKeys,
+                              child: GameAreaLayout(
+                                board: BoardAreaWidget(),
+                                controls: ControlsAreaWidget(
+                                  showAutoComplete: showAutoComplete,
+                                  onAutoComplete: () => ref.read(gameProvider.notifier).autoComplete(),
+                                  hintKeys: _hintKeys,
+                                ),
                               ),
                             ),
                           ],

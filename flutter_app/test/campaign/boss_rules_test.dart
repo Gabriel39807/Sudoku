@@ -117,10 +117,10 @@ void main() {
       expect(r.allowPause, isTrue);
     });
 
-    test('levels 11 to 25 allow 5 mistakes and no hints', () {
+    test('levels 11 to 25 allow 5 mistakes and hints', () {
       final r = CampaignLevelRules.forLevel(11);
       expect(r.maxMistakes, 5);
-      expect(r.allowHints, isFalse);
+      expect(r.allowHints, isTrue);
       expect(CampaignLevelRules.forLevel(25).maxMistakes, 5);
       expect(CampaignLevelRules.forLevel(25).allowPause, isTrue);
     });
@@ -145,6 +145,13 @@ void main() {
       expect(r.allowAdvancedNotes, isFalse);
       expect(r.allowHints, isFalse);
       expect(r.maxMistakes, 3);
+    });
+
+    test('only the bosses that forbid hints lock them', () {
+      expect(CampaignLevelRules.forLevel(30).allowHints, isTrue);
+      expect(CampaignLevelRules.forLevel(250).allowHints, isTrue);
+      expect(CampaignLevelRules.forLevel(300).allowHints, isFalse);
+      expect(CampaignLevelRules.forLevel(325).allowHints, isFalse);
     });
 
     test('a time attack boss exposes its countdown', () {

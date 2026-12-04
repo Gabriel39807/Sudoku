@@ -1,3 +1,4 @@
+import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../progression/application/progression_provider.dart';
@@ -23,68 +24,96 @@ class AchievementsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => Navigator.of(context).pop()),
-        title: const Text('LOGROS', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
+        title: const Text('LOGROS'),
         centerTitle: true,
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardTheme.color ?? const Color(0xFF1E1E1E),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF2B2B2B)),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('$unlockedCount / $totalCount',
-                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(99),
-                          child: LinearProgressIndicator(
-                            value: completionPct,
-                            minHeight: 8,
-                            backgroundColor: Colors.white.withValues(alpha: 0.1),
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              completionPct >= 1.0
-                                  ? const Color(0xFFD7B45A)
-                                  : Theme.of(context).primaryColor,
+      body: CandySheet(
+        colors: const [Color(0xFF1E8E9E), Color(0xFF4A45B8), Color(0xFF9B3C9E)],
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: _Summary(unlocked: unlockedCount, total: totalCount, ratio: completionPct),
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final columns = box.maxWidth >= 640 ? 2 : 1;
+                  final width = (box.maxWidth - 32 - (columns - 1) * 12) / columns;
+                  return ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    itemCount: (list.length / columns).ceil(),
+                    itemBuilder: (context, row) => Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = row * columns;
+                              i < (row + 1) * columns && i < list.length;
+                              i++) ...[
+                            if (i % columns != 0) const SizedBox(width: 12),
+                            SizedBox(
+                              width: width,
+                              child: _AchievementTile(achievement: list[i], index: i),
                             ),
-                          ),
-                        ),
-                      ],
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Text('${(completionPct * 100).toStringAsFixed(0)}%',
-                      style: TextStyle(
-                        fontSize: 28, fontWeight: FontWeight.bold,
-                        color: completionPct >= 1.0
-                            ? const Color(0xFFD7B45A)
-                            : Colors.white70,
-                      )),
-                ],
+                  );
+                },
               ),
             ),
-          ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Summary extends StatelessWidget {
+  final int unlocked;
+  final int total;
+  final double ratio;
+  const _Summary({required this.unlocked, required this.total, required this.ratio});
+
+  @override
+  Widget build(BuildContext context) {
+    return CandyPanel(
+      accent: CandyColors.gold,
+      child: Row(
+        children: [
+          const Icon(Icons.emoji_events, size: 52, color: CandyColors.gold),
+          const SizedBox(width: 12),
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: list.length,
-              separatorBuilder: (_, _) => const Divider(height: 1, color: Color(0xFF2B2B2B)),
-              itemBuilder: (context, index) {
-                final a = list[index];
-                return _AchievementTile(achievement: a, totalCount: totalCount);
-              },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('$unlocked / $total',
+                    style: const TextStyle(
+                        fontFamily: CandyFonts.display,
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white)),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 12,
+                    backgroundColor: Colors.black26,
+                    color: CandyColors.gold,
+                  ),
+                ),
+              ],
             ),
           ),
+          const SizedBox(width: 14),
+          Text('${(ratio * 100).toStringAsFixed(0)}%',
+              style: const TextStyle(
+                  fontFamily: CandyFonts.display,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  color: CandyColors.gold)),
         ],
       ),
     );
@@ -93,81 +122,116 @@ class AchievementsScreen extends ConsumerWidget {
 
 class _AchievementTile extends StatelessWidget {
   final Achievement achievement;
-  final int totalCount;
+  final int index;
 
-  const _AchievementTile({required this.achievement, required this.totalCount});
+  const _AchievementTile({required this.achievement, required this.index});
 
-  Color _rarityColor() {
-    switch (achievement.rarity) {
-      case 'legendario': return const Color(0xFFFF6B35);
-      case 'épico': return const Color(0xFF9B59B6);
-      case 'raro': return const Color(0xFF3498DB);
-      case 'poco común': return const Color(0xFF2ECC71);
-      default: return Colors.white54;
-    }
-  }
+  static const _palette = [
+    CandyColors.pink,
+    CandyColors.blue,
+    CandyColors.green,
+    CandyColors.orange,
+    CandyColors.purple,
+    CandyColors.red,
+  ];
+
+  Color _rarityColor() => switch (achievement.rarity) {
+        'legendario' => CandyColors.orange,
+        'épico' => CandyColors.purple,
+        'raro' => CandyColors.blue,
+        'poco común' => CandyColors.green,
+        _ => CandyColors.disabled,
+      };
 
   @override
   Widget build(BuildContext context) {
-    final isHidden = achievement.hidden && !achievement.unlocked;
-    final opacity = achievement.unlocked ? 1.0 : 0.4;
+    final unlocked = achievement.unlocked;
+    final isHidden = achievement.hidden && !unlocked;
+    final color = unlocked ? CandyColors.gold : _palette[index % _palette.length];
 
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [CandyColors.darken(color, 0.2), CandyColors.darken(color, 0.55)],
+        ),
+        border: Border.all(color: CandyColors.lighten(color, 0.2), width: unlocked ? 3 : 1.5),
+        boxShadow: const [BoxShadow(color: Color(0x55200A52), offset: Offset(0, 4))],
+      ),
       child: Row(
         children: [
-          Icon(
-            isHidden ? Icons.help_outline : Icons.emoji_events,
-            size: 28,
-            color: achievement.unlocked
-                ? const Color(0xFFD7B45A)
-                : Colors.white.withValues(alpha: 0.3),
+          Container(
+            key: const ValueKey('achievement-medal'),
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [CandyColors.lighten(color), color],
+              ),
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+            child: Icon(
+              isHidden ? Icons.help_outline : Icons.emoji_events,
+              size: 28,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(isHidden ? '???' : achievement.title,
+                    style: const TextStyle(
+                        fontFamily: CandyFonts.display,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white)),
+                Text(
+                  isHidden ? 'Sigue jugando para descubrir este logro...' : achievement.description,
+                  style: const TextStyle(fontSize: 12, color: Colors.white),
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(99),
+                  child: LinearProgressIndicator(
+                    value: unlocked ? 1 : achievement.ratio,
+                    minHeight: 8,
+                    backgroundColor: Colors.black26,
+                    color: CandyColors.lighten(color, 0.15),
+                  ),
+                ),
+                const SizedBox(height: 6),
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        isHidden ? '???' : achievement.title,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                          color: Colors.white.withValues(alpha: opacity),
-                        ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: _rarityColor(),
+                        borderRadius: BorderRadius.circular(99),
                       ),
+                      child: Text(achievement.rarity,
+                          style: const TextStyle(
+                              fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
                     ),
-                    Text(achievement.rarity,
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: _rarityColor(),
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                        )),
+                    const Spacer(),
+                    if (unlocked)
+                      const Icon(Icons.check_circle, size: 20, color: CandyColors.gold)
+                    else
+                      Text('${(achievement.ratio * 100).toStringAsFixed(0)}%',
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
                   ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  isHidden
-                      ? 'Sigue jugando para descubrir este logro...'
-                      : achievement.description,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.white.withValues(alpha: opacity * 0.6),
-                  ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          if (achievement.unlocked)
-            const Icon(Icons.check_circle, size: 20, color: Color(0xFFD7B45A))
-          else
-            Text('${(achievement.ratio * 100).toStringAsFixed(0)}%',
-                style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.4))),
         ],
       ),
     );

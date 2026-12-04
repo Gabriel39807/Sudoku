@@ -1,6 +1,6 @@
+import '../../../shared/widgets/candy.dart';
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import '../../../shared/rarity.dart';
 import '../../../ui/currency/currency_assets.dart';
@@ -157,6 +157,241 @@ class RewardQueue {
   }
 }
 
+// ── Preview ───────────────────────────────────────────────────────────────
+
+/// Picture of what was unlocked.
+class RewardPreview extends StatelessWidget {
+  final UnlockReward reward;
+  const RewardPreview(this.reward, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+
+    switch (reward.type) {
+      case RewardType.avatar:
+        return PlayerProfileAvatar(
+          avatarId: reward.cosmeticId,
+          frameId: reward.metadata?['frameId'] as String?,
+          size: 100,
+          showBreathing: false,
+        );
+
+      case RewardType.frame:
+        return SizedBox(
+          width: 120,
+          height: 120,
+          child: PlayerProfileAvatar(
+            avatarId: reward.metadata?['avatarId'] as String?,
+            frameId: reward.cosmeticId,
+            size: 80,
+            showBreathing: false,
+          ),
+        );
+
+      case RewardType.background:
+        final bgPath =
+            reward.metadata?['assetPath'] as String? ?? _assetPathFor(reward.cosmeticId);
+        return Container(
+          width: 200,
+          height: 140,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white12),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(bgPath, fit: BoxFit.cover),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.transparent, Colors.black26],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: 8,
+                left: 8,
+                right: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.black54,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: RarityTheme.glowColor(reward.rarity),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'FONDO DE JUEGO',
+                        style: TextStyle(
+                          fontSize: 8,
+                          fontWeight: FontWeight.bold,
+                          color: RarityTheme.glowColor(reward.rarity),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+
+      case RewardType.boardFrame:
+        return Container(
+          width: 120,
+          height: 120,
+          decoration: BoxDecoration(
+            color: const Color(0xFF2E2463),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white12),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Image.asset(
+                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/tl.webp',
+                    width: 40,
+                    height: 40,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Image.asset(
+                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/tr.webp',
+                    width: 40,
+                    height: 40,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+                Positioned(
+                  bottom: 8,
+                  left: 8,
+                  child: Image.asset(
+                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/bl.webp',
+                    width: 40,
+                    height: 40,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+                Positioned(
+                  bottom: 8,
+                  right: 8,
+                  child: Image.asset(
+                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/br.webp',
+                    width: 40,
+                    height: 40,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                ),
+                Center(
+                  child: Text(
+                    reward.title,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white38,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+      case RewardType.achievement:
+        final color = RarityTheme.glowColor(reward.rarity);
+        return Container(
+          width: 100,
+          height: 100,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color.lerp(color, Colors.white, 0.45)!, color],
+            ),
+            border: Border.all(color: Colors.white, width: 3),
+          ),
+          child: const Icon(Icons.emoji_events, size: 58, color: Colors.white),
+        );
+
+      case RewardType.levelUp:
+        final level = reward.metadata?['level'] as int? ?? 1;
+        return Container(
+          width: 120,
+          height: 120,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                RarityTheme.glowColor(reward.rarity).withValues(alpha: 0.2),
+                Colors.transparent,
+              ],
+            ),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                'NIVEL',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              Text(
+                '$level',
+                style: TextStyle(
+                  fontSize: 48,
+                  fontWeight: FontWeight.w900,
+                  color: RarityTheme.glowColor(reward.rarity),
+                ),
+              ),
+            ],
+          ),
+        );
+    }
+  }
+
+  String _frameRarity(String id) {
+    const rarityMap = {
+      'default': 'common',
+      'gold': 'rare',
+      'crystal': 'rare',
+      'crystal_reference_v2': 'rare',
+      'shadow': 'rare',
+    };
+    return rarityMap[id] ?? 'common';
+  }
+
+  String _assetPathFor(String bgId) {
+    final bg = BackgroundCatalog.byId(bgId);
+    if (bg != null) return bg.assetPath;
+    return 'assets/cosmetics/backgrounds/rare/default_board.webp';
+  }
+}
+
 // ── Modal Content ─────────────────────────────────────────────────────────
 
 class CosmeticUnlockModalContent extends StatefulWidget {
@@ -304,22 +539,10 @@ class CosmeticUnlockModalContentState
 
   Widget _buildBackdrop(Rarity rarity) {
     return Positioned.fill(
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            colors: [
-              RarityTheme.glowColor(rarity).withValues(alpha: 0.15 * _backdropCtrl.value),
-              Colors.black.withValues(alpha: 0.85 * _backdropCtrl.value),
-              Colors.black,
-            ],
-            radius: 0.8,
-            focal: const Alignment(0, -0.3),
-          ),
-        ),
-        child: BackdropFilter(
-          filter: _backdropCtrl.value > 0.5
-              ? ImageFilter.blur(sigmaX: 4 * (_backdropCtrl.value - 0.5) * 2, sigmaY: 4 * (_backdropCtrl.value - 0.5) * 2)
-              : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+      child: Opacity(
+        opacity: _backdropCtrl.value,
+        child: CandyBackdrop(
+          color: Color.lerp(rarity.color, CandyColors.purple, 0.55)!,
           child: const SizedBox.expand(),
         ),
       ),
@@ -362,353 +585,41 @@ class CosmeticUnlockModalContentState
       opacity: _textCtrl.value,
       child: Transform.translate(
         offset: Offset(0, 20 * (1 - _textCtrl.value)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '¡NUEVO DESBLOQUEO!',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 4,
-                color: RarityTheme.glowColor(widget.reward.rarity).withValues(alpha: 0.9),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              widget.reward.title,
-              style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
+        child: const CandyBanner('¡NUEVO DESBLOQUEO!'),
       ),
     );
   }
 
   Widget _buildRewardCard(Rarity rarity) {
     final cardScale = Curves.easeOutBack.transform(_cardCtrl.value);
-    final cardOpacity = _cardCtrl.value;
-    final isPremium = rarity.index >= Rarity.legendary.index;
 
     return Opacity(
-      opacity: cardOpacity,
+      opacity: _cardCtrl.value,
       child: Transform.scale(
         scale: 0.6 + cardScale * 0.4,
-        child: Container(
-          width: 260,
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              colors: RarityTheme.gradient(rarity),
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: RarityTheme.glowColor(rarity).withValues(alpha: 0.3 + _glowCtrl.value * 0.3),
-                blurRadius: RarityTheme.glowRadius(rarity),
-                spreadRadius: 2 + _glowCtrl.value * 4,
+        child: SizedBox(
+          width: 280,
+          child: CandyPanel(
+            accent: rarity.color,
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RewardPreview(widget.reward),
+                  const SizedBox(height: 16),
+                  _buildItemName(),
+                  const SizedBox(height: 8),
+                  _buildRarityBadge(rarity),
+                  _buildRewardLines(),
+                ],
               ),
-            ],
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFF1A1A2E),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.transparent,
-                            Colors.white.withValues(alpha: 0.08 * _shineCtrl.value),
-                            Colors.transparent,
-                          ],
-                          stops: const [0.0, 0.5, 1.0],
-                          begin: Alignment(-1.5 + 3 * _shineCtrl.value, 0),
-                          end: Alignment(1.5 - 3 * _shineCtrl.value, 0),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const SizedBox(height: 24),
-                    _buildPreview(),
-                    const SizedBox(height: 16),
-                    _buildItemName(),
-                    const SizedBox(height: 6),
-                    _buildRarityBadge(rarity),
-                    _buildRewardLines(),
-                    const SizedBox(height: 24),
-                  ],
-                ),
-                if (isPremium)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                            color: RarityTheme.glowColor(rarity)
-                                .withValues(alpha: 0.15 + _glowCtrl.value * 0.15),
-                            width: 2,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
             ),
           ),
         ),
       ),
     );
-  }
-
-  Widget _buildPreview() {
-    final reward = widget.reward;
-
-    switch (reward.type) {
-      case RewardType.avatar:
-        return PlayerProfileAvatar(
-          avatarId: reward.cosmeticId,
-          frameId: reward.metadata?['frameId'] as String?,
-          size: 100,
-          showBreathing: false,
-        );
-
-      case RewardType.frame:
-        return SizedBox(
-          width: 120,
-          height: 120,
-          child: PlayerProfileAvatar(
-            avatarId: reward.metadata?['avatarId'] as String?,
-            frameId: reward.cosmeticId,
-            size: 80,
-            showBreathing: false,
-          ),
-        );
-
-      case RewardType.background:
-        final bgPath =
-            reward.metadata?['assetPath'] as String? ?? _assetPathFor(reward.cosmeticId);
-        return Container(
-          width: 200,
-          height: 140,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white12),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(bgPath, fit: BoxFit.cover),
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.transparent, Colors.black26],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 8,
-                left: 8,
-                right: 8,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: RarityTheme.glowColor(reward.rarity),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'FONDO DE JUEGO',
-                        style: TextStyle(
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1,
-                          color: RarityTheme.glowColor(reward.rarity),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-
-      case RewardType.boardFrame:
-        return Container(
-          width: 120,
-          height: 120,
-          decoration: BoxDecoration(
-            color: const Color(0xFF1E1E1E),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white12),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              children: [
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Image.asset(
-                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/tl.webp',
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Image.asset(
-                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/tr.webp',
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-                Positioned(
-                  bottom: 8,
-                  left: 8,
-                  child: Image.asset(
-                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/bl.webp',
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-                Positioned(
-                  bottom: 8,
-                  right: 8,
-                  child: Image.asset(
-                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/br.webp',
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-                Center(
-                  child: Text(
-                    reward.title,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white38,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-
-      case RewardType.achievement:
-        return Container(
-          width: 100,
-          height: 100,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [
-                RarityTheme.glowColor(reward.rarity).withValues(alpha: 0.3),
-                Colors.transparent,
-              ],
-            ),
-          ),
-          child: Icon(
-            Icons.emoji_events,
-            size: 56,
-            color: RarityTheme.glowColor(reward.rarity),
-          ),
-        );
-
-      case RewardType.levelUp:
-        final level = reward.metadata?['level'] as int? ?? 1;
-        return Container(
-          width: 120,
-          height: 120,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(
-              colors: [
-                RarityTheme.glowColor(reward.rarity).withValues(alpha: 0.2),
-                Colors.transparent,
-              ],
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                'NIVEL',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 3,
-                  color: Colors.white54,
-                ),
-              ),
-              Text(
-                '$level',
-                style: TextStyle(
-                  fontSize: 48,
-                  fontWeight: FontWeight.w900,
-                  color: RarityTheme.glowColor(reward.rarity),
-                ),
-              ),
-            ],
-          ),
-        );
-    }
-  }
-
-  String _frameRarity(String id) {
-    const rarityMap = {
-      'default': 'common',
-      'gold': 'rare',
-      'crystal': 'rare',
-      'crystal_reference_v2': 'rare',
-      'shadow': 'rare',
-    };
-    return rarityMap[id] ?? 'common';
-  }
-
-  String _assetPathFor(String bgId) {
-    final bg = BackgroundCatalog.byId(bgId);
-    if (bg != null) return bg.assetPath;
-    return 'assets/cosmetics/backgrounds/rare/default_board.webp';
   }
 
   Widget _buildItemName() {
@@ -718,10 +629,10 @@ class CosmeticUnlockModalContentState
         widget.reward.title,
         textAlign: TextAlign.center,
         style: const TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 1,
+          fontSize: 22,
+          fontWeight: FontWeight.w900,
           color: Colors.white,
+          shadows: candyTextShadow,
         ),
       ),
     );
@@ -731,31 +642,12 @@ class CosmeticUnlockModalContentState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: RarityTheme.gradient(rarity),
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        color: CandyColors.darken(rarity.color, 0.15),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(
-          color: RarityTheme.glowColor(rarity).withValues(alpha: 0.4),
-        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.auto_awesome, size: 10, color: RarityTheme.glowColor(rarity)),
-          const SizedBox(width: 6),
-          Text(
-            rarity.label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 2,
-              color: RarityTheme.glowColor(rarity),
-            ),
-          ),
-        ],
+      child: Text(
+        rarity.label,
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white),
       ),
     );
   }
@@ -813,143 +705,39 @@ class CosmeticUnlockModalContentState
   }
 
   Widget _buildButtonRow() {
-    final btnOpacity = _cardCtrl.value;
-    final rarity = widget.reward.rarity;
-
     return Opacity(
-      opacity: btnOpacity,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _PremiumButton(
-            label: 'EQUIPAR',
-            rarity: rarity,
-            onTap: () => Navigator.pop(context, 'equip'),
-          ),
-          const SizedBox(height: 10),
-          _GlassButton(
-            label: 'VER',
-            rarity: rarity,
-            onTap: () => Navigator.pop(context, 'view'),
-          ),
-          const SizedBox(height: 10),
-          GestureDetector(
-            onTap: () => Navigator.pop(context, 'continue'),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 24),
-              child: Text(
-                'CONTINUAR',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
-                  color: Colors.white.withValues(alpha: 0.4),
-                ),
-              ),
+      opacity: _cardCtrl.value,
+      child: SizedBox(
+        width: 250,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CandyButton(
+              label: 'EQUIPAR',
+              expand: true,
+              height: 56,
+              onPressed: () => Navigator.pop(context, 'equip'),
             ),
-          ),
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Premium Button ─────────────────────────────────────────────────────────
-
-class _PremiumButton extends StatelessWidget {
-  final String label;
-  final Rarity rarity;
-  final VoidCallback onTap;
-
-  const _PremiumButton({
-    required this.label,
-    required this.rarity,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 220,
-        height: 48,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: LinearGradient(
-            colors: RarityTheme.gradient(rarity),
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: RarityTheme.glowColor(rarity).withValues(alpha: 0.4),
-              blurRadius: 16,
-              spreadRadius: 1,
+            const SizedBox(height: 8),
+            CandyButton(
+              label: 'VER',
+              icon: Icons.visibility,
+              color: CandyColors.blue,
+              expand: true,
+              height: 48,
+              fontSize: 16,
+              onPressed: () => Navigator.pop(context, 'view'),
+            ),
+            const SizedBox(height: 8),
+            CandyButton(
+              label: 'CONTINUAR',
+              color: CandyColors.purple,
+              expand: true,
+              height: 48,
+              fontSize: 16,
+              onPressed: () => Navigator.pop(context, 'continue'),
             ),
           ],
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 2,
-              color: Colors.white,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ── Glass Button ───────────────────────────────────────────────────────────
-
-class _GlassButton extends StatelessWidget {
-  final String label;
-  final Rarity rarity;
-  final VoidCallback onTap;
-
-  const _GlassButton({
-    required this.label,
-    required this.rarity,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 180,
-        height: 42,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: Colors.white.withValues(alpha: 0.05),
-          border: Border.all(
-            color: RarityTheme.glowColor(rarity).withValues(alpha: 0.2),
-          ),
-        ),
-        child: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.visibility, size: 14, color: RarityTheme.glowColor(rarity)),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
-                  color: RarityTheme.glowColor(rarity).withValues(alpha: 0.8),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

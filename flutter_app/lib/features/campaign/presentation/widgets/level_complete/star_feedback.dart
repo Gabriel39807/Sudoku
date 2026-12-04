@@ -48,8 +48,7 @@ class ObjectiveFeedback extends StatelessWidget {
               const SizedBox(width: 6),
               Text('OBJETIVO PERDIDO',
                   style: TextStyle(
-                    fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 2,
-                    color: Colors.amber.shade300,
+                    fontSize: 10, fontWeight: FontWeight.w900,                    color: Colors.amber.shade300,
                   )),
             ],
           ),

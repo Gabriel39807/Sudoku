@@ -1,3 +1,4 @@
+import '../../../shared/widgets/candy.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -72,8 +73,10 @@ class _ChestOpenModalState extends State<ChestOpenModal>
     };
 
     return Material(
-      color: Colors.black87,
-      child: Center(
+      color: Colors.transparent,
+      child: CandyBackdrop(
+        color: Color.lerp(chestColor, CandyColors.purple, 0.55)!,
+        child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: ScaleTransition(
@@ -93,13 +96,13 @@ class _ChestOpenModalState extends State<ChestOpenModal>
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        chestColor.withValues(alpha: 0.15 + glow * 0.1),
-                        const Color(0xFF1A1A2E),
+                        CandyColors.wellTop,
+                        CandyColors.wellBottom,
                       ],
                     ),
                     border: Border.all(
-                      color: chestColor.withValues(alpha: 0.3 + glow * 0.3),
-                      width: 2,
+                      color: Color.lerp(chestColor, Colors.white, glow * 0.5)!,
+                      width: 4,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -124,6 +127,7 @@ class _ChestOpenModalState extends State<ChestOpenModal>
           ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -171,8 +175,7 @@ class _ChestOpenModalState extends State<ChestOpenModal>
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              letterSpacing: 3,
-              color: chestColor.withValues(alpha: 0.7),
+              color: Colors.white,
             )).animate().fade().shake(duration: 800.ms),
       ],
     );
@@ -218,23 +221,17 @@ class _ChestOpenModalState extends State<ChestOpenModal>
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 20,
-              letterSpacing: 2,
-              color: chestColor,
+              color: Colors.white,
+              shadows: candyTextShadow,
             )).animate().fade(duration: 400.ms),
         const SizedBox(height: 20),
         ..._buildRewards(),
         const SizedBox(height: 24),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: chestColor.withValues(alpha: 0.3),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-            ),
-            child: const Text('RECOGER', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 2)),
-          ),
+        CandyButton(
+          label: 'RECOGER',
+          height: 58,
+          expand: true,
+          onPressed: () => Navigator.pop(context),
         ).animate().fade(duration: 400.ms, delay: 800.ms).slideY(begin: 0.3),
       ],
     );

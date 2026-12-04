@@ -48,6 +48,46 @@ class ShopConsumable {
   int get price => gemCost ?? tokenCost!;
 }
 
+/// Several consumables sold together, cheaper than one by one.
+class ShopPack {
+  final String id;
+  final String name;
+  final Map<ConsumableType, int> contents;
+  final int? tokenCost;
+  final int? gemCost;
+
+  const ShopPack({
+    required this.id,
+    required this.name,
+    required this.contents,
+    this.tokenCost,
+    this.gemCost,
+  }) : assert((tokenCost == null) != (gemCost == null),
+            'a pack is paid with tokens or gems, not both');
+
+  CurrencyType get currency => gemCost != null ? CurrencyType.gems : CurrencyType.tokens;
+
+  /// Price in [currency].
+  int get price => gemCost ?? tokenCost!;
+
+  /// What the same contents cost with the cheapest offers of the shop.
+  int get separatePrice {
+    var total = 0;
+    for (final MapEntry(key: type, value: amount) in contents.entries) {
+      final offers = ShopCatalog.offersFor(type).where((o) => o.currency == currency);
+      final best = List<int>.filled(amount + 1, 0);
+      for (var n = 1; n <= amount; n++) {
+        best[n] = offers
+            .where((o) => o.quantity <= n)
+            .map((o) => best[n - o.quantity] + o.price)
+            .reduce((a, b) => a < b ? a : b);
+      }
+      total += best[amount];
+    }
+    return total;
+  }
+}
+
 class ShopAvatar {
   final String id;
   final String name;
@@ -63,6 +103,31 @@ class ShopAvatar {
 }
 
 class ShopCatalog {
+  static const packs = <ShopPack>[
+    ShopPack(
+      id: 'pack_starter',
+      name: 'Pack Arranque',
+      contents: {ConsumableType.hint: 5, ConsumableType.advancedNote: 10},
+      tokenCost: 48,
+    ),
+    ShopPack(
+      id: 'pack_rescue',
+      name: 'Pack Rescate',
+      contents: {
+        ConsumableType.errorShield: 2,
+        ConsumableType.timeFreeze: 2,
+        ConsumableType.revive: 1,
+      },
+      gemCost: 58,
+    ),
+    ShopPack(
+      id: 'pack_expert',
+      name: 'Pack Experto',
+      contents: {ConsumableType.hint: 15, ConsumableType.advancedNote: 10},
+      tokenCost: 99,
+    ),
+  ];
+
   static const List<ShopCosmetic> premiumBackgrounds = [
     ShopCosmetic(id: 'premium_void', name: 'Void', gemCost: 650, rarity: 'epic', type: 'background'),
     ShopCosmetic(id: 'premium_neon', name: 'Neon', gemCost: 1100, rarity: 'legendary', type: 'background'),

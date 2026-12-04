@@ -7,25 +7,25 @@ void main() {
     test('valores de referencia', () {
       expect(ProgressionCurve.xpForLevel(1), 100);
       expect(ProgressionCurve.xpForLevel(10), 830);
-      expect(ProgressionCurve.xpForLevel(11), 950);
-      expect(ProgressionCurve.xpForLevel(25), 2630);
-      expect(ProgressionCurve.xpForLevel(26), 2810);
-      expect(ProgressionCurve.xpForLevel(50), 7130);
-      expect(ProgressionCurve.xpForLevel(100), 19630);
+      expect(ProgressionCurve.xpForLevel(11), 910);
+      expect(ProgressionCurve.xpForLevel(25), 2030);
+      expect(ProgressionCurve.xpForLevel(26), 2110);
+      expect(ProgressionCurve.xpForLevel(50), 3030);
+      expect(ProgressionCurve.xpForLevel(100), 4000);
     });
 
-    test('el XP necesario crece siempre', () {
+    test('el XP necesario nunca baja y tiene tope', () {
       for (var l = 1; l < 150; l++) {
-        expect(ProgressionCurve.xpForLevel(l + 1), greaterThan(ProgressionCurve.xpForLevel(l)), reason: 'nivel $l');
+        expect(ProgressionCurve.xpForLevel(l + 1), greaterThanOrEqualTo(ProgressionCurve.xpForLevel(l)), reason: 'nivel $l');
       }
     });
 
-    test('XP acumulado hasta el nivel 100 es 810.810', () {
+    test('XP acumulado hasta el nivel 100 es 273.190', () {
       expect(ProgressionCurve.cumulativeXp(1), 0);
       expect(ProgressionCurve.cumulativeXp(10), 3260);
-      expect(ProgressionCurve.cumulativeXp(25), 28310);
-      expect(ProgressionCurve.cumulativeXp(50), 148060);
-      expect(ProgressionCurve.cumulativeXp(100), 810810);
+      expect(ProgressionCurve.cumulativeXp(25), 24110);
+      expect(ProgressionCurve.cumulativeXp(50), 89360);
+      expect(ProgressionCurve.cumulativeXp(100), 273190);
     });
 
     test('los tramos y titulos cambian en los niveles esperados', () {
@@ -60,7 +60,7 @@ void main() {
     });
 
     test('el XP total coincide con el acumulado de la curva', () {
-      final p = PlayerLevel.addXp(const PlayerLevel(), 28310 + 5);
+      final p = PlayerLevel.addXp(const PlayerLevel(), 24110 + 5);
       expect(p.level, 25);
       expect(p.currentXp, 5);
     });

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/rarity.dart';
+import '../../../../shared/widgets/candy.dart';
 
 class RarityChip extends StatelessWidget {
   final Rarity rarity;
@@ -7,15 +8,14 @@ class RarityChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = rarity.color;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
+        color: CandyColors.darken(rarity.color, 0.15),
         borderRadius: BorderRadius.circular(99),
       ),
       child: Text(rarity.label,
-          style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: color)),
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.white)),
     );
   }
 }

@@ -1,3 +1,4 @@
+import '../../../shared/widgets/candy.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,7 +82,9 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
       backgroundColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      child: _PremiumCard(
+      child: SizedBox(
+        width: 520,
+        child: _PremiumCard(
         entryCtrl: _entryCtrl,
         borderPulseCtrl: _borderPulseCtrl,
         tier: tier,
@@ -142,7 +145,7 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 
@@ -158,19 +161,14 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
             child: Row(
               children: [
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'RACHA DIARIA',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 3,
-                      color: Colors.white.withValues(alpha: 0.75),
-                    ),
+                const Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: CandyBanner('RACHA DIARIA', color: CandyColors.orange, fontSize: 18),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, size: 22, color: Colors.white54),
+                  icon: const Icon(Icons.close, size: 22, color: Colors.white),
                   onPressed: () => Navigator.pop(context),
                   splashRadius: 18,
                 ),
@@ -206,7 +204,7 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
                             border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
                           ),
                         ),
-                        const Text('🔥', style: TextStyle(fontSize: 28, color: Colors.white38)),
+                        const Text('🔥', style: TextStyle(fontSize: 28, color: Colors.white70)),
                       ],
                     ),
                   )
@@ -233,7 +231,7 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
                   style: TextStyle(
                     fontSize: 40,
                     fontWeight: FontWeight.w900,
-                    color: hasLife ? tier.textColor : Colors.white24,
+                    color: hasLife ? tier.textColor : Colors.white70,
                     letterSpacing: -2,
                     height: 1.1,
                     shadows: hasLife
@@ -248,8 +246,8 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
                 Text(
                   '$streak día${streak == 1 ? '' : 's'} consecutivo${streak == 1 ? '' : 's'}',
                   style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.white.withValues(alpha: 0.4),
+                    fontSize: 14,
+                    color: Colors.white.withValues(alpha: 0.92),
                   ),
                 ),
               ],
@@ -339,9 +337,9 @@ class _PremiumCard extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            const Color(0xFF3D1A00),
-            const Color(0xFF1A1A1A),
-            const Color(0xFF2A0A0A),
+            const Color(0xFFE8663D),
+            const Color(0xFFA6358F),
+            const Color(0xFF3B3AA8),
           ],
           stops: const [0.0, 0.5, 1.0],
         ),
@@ -610,12 +608,12 @@ class _TierBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('🔥' * flameCount, style: const TextStyle(fontSize: 9)),
+          Text('🔥' * flameCount, style: const TextStyle(fontSize: 12)),
           const SizedBox(width: 5),
           Text(
             tier.label.toUpperCase(),
             style: const TextStyle(
-              fontSize: 9,
+              fontSize: 12,
               fontWeight: FontWeight.w900,
               letterSpacing: 2.5,
               color: Colors.white,
@@ -702,9 +700,9 @@ class _StatChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: const Color(0x80200A52),
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: color.withValues(alpha: 0.15)),
+        border: Border.all(color: color, width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -714,7 +712,7 @@ class _StatChip extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 9,
+              fontSize: 12,
               fontWeight: FontWeight.bold,
               color: color,
             ),
@@ -750,7 +748,7 @@ class _ShieldRow extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.03),
+                color: const Color(0x80200A52),
                 borderRadius: BorderRadius.circular(99),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
               ),
@@ -760,10 +758,10 @@ class _ShieldRow extends StatelessWidget {
                   Text(
                     'PROTECTORES',
                     style: TextStyle(
-                      fontSize: 8.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 1.5,
-                      color: Colors.white.withValues(alpha: 0.4),
+                      color: Colors.white.withValues(alpha: 0.92),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -781,9 +779,9 @@ class _ShieldRow extends StatelessWidget {
                   Text(
                     '$shields/$cap',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white.withValues(alpha: 0.55),
+                      color: Colors.white.withValues(alpha: 0.92),
                     ),
                   ),
                 ],
@@ -840,7 +838,7 @@ class _StatusLine extends StatelessWidget {
       _Tone.warn => const Color(0xFFFFB74D),
       _Tone.info => const Color(0xFF64B5F6),
       _Tone.bad => const Color(0xFFFF5252),
-      _Tone.neutral => Colors.white54,
+      _Tone.neutral => Colors.white,
     };
     final icon = switch (status.tone) {
       _Tone.good => Icons.check_circle,
@@ -852,7 +850,7 @@ class _StatusLine extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.09),
+        color: const Color(0x80200A52),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: color.withValues(alpha: 0.25)),
       ),
@@ -865,7 +863,7 @@ class _StatusLine extends StatelessWidget {
             child: Text(
               status.text,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: color),
             ),
           ),
         ],
@@ -892,7 +890,7 @@ class _ActiveBonuses extends StatelessWidget {
       return Text(
         'Sin bonus activos: llega a ${aim.days} días para ganar $what',
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.45)),
+        style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.92)),
       );
     }
     return Column(
@@ -901,10 +899,10 @@ class _ActiveBonuses extends StatelessWidget {
         Text(
           'BONUS ACTIVOS',
           style: TextStyle(
-            fontSize: 9,
+            fontSize: 12,
             fontWeight: FontWeight.bold,
             letterSpacing: 2,
-            color: Colors.white.withValues(alpha: 0.4),
+            color: Colors.white.withValues(alpha: 0.92),
           ),
         ),
         const SizedBox(height: 6),
@@ -943,7 +941,7 @@ class _BonusChip extends StatelessWidget {
         children: [
           Icon(Icons.trending_up, size: 13, color: color),
           const SizedBox(width: 5),
-          Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white)),
+          Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Colors.white)),
         ],
       ),
     );

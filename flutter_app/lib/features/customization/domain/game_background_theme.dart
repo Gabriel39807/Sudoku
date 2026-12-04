@@ -4,42 +4,42 @@ enum GameBackgroundTheme {
   darkSpace(
     id: 'dark_space',
     label: 'Deep Space',
-    gradientColors: [Color(0xFF0D1117), Color(0xFF1A1A2E)],
+    gradientColors: [Color(0xFF1E5AA8), Color(0xFFF4A261)],
     assetPath: null,
     lockedByDefault: false,
   ),
   midnightBlue(
     id: 'midnight_blue',
     label: 'Midnight Blue',
-    gradientColors: [Color(0xFF0C1445), Color(0xFF1A237E)],
+    gradientColors: [Color(0xFF14246B), Color(0xFF5C7CFA)],
     assetPath: null,
     lockedByDefault: false,
   ),
   emeraldMist(
     id: 'emerald_mist',
     label: 'Emerald Mist',
-    gradientColors: [Color(0xFF004D40), Color(0xFF1B5E20)],
+    gradientColors: [Color(0xFF00695C), Color(0xFFA5D6A7)],
     assetPath: null,
     lockedByDefault: false,
   ),
   royalCrimson(
     id: 'royal_crimson',
     label: 'Royal Crimson',
-    gradientColors: [Color(0xFF4A0000), Color(0xFF880E4F)],
+    gradientColors: [Color(0xFF7B1030), Color(0xFFF06292)],
     assetPath: null,
     lockedByDefault: false,
   ),
   warmAmber(
     id: 'warm_amber',
     label: 'Warm Amber',
-    gradientColors: [Color(0xFF3E2723), Color(0xFFE65100)],
+    gradientColors: [Color(0xFF8D3B0A), Color(0xFFFFB74D)],
     assetPath: null,
     lockedByDefault: false,
   ),
   cosmicPurple(
     id: 'cosmic_purple',
     label: 'Cosmic Purple',
-    gradientColors: [Color(0xFF1A0033), Color(0xFF4A148C)],
+    gradientColors: [Color(0xFF3A1078), Color(0xFFB388FF)],
     assetPath: null,
     lockedByDefault: true,
     unlockCost: 650,
@@ -47,7 +47,7 @@ enum GameBackgroundTheme {
   arcticDawn(
     id: 'arctic_dawn',
     label: 'Arctic Dawn',
-    gradientColors: [Color(0xFF1A237E), Color(0xFF81D4FA)],
+    gradientColors: [Color(0xFF1A4E8A), Color(0xFF81D4FA)],
     assetPath: null,
     lockedByDefault: true,
     unlockCost: 350,
@@ -55,7 +55,7 @@ enum GameBackgroundTheme {
   sunsetBlaze(
     id: 'sunset_blaze',
     label: 'Sunset Blaze',
-    gradientColors: [Color(0xFF1A0000), Color(0xFFFF6F00)],
+    gradientColors: [Color(0xFF4A1A4F), Color(0xFFFF8A3D)],
     assetPath: null,
     lockedByDefault: true,
     unlockCost: 650,
@@ -63,6 +63,7 @@ enum GameBackgroundTheme {
 
   final String id;
   final String label;
+  /// Sky of the landscape: top, then horizon.
   final List<Color> gradientColors;
   final String? assetPath;
   final bool lockedByDefault;

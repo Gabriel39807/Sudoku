@@ -1,3 +1,4 @@
+import 'package:flutter_app/shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app/features/campaign/application/campaign_provider.dart';
 import 'package:flutter_app/features/campaign/domain/campaign_reward.dart';
@@ -105,7 +106,8 @@ void main() {
         forcedStars: 0,
       ),
     );
-    expect(find.text('REINTENTAR'), findsOneWidget);
+    expect(find.widgetWithText(CandyButton, 'REINTENTAR'), findsOneWidget);
+    expect(find.widgetWithText(CandyButton, 'MAPA'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

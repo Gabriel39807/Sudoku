@@ -30,7 +30,7 @@ class StreakTimeline extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: const Color(0x80200A52),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: nextTier.accentColor.withValues(alpha: 0.22)),
       ),
@@ -43,16 +43,16 @@ class StreakTimeline extends StatelessWidget {
               Text(
                 'PRÓXIMO HITO',
                 style: TextStyle(
-                  fontSize: 9,
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: Colors.white.withValues(alpha: 0.92),
                 ),
               ),
               const Spacer(),
               Text(
                 left == 1 ? 'Falta 1 día' : 'Faltan $left días',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: nextTier.textColor),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: nextTier.textColor),
               ),
             ],
           ),
@@ -64,11 +64,11 @@ class StreakTimeline extends StatelessWidget {
             children: [
               Text(
                 progress.previousDays > 0 ? '${progress.previousDays} días' : 'Inicio',
-                style: TextStyle(fontSize: 9, color: Colors.white.withValues(alpha: 0.4)),
+                style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.92)),
               ),
               Text(
                 '${next.days} días',
-                style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: nextTier.textColor),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: nextTier.textColor),
               ),
             ],
           ),
@@ -141,7 +141,7 @@ class _AllDone extends StatelessWidget {
           Expanded(
             child: Text(
               'Completaste todos los hitos de la racha diaria',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: tier.textColor),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: tier.textColor),
             ),
           ),
         ],

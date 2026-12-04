@@ -13,7 +13,10 @@ class OnboardingNotifier extends Notifier<OnboardingProgress> {
 
   @override
   OnboardingProgress build() {
-    ref.onDispose(() => _loaded.completeError(StateError('onboarding disposed')));
+    ref.onDispose(() {
+      // Already completed once the save was read: completing twice throws.
+      if (!_loaded.isCompleted) _loaded.completeError(StateError('onboarding disposed'));
+    });
     _load();
     return const OnboardingProgress();
   }

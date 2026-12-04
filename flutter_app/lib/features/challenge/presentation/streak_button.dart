@@ -95,15 +95,14 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
                       height: 50,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _hasLife
-                            ? const Color(0xFF1A1A2E).withValues(alpha: 0.85)
-                            : const Color(0xFF121212).withValues(alpha: 0.85),
-                        border: Border.all(
-                          color: _hasLife
-                              ? _tier.accentColor.withValues(alpha: 0.3 + glow * 0.2)
-                              : Colors.white.withValues(alpha: 0.06),
-                          width: 1.5,
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: _hasLife
+                              ? const [Color(0xFFFFB02E), Color(0xFFE8452C)]
+                              : const [Color(0xFF8C86B8), Color(0xFF4F4980)],
                         ),
+                        border: Border.all(color: Colors.white, width: 2),
                         boxShadow: [
                           BoxShadow(
                             color: _tier.glowColor.withValues(alpha: glowOpacity * 0.6),
@@ -137,7 +136,7 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: const Color(0xFFFFB300),
-                    border: Border.all(color: const Color(0xFF1A1A2E), width: 1.5),
+                    border: Border.all(color: const Color(0xFF2E2463), width: 1.5),
                   ),
                 ),
               ),
@@ -168,9 +167,9 @@ class _StreakButtonState extends State<StreakButton> with TickerProviderStateMix
         Text(
           '${widget.streak}',
           style: TextStyle(
-            fontSize: _tier.label == 'M\u00edtico' ? 12 : 11,
+            fontSize: _tier.label == 'M\u00edtico' ? 15 : 14,
             fontWeight: FontWeight.w900,
-            color: _tier.textColor,
+            color: Colors.white,
             letterSpacing: -0.5,
             shadows: [
               Shadow(

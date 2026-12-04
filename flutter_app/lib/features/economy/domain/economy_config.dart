@@ -261,54 +261,54 @@ class EconomyConfig {
       };
 
   // Tokens are three times the old values (spec 5.1: campaign level completed,
-  // tokens = current value x 3). Gems and XP did not change.
+  // tokens = current value x 3). Gems did not change.
   static const campaignMiniSudoku = StageReward(
-    xp: RewardRange(8, 15),
+    xp: RewardRange(32, 48),
     tokens: RewardRange(3, 6),
     gems: RewardRange(3, 5),
   );
   static const campaignIntermediate = StageReward(
-    xp: RewardRange(15, 25),
+    xp: RewardRange(50, 70),
     tokens: RewardRange(6, 9),
     gems: RewardRange(5, 7),
   );
   static const campaignAdvanced = StageReward(
-    xp: RewardRange(25, 40),
+    xp: RewardRange(72, 98),
     tokens: RewardRange(9, 15),
     gems: RewardRange(7, 9),
   );
   static const campaignAssisted = StageReward(
-    xp: RewardRange(30, 45),
+    xp: RewardRange(105, 135),
     tokens: RewardRange(9, 12),
     gems: RewardRange(7, 9),
   );
   static const campaignBeginner = StageReward(
-    xp: RewardRange(35, 55),
+    xp: RewardRange(125, 155),
     tokens: RewardRange(9, 15),
     gems: RewardRange(8, 10),
   );
   static const campaignIntermediate9 = StageReward(
-    xp: RewardRange(45, 65),
+    xp: RewardRange(140, 170),
     tokens: RewardRange(12, 18),
     gems: RewardRange(10, 12),
   );
   static const campaignAdvanced9 = StageReward(
-    xp: RewardRange(55, 80),
+    xp: RewardRange(155, 190),
     tokens: RewardRange(12, 21),
     gems: RewardRange(10, 12),
   );
   static const campaignExpert9 = StageReward(
-    xp: RewardRange(65, 95),
+    xp: RewardRange(170, 210),
     tokens: RewardRange(15, 24),
     gems: RewardRange(12, 15),
   );
   static const campaignEvil9 = StageReward(
-    xp: RewardRange(80, 115),
+    xp: RewardRange(190, 230),
     tokens: RewardRange(18, 30),
     gems: RewardRange(15, 18),
   );
   static const campaignMythic9 = StageReward(
-    xp: RewardRange(100, 140),
+    xp: RewardRange(210, 260),
     tokens: RewardRange(24, 39),
     gems: RewardRange(18, 22),
   );
@@ -425,6 +425,14 @@ class EconomyConfig {
   static const maxErrorShields = 5;
   static const maxTimeFreezes = 5;
   static const maxRevives = 3;
+
+  // ── Consumables per game ───────────────────────────────────────────────
+
+  static const campaignFreeHints = 3;
+  static const maxBoughtHintsPerGame = 3;
+  static const maxErrorShieldsPerGame = 1;
+  static const maxTimeFreezesPerGame = 2;
+  static const maxRevivesPerGame = 1;
 
   // ── XP per game (spec 5.2) ─────────────────────────────────────────────
   //

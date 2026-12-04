@@ -2,7 +2,7 @@ import 'dart:developer' as dev;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/reward_queue_provider.dart';
-import '../../cosmetics/domain/unlock_reward.dart';
+import 'reward_summary_dialog.dart';
 
 class RewardOverlayWidget extends ConsumerStatefulWidget {
   const RewardOverlayWidget({super.key, required this.navigatorKey});
@@ -37,18 +37,20 @@ class _RewardOverlayWidgetState extends ConsumerState<RewardOverlayWidget> {
         // Checked before dequeuing, so a reward is not lost without a Navigator.
         final navigatorContext = widget.navigatorKey.currentContext;
         if (navigatorContext == null) break;
-        final item = ref.read(rewardQueueProvider.notifier).dequeue();
-        if (item == null) break;
-        dev.log('[RewardOverlay] Showing reward: ${item.reward.title}');
-        final result = await showDialog<String>(
+        // Rewards granted by one event are queued one by one: wait a frame so
+        // they all share one screen.
+        await WidgetsBinding.instance.endOfFrame;
+        if (!navigatorContext.mounted) break;
+        final items = ref.read(rewardQueueProvider.notifier).dequeueAll();
+        if (items.isEmpty) break;
+        dev.log('[RewardOverlay] Showing ${items.length} rewards');
+        await showDialog<void>(
           context: navigatorContext,
           barrierDismissible: false,
-          barrierColor: Colors.transparent,
-          builder: (_) => CosmeticUnlockModalContent(reward: item.reward),
+          builder: (_) => RewardSummaryDialog(
+            rewards: [for (final item in items) item.reward],
+          ),
         );
-        if (result != null && item.onResult != null) {
-          item.onResult!(result);
-        }
       }
     } finally {
       _isShowing = false;

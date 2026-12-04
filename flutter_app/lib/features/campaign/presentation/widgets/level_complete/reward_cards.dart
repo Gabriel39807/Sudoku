@@ -63,9 +63,9 @@ class RewardCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: Colors.white.withValues(alpha: 0.16),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+        border: Border.all(color: color, width: 2),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -75,11 +75,11 @@ class RewardCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text('+$amount',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: color)),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white)),
           ),
           const SizedBox(height: 2),
           Text(label,
-              style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: 1, color: color.withValues(alpha: 0.6))),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white)),
         ],
       ),
     ).animate().fade(delay: delay.ms, duration: 400.ms).slideY(begin: 0.3, delay: delay.ms, duration: 400.ms, curve: Curves.easeOutCubic);
@@ -112,7 +112,7 @@ class XpBar extends StatelessWidget {
           Row(
             children: [
               Text('NIVEL ${playerLevel.level}',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, letterSpacing: 1, color: Colors.white)),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white)),
               const Spacer(),
               Text('+$xpEarned XP',
                   style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 13)),
@@ -127,8 +127,8 @@ class XpBar extends StatelessWidget {
               curve: Curves.easeOutCubic,
               builder: (context, value, _) => LinearProgressIndicator(
                 value: value,
-                minHeight: 6,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                minHeight: 12,
+                backgroundColor: Colors.white.withValues(alpha: 0.2),
                 valueColor: const AlwaysStoppedAnimation<Color>(Colors.amber),
               ),
             ),
@@ -136,7 +136,7 @@ class XpBar extends StatelessWidget {
           if (remaining > 0) ...[
             const SizedBox(height: 6),
             Text('$pct% · $remaining XP para nivel ${playerLevel.level + 1}',
-                style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.3))),
+                style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.85))),
           ],
         ],
       ),

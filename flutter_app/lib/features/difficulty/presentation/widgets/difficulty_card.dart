@@ -1,6 +1,7 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../shared/widgets/candy.dart';
 import '../../domain/difficulty_model.dart';
 
 class DifficultyCard extends StatefulWidget {
@@ -91,7 +92,7 @@ class _DifficultyCardState extends State<DifficultyCard>
                     color: _accent.withValues(alpha: _isHovered ? 0.6 : 0.25),
                     width: 1.5,
                   ),
-                  color: const Color(0xFF1A1A2E),
+                  color: const Color(0xFF2E2463),
                 ),
                 child: Column(
                   children: [
@@ -115,7 +116,7 @@ class _DifficultyCardState extends State<DifficultyCard>
           'assets/ui/difficulties/${widget.model.id}.webp',
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) => Container(
-            color: const Color(0xFF16213E),
+            color: const Color(0xFF342A6E),
           ),
         ),
         // Gradient overlay bottom to top
@@ -128,7 +129,7 @@ class _DifficultyCardState extends State<DifficultyCard>
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
                 colors: [
-                  const Color(0xFF1A1A2E).withValues(alpha: 0.85),
+                  const Color(0xFF2E2463).withValues(alpha: 0.85),
                   Colors.transparent,
                 ],
               ),
@@ -137,7 +138,7 @@ class _DifficultyCardState extends State<DifficultyCard>
         ),
         // Full overlay for locked/hidden
         if (_isHidden) ...[
-          Container(color: Colors.black.withValues(alpha: 0.85)),
+          Container(color: CandyColors.wellBottom.withValues(alpha: 0.92)),
           Positioned.fill(
             child: ClipRRect(
               child: BackdropFilter(
@@ -152,16 +153,14 @@ class _DifficultyCardState extends State<DifficultyCard>
               style: TextStyle(
                 fontSize: 42,
                 fontWeight: FontWeight.bold,
-                color: Colors.white24,
+                color: Colors.white70,
                 letterSpacing: 4,
               ),
             ),
           ),
         ],
         if (_isLocked) ...[
-          Container(
-            color: Colors.black.withValues(alpha: 0.65),
-          ),
+          Container(color: CandyColors.wellTop.withValues(alpha: 0.55)),
           // Blur effect via BackdropFilter
           Positioned.fill(
             child: ClipRRect(
@@ -175,7 +174,7 @@ class _DifficultyCardState extends State<DifficultyCard>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.lock_outline, size: 40, color: _accent.withValues(alpha: 0.7)),
+                Icon(Icons.lock_outline, size: 40, color: Colors.white),
                 const SizedBox(height: 12),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -183,7 +182,8 @@ class _DifficultyCardState extends State<DifficultyCard>
                     widget.model.unlockRequirement ?? 'Locked',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.rajdhani(
-                      color: Colors.white70,
+                      color: Colors.white,
+                      shadows: candyTextShadow,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
@@ -279,7 +279,7 @@ class _DifficultyCardState extends State<DifficultyCard>
               style: GoogleFonts.exo2(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
-                color: Colors.white38,
+                color: Colors.white70,
                 letterSpacing: 1,
               ),
             ),

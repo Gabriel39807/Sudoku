@@ -100,7 +100,6 @@ class _LuckyWheelScreenState extends ConsumerState<LuckyWheelScreen>
   Widget build(BuildContext context) {
     final state = ref.watch(wheelProvider);
     return Scaffold(
-      backgroundColor: const Color(0xFF0D1117),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -189,7 +188,7 @@ class _WheelWidget extends StatelessWidget {
               CustomPaint(size: Size(size - 4, size - 4), painter: WheelPainter(angle: currentAngle)),
               Container(
                 width: 32, height: 32,
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF1A1A2E)),
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF2E2463)),
                 child: Center(
                   child: Container(
                     width: 14, height: 14,
@@ -271,7 +270,7 @@ class _WheelResultDialogState extends State<_WheelResultDialog>
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF1A1A2E), Color(0xFF16213E)],
+                      colors: [Color(0xFF2E2463), Color(0xFF342A6E)],
                     ),
                     border: Border.all(color: rc.withValues(alpha: 0.4), width: 1.5),
                     boxShadow: [BoxShadow(color: rc.withValues(alpha: 0.2), blurRadius: 30, spreadRadius: 2)],

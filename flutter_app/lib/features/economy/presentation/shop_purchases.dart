@@ -32,6 +32,18 @@ class ShopPurchases {
     }
   }
 
+  static Future<void> buyPack(BuildContext context, WidgetRef ref, ShopPack pack) async {
+    final outcome = await ref.read(walletProvider.notifier).buyPack(pack);
+    if (!context.mounted) return;
+    if (outcome == PurchaseOutcome.success) {
+      _snack(context, ShopMessages.packPurchased(pack),
+          icon: Icons.card_giftcard, color: Colors.greenAccent);
+    } else {
+      _snack(context, ShopMessages.packRefused(pack, ref.read(walletProvider)),
+          icon: Icons.info_outline_rounded, color: Colors.orangeAccent);
+    }
+  }
+
   /// Tells the player why [item] could not be bought.
   static void explainRefusal(
     BuildContext context,

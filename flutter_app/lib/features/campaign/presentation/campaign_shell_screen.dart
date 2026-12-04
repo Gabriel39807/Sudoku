@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/campaign_autosave.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../domain/sudoku_variant.dart';
@@ -29,12 +30,28 @@ class _CampaignShellScreenState extends ConsumerState<CampaignShellScreen> {
   bool _restoreConsumed = false;
   int _transitionId = 0;
 
+  /// True while the level of the saved game is being read.
+  late bool _loadingSave = widget.restore;
+
   @override
   void initState() {
     super.initState();
     _currentLevel = widget.level;
     _currentVariant = widget.variant;
     _restoreConsumed = !widget.restore;
+    if (widget.restore) _adoptSavedLevel();
+  }
+
+  /// The route does not know which level was saved: without this the screen
+  /// would show, repeat and continue from the level it was opened with.
+  Future<void> _adoptSavedLevel() async {
+    final saved = await CampaignAutosave.restore();
+    if (!mounted) return;
+    setState(() {
+      _currentLevel = saved?.level ?? _currentLevel;
+      _currentVariant = saved?.variant ?? _currentVariant;
+      _loadingSave = false;
+    });
   }
 
   void _onContinue() {
@@ -80,6 +97,9 @@ class _CampaignShellScreenState extends ConsumerState<CampaignShellScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loadingSave) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 200),
       switchInCurve: Curves.easeOut,

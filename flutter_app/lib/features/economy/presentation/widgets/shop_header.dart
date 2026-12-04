@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../shared/widgets/candy.dart';
+import '../../../../ui/currency/currency_assets.dart';
 import '../../../../ui/currency/currency_type.dart';
-import '../../../../ui/currency/currency_widget.dart';
 import '../../domain/wallet.dart';
 
 class ShopHeader extends StatelessWidget {
@@ -10,38 +11,67 @@ class ShopHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.white.withValues(alpha: 0.06))),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
       child: Column(
         children: [
-          Row(
+          Stack(
+            alignment: Alignment.center,
             children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back, size: 20),
-                onPressed: () => context.pop(),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton.filled(
+                  style: IconButton.styleFrom(
+                    backgroundColor: CandyColors.blue,
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white, width: 2),
+                  ),
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => context.pop(),
+                ),
               ),
-              const SizedBox(width: 4),
-              Text('TIENDA',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 3,
-                    color: Theme.of(context).primaryColor,
-                  )),
-              const Spacer(),
+              const CandyBanner('TIENDA', color: CandyColors.orange, fontSize: 24),
             ],
           ),
           const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
             children: [
-              CurrencyWidget(type: CurrencyType.gems, amount: wallet.gems, size: 18, showLabel: true),
-              const SizedBox(width: 24),
-              CurrencyWidget(type: CurrencyType.tokens, amount: wallet.tokens, size: 18, showLabel: true),
+              _Balance(type: CurrencyType.gems, amount: wallet.gems),
+              _Balance(type: CurrencyType.tokens, amount: wallet.tokens),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Balance extends StatelessWidget {
+  final CurrencyType type;
+  final int amount;
+  const _Balance({required this.type, required this.amount});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = CurrencyAssets.colorFor(type);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      decoration: BoxDecoration(
+        color: CandyColors.wellBottom,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: color, width: 2.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(CurrencyAssets.iconFor(type), size: 20, color: color),
+          const SizedBox(width: 6),
+          Text(
+            '$amount ${CurrencyAssets.labelFor(type)}',
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Colors.white),
           ),
         ],
       ),

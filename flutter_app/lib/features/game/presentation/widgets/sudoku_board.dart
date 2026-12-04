@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/fog_rule.dart';
@@ -10,7 +11,7 @@ import '../../../cosmetics/domain/frame_skin.dart';
 import '../../../settings/application/settings_provider.dart';
 import '../../../settings/domain/settings_model.dart';
 import '../../../campaign/domain/sudoku_variant.dart';
-import 'video_frame_widget.dart';
+import 'gem_frame.dart';
 
 class SudokuBoardWidget extends ConsumerStatefulWidget {
   /// Fog (boss mechanic): hides what the player filled outside the row, column
@@ -18,6 +19,40 @@ class SudokuBoardWidget extends ConsumerStatefulWidget {
   final bool fog;
 
   const SudokuBoardWidget({super.key, this.fog = false});
+
+  /// The square that holds background, frame and grid.
+  static const canvasKey = ValueKey('sudoku_board_canvas');
+
+  /// The square of cells inside the frame.
+  static const gridKey = ValueKey('sudoku_board_grid');
+
+  /// Width of the image frames' inner window, as a fraction of their side.
+  static const imageFrameInset = 80.0 / 1024.0;
+
+  /// Side of the whole board and of the grid inside it, for a [slot] of the
+  /// screen layout.
+  static ({double canvas, double grid}) fitBoard({
+    required double shortestSide,
+    required Size slot,
+    required bool drawnFrame,
+  }) {
+    // Extra room around the grid for premium frames and ornaments.
+    const decorationPadding = 32.0;
+    final base = (shortestSide * 0.95).clamp(240.0, 720.0);
+    final idealCanvas = base + 2 * decorationPadding;
+    // The canvas never exceeds the slot.
+    final canvas = [idealCanvas, slot.width, slot.height].reduce(math.min);
+    if (drawnFrame) {
+      return (canvas: canvas, grid: canvas * (1 - 2 * GemFrameStyle.inset));
+    }
+    final idealGrid = base * (1 - 2 * imageFrameInset);
+    // On a smaller slot a tablet shrinks grid and frame together, so the
+    // decoration stays visible; a phone keeps the cells as big as it can.
+    final grid = shortestSide >= 600
+        ? canvas * idealGrid / idealCanvas
+        : math.min(idealGrid, canvas * (1 - 2 * imageFrameInset));
+    return (canvas: canvas, grid: grid);
+  }
 
   @override
   ConsumerState<SudokuBoardWidget> createState() => _SudokuBoardWidgetState();
@@ -85,70 +120,66 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
     final bgPath =
         inventory.equippedAssetPath ?? cosmetics.selectedTheme.backgroundPath;
     final shortest = MediaQuery.sizeOf(context).shortestSide;
-    final baseBoardSize = (shortest * 0.95).clamp(240.0, 600.0);
-    const double safeInsetRatio = 80.0 / 1024.0;
-    
-    // El safeInset base original del tablero
-    final baseSafeInset = baseBoardSize * safeInsetRatio;
-    
-    // El tamaño del tablero de juego (la grilla de celdas) queda 100% INTACTO
-    // Nunca se achica ni se deforma, garantizando la consistencia del gameplay
-    final gridSize = baseBoardSize - 2 * baseSafeInset;
-    
-    // Espacio extra que le agregamos a los bordes exteriores para alojar marcos premium
-    // y decoraciones extratablero. Podés aumentarlo a tu gusto (ej. 32.0, 40.0, etc.)
-    const double extraDecorationPadding = 32.0;
-    
-    // El nuevo safeInset que incluye el espacio extra de decoración
-    final safeInset = baseSafeInset + extraDecorationPadding;
-    
-    // El tamaño del canvas total (el SizedBox exterior) se expande hacia afuera
-    final boardSize = gridSize + 2 * safeInset;
-    
-    // El tamaño de la celda se calcula de manera rígida sobre la grilla original
-    // garantizando que el gameplay NO se achique bajo ninguna circunstancia
-    final cellSize = gridSize / size;
     final frame = cosmetics.selectedFrame;
-    final isPremiumVideo = frame.type == FrameType.premiumVideo;
+    final drawn = GemFrameStyle.of(frame.id);
 
-    return OverflowBox(
-      maxWidth: boardSize,
-      maxHeight: boardSize,
-      minWidth: boardSize,
-      minHeight: boardSize,
-      child: SizedBox(
-        width: boardSize,
-        height: boardSize,
-        child: Stack(
-          children: [
-            // 1. Fondo (en la capa más baja)
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.asset(bgPath, fit: BoxFit.cover),
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fit = SudokuBoardWidget.fitBoard(
+          shortestSide: shortest,
+          slot: constraints.biggest,
+          drawnFrame: drawn != null,
+        );
+        final boardSize = fit.canvas;
+        final gridSize = fit.grid;
+        final safeInset = (boardSize - gridSize) / 2;
+        final cellSize = gridSize / size;
+
+        return Center(
+          child: SizedBox(
+            key: SudokuBoardWidget.canvasKey,
+            width: boardSize,
+            height: boardSize,
+            child: Stack(
+              children: [
+                // 1. Background (bottom layer)
+                if (drawn != null)
+                  Positioned.fill(
+                    child: IgnorePointer(child: GemFrame(style: drawn)),
+                  )
+                else ...[
+                  // 1. Background (bottom layer)
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.asset(bgPath, fit: BoxFit.cover),
+                    ),
+                  ),
+                  // 2. Image frame (under the grid; taps pass through)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Image.asset(frame.framePath, fit: BoxFit.fill),
+                    ),
+                  ),
+                ],
+                // 3. Gameplay grid
+                Padding(
+                  padding: EdgeInsets.all(safeInset),
+                  child: KeyedSubtree(
+                    key: SudokuBoardWidget.gridKey,
+                    child: _buildGrid(state, cellSize, config, settings, drawn != null),
+                  ),
+                ),
+                // 4. Ornaments (over the grid, taps pass through)
+                if (frame.ornaments != null)
+                  IgnorePointer(
+                    child: _buildOrnaments(frame.ornaments!, safeInset),
+                  ),
+              ],
             ),
-            // 2. El Marco de fotos (debajo del gameplay, IgnorePointer evita interceptar taps)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: isPremiumVideo
-                    ? VideoFrameWidget(assetPath: frame.framePath)
-                    : Image.asset(frame.framePath, fit: BoxFit.fill),
-              ),
-            ),
-            // 3. Grilla de Gameplay (por encima del fondo y del marco)
-            Padding(
-              padding: EdgeInsets.all(safeInset),
-              child: _buildGrid(state, cellSize, config, settings, isPremiumVideo),
-            ),
-            // 4. Ornamentos decorativos (sobrepone el gameplay, IgnorePointer evita interceptar taps)
-            if (frame.ornaments != null)
-              IgnorePointer(
-                child: _buildOrnaments(frame.ornaments!, safeInset),
-              ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -206,13 +237,13 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
     double cellSize,
     BoardConfig config,
     SettingsModel settings,
-    bool isPremiumVideo,
+    bool hasDrawnFrame,
   ) {
     final size = config.boardSize;
     final sw = config.subgridWidth;
     final sh = config.subgridHeight;
     final thick = cellSize * 0.09;
-    final borderColor = isPremiumVideo
+    final borderColor = hasDrawnFrame
         ? Colors.transparent
         : (settings.intenseSubgrids
             ? const Color(0xFF777777)
@@ -227,7 +258,7 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: (isPremiumVideo ? Colors.transparent : borderColor).withValues(alpha: 0.08),
+            color: (hasDrawnFrame ? Colors.transparent : borderColor).withValues(alpha: 0.08),
             blurRadius: 6,
             blurStyle: BlurStyle.inner,
           ),
@@ -257,7 +288,7 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
                       glowProgress: _glowController?.drive(
                         CurveTween(curve: Curves.easeOut),
                       ),
-                      isPremiumVideo: isPremiumVideo,
+                      hasDrawnFrame: hasDrawnFrame,
                       fogged: widget.fog &&
                           FogRule.isHidden(
                             config: config,
@@ -290,7 +321,7 @@ class _CellWidget extends ConsumerWidget {
   final bool isInGlowCol;
   final bool isInGlowBlock;
   final Animation<double>? glowProgress;
-  final bool isPremiumVideo;
+  final bool hasDrawnFrame;
 
   /// True when fog hides this cell: no digit, no notes and no error colour.
   final bool fogged;
@@ -306,7 +337,7 @@ class _CellWidget extends ConsumerWidget {
     this.isInGlowCol = false,
     this.isInGlowBlock = false,
     this.glowProgress,
-    this.isPremiumVideo = false,
+    this.hasDrawnFrame = false,
     this.fogged = false,
   });
 
@@ -363,23 +394,23 @@ class _CellWidget extends ConsumerWidget {
     final blockSepColor = settings.intenseSubgrids
         ? const Color(0xFF777777)
         : const Color(0xFF555555);
-    final thinBorderColor = const Color(0xFF2B2B2B);
+    final thinBorderColor = const Color(0xFF5B4BB7);
 
     final thick = cellSize * 0.09;
     final thin = cellSize * 0.02;
     final topBorder = (cell.row % sh == 0 && cell.row != 0) ? thick : thin;
     final leftBorder = (cell.col % sw == 0 && cell.col != 0) ? thick : thin;
 
-    final topColor = (isPremiumVideo && cell.row == 0)
+    final topColor = (hasDrawnFrame && cell.row == 0)
         ? Colors.transparent
         : (topBorder > thin ? blockSepColor : thinBorderColor);
-    final leftColor = (isPremiumVideo && cell.col == 0)
+    final leftColor = (hasDrawnFrame && cell.col == 0)
         ? Colors.transparent
         : (leftBorder > thin ? blockSepColor : thinBorderColor);
-    final bottomColor = (isPremiumVideo && cell.row == config.boardSize - 1)
+    final bottomColor = (hasDrawnFrame && cell.row == config.boardSize - 1)
         ? Colors.transparent
         : thinBorderColor;
-    final rightColor = (isPremiumVideo && cell.col == config.boardSize - 1)
+    final rightColor = (hasDrawnFrame && cell.col == config.boardSize - 1)
         ? Colors.transparent
         : thinBorderColor;
 

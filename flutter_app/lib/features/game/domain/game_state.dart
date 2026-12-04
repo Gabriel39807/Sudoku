@@ -10,7 +10,7 @@ export 'game_session.dart' show GameSession;
 
 enum GameStatus { playing, won, lost }
 
-enum HintResult { applied, noSelection, ignored, noHints }
+enum HintResult { applied, noSelection, ignored, noHints, limitReached }
 
 
 class SudokuCell {
@@ -120,6 +120,15 @@ class GameState {
   /// Seconds added to the countdown (a revive after a time out).
   final int timeBonusSeconds;
 
+  /// What was used in this game: they limit it and lower the score.
+  final int shieldsUsed;
+  final int freezesUsed;
+  final int revivesUsed;
+  final int boughtHintsUsed;
+
+  /// A shield or a revive means the game was not won clean.
+  bool get boosterAssisted => shieldsUsed > 0 || revivesUsed > 0;
+
   /// Seconds left on the countdown of a time attack boss, or null when the
   /// level has none.
   int? get countdownRemaining {
@@ -225,10 +234,37 @@ class GameState {
     this.freezeMs = 0,
     this.mistakeShields = 0,
     this.timeBonusSeconds = 0,
+    this.shieldsUsed = 0,
+    this.freezesUsed = 0,
+    this.revivesUsed = 0,
+    this.boughtHintsUsed = 0,
   });
 
   factory GameState.loading(String difficulty) =>
       const GameState(isLoading: true);
+
+  /// What consumables gave this game, for the saved games. Without it, closing
+  /// the app would lose an item the player already spent.
+  Map<String, int> get boosters => {
+        'mistakeShields': mistakeShields,
+        'freezeMs': freezeMs,
+        'timeBonusSeconds': timeBonusSeconds,
+        'shieldsUsed': shieldsUsed,
+        'freezesUsed': freezesUsed,
+        'revivesUsed': revivesUsed,
+        'boughtHintsUsed': boughtHintsUsed,
+      };
+
+  /// This state with the [boosters] of a saved game; old saves have none.
+  GameState withBoosters(Map<String, dynamic> saved) => copyWith(
+        mistakeShields: saved['mistakeShields'] as int? ?? 0,
+        freezeMs: saved['freezeMs'] as int? ?? 0,
+        timeBonusSeconds: saved['timeBonusSeconds'] as int? ?? 0,
+        shieldsUsed: saved['shieldsUsed'] as int? ?? 0,
+        freezesUsed: saved['freezesUsed'] as int? ?? 0,
+        revivesUsed: saved['revivesUsed'] as int? ?? 0,
+        boughtHintsUsed: saved['boughtHintsUsed'] as int? ?? 0,
+      );
 
   GameState copyWith({
     GameSession? session,
@@ -267,6 +303,10 @@ class GameState {
     int? freezeMs,
     int? mistakeShields,
     int? timeBonusSeconds,
+    int? shieldsUsed,
+    int? freezesUsed,
+    int? revivesUsed,
+    int? boughtHintsUsed,
   }) {
     return GameState(
       session: clearSession ? null : (session ?? this.session),
@@ -305,6 +345,10 @@ class GameState {
       freezeMs: freezeMs ?? this.freezeMs,
       mistakeShields: mistakeShields ?? this.mistakeShields,
       timeBonusSeconds: timeBonusSeconds ?? this.timeBonusSeconds,
+      shieldsUsed: shieldsUsed ?? this.shieldsUsed,
+      freezesUsed: freezesUsed ?? this.freezesUsed,
+      revivesUsed: revivesUsed ?? this.revivesUsed,
+      boughtHintsUsed: boughtHintsUsed ?? this.boughtHintsUsed,
     );
   }
 

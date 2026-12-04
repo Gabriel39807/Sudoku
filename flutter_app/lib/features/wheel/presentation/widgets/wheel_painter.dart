@@ -88,7 +88,7 @@ class WheelPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = const Color(0xFF2B2B2B),
+        ..color = const Color(0xFF5B4BB7),
     );
     canvas.restore();
   }
