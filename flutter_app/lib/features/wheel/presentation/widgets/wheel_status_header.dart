@@ -41,7 +41,6 @@ class HeaderText extends StatelessWidget {
   final bool ready;
   final bool offline;
   final bool cooldown;
-  final double pulseValue;
 
   const HeaderText({
     super.key,
@@ -49,7 +48,6 @@ class HeaderText extends StatelessWidget {
     required this.ready,
     required this.offline,
     required this.cooldown,
-    required this.pulseValue,
   });
 
   @override
@@ -61,7 +59,6 @@ class HeaderText extends StatelessWidget {
       final s = secs % 60;
       final timeStr =
           '${h.toString().padLeft(2, '0')}h ${m.toString().padLeft(2, '0')}m ${s.toString().padLeft(2, '0')}s';
-      final glow = 0.5 + pulseValue * 0.5;
 
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -71,10 +68,7 @@ class HeaderText extends StatelessWidget {
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 4,
-                color: Colors.white.withValues(alpha: 0.9),
-                shadows: [
-                  Shadow(color: Colors.amber.withValues(alpha: glow * 0.35), blurRadius: 8 + pulseValue * 6),
-                ],
+                color: Colors.white,
               )),
           const SizedBox(height: 6),
           AnimatedSwitcher(

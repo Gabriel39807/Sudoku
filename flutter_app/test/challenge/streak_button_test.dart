@@ -34,4 +34,12 @@ void main() {
     await pumpButton(tester, streak: 1, completedToday: true);
     expect(find.byTooltip('Racha diaria: 1 día. Hoy ya sumaste'), findsOneWidget);
   });
+
+  testWidgets('the ring around the flame has no square outline', (tester) async {
+    await pumpButton(tester, streak: 30, completedToday: true);
+    final ring = find.descendant(
+        of: find.byType(StreakGlowRing), matching: find.byType(CustomPaint));
+    expect(ring, paints..circle());
+    expect(ring, isNot(paints..rrect()));
+  });
 }

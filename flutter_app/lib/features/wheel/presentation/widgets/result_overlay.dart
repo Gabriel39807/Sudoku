@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../shared/widgets/candy.dart';
 import '../../domain/wheel_claim.dart';
 import '../../domain/wheel_reward.dart';
 
@@ -59,7 +60,7 @@ class ResultOverlay extends StatelessWidget {
     final isJackpot = reward.rarity == RewardRarity.jackpot;
 
     return Material(
-      color: Colors.black87,
+      color: const Color(0xE6321A6B),
       child: AnimatedBuilder(
         animation: popupCtrl,
         builder: (context, _) {
@@ -102,21 +103,11 @@ class ResultOverlay extends StatelessWidget {
                         ],
                         const SizedBox(height: 24),
                         if (!reward.isEmpty && !claimed)
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: onClaim,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: rc,
-                                foregroundColor: Colors.black,
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                elevation: 8,
-                                shadowColor: rc.withValues(alpha: 0.5),
-                              ),
-                              child: const Text('RECOGER',
-                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, letterSpacing: 3)),
-                            ),
+                          CandyButton(
+                            label: 'RECOGER',
+                            color: CandyColors.green,
+                            expand: true,
+                            onPressed: onClaim,
                           ),
                         if (claimed)
                           const Padding(
@@ -135,18 +126,11 @@ class ResultOverlay extends StatelessWidget {
                         if (claimed || reward.isEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 12),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton(
-                                onPressed: onContinue,
-                                style: OutlinedButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  side: BorderSide(color: Colors.white.withValues(alpha: 0.3)),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                ),
-                                child: const Text('CONTINUAR',
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 2)),
-                              ),
+                            child: CandyButton(
+                              label: 'CONTINUAR',
+                              color: CandyColors.blue,
+                              expand: true,
+                              onPressed: onContinue,
                             ),
                           ),
                       ],

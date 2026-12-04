@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_palette.dart';
+import '../../../../shared/widgets/candy.dart';
 import '../../../../ui/currency/currency_assets.dart';
 import '../../../../ui/currency/currency_type.dart';
 import '../../../economy/domain/economy_config.dart';
@@ -19,7 +20,7 @@ class TokenShop extends StatelessWidget {
     return Column(
       children: [
         Text('COMPRAR CON TOKENS',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 3, color: palette.wheelAccent.withValues(alpha: 0.5))),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 3, color: Colors.white)),
         const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -64,60 +65,51 @@ class TokenCard extends StatelessWidget {
     final single = EconomyConfig.wheelTokenSpinPacks.first;
     final saving = ((1 - cost / (spins * single.tokenCost / single.spins)) * 100).round();
 
+    final color = canAfford ? CandyColors.blue : CandyColors.disabled;
     return GestureDetector(
       onTap: canAfford ? () => onBuy(cost, spins) : null,
       child: Container(
         width: 100,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           gradient: LinearGradient(
-            colors: [
-              palette.wheelAccent.withValues(alpha: canAfford ? 0.08 : 0.03),
-              Colors.white.withValues(alpha: 0.02),
-            ],
-            begin: Alignment.topLeft, end: Alignment.bottomRight,
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [CandyColors.lighten(color), color],
           ),
-          border: Border.all(
-            color: canAfford ? palette.wheelAccent.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.06),
-            width: 1,
-          ),
-          boxShadow: canAfford
-              ? [BoxShadow(color: palette.wheelAccent.withValues(alpha: 0.06), blurRadius: 8, spreadRadius: 1)]
-              : null,
+          border: Border.all(color: Colors.white, width: 2),
+          boxShadow: [BoxShadow(color: CandyColors.darken(color), offset: const Offset(0, 4))],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Text('+$spins Giro${spins > 1 ? 's' : ''}',
+                style: const TextStyle(
+                    fontFamily: CandyFonts.display,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    shadows: candyTextShadow)),
+            const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(CurrencyAssets.iconFor(CurrencyType.tokens), size: 14,
-                    color: canAfford ? CurrencyAssets.colorFor(CurrencyType.tokens) : CurrencyAssets.colorFor(CurrencyType.tokens).withValues(alpha: 0.3)),
+                Icon(CurrencyAssets.iconFor(CurrencyType.tokens), size: 16, color: Colors.white),
                 const SizedBox(width: 4),
                 Text('$cost',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900,
-                        color: canAfford ? Colors.white : Colors.white.withValues(alpha: 0.3))),
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w900, color: Colors.white)),
               ],
             ),
-            const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: canAfford ? palette.success.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.03),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text('+$spins Giro${spins > 1 ? 's' : ''}',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold,
-                      color: canAfford ? palette.success : Colors.white.withValues(alpha: 0.2))),
+            SizedBox(
+              height: 18,
+              child: spins > 1
+                  ? Text('Ahorras $saving%',
+                      style: const TextStyle(
+                          fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white))
+                  : null,
             ),
-            if (spins > 1)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text('Ahorras $saving%',
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600,
-                        color: canAfford ? palette.success.withValues(alpha: 0.85) : Colors.white.withValues(alpha: 0.15))),
-              ),
           ],
         ),
       ),

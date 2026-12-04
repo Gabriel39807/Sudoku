@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_palette.dart';
+import '../../../../shared/widgets/candy.dart';
 import '../../domain/wheel_reward.dart';
 
 // ── Future monetization ─────────────────────────────────────────────────
@@ -55,31 +56,30 @@ class MonetButton extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         gradient: LinearGradient(
-          colors: [Colors.white.withValues(alpha: 0.05), Colors.white.withValues(alpha: 0.02)],
+          colors: [Colors.white.withValues(alpha: 0.22), Colors.white.withValues(alpha: 0.1)],
           begin: Alignment.topLeft, end: Alignment.bottomRight,
         ),
-        border: Border.all(color: palette.wheelAccent.withValues(alpha: 0.15), width: 1),
-        boxShadow: [BoxShadow(color: palette.wheelAccent.withValues(alpha: 0.06), blurRadius: 8, spreadRadius: 1)],
+        border: Border.all(color: Colors.white54, width: 1.5),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 22, color: palette.wheelAccent.withValues(alpha: 0.35)),
+          Icon(icon, size: 22, color: Colors.white),
           const SizedBox(height: 6),
           Text(title, textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.45))),
+              style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white)),
           const SizedBox(height: 2),
           Text(subtitle,
-              style: TextStyle(fontSize: 9, color: palette.wheelAccent.withValues(alpha: 0.25))),
+              style: TextStyle(fontSize: 9, color: Colors.white70)),
           const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: palette.wheelAccent.withValues(alpha: 0.08),
+              color: const Color(0x80200A52),
               borderRadius: BorderRadius.circular(4),
             ),
             child: Text('PRÓXIMAMENTE',
-                style: TextStyle(fontSize: 7, fontWeight: FontWeight.bold, letterSpacing: 1, color: palette.wheelAccent.withValues(alpha: 0.4))),
+                style: TextStyle(fontSize: 7, fontWeight: FontWeight.bold, letterSpacing: 1, color: CandyColors.gold)),
           ),
         ],
       ),

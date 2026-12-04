@@ -8,7 +8,7 @@ import 'streak_reward_pill.dart';
 /// The six milestones of the daily streak, exactly as they are paid
 /// ([EconomyConfig.dailyStreakMilestones]): reached ones are marked as claimed,
 /// the next one shows how many days are left.
-class StreakRewards extends StatefulWidget {
+class StreakRewards extends StatelessWidget {
   /// The streak the player really has (not the stale stored number).
   final int currentStreak;
   final StreakTier currentTier;
@@ -20,79 +20,77 @@ class StreakRewards extends StatefulWidget {
   });
 
   @override
-  State<StreakRewards> createState() => _StreakRewardsState();
+  Widget build(BuildContext context) {
+    final progress = StreakProgress.of(currentStreak);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 6),
+          child: Text(
+            'RECOMPENSAS DE LA RACHA DIARIA',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 2,
+              color: Colors.white.withValues(alpha: 0.92),
+            ),
+          ),
+        ),
+        for (final milestone in EconomyConfig.dailyStreakMilestones)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: _MilestoneCard(
+              milestone: milestone,
+              status: progress.statusOf(milestone),
+              daysLeft: milestone.days - currentStreak,
+            ),
+          ),
+      ],
+    );
+  }
 }
 
-class _StreakRewardsState extends State<StreakRewards>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _highlightCtrl;
+/// Makes the badge of the next milestone beat. Only scales a cached layer.
+class _Beat extends StatefulWidget {
+  final Widget child;
+  const _Beat({required this.child});
 
   @override
-  void initState() {
-    super.initState();
-    _highlightCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
-  }
+  State<_Beat> createState() => _BeatState();
+}
+
+class _BeatState extends State<_Beat> with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
-    _highlightCtrl.dispose();
+    _ctrl.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final progress = StreakProgress.of(widget.currentStreak);
-    return AnimatedBuilder(
-      animation: _highlightCtrl,
-      builder: (_, _) {
-        final pulse = _highlightCtrl.value;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 2, bottom: 6),
-              child: Text(
-                'RECOMPENSAS DE LA RACHA DIARIA',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2,
-                  color: Colors.white.withValues(alpha: 0.92),
-                ),
-              ),
-            ),
-            for (final milestone in EconomyConfig.dailyStreakMilestones)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: _MilestoneCard(
-                  milestone: milestone,
-                  status: progress.statusOf(milestone),
-                  daysLeft: milestone.days - widget.currentStreak,
-                  pulse: pulse,
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: ScaleTransition(
+          scale: Tween(begin: 0.92, end: 1.08).animate(_ctrl),
+          child: widget.child,
+        ),
+      );
 }
 
 class _MilestoneCard extends StatelessWidget {
   final DailyStreakMilestone milestone;
   final MilestoneStatus status;
   final int daysLeft;
-  final double pulse;
 
   const _MilestoneCard({
     required this.milestone,
     required this.status,
     required this.daysLeft,
-    required this.pulse,
   });
 
   bool get _claimed => status == MilestoneStatus.claimed;
@@ -106,30 +104,28 @@ class _MilestoneCard extends StatelessWidget {
     final glow = tier.glowColor;
     final items = [...milestone.rewardItems, ...milestone.bonusItems];
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 400),
-      curve: Curves.easeOutCubic,
+    return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
       decoration: BoxDecoration(
         color: _claimed
             ? Color.alphaBlend(accent.withValues(alpha: 0.3), const Color(0x99200A52))
             : _next
-                ? Color.alphaBlend(accent.withValues(alpha: 0.2 + pulse * 0.1), const Color(0x99200A52))
+                ? Color.alphaBlend(accent.withValues(alpha: 0.25), const Color(0x99200A52))
                 : const Color(0x80200A52),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _claimed
               ? accent.withValues(alpha: 0.25)
               : _next
-                  ? accent.withValues(alpha: 0.45 + pulse * 0.25)
+                  ? accent.withValues(alpha: 0.65)
                   : Colors.white.withValues(alpha: 0.05),
           width: _next ? 1.5 : 1,
         ),
         boxShadow: _next
             ? [
                 BoxShadow(
-                  color: glow.withValues(alpha: 0.14 + pulse * 0.10),
-                  blurRadius: 10 + pulse * 5,
+                  color: glow.withValues(alpha: 0.2),
+                  blurRadius: 12,
                   spreadRadius: 0.5,
                 ),
               ]
@@ -138,7 +134,10 @@ class _MilestoneCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Badge(claimed: _claimed, next: _next, accent: accent, glow: glow, pulse: pulse),
+          if (_next)
+            _Beat(child: _Badge(claimed: _claimed, next: _next, accent: accent, glow: glow))
+          else
+            _Badge(claimed: _claimed, next: _next, accent: accent, glow: glow),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -177,14 +176,12 @@ class _Badge extends StatelessWidget {
   final bool next;
   final Color accent;
   final Color glow;
-  final double pulse;
 
   const _Badge({
     required this.claimed,
     required this.next,
     required this.accent,
     required this.glow,
-    required this.pulse,
   });
 
   @override
@@ -197,13 +194,13 @@ class _Badge extends StatelessWidget {
         color: claimed
             ? accent.withValues(alpha: 0.2)
             : next
-                ? accent.withValues(alpha: 0.14 + pulse * 0.06)
+                ? accent.withValues(alpha: 0.18)
                 : Colors.white.withValues(alpha: 0.03),
         border: Border.all(
           color: claimed || next ? accent.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.06),
         ),
         boxShadow: claimed || next
-            ? [BoxShadow(color: glow.withValues(alpha: 0.2 + (next ? pulse * 0.12 : 0)), blurRadius: 8)]
+            ? [BoxShadow(color: glow.withValues(alpha: next ? 0.3 : 0.2), blurRadius: 8)]
             : null,
       ),
       child: Center(

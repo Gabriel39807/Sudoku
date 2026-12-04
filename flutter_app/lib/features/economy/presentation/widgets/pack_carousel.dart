@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../shared/widgets/candy.dart';
 import '../../../../ui/currency/currency_assets.dart';
@@ -5,74 +6,129 @@ import '../../domain/consumable_purchase.dart';
 import '../../domain/shop_catalog.dart';
 import '../../domain/wallet.dart';
 import 'consumable_visuals.dart';
+import 'pack_cover.dart';
 
-/// The packs of the shop, one per page.
+/// The packs of the shop. It turns on its own, endlessly, and waits while the
+/// player is touching it.
 class PackCarousel extends StatefulWidget {
   final Wallet wallet;
   final ValueChanged<ShopPack> onBuy;
 
   const PackCarousel({super.key, required this.wallet, required this.onBuy});
 
+  static const autoAdvance = Duration(seconds: 4);
+
   @override
   State<PackCarousel> createState() => _PackCarouselState();
 }
 
 class _PackCarouselState extends State<PackCarousel> {
-  final _controller = PageController(viewportFraction: 0.9);
-  int _page = 0;
-
   static const _colors = [CandyColors.green, CandyColors.pink, CandyColors.orange];
+
+  /// Far from zero, so it can be swiped back as well as forward.
+  static final _start = ShopCatalog.packs.length * 100;
+
+  PageController? _controller;
+  Timer? _timer;
+  late int _page = _start;
+
+  @override
+  void initState() {
+    super.initState();
+    _resume();
+  }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _timer?.cancel();
+    _controller?.dispose();
     super.dispose();
+  }
+
+  void _resume() {
+    _timer?.cancel();
+    _timer = Timer.periodic(PackCarousel.autoAdvance, (_) {
+      if (!mounted || MediaQuery.of(context).disableAnimations) return;
+      _goTo(_page + 1);
+    });
+  }
+
+  void _goTo(int page) {
+    final controller = _controller;
+    if (controller == null || !controller.hasClients) return;
+    controller.animateToPage(page,
+        duration: const Duration(milliseconds: 500), curve: Curves.easeInOut);
+  }
+
+  /// Two packs fit side by side on a wide screen.
+  PageController _controllerFor(double fraction) {
+    final current = _controller;
+    if (current != null && current.viewportFraction == fraction) return current;
+    if (current != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => current.dispose());
+    }
+    return _controller = PageController(viewportFraction: fraction, initialPage: _page);
   }
 
   @override
   Widget build(BuildContext context) {
     const packs = ShopCatalog.packs;
-    return Column(
-      children: [
-        SizedBox(
-          height: 232,
-          child: PageView.builder(
-            controller: _controller,
-            itemCount: packs.length,
-            onPageChanged: (page) => setState(() => _page = page),
-            itemBuilder: (context, i) => Padding(
-              padding: const EdgeInsets.fromLTRB(5, 0, 5, 8),
-              child: _PackCard(
-                pack: packs[i],
-                color: _colors[i % _colors.length],
-                canBuy: ConsumablePurchase.checkPack(widget.wallet, packs[i]) ==
-                    PurchaseOutcome.success,
-                onBuy: () => widget.onBuy(packs[i]),
-              ),
-            ),
-          ),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final controller = _controllerFor(constraints.maxWidth >= 700 ? 0.48 : 0.9);
+        return Column(
           children: [
-            for (var i = 0; i < packs.length; i++)
-              GestureDetector(
-                onTap: () => _controller.animateToPage(i,
-                    duration: const Duration(milliseconds: 300), curve: Curves.easeOut),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: i == _page ? 26 : 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: i == _page ? CandyColors.gold : Colors.white70,
-                    borderRadius: BorderRadius.circular(99),
-                  ),
+            Listener(
+              onPointerDown: (_) => _timer?.cancel(),
+              onPointerUp: (_) => _resume(),
+              onPointerCancel: (_) => _resume(),
+              child: SizedBox(
+                height: 318,
+                child: PageView.builder(
+                  controller: controller,
+                  onPageChanged: (page) => setState(() => _page = page),
+                  itemBuilder: (context, i) {
+                    final pack = packs[i % packs.length];
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(5, 0, 5, 8),
+                      child: _PackCard(
+                        pack: pack,
+                        color: _colors[i % packs.length],
+                        canBuy: ConsumablePurchase.checkPack(widget.wallet, pack) ==
+                            PurchaseOutcome.success,
+                        onBuy: () => widget.onBuy(pack),
+                      ),
+                    );
+                  },
                 ),
               ),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < packs.length; i++)
+                  GestureDetector(
+                    onTap: () {
+                      _resume();
+                      _goTo(_page - _page % packs.length + i);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      width: i == _page % packs.length ? 26 : 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: i == _page % packs.length ? CandyColors.gold : Colors.white70,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 }
@@ -131,6 +187,12 @@ class _PackCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 96,
+            width: double.infinity,
+            child: PackCover(PackCover.forPack(pack.id)),
           ),
           Expanded(
             child: Center(

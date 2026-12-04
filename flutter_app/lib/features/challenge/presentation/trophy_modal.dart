@@ -7,6 +7,7 @@ import '../data/daily_challenge_service.dart';
 import '../data/daily_recovery_storage.dart';
 import '../../economy/application/wallet_provider.dart';
 import '../../onboarding/domain/onboarding_progress.dart';
+import '../../../shared/widgets/candy.dart';
 import '../../../shared/widgets/game_modal_card.dart';
 
 Future<void> showTrophyModal(BuildContext context) async {
@@ -16,9 +17,11 @@ Future<void> showTrophyModal(BuildContext context) async {
 
   showDialog(
     context: context,
-    builder: (ctx) => GameModalCard(
-      onClose: () => Navigator.pop(ctx),
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
       child: _TrophyContent(
         year: DateTime.now().year,
         month: DateTime.now().month,
@@ -64,7 +67,7 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
       vsync: this,
       duration: 2000.ms,
     )..repeat(reverse: true);
-    _pulseAnim = Tween(begin: 0.9, end: 1.0).animate(
+    _pulseAnim = Tween(begin: 0.9, end: 1.05).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
   }
@@ -262,12 +265,11 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
                 child: const Icon(Icons.restore_page, size: 28, color: Colors.amber),
               ).animate().scale(begin: const Offset(0, 0), duration: 400.ms, curve: Curves.easeOutBack),
               const SizedBox(height: 16),
-              const Text('RECUPERAR DESAFÍO',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 2)),
+              const CandyBanner('RECUPERAR DESAFÍO', color: CandyColors.orange, fontSize: 16),
               const SizedBox(height: 8),
               Text('Puedes volver a jugar este desafío diario perdido.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.6))),
+                  style: const TextStyle(fontSize: 13, color: Colors.white)),
               const SizedBox(height: 20),
               _RecoveryInfoRow(Icons.calendar_today, dateStr),
               const SizedBox(height: 8),
@@ -275,36 +277,21 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
               const SizedBox(height: 8),
               _RecoveryInfoRow(Icons.star, 'Recompensa: hasta $reward 💎'),
               const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  icon: Icon(isFree ? Icons.play_circle : Icons.token, size: 18),
-                  label: Text(
-                    isFree ? '  VER ANUNCIO' : '  ${DailyRecoveryStorage.recoveryTokenCost} TOKENS',
-                    style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.5),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: isFree ? Colors.amber : Colors.amber.shade700,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
+              CandyButton(
+                label: isFree ? 'VER ANUNCIO' : '${DailyRecoveryStorage.recoveryTokenCost} TOKENS',
+                icon: isFree ? Icons.play_circle : Icons.token,
+                color: CandyColors.green,
+                expand: true,
+                onPressed: () => Navigator.pop(ctx, true),
               ),
               const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
-                  ),
-                  child: const Text('CANCELAR',
-                      style: TextStyle(fontSize: 12, color: Colors.white54, fontWeight: FontWeight.bold)),
-                ),
+              CandyButton(
+                label: 'CANCELAR',
+                color: CandyColors.purple,
+                height: 44,
+                fontSize: 15,
+                expand: true,
+                onPressed: () => Navigator.pop(ctx, false),
               ),
             ],
           ),
@@ -326,44 +313,99 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
 
   @override
   Widget build(BuildContext context) {
-    final monthName = _monthNames[_currentMonth - 1];
     final firstWeekday = DateTime(_currentYear, _currentMonth, 1).weekday;
     final totalDays = widget.collection.daysInMonth(_currentYear, _currentMonth);
     final completed = widget.collection.countForMonth(_currentYear, _currentMonth);
-    final ratio = totalDays > 0 ? completed / totalDays : 0.0;
 
+    return LayoutBuilder(
+      builder: (context, screen) {
+        final wide = screen.maxWidth >= 640 && screen.maxWidth > screen.maxHeight;
+        final summary = _summary(completed, totalDays);
+        final calendar = _calendar(firstWeekday, totalDays);
+
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: wide ? 820 : 500),
+          child: CandySheet(
+            child: Stack(
+              children: [
+                SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
+                  child: wide
+                      ? Row(
+                          children: [
+                            Expanded(flex: 4, child: summary),
+                            const SizedBox(width: 16),
+                            Expanded(flex: 5, child: calendar),
+                          ],
+                        )
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [summary, const SizedBox(height: 12), calendar],
+                        ),
+                ),
+                // Side by side the calendar owns the right corner; stacked, the
+                // ribbon leaves room above the calendar.
+                Positioned(
+                  top: 6,
+                  left: wide ? 6 : null,
+                  right: wide ? null : 6,
+                  child: IconButton(
+                    tooltip: 'Cerrar',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Ribbon, the cup of the month and how full it is.
+  Widget _summary(int completed, int totalDays) {
+    final ratio = totalDays > 0 ? completed / totalDays : 0.0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.emoji_events, size: 36, color: Colors.amber)
-            .animate().fade(duration: 400.ms).scale(begin: const Offset(0.5, 0.5), curve: Curves.easeOutBack),
-        const SizedBox(height: 8),
-        Text('TROFEOS',
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 3, color: Colors.amber))
-            .animate().fade(delay: 100.ms, duration: 400.ms),
-        const SizedBox(height: 4),
+        const CandyBanner('TROFEOS', color: CandyColors.orange, fontSize: 22),
+        const SizedBox(height: 12),
+        Container(
+          width: 88,
+          height: 88,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const RadialGradient(colors: [Color(0xFFFFF3B0), CandyColors.gold, CandyColors.orange]),
+            border: Border.all(color: Colors.white, width: 4),
+            boxShadow: const [BoxShadow(color: Color(0x80200A52), offset: Offset(0, 6))],
+          ),
+          child: const Icon(Icons.emoji_events, size: 52, color: Colors.white),
+        ).animate().scale(begin: const Offset(0.6, 0.6), duration: 400.ms, curve: Curves.easeOutBack),
+        const SizedBox(height: 10),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            IconButton(
-              icon: const Icon(Icons.chevron_left, size: 22),
-              color: _canGoPrev() ? Colors.white54 : Colors.white10,
-              onPressed: _canGoPrev() ? _goPrev : null,
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Mes anterior',
+            _arrow(Icons.chevron_left, 'Mes anterior', _canGoPrev() ? _goPrev : null),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${_monthNames[_currentMonth - 1]} $_currentYear',
+                  style: const TextStyle(
+                    fontFamily: CandyFonts.display,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    shadows: candyTextShadow,
+                  ),
+                ),
+              ),
             ),
-            Text('$monthName $_currentYear',
-                style: const TextStyle(fontSize: 13, color: Colors.white54)),
-            IconButton(
-              icon: const Icon(Icons.chevron_right, size: 22),
-              color: _canGoNext() ? Colors.white54 : Colors.white10,
-              onPressed: _canGoNext() ? _goNext : null,
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Mes siguiente',
-            ),
+            _arrow(Icons.chevron_right, 'Mes siguiente', _canGoNext() ? _goNext : null),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         ClipRRect(
           borderRadius: BorderRadius.circular(99),
           child: TweenAnimationBuilder<double>(
@@ -372,64 +414,101 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
             curve: Curves.easeOutCubic,
             builder: (ctx, value, _) => LinearProgressIndicator(
               value: value,
-              minHeight: 6,
-              backgroundColor: Colors.white.withValues(alpha: 0.08),
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.amber),
+              minHeight: 14,
+              backgroundColor: const Color(0x80200A52),
+              valueColor: const AlwaysStoppedAnimation<Color>(CandyColors.gold),
             ),
           ),
-        ).animate().fade(delay: 200.ms, duration: 400.ms),
+        ),
         const SizedBox(height: 4),
         Text('$completed / $totalDays',
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white54))
-            .animate().fade(delay: 250.ms, duration: 400.ms),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: _dayNames.map((d) => SizedBox(
-            width: 32,
-            child: Text(d, textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.white.withValues(alpha: 0.3))),
-          )).toList(),
-        ),
-        const SizedBox(height: 4),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 260),
-          child: GridView.count(
-            crossAxisCount: 7,
-            shrinkWrap: true,
-            mainAxisSpacing: 2,
-            crossAxisSpacing: 2,
-            childAspectRatio: 1,
-            physics: const NeverScrollableScrollPhysics(),
-            children: List.generate(42, (i) {
-              final day = i - firstWeekday + 2;
-              if (day < 1 || day > totalDays) return const SizedBox.shrink();
-              final date = DateTime(_currentYear, _currentMonth, day);
-              final state = _stateForDay(date);
-              return _DayCell(
-                day: day,
-                state: state,
-                pulseAnim: state == _DayState.today ? _pulseAnim : null,
-                onTap: () => _onDayTap(date, state),
-              );
-            }),
-          ),
-        ).animate().fade(delay: 300.ms, duration: 400.ms),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _LegendDot(Colors.greenAccent, 'Completado'),
-              const SizedBox(width: 12),
-              _LegendDot(Colors.amber, 'Hoy'),
-              const SizedBox(width: 12),
-              _LegendDot(Colors.orange, 'Recuperable'),
-            ],
-          ),
+            style: const TextStyle(
+                fontFamily: CandyFonts.display,
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Colors.white)),
+        const SizedBox(height: 10),
+        const Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          alignment: WrapAlignment.center,
+          children: [
+            _LegendDot(CandyColors.green, 'Completado'),
+            _LegendDot(CandyColors.gold, 'Hoy'),
+            _LegendDot(CandyColors.orange, 'Recuperable'),
+          ],
         ),
       ],
+    );
+  }
+
+  Widget _arrow(IconData icon, String tooltip, VoidCallback? onPressed) => IconButton.filled(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          backgroundColor: CandyColors.pink,
+          disabledBackgroundColor: CandyColors.disabled,
+          foregroundColor: Colors.white,
+          disabledForegroundColor: Colors.white70,
+          side: const BorderSide(color: Colors.white, width: 2),
+        ),
+        icon: Icon(icon),
+      );
+
+  Widget _calendar(int firstWeekday, int totalDays) {
+    Widget cell(int i) {
+      final day = i - firstWeekday + 2;
+      if (day < 1 || day > totalDays) return const SizedBox.shrink();
+      final date = DateTime(_currentYear, _currentMonth, day);
+      final state = _stateForDay(date);
+      return _DayCell(
+        day: day,
+        state: state,
+        pulseAnim: state == _DayState.today ? _pulseAnim : null,
+        onTap: () => _onDayTap(date, state),
+      );
+    }
+
+    return Container(
+      key: const ValueKey('trophy-calendar'),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: const Color(0x80200A52),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white38, width: 2),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              for (final name in _dayNames)
+                Expanded(
+                  child: Text(name,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w900, color: CandyColors.gold)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          for (var week = 0; week < 6; week++)
+            Row(
+              children: [
+                for (var weekday = 0; weekday < 7; weekday++)
+                  Expanded(
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: cell(week * 7 + weekday),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
     );
   }
 }
@@ -464,13 +543,18 @@ class _LegendDot extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 6, height: 6, decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: color,
-          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.4), blurRadius: 4)],
-        )),
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: color,
+            border: Border.all(color: Colors.white, width: 1.5),
+          ),
+        ),
         const SizedBox(width: 4),
-        Text(label, style: TextStyle(fontSize: 9, color: Colors.white.withValues(alpha: 0.4))),
+        Text(label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
       ],
     );
   }
@@ -495,18 +579,11 @@ class _DayCell extends StatelessWidget {
 
     Widget cell = Container(
       decoration: _buildDecoration(),
-      child: Center(child: _buildContent()),
+      child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: _buildContent())),
     );
 
     if (pulseAnim != null) {
-      cell = AnimatedBuilder(
-        animation: pulseAnim!,
-        builder: (context, child) => Transform.scale(
-          scale: 0.9 + (pulseAnim!.value * 0.1),
-          child: child,
-        ),
-        child: cell,
-      );
+      cell = RepaintBoundary(child: ScaleTransition(scale: pulseAnim!, child: cell));
     }
 
     if (interactive) {
@@ -517,67 +594,41 @@ class _DayCell extends StatelessWidget {
   }
 
   BoxDecoration _buildDecoration() {
-    switch (state) {
-      case _DayState.completed:
-        return BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.green.withValues(alpha: 0.12),
-          border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.6), width: 1.5),
-          boxShadow: [
-            BoxShadow(color: Colors.greenAccent.withValues(alpha: 0.15), blurRadius: 6),
-          ],
+    final radius = BorderRadius.circular(12);
+    BoxDecoration candy(Color color) => BoxDecoration(
+          borderRadius: radius,
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [CandyColors.lighten(color), color],
+          ),
+          border: Border.all(color: Colors.white, width: 2),
+          boxShadow: [BoxShadow(color: CandyColors.darken(color), offset: const Offset(0, 3))],
         );
-      case _DayState.today:
-        return BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.amber.withValues(alpha: 0.1),
-          border: Border.all(color: Colors.amber.withValues(alpha: 0.6), width: 1.5),
-          boxShadow: [
-            BoxShadow(color: Colors.amber.withValues(alpha: 0.2), blurRadius: 8),
-          ],
-        );
-      case _DayState.recoverable:
-        return BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.orange.withValues(alpha: 0.08),
-          border: Border.all(color: Colors.orange.withValues(alpha: 0.5), width: 1.2),
-        );
-      case _DayState.future:
-        return const BoxDecoration(shape: BoxShape.circle);
-      case _DayState.unavailable:
-        return const BoxDecoration(shape: BoxShape.circle);
-    }
+
+    return switch (state) {
+      _DayState.completed => candy(CandyColors.green),
+      _DayState.today => candy(CandyColors.gold),
+      _DayState.recoverable => candy(CandyColors.orange),
+      _DayState.future => BoxDecoration(borderRadius: radius, color: const Color(0x33FFFFFF)),
+      _DayState.unavailable => BoxDecoration(borderRadius: radius, color: const Color(0x1AFFFFFF)),
+    };
   }
 
   Widget _buildContent() {
-    switch (state) {
-      case _DayState.completed:
-        return const Icon(Icons.check, size: 16, color: Colors.greenAccent)
-            .animate().scale(begin: const Offset(0.5, 0.5), duration: 300.ms, curve: Curves.easeOutBack);
-      case _DayState.today:
-        return Text('$day',
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.amber.shade200));
-      case _DayState.recoverable:
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            Text('$day', style: TextStyle(fontSize: 10, color: Colors.orange.shade200)),
-            Positioned(
-              bottom: -2, right: -2,
-              child: Icon(Icons.restore_page, size: 10, color: Colors.orange.shade300),
-            ),
-          ],
-        );
-      case _DayState.future:
-        return Opacity(
-          opacity: 0.3,
-          child: Icon(Icons.lock, size: 12, color: Colors.white54),
-        );
-      case _DayState.unavailable:
-        return Opacity(
-          opacity: 0.4,
-          child: Text('$day', style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.3))),
-        );
-    }
+    Text number(Color color) => Text('$day',
+        style: TextStyle(
+            fontFamily: CandyFonts.display,
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+            color: color));
+
+    return switch (state) {
+      _DayState.completed => const Icon(Icons.star_rounded, size: 26, color: Colors.white),
+      _DayState.today => number(const Color(0xFF6B2D00)),
+      _DayState.recoverable => number(Colors.white),
+      _DayState.future => const Icon(Icons.lock, size: 14, color: Colors.white54),
+      _DayState.unavailable => number(Colors.white38),
+    };
   }
 }

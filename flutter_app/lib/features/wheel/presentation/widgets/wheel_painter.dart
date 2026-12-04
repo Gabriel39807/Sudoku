@@ -32,9 +32,9 @@ class WheelPainter extends CustomPainter {
       final fill = Paint()
         ..shader = RadialGradient(
           colors: [
-            Color.lerp(s.color, Colors.black, 0.45)!,
+            Color.lerp(s.color, Colors.white, 0.55)!,
+            Color.lerp(s.color, Colors.white, 0.12)!,
             s.color,
-            Color.lerp(s.color, Colors.white, 0.22)!,
           ],
           stops: const [0.0, 0.62, 1.0],
         ).createShader(rect);
@@ -88,7 +88,7 @@ class WheelPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = const Color(0xFF5B4BB7),
+        ..color = Colors.white,
     );
     canvas.restore();
   }

@@ -28,9 +28,8 @@ class _StreakPremiumModal extends ConsumerStatefulWidget {
 }
 
 class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   late AnimationController _entryCtrl;
-  late AnimationController _borderPulseCtrl;
 
   @override
   void initState() {
@@ -39,17 +38,11 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     )..forward();
-
-    _borderPulseCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3000),
-    )..repeat(reverse: true);
   }
 
   @override
   void dispose() {
     _entryCtrl.dispose();
-    _borderPulseCtrl.dispose();
     super.dispose();
   }
 
@@ -86,7 +79,6 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
         width: 520,
         child: _PremiumCard(
         entryCtrl: _entryCtrl,
-        borderPulseCtrl: _borderPulseCtrl,
         tier: tier,
         bgPath: bgPath,
         child: SingleChildScrollView(
@@ -263,14 +255,12 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
 
 class _PremiumCard extends StatelessWidget {
   final AnimationController entryCtrl;
-  final AnimationController borderPulseCtrl;
   final StreakTier tier;
   final String? bgPath;
   final Widget child;
 
   const _PremiumCard({
     required this.entryCtrl,
-    required this.borderPulseCtrl,
     required this.tier,
     required this.bgPath,
     required this.child,
@@ -278,55 +268,37 @@ class _PremiumCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: Listenable.merge([entryCtrl, borderPulseCtrl]),
-      builder: (_, _) {
-        final entry = entryCtrl.value;
-        final pulse = borderPulseCtrl.value;
-
-        return Opacity(
-          opacity: entry,
-          child: Transform.scale(
-            scale: 0.92 + entry * 0.08,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: tier.glowColor.withValues(alpha: 0.2 + pulse * 0.15),
-                    blurRadius: 30 + pulse * 15,
-                    spreadRadius: 2 + pulse * 3,
-                  ),
-                  BoxShadow(
-                    color: tier.flameColor.withValues(alpha: 0.1 + pulse * 0.1),
-                    blurRadius: 50 + pulse * 20,
-                    spreadRadius: 4,
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    blurRadius: 20,
-                    spreadRadius: 0,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
+    // Built once: the entry only fades and scales the finished card.
+    return FadeTransition(
+      opacity: entryCtrl,
+      child: ScaleTransition(
+        scale: Tween(begin: 0.92, end: 1.0).animate(entryCtrl),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: tier.glowColor.withValues(alpha: 0.3),
+                blurRadius: 28,
+                spreadRadius: 3,
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: Stack(
-                  children: [
-                    _buildBackground(),
-                    _buildBorderOverlay(pulse),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-                      child: child,
-                    ),
-                  ],
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Stack(
+              children: [
+                Positioned.fill(child: _buildBackground()),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  child: child,
                 ),
-              ),
+                _buildBorderOverlay(),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -360,28 +332,13 @@ class _PremiumCard extends StatelessWidget {
     );
   }
 
-  Widget _buildBorderOverlay(double pulse) {
+  Widget _buildBorderOverlay() {
     return Positioned.fill(
       child: IgnorePointer(
-        child: Container(
+        child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: tier.flameColor
-                  .withValues(alpha: 0.3 + pulse * 0.2),
-              width: 1.5,
-            ),
-          ),
-          child: Container(
-            margin: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: tier.glowColor
-                    .withValues(alpha: 0.15 + pulse * 0.15),
-                width: 1,
-              ),
-            ),
+            border: Border.all(color: Colors.white, width: 3),
           ),
         ),
       ),
@@ -407,175 +364,90 @@ class _HeroFlame extends StatefulWidget {
 }
 
 class _HeroFlameState extends State<_HeroFlame>
-    with TickerProviderStateMixin {
-  late AnimationController _breathCtrl;
-  late AnimationController _flickerCtrl;
-  late AnimationController _auraCtrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _breathCtrl = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 2500),
-    )..repeat(reverse: true);
-    _flickerCtrl = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 800),
-    )..repeat(reverse: true);
-    _auraCtrl = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 3000),
-    )..repeat();
-  }
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _breathCtrl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  )..repeat(reverse: true);
 
   @override
   void dispose() {
     _breathCtrl.dispose();
-    _flickerCtrl.dispose();
-    _auraCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final showGlow = widget.tier.min > 0 || widget.completedToday;
+    final tier = widget.tier;
+    final showGlow = tier.min > 0 || widget.completedToday;
 
-    return AnimatedBuilder(
-      animation: Listenable.merge([_breathCtrl, _flickerCtrl, _auraCtrl]),
-      builder: (_, _) {
-        final breath = _breathCtrl.value;
-        final flicker = _flickerCtrl.value;
-        final aura = _auraCtrl.value;
-        final glowOpacity = showGlow
-            ? widget.tier.glowIntensity * (0.65 + breath * 0.35)
-            : 0.0;
-
-        return SizedBox(
-          width: 120,
-          height: 120,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              // Rotating aura ring
-              if (widget.tier.hasAura && showGlow)
-                Positioned.fill(
-                  child: Center(
-                    child: Transform.rotate(
-                      angle: aura * 2 * math.pi + flicker * 0.1,
-                      child: Container(
-                        width: 110 + breath * 8,
-                        height: 110 + breath * 8,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: widget.tier.accentColor.withValues(
-                              alpha: 0.12 + 0.08 * math.sin(aura * 2 * math.pi),
-                            ),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: widget.tier.glowColor.withValues(
-                                alpha: 0.08 * (0.5 + breath * 0.5),
-                              ),
-                              blurRadius: 40,
-                              spreadRadius: 8,
-                            ),
-                          ],
-                        ),
-                      ),
+    // Only scale and opacity move: shadows are rastered once.
+    return RepaintBoundary(
+      child: SizedBox(
+        width: 120,
+        height: 120,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            if (showGlow)
+              Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: tier.hasAura
+                      ? Border.all(color: tier.accentColor.withValues(alpha: 0.4), width: 2)
+                      : null,
+                  boxShadow: [
+                    BoxShadow(
+                      color: tier.glowColor.withValues(alpha: tier.glowIntensity * 0.35),
+                      blurRadius: 30,
+                      spreadRadius: 6,
                     ),
-                  ),
-                ),
-              // Glow layers
-              if (showGlow)
-                ..._buildGlow(glowOpacity, breath, flicker),
-              // Flame + count
-              Transform.scale(
-                scale: 1.0 + breath * widget.tier.pulseSpeed * 0.025,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('🔥', style: TextStyle(fontSize: 48 * widget.tier.flameScale)),
                   ],
                 ),
               ),
-              // Sparkles
-              if (widget.tier.hasSparkles && showGlow)
-                ..._buildSparkles(breath, flicker),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  List<Widget> _buildGlow(double opacity, double breath, double flicker) {
-    return [
-      Positioned.fill(
-        child: Center(
-          child: Container(
-            width: 100,
-            height: 100,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: widget.tier.glowColor.withValues(alpha: opacity * 0.12),
-                  blurRadius: 50 + breath * 10,
-                  spreadRadius: 10,
-                ),
-                BoxShadow(
-                  color: widget.tier.flameColor.withValues(alpha: opacity * 0.18),
-                  blurRadius: 30 + breath * 8 + flicker * 4,
-                  spreadRadius: 4,
-                ),
-                BoxShadow(
-                  color: widget.tier.glowColor.withValues(alpha: opacity * 0.25),
-                  blurRadius: 16 + breath * 5,
-                  spreadRadius: 2,
-                ),
-              ],
+            ScaleTransition(
+              scale: Tween(begin: 1.0, end: 1.0 + tier.pulseSpeed * 0.06).animate(_breathCtrl),
+              child: Text('🔥', style: TextStyle(fontSize: 48 * tier.flameScale)),
             ),
-          ),
+            if (tier.hasSparkles && showGlow)
+              Positioned.fill(
+                child: FadeTransition(
+                  opacity: Tween(begin: 0.35, end: 1.0).animate(_breathCtrl),
+                  child: CustomPaint(painter: _SparklePainter(tier.accentColor, widget.streak)),
+                ),
+              ),
+          ],
         ),
       ),
-    ];
+    );
   }
+}
 
-  List<Widget> _buildSparkles(double breath, double flicker) {
-    final rng = math.Random(widget.streak);
-    return List.generate(5, (i) {
-      final angle = rng.nextDouble() * 2 * math.pi + flicker * 0.3;
-      final dist = 44 + rng.nextDouble() * 20 + breath * 6;
-      final dx = math.cos(angle) * dist;
-      final dy = math.sin(angle) * dist;
-      final sparkleOpacity = (0.25 + rng.nextDouble() * 0.45) * (0.5 + breath * 0.5);
-      final size = 2.0 + rng.nextDouble() * 2.5;
+class _SparklePainter extends CustomPainter {
+  final Color color;
+  final int seed;
+  const _SparklePainter(this.color, this.seed);
 
-      return Positioned(
-        left: 60 + dx,
-        top: 60 + dy,
-        child: Opacity(
-          opacity: sparkleOpacity.clamp(0.0, 1.0),
-          child: Container(
-            width: size,
-            height: size * 1.4,
-            decoration: BoxDecoration(
-              color: widget.tier.accentColor,
-              borderRadius: BorderRadius.circular(1),
-              boxShadow: [
-                BoxShadow(
-                  color: widget.tier.accentColor.withValues(alpha: 0.5),
-                  blurRadius: 4,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-          ),
-        ),
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rng = math.Random(seed);
+    final paint = Paint()..color = color;
+    for (var i = 0; i < 6; i++) {
+      final angle = rng.nextDouble() * 2 * math.pi;
+      final distance = 44 + rng.nextDouble() * 22;
+      canvas.drawCircle(
+        size.center(Offset(math.cos(angle) * distance, math.sin(angle) * distance)),
+        1.5 + rng.nextDouble() * 2,
+        paint,
       );
-    });
+    }
   }
+
+  @override
+  bool shouldRepaint(_SparklePainter old) => old.color != color || old.seed != seed;
 }
 
 // ── Tier Badge ─────────────────────────────────────────────────────────

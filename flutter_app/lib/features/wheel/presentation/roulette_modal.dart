@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
+import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/wheel_reward.dart';
@@ -28,12 +28,9 @@ void showRouletteModal(BuildContext context) {
       context: context,
       barrierDismissible: false,
       barrierLabel: 'Ruleta',
-      barrierColor: Colors.black54,
-      transitionDuration: const Duration(milliseconds: 400),
-      pageBuilder: (ctx, anim, _) => BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-        child: _RouletteBody(),
-      ),
+      barrierColor: const Color(0xCC1B0B4B),
+      transitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (ctx, anim, _) => _RouletteBody(),
     );
   } catch (_) {}
 }
@@ -51,7 +48,7 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
   late AnimationController _popupCtrl;
   late AnimationController _purchaseAnimCtrl;
 
-  double _wheelAngle = 0;
+  final _wheelAngle = ValueNotifier<double>(0);
   bool _spinning = false;
   double _spinTarget = 0;
   double _spinStart = 0;
@@ -81,7 +78,6 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
     _pulseCtrl.repeat(reverse: true);
 
     _particleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 3000));
-    _particleCtrl.addListener(_tickParticles);
     _particleCtrl.repeat();
 
     _popupCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
@@ -100,25 +96,25 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
     _wheelCtrl.removeStatusListener(_onWheelDone);
     _wheelCtrl.dispose();
     _pulseCtrl.dispose();
-    _particleCtrl.removeListener(_tickParticles);
     _particleCtrl.dispose();
     _popupCtrl.dispose();
     _purchaseAnimCtrl.removeStatusListener(_onPurchaseAnimDone);
     _purchaseAnimCtrl.dispose();
+    _wheelAngle.dispose();
     super.dispose();
   }
 
   void _onWheelTick() {
     if (!mounted) return;
-    _wheelAngle = _spinStart + (_spinTarget - _spinStart) * Curves.easeOutCubic.transform(_wheelCtrl.value);
-    setState(() {});
+    _wheelAngle.value = _spinStart +
+        (_spinTarget - _spinStart) * Curves.easeOutCubic.transform(_wheelCtrl.value);
   }
 
   void _onWheelDone(AnimationStatus status) {
     if (!mounted) return;
     if (status == AnimationStatus.completed && _pendingReward != null) {
       _spinning = false;
-      _wheelAngle = _spinTarget;
+      _wheelAngle.value = _spinTarget;
       _popping = true;
       _popupCtrl.forward();
       // A pending x2 doubles this prize when it is claimed; show it already doubled.
@@ -129,18 +125,6 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
         _resultReward = _pendingReward;
       });
     }
-  }
-
-  void _tickParticles() {
-    if (!mounted) return;
-    for (final p in _particles) {
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.02;
-      p.life -= 0.005;
-      if (p.life <= 0) p.reset();
-    }
-    setState(() {});
   }
 
   Future<void> _spin() async {
@@ -157,15 +141,17 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
       const pointer = 3 * math.pi / 2;
       var target = pointer - center;
       target += 5 * 2 * math.pi;
-      while (target <= _wheelAngle) {
+      while (target <= _wheelAngle.value) {
         target += 2 * math.pi;
       }
 
-      _spinStart = _wheelAngle;
+      _spinStart = _wheelAngle.value;
       _spinTarget = target;
-      _spinning = true;
-      _popping = false;
-      _resultReward = null;
+      setState(() {
+        _spinning = true;
+        _popping = false;
+        _resultReward = null;
+      });
       _wheelCtrl.reset();
       _wheelCtrl.forward();
     } catch (_) {}
@@ -244,67 +230,92 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
   Widget _buildSafe() {
     final state = ref.watch(wheelProvider);
     final wallet = ref.watch(walletProvider);
-    final canAct = state.canSpin;
     final p = ref.palette;
-    final mq = MediaQuery.of(context);
-    final screen = mq.size;
-    final wheelSize = (screen.width * 0.75).clamp(220.0, 380.0);
-
-    final ready = state.status == WheelStatus.ready;
-    final offline = state.status == WheelStatus.offline;
-    final cooldown = state.status == WheelStatus.cooldown;
-
-    final viewH = screen.height - mq.padding.top - mq.padding.bottom;
-    final modalH = viewH * 0.85;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(
         children: [
-          // Particles (full screen)
           Positioned.fill(
-            child: WheelParticleLayer(particles: _particles, ready: ready, screen: screen),
+            child: WheelParticleLayer(particles: _particles, clock: _particleCtrl),
           ),
-
-          // Centered modal content at 85% height
           SafeArea(
             child: Center(
-              child: Container(
-                height: modalH,
-                constraints: const BoxConstraints(maxWidth: 500),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final estimatedContentH = wheelSize + 340;
-                    final needsScroll = estimatedContentH > constraints.maxHeight;
-
-                    final content = _buildContent(state, wallet, canAct, p, wheelSize, ready, offline, cooldown, _pulseCtrl.value);
-                    return Stack(
-                      children: [
-                        // Main content (scrollable only if needed)
-                        if (needsScroll)
-                          SingleChildScrollView(physics: const BouncingScrollPhysics(), child: content)
-                        else
-                          Center(child: content),
-
-                        // Close button — on TOP of main content
-                        Positioned(top: 0, right: 0, child: WheelCloseButton(onTap: _close)),
-
-                        // Result overlay — on TOP of everything
-                        if (_resultReward != null && _popping)
-                          Positioned.fill(
-                            child: ResultOverlay(
-                              reward: _resultReward!,
-                              multiplier: _resultMultiplier,
-                              claim: _claimResult,
-                              claimed: _claimed,
-                              popupCtrl: _popupCtrl,
-                              onClaim: _claim,
-                              onContinue: _close,
+              child: LayoutBuilder(
+                builder: (context, screen) {
+                  final wide = screen.maxWidth >= 700 && screen.maxWidth > screen.maxHeight;
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: wide ? 940 : 520),
+                    child: CandySheet(
+                      child: Stack(
+                        children: [
+                          wide
+                              ? _wideContent(state, wallet, p, screen)
+                              : _tallContent(state, wallet, p, screen),
+                          Positioned(top: 6, right: 6, child: WheelCloseButton(onTap: _close)),
+                          if (_resultReward != null && _popping)
+                            Positioned.fill(
+                              child: ResultOverlay(
+                                reward: _resultReward!,
+                                multiplier: _resultMultiplier,
+                                claim: _claimResult,
+                                claimed: _claimed,
+                                popupCtrl: _popupCtrl,
+                                onClaim: _claim,
+                                onContinue: _close,
+                              ),
                             ),
-                          ),
-                      ],
-                    );
-                  },
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tallContent(WheelState state, Wallet wallet, AppPalette p, BoxConstraints screen) {
+    final size = math.min(screen.maxWidth - 60, screen.maxHeight * 0.5).clamp(220.0, 440.0);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ..._header(state),
+          const SizedBox(height: 10),
+          Center(child: _wheel(state, size)),
+          const SizedBox(height: 18),
+          ..._actions(state, wallet, p),
+        ],
+      ),
+    );
+  }
+
+  Widget _wideContent(WheelState state, Wallet wallet, AppPalette p, BoxConstraints screen) {
+    final size = (screen.maxHeight - 70).clamp(220.0, 520.0);
+    return Padding(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: _wheel(state, size)))),
+          const SizedBox(width: 14),
+          SizedBox(
+            width: 340,
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(top: 40, bottom: 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ..._header(state),
+                    const SizedBox(height: 16),
+                    ..._actions(state, wallet, p),
+                  ],
                 ),
               ),
             ),
@@ -314,86 +325,63 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
     );
   }
 
-  Widget _buildContent(WheelState state, Wallet wallet, bool canAct, AppPalette p,
-      double wheelSize, bool ready, bool offline, bool cooldown, double pulseValue) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: 8),
-
-        // Header
+  List<Widget> _header(WheelState state) => [
+        const CandyBanner('RULETA', color: CandyColors.pink, fontSize: 24),
+        const SizedBox(height: 12),
         AnimatedBuilder(
           animation: _purchaseAnimCtrl,
-          builder: (context, _) {
-            return Transform.scale(
-              scale: _purchaseAmount > 0 ? 1.0 + _pulseCtrl.value * 0.12 : 1.0,
-              child: HeaderText(state: state, ready: ready, offline: offline, cooldown: cooldown, pulseValue: pulseValue),
-            );
-          },
+          builder: (context, child) => Transform.scale(
+            scale: _purchaseAmount > 0 ? 1.0 + _pulseCtrl.value * 0.12 : 1.0,
+            child: child,
+          ),
+          child: HeaderText(
+            state: state,
+            ready: state.status == WheelStatus.ready,
+            offline: state.status == WheelStatus.offline,
+            cooldown: state.status == WheelStatus.cooldown,
+          ),
         ),
         if (state.doubleNext) const DoubleBadge(),
-        const SizedBox(height: 8),
+      ];
 
-        // Wheel
-        WheelSection(
-          wheelAngle: _wheelAngle,
-          wheelSize: wheelSize,
-          pulse: _pulseCtrl,
-          ready: ready,
-          canSpin: canAct,
-          palette: p,
-          onSpin: _spin,
-        ),
+  Widget _wheel(WheelState state, double size) => WheelSection(
+        angle: _wheelAngle,
+        pulse: _pulseCtrl,
+        wheelSize: size,
+        ready: state.status == WheelStatus.ready,
+        canSpin: state.canSpin,
+        onSpin: _spin,
+      );
 
-        const SizedBox(height: 12),
-
-        // Status / buttons — cooldown info is in the header now
-        if (offline)
-          StatusMessage(
+  List<Widget> _actions(WheelState state, Wallet wallet, AppPalette p) => [
+        if (state.status == WheelStatus.offline)
+          const StatusMessage(
             icon: Icons.wifi_off,
             message: 'Sin conexión',
             submessage: 'Conéctate para sincronizar recompensas',
-            color: Colors.white54,
+            color: Colors.white,
           )
-        else if (ready)
-          SpinButton(
-            canSpin: canAct,
-            spinning: _spinning,
-            onSpin: _spin,
-            palette: p,
-          ),
-
-        const SizedBox(height: 8),
-
-        // Token shop
-        TokenShop(
-          wallet: wallet,
-          palette: p,
-          onBuy: _buyWithTokens,
-        ),
-
+        else if (state.status == WheelStatus.ready)
+          SpinButton(canSpin: state.canSpin, spinning: _spinning, onSpin: _spin),
+        const SizedBox(height: 16),
+        TokenShop(wallet: wallet, palette: p, onBuy: _buyWithTokens),
         const SizedBox(height: 6),
-
-        // Purchase feedback
         PurchaseFeedback(
           controller: _purchaseAnimCtrl,
           amount: _purchaseAmount,
           text: _purchaseFeedback,
           palette: p,
         ),
-
         if (_showingLimit)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text('Límite: ${EconomyConfig.wheelMaxStoredSpins} giros almacenados. Usa algunos antes de comprar más.',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: p.warning.withValues(alpha: 0.7))),
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: Text(
+              'Límite: ${EconomyConfig.wheelMaxStoredSpins} giros almacenados. Usa algunos antes de comprar más.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: CandyColors.gold),
+            ),
           ),
-
-        // Future monetization
+        const SizedBox(height: 8),
         FutureMonetization(palette: p),
-
-        const SizedBox(height: 12),
-      ],
-    );
-  }
+      ];
 }

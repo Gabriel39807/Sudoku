@@ -10,6 +10,7 @@ import '../domain/wallet.dart';
 import 'shop_purchases.dart';
 import 'widgets/consumable_card.dart';
 import 'widgets/pack_carousel.dart';
+import 'widgets/pack_cover.dart';
 import 'widgets/shop_cosmetic_card.dart';
 import 'widgets/shop_header.dart';
 import 'widgets/shop_section_title.dart';
@@ -25,7 +26,7 @@ class ShopScreen extends ConsumerWidget {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
+            constraints: const BoxConstraints(maxWidth: 1200),
             child: Column(
               children: [
                 ShopHeader(wallet: wallet),
@@ -70,15 +71,15 @@ class ShopScreen extends ConsumerWidget {
                       const SizedBox(height: 24),
                       const ShopSectionTitle(title: 'CONSUMIBLES', color: CandyColors.green),
                       const SizedBox(height: 14),
-                      ..._consumableCards(context, ref, wallet, ShopCatalog.consumables),
+                      _ConsumableGrid(_consumableCards(context, ref, wallet, ShopCatalog.consumables)),
                       const SizedBox(height: 24),
                       const ShopSectionTitle(title: 'PROTECTORES DE RACHA'),
                       const SizedBox(height: 14),
-                      ..._consumableCards(context, ref, wallet, ShopCatalog.streakShields),
+                      _ConsumableGrid(_consumableCards(context, ref, wallet, ShopCatalog.streakShields)),
                       const SizedBox(height: 24),
                       const ShopSectionTitle(title: 'CONSUMIBLES PREMIUM', color: CandyColors.orange),
                       const SizedBox(height: 14),
-                      ..._consumableCards(context, ref, wallet, ShopCatalog.gemConsumables),
+                      _ConsumableGrid(_consumableCards(context, ref, wallet, ShopCatalog.gemConsumables)),
                     ],
                   ),
                 ),
@@ -117,7 +118,13 @@ class ShopScreen extends ConsumerWidget {
   Widget _cosmeticCard(BuildContext context, WidgetRef ref, Wallet wallet, ShopCosmetic item) {
     final rarity = Rarity.fromName(item.rarity);
     return ShopCosmeticCard(
-      leading: Container(
+      leading: item.type == 'background'
+          ? SizedBox(
+              width: double.infinity,
+              height: 84,
+              child: PackCover(item.id == 'premium_neon' ? CoverArt.neonCity : CoverArt.voidSky),
+            )
+          : Container(
         width: 76,
         height: 76,
         decoration: BoxDecoration(
@@ -129,11 +136,7 @@ class ShopScreen extends ConsumerWidget {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Colors.white, width: 2),
         ),
-        child: Icon(
-          item.type == 'background' ? Icons.landscape : Icons.filter_frames,
-          size: 44,
-          color: Colors.white,
-        ),
+        child: const Icon(Icons.filter_frames, size: 44, color: Colors.white),
       ),
       name: item.name,
       rarity: rarity,
@@ -171,26 +174,55 @@ class ShopScreen extends ConsumerWidget {
   }
 }
 
-/// Two tiles per row on phones, three when there is room.
+/// Equal-width tiles: as many as fit, at least two.
 class _CosmeticGrid extends StatelessWidget {
   final List<Widget> cards;
   const _CosmeticGrid(this.cards);
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => _Tiles(
+          cards,
+          columns: (constraints.maxWidth / 185).floor().clamp(2, 6),
+          width: constraints.maxWidth,
+        ),
+      );
+}
+
+/// Consumable cards: one per row on phones, two or three when there is room.
+class _ConsumableGrid extends StatelessWidget {
+  final List<Widget> cards;
+  const _ConsumableGrid(this.cards);
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) => _Tiles(
+          cards,
+          columns: (constraints.maxWidth / 340).floor().clamp(1, 3),
+          width: constraints.maxWidth,
+          runSpacing: 0, // the cards carry their own bottom margin
+        ),
+      );
+}
+
+class _Tiles extends StatelessWidget {
+  final List<Widget> cards;
+  final int columns;
+  final double width;
+  final double runSpacing;
+
+  const _Tiles(this.cards, {required this.columns, required this.width, this.runSpacing = _gap});
 
   static const _gap = 12.0;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final columns = constraints.maxWidth >= 560 ? 3 : 2;
-        // Floored so rounding never pushes the last tile to a new row.
-        final width = ((constraints.maxWidth - _gap * (columns - 1)) / columns).floorToDouble();
-        return Wrap(
-          spacing: _gap,
-          runSpacing: _gap,
-          children: [for (final card in cards) SizedBox(width: width, child: card)],
-        );
-      },
+    // Floored so rounding never pushes the last tile to a new row.
+    final tile = ((width - _gap * (columns - 1)) / columns).floorToDouble();
+    return Wrap(
+      spacing: _gap,
+      runSpacing: runSpacing,
+      children: [for (final card in cards) SizedBox(width: tile, child: card)],
     );
   }
 }

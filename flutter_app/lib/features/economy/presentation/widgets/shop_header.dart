@@ -11,39 +11,43 @@ class ShopHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final back = IconButton.filled(
+      style: IconButton.styleFrom(
+        backgroundColor: CandyColors.blue,
+        foregroundColor: Colors.white,
+        side: const BorderSide(color: Colors.white, width: 2),
+      ),
+      icon: const Icon(Icons.arrow_back),
+      onPressed: () => context.pop(),
+    );
+    const title = CandyBanner('TIENDA', color: CandyColors.orange, fontSize: 24);
+    final balances = Wrap(
+      spacing: 12,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      children: [
+        _Balance(type: CurrencyType.gems, amount: wallet.gems),
+        _Balance(type: CurrencyType.tokens, amount: wallet.tokens),
+      ],
+    );
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-      child: Column(
-        children: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: IconButton.filled(
-                  style: IconButton.styleFrom(
-                    backgroundColor: CandyColors.blue,
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white, width: 2),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+      child: LayoutBuilder(
+        builder: (context, constraints) => constraints.maxWidth >= 700
+            ? Row(
+                children: [back, const SizedBox(width: 12), title, const Spacer(), balances],
+              )
+            : Column(
+                children: [
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [Align(alignment: Alignment.centerLeft, child: back), title],
                   ),
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () => context.pop(),
-                ),
+                  const SizedBox(height: 10),
+                  balances,
+                ],
               ),
-              const CandyBanner('TIENDA', color: CandyColors.orange, fontSize: 24),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              _Balance(type: CurrencyType.gems, amount: wallet.gems),
-              _Balance(type: CurrencyType.tokens, amount: wallet.tokens),
-            ],
-          ),
-        ],
       ),
     );
   }
