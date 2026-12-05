@@ -1,3 +1,5 @@
+import '../../../../core/audio/audio_events.dart';
+import '../../../../core/audio/sfx.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -73,6 +75,7 @@ class _ChestShowState extends State<ChestShow> with TickerProviderStateMixin {
     switch (_phase) {
       case _Phase.charging:
         HapticFeedback.mediumImpact();
+        Sfx.play(AudioEvent.wheelTick);
         setState(() => _taps++);
         _hit.forward(from: 0);
         if (_taps == _hits) _open();
@@ -82,6 +85,7 @@ class _ChestShowState extends State<ChestShow> with TickerProviderStateMixin {
           _card.value = 1;
         } else if (_prize + 1 < widget.lines.length) {
           HapticFeedback.selectionClick();
+          Sfx.play(AudioEvent.rewardUnlocked);
           setState(() => _prize++);
           _card.forward(from: 0);
         } else {
@@ -95,6 +99,7 @@ class _ChestShowState extends State<ChestShow> with TickerProviderStateMixin {
 
   void _open() {
     HapticFeedback.heavyImpact();
+    Sfx.play(AudioEvent.chestOpen);
     setState(() => _phase = _Phase.opening);
     _rain.forward(from: 0);
     _burst.forward().then((_) {

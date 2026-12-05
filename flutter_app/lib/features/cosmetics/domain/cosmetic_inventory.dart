@@ -144,8 +144,6 @@ class CosmeticInventory {
     'terrazzo',
     'sun_rays',
     'city_night',
-    'firefly_meadow',
-    'calm_bubbles',
     'plain_wine',
     'plain_pine',
     'plain_slate',
@@ -154,9 +152,5 @@ class CosmeticInventory {
     'argyle_blue',
     'rings_violet',
     'confetti_night',
-    'quiet_snow',
-    'gentle_rain',
-    'falling_petals',
-    'soft_lights',
   ];
 }

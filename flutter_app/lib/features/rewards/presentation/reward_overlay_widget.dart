@@ -1,3 +1,5 @@
+import '../../../core/audio/audio_events.dart';
+import '../../../core/audio/sfx.dart';
 import '../../economy/application/quest_granter.dart';
 import 'dart:developer' as dev;
 import 'package:flutter/material.dart';
@@ -76,6 +78,7 @@ class _RewardOverlayWidgetState extends ConsumerState<RewardOverlayWidget> {
         final items = ref.read(rewardQueueProvider.notifier).dequeueAll();
         if (items.isEmpty) break;
         dev.log('[RewardOverlay] Showing ${items.length} rewards');
+        Sfx.play(AudioEvent.rewardUnlocked);
         await showDialog<void>(
           context: navigatorContext,
           barrierDismissible: false,

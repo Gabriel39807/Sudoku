@@ -1,3 +1,4 @@
+import '../../../core/audio/audio_catalog.dart';
 import 'dart:async';
 import 'dart:math' as dart_math;
 import 'dart:developer' as dev;
@@ -818,7 +819,7 @@ class GameNotifier extends Notifier<GameState> {
         newStreak++; newCorrect++;
         if (newStreak > newMaxCombo) newMaxCombo = newStreak;
         _comboEvent.add(newStreak);
-        unawaited(ref.read(audioServiceProvider).play(AudioEvent.numberPlaced));
+        unawaited(ref.read(audioServiceProvider).play(placedSound(newStreak)));
         updatedNotes = NoteHelpers.afterNumberPlacement(
           updatedNotes, idx, newValue, settings.autoCandidates && oldState.advancedNotesEnabled, newBoard, session.solution, config: session.config,
         );

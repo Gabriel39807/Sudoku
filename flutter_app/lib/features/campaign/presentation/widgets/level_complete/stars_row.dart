@@ -1,3 +1,5 @@
+import '../../../../../core/audio/audio_events.dart';
+import '../../../../../core/audio/sfx.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -24,6 +26,20 @@ class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
 
   /// Rays and twinkles, while the card is up.
   late final AnimationController _idle = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+
+  int _rung = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // A chime for each star, at the moment it lands.
+    _drop.addListener(() {
+      while (_rung < widget.stars.clamp(0, 3) && _drop.value >= _rung * 0.18 + 0.3) {
+        _rung++;
+        Sfx.play(AudioEvent.star);
+      }
+    });
+  }
 
   static const _words = ['¡CASI!', '¡SUPERADO!', '¡MUY BIEN!', '¡INCREÍBLE!'];
 

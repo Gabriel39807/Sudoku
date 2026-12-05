@@ -21,11 +21,11 @@ void main() {
     }
   });
 
-  test('some move, a couple of them free', () {
+  test('some move, and the first ones arrive early', () {
     final moving = all.where((b) => b.motion != null).toList();
     expect(moving.length, greaterThanOrEqualTo(18));
     expect(moving.map((b) => b.motion).toSet().length, BackgroundMotion.values.length);
-    expect(moving.where((b) => b.unlockLevel == null).length, greaterThanOrEqualTo(2));
+    expect(moving.where((b) => (b.unlockLevel ?? 99) <= 15).length, greaterThanOrEqualTo(2));
     for (final b in all.where((b) => b.rarity == Rarity.mythic)) {
       expect(b.motion, isNotNull, reason: b.id);
     }

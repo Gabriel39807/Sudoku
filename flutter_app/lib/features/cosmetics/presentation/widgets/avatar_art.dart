@@ -77,7 +77,7 @@ class _AvatarPainter extends CustomPainter {
     if (avatar.kind != AvatarKind.landscape) art.bokeh(avatar.id.hashCode);
     final exclusive = avatar.isAnimated;
     if (exclusive && avatar.kind != AvatarKind.landscape) art.rays();
-    final draw = _drawings[avatar.id];
+    final draw = _drawings[avatar.art ?? avatar.id];
     if (draw != null) {
       // Exclusive characters, food and things float.
       canvas.save();
@@ -91,6 +91,8 @@ class _AvatarPainter extends CustomPainter {
       draw(art);
       canvas.restore();
     }
+    final accessory = avatar.accessory;
+    if (accessory != null) art.wear(accessory);
     art.gloss();
     if (exclusive) art.twinkles(avatar.id.hashCode);
     art.ring(avatar.rarity);
@@ -143,6 +145,69 @@ class _Art {
     for (var i = 0; i < 8; i++) {
       final at = Offset(rng.nextDouble() * 100, rng.nextDouble() * 70);
       c.drawCircle(at, 3 + rng.nextDouble() * 8, fill(Colors.white.withValues(alpha: 0.10 + rng.nextDouble() * 0.12)));
+    }
+  }
+
+  /// Pinned near the top, clear of the face.
+  void wear(AvatarAccessory accessory) {
+    const gold = Color(0xFFFFD23F);
+    Path poly(List<double> v) {
+      final path = Path()..moveTo(v[0], v[1]);
+      for (var i = 2; i < v.length; i += 2) {
+        path.lineTo(v[i], v[i + 1]);
+      }
+      return path..close();
+    }
+
+    void piece(Path path, Color color) {
+      c.drawPath(path, fill(color));
+      c.drawPath(path, line(_ink, 2));
+    }
+
+    switch (accessory) {
+      case AvatarAccessory.crown:
+        piece(poly([36, 24, 34, 8, 43, 16, 50, 5, 57, 16, 66, 8, 64, 24]), gold);
+        c.drawCircle(const Offset(50, 18), 2.6, fill(const Color(0xFFFF3D81)));
+      case AvatarAccessory.partyHat:
+        piece(poly([18, 30, 22, 6, 40, 20]), const Color(0xFF4DD8FF));
+        c.drawCircle(const Offset(22, 7), 4, fill(gold));
+      case AvatarAccessory.bow:
+        piece(poly([72, 22, 61, 13, 61, 31]), const Color(0xFFFF4D8D));
+        piece(poly([72, 22, 85, 13, 85, 31]), const Color(0xFFFF4D8D));
+        c.drawCircle(const Offset(73, 22), 4.5, fill(gold));
+      case AvatarAccessory.headphones:
+        c.drawArc(const Rect.fromLTWH(15, 10, 70, 70), math.pi, math.pi, false, line(_ink, 7));
+        for (final x in [15.0, 85.0]) {
+          piece(Path()..addRRect(RRect.fromLTRBR(x - 7, 38, x + 7, 60, const Radius.circular(6))), const Color(0xFF37E0B0));
+        }
+      case AvatarAccessory.halo:
+        c.drawOval(const Rect.fromLTWH(31, 8, 38, 11), line(_ink, 6));
+        c.drawOval(const Rect.fromLTWH(31, 8, 38, 11), line(gold, 3.5));
+      case AvatarAccessory.flower:
+        for (var i = 0; i < 5; i++) {
+          final a = i * math.pi * 2 / 5;
+          c.drawCircle(Offset(25 + math.cos(a) * 7, 22 + math.sin(a) * 7), 5.5, fill(Colors.white));
+        }
+        c.drawCircle(const Offset(25, 22), 5, fill(gold));
+      case AvatarAccessory.star:
+        star(const Offset(75, 22), 13, _ink);
+        star(const Offset(75, 22), 10, gold);
+      case AvatarAccessory.heart:
+        piece(
+            Path()
+              ..moveTo(76, 33)
+              ..cubicTo(60, 22, 64, 9, 76, 17)
+              ..cubicTo(88, 9, 92, 22, 76, 33),
+            const Color(0xFFFF3D5E));
+      case AvatarAccessory.leaf:
+        piece(
+            Path()
+              ..moveTo(50, 20)
+              ..quadraticBezierTo(52, 2, 72, 7)
+              ..quadraticBezierTo(68, 22, 50, 20),
+            const Color(0xFF5AD65A));
+      case AvatarAccessory.bolt:
+        piece(poly([27, 8, 16, 27, 24, 27, 19, 42, 35, 19, 26, 19, 33, 8]), gold);
     }
   }
 

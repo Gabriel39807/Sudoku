@@ -1,3 +1,4 @@
+import '../../features/cosmetics/domain/collection_themes.dart';
 import 'package:flutter/material.dart';
 
 class AppPalette {
@@ -362,6 +363,10 @@ class AppPalette {
   static final List<AppPalette> all = [
     classic, inferno, arcane, gold, emerald, ice, blood, //
     sakura, ocean, sunset, forest, candy, midnight, lava,
+    // Collections go last: palettes are saved by their index.
+    for (final t in collectionThemes)
+      _themed('Paleta ${t.phrase}', t.main, Color.lerp(t.main, t.dark, 0.5)!, t.accent, t.dark, t.dark,
+          Color.lerp(t.main, t.dark, 0.5)!),
   ];
 
   /// Earned by feats, one per goal id. Saved from 100 up, so adding ordinary
@@ -391,6 +396,14 @@ class AppPalette {
         const Color(0xFFC9FFF2), const Color(0xFF052A28), const Color(0xFF052A28), const Color(0xFF05605A)),
     'perfect100': _themed('Perfección Pura', const Color(0xFFFFD86B), const Color(0xFF9A6BD0),
         const Color(0xFFFFFFFF), const Color(0xFF241640), const Color(0xFF241640), const Color(0xFF9A6BD0)),
+    'streak14': _themed('Fulgor Dorado', const Color(0xFFFFC93C), const Color(0xFF8A5A00), const Color(0xFFFFF3B8), const Color(0xFF3A2600),
+        const Color(0xFF3A2600), const Color(0xFF8A5A00)),
+    'streak60': _themed('Sol Dorado', const Color(0xFFFFB200), const Color(0xFF8A5A00), const Color(0xFFFFEFA0), const Color(0xFF3D1F00),
+        const Color(0xFF3D1F00), const Color(0xFF8A5A00)),
+    'streak180': _themed('Corona Dorada', const Color(0xFFFFD700), const Color(0xFF8A5A00), const Color(0xFFFFFBE0), const Color(0xFF2A1B00),
+        const Color(0xFF2A1B00), const Color(0xFF8A5A00)),
+    'streak500': _themed('Eternidad Dorada', const Color(0xFFFFE066), const Color(0xFF8A5A00), const Color(0xFFFFFFFF), const Color(0xFF1F1400),
+        const Color(0xFF1F1400), const Color(0xFF8A5A00)),
   };
 
   static const _specialBase = 100;

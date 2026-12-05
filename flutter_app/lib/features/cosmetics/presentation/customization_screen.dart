@@ -1,3 +1,5 @@
+import '../../economy/application/look_ownership_provider.dart';
+import '../domain/collections.dart';
 import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -489,7 +491,9 @@ class _AvatarsTabState extends ConsumerState<_AvatarsTab> {
   Widget build(BuildContext context) {
     final inv = ref.watch(avatarInventoryProvider);
     final notifier = ref.read(avatarInventoryProvider.notifier);
-    final catalog = AvatarCatalog.all.where((a) => _kind == null || a.kind == _kind).toList();
+    final catalog = AvatarCatalog.all
+        .where((a) => (_kind == null || a.kind == _kind) && inWardrobe(a.id, owned: inv.ownsAvatar(a.id)))
+        .toList();
 
     final common =
         catalog.where((a) => a.rarity == Rarity.common).toList();
@@ -743,7 +747,7 @@ class _AvatarFramesTabState extends ConsumerState<_AvatarFramesTab> {
     final inv = ref.watch(avatarInventoryProvider);
     final notifier = ref.read(avatarInventoryProvider.notifier);
     final frames = AvatarFrameCatalog.all
-        .where((f) => f.id != 'none' && _filters[_filter].$2(f))
+        .where((f) => f.id != 'none' && _filters[_filter].$2(f) && inWardrobe(f.id, owned: inv.ownsFrame(f.id)))
         .toList();
 
     final common =
@@ -837,7 +841,10 @@ class _BoardFramesState extends ConsumerState<_BoardFrames> {
     final cosmetics = ref.watch(cosmeticsProvider);
     final frames = cosmetics.availableFrames.where((skin) {
       final style = GemFrameStyle.of(skin.id);
-      return style != null && !skin.id.startsWith('sp_') && _filters[_filter].$2(style);
+      return style != null &&
+          !skin.id.startsWith('sp_') &&
+          _filters[_filter].$2(style) &&
+          inWardrobe(skin.id, owned: ref.watch(lookOwnershipProvider).owns(LookKind.boardFrame, skin.id));
     }).toList();
 
     return CustomScrollView(
@@ -992,6 +999,7 @@ class _FondosTabState extends ConsumerState<_FondosTab> {
     final notifier = ref.read(cosmeticInventoryProvider.notifier);
     final playerLevel = ref.watch(playerLevelProvider).level;
     final shown = BackgroundCatalog.all
+        .where((b) => inWardrobe(b.id, owned: inventory.isUnlocked(b.id)))
         .where((b) => switch (_filter) { 1 => b.motion != null, 2 => inventory.isUnlocked(b.id), _ => true })
         .toList();
     final off = inventory.equippedBackground == null;

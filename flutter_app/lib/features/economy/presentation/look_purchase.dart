@@ -1,3 +1,5 @@
+import '../../../core/audio/audio_events.dart';
+import '../../../core/audio/sfx.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,32 +100,19 @@ Future<bool> confirmAndBuyLook(BuildContext context, WidgetRef ref,
   );
   if (yes != true) return false;
   if (!await wallet.buyPremiumCosmetic(LookUnlocks.key(kind, id), price)) {
+    Sfx.play(AudioEvent.purchaseFail);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(content: Text('No te alcanzan las gemas')));
     return false;
   }
+  Sfx.play(AudioEvent.purchaseSuccess);
   if (kind == LookKind.avatar) await avatars.unlockAvatar(id);
   if (kind == LookKind.avatarFrame) await avatars.unlockFrame(id);
   if (kind == LookKind.background) await backgrounds.unlockBackground(id);
   if (!root.mounted) return true;
   final result = await RewardQueue.show(root, lookReward(kind, id));
-  if (result == 'equip') {
-    switch (kind) {
-      case LookKind.avatar:
-        await avatars.selectAvatar(id);
-      case LookKind.avatarFrame:
-        await avatars.selectFrame(id);
-      case LookKind.background:
-        await backgrounds.equipBackground(id);
-      case LookKind.boardFrame:
-        await frames.selectFrame(id);
-      case LookKind.sky:
-        custom.setBackground(GameBackgroundTheme.values.firstWhere((s) => s.id == id));
-      case LookKind.palette:
-        custom.setPalette(AppPalette.all[int.parse(id)]);
-    }
-  }
+  if (result == 'equip') await _wear(kind, id, avatars, backgrounds, frames, custom);
   return true;
 }
 
@@ -211,5 +200,32 @@ class LookBuyDialog extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Puts an owned piece on.
+Future<void> wearLook(WidgetRef ref, LookKind kind, String id) => _wear(
+    kind,
+    id,
+    ref.read(avatarInventoryProvider.notifier),
+    ref.read(cosmeticInventoryProvider.notifier),
+    ref.read(cosmeticsProvider.notifier),
+    ref.read(customizationProvider.notifier));
+
+Future<void> _wear(LookKind kind, String id, AvatarInventoryNotifier avatars, CosmeticInventoryNotifier backgrounds,
+    CosmeticsNotifier frames, CustomizationNotifier custom) async {
+  switch (kind) {
+    case LookKind.avatar:
+      await avatars.selectAvatar(id);
+    case LookKind.avatarFrame:
+      await avatars.selectFrame(id);
+    case LookKind.background:
+      await backgrounds.equipBackground(id);
+    case LookKind.boardFrame:
+      await frames.selectFrame(id);
+    case LookKind.sky:
+      custom.setBackground(GameBackgroundTheme.values.firstWhere((s) => s.id == id));
+    case LookKind.palette:
+      custom.setPalette(AppPalette.all[int.parse(id)]);
   }
 }

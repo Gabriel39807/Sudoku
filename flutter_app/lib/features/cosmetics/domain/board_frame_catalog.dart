@@ -2,6 +2,7 @@ import 'package:flutter/painting.dart';
 
 import '../../../shared/rarity.dart';
 import '../presentation/widgets/scene_art.dart';
+import 'collection_board_frames.dart';
 
 /// What decorates the band of a board frame.
 enum BoardMotif {
@@ -166,6 +167,14 @@ class GemFrameStyle {
   static const inset = 0.065;
 
   static const specials = <GemFrameStyle>[
+    GemFrameStyle('sp_b_streak14', 'Fulgor Dorado', Color(0xFFFFF3B8), Color(0xFFFFC93C), Color(0xFF8A5A00), Color(0xFF3A2600),
+        BoardMotif.laurel, Rarity.epic, moving: true),
+    GemFrameStyle('sp_b_streak60', 'Sol Dorado', Color(0xFFFFEFA0), Color(0xFFFFB200), Color(0xFF8A5A00), Color(0xFF3D1F00),
+        BoardMotif.scales, Rarity.legendary, moving: true),
+    GemFrameStyle('sp_b_streak180', 'Corona Dorada', Color(0xFFFFFBE0), Color(0xFFFFD700), Color(0xFF8A5A00), Color(0xFF2A1B00),
+        BoardMotif.crown, Rarity.mythic, moving: true),
+    GemFrameStyle('sp_b_streak500', 'Eternidad Dorada', Color(0xFFFFFFFF), Color(0xFFFFE066), Color(0xFF8A5A00), Color(0xFF1F1400),
+        BoardMotif.bastion, Rarity.mythic, moving: true),
     GemFrameStyle('sp_b_easy1000', 'Mil Calmas', Color(0xFFD9FFE4), Color(0xFF35D07F), Color(0xFF0E6B3A), Color(0xFF06281A),
         BoardMotif.laurel, Rarity.mythic, moving: true),
     GemFrameStyle('sp_b_inter500', 'Torbellino', Color(0xFFD2F0FF), Color(0xFF2FA8F0), Color(0xFF11508A), Color(0xFF071F3A),
@@ -212,10 +221,12 @@ class GemFrameStyle {
         BoardMotif.rainbow, Rarity.mythic, moving: true),
   ];
 
-  static const all = <GemFrameStyle>[
+  static const all = <GemFrameStyle>[..._classics, ...collectionBoardFrames];
+
+  static const _classics = <GemFrameStyle>[
     GemFrameStyle(
-        'default', 'Clásico', Color(0xFFD9C9FF), Color(0xFF8B5CF6), Color(0xFF4C1D95), Color(0xFF241A57),
-        BoardMotif.plain, Rarity.common, moving: true),
+        'default', 'Clásico', Color(0xFFE2D6FF), Color(0xFF8B5CF6), Color(0xFF4C1D95), Color(0xFF241A57),
+        BoardMotif.plain, Rarity.common),
     GemFrameStyle(
         'board_silver', 'Plata', Color(0xFFFFFFFF), Color(0xFFB8C2D6), Color(0xFF5E6880), Color(0xFF232A42),
         BoardMotif.plain, Rarity.common, moving: false),

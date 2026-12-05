@@ -1,3 +1,5 @@
+import '../../../core/audio/audio_events.dart';
+import '../../../core/audio/sfx.dart';
 import 'dart:math' as math;
 import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
@@ -108,7 +110,15 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
     if (!mounted) return;
     _wheelAngle.value = _spinStart +
         (_spinTarget - _spinStart) * Curves.easeOutCubic.transform(_wheelCtrl.value);
+    // A click for every wedge that passes under the pointer.
+    final wedge = (_wheelAngle.value / _segAngle).floor();
+    if (wedge != _wedge) {
+      _wedge = wedge;
+      Sfx.play(AudioEvent.wheelTick);
+    }
   }
+
+  int _wedge = 0;
 
   void _onWheelDone(AnimationStatus status) {
     if (!mounted) return;
@@ -117,6 +127,7 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
       _wheelAngle.value = _spinTarget;
       _popping = true;
       _popupCtrl.forward();
+      Sfx.play(AudioEvent.rewardUnlocked);
       // A pending x2 doubles this prize when it is claimed; show it already doubled.
       final doubled = ref.read(wheelProvider).doubleNext && _pendingReward!.canBeDoubled;
       setState(() {

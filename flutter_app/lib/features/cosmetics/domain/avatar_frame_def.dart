@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../shared/rarity.dart';
 import '../presentation/widgets/scene_art.dart';
+import 'collection_avatar_frames.dart';
 
 /// How a frame is drawn.
 enum FrameStyle {
@@ -202,6 +203,14 @@ class AvatarFrameDef {
 
 class AvatarFrameCatalog {
   static const List<AvatarFrameDef> specials = [
+    AvatarFrameDef(id: 'sp_f_streak14', name: 'Fulgor Dorado', gemCost: 0, rarity: Rarity.epic, style: FrameStyle.laurel,
+        primaryColor: Color(0xFFFFC93C), secondaryColor: Color(0xFFFFF3B8), isAnimated: true),
+    AvatarFrameDef(id: 'sp_f_streak60', name: 'Sol Dorado', gemCost: 0, rarity: Rarity.legendary, style: FrameStyle.halo,
+        primaryColor: Color(0xFFFFB200), secondaryColor: Color(0xFFFFEFA0), isAnimated: true),
+    AvatarFrameDef(id: 'sp_f_streak180', name: 'Corona Dorada', gemCost: 0, rarity: Rarity.mythic, style: FrameStyle.crown,
+        primaryColor: Color(0xFFFFD700), secondaryColor: Color(0xFFFFFBE0), isAnimated: true),
+    AvatarFrameDef(id: 'sp_f_streak500', name: 'Eternidad Dorada', gemCost: 0, rarity: Rarity.mythic, style: FrameStyle.phoenix,
+        primaryColor: Color(0xFFFFE066), secondaryColor: Color(0xFFFFFFFF), isAnimated: true),
     AvatarFrameDef(
       id: 'sp_f_easy1000',
       name: 'Mil Calmas',
@@ -424,7 +433,9 @@ class AvatarFrameCatalog {
     ),
   ];
 
-  static const List<AvatarFrameDef> all = [
+  static const List<AvatarFrameDef> all = [..._classics, ...collectionAvatarFrames];
+
+  static const List<AvatarFrameDef> _classics = [
     AvatarFrameDef(
       id: 'none',
       name: 'Sin marco',

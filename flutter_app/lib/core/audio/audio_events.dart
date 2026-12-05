@@ -23,4 +23,15 @@ enum AudioEvent {
   dailyClaim,
   hintShown,
   campaignAdvance,
+  chestOpen,
+  star,
+  wheelTick,
+  // The next steps of a streak of right numbers.
+  combo2,
+  combo3,
+  combo4,
+  combo5,
+  combo6,
+  combo7,
+  combo8,
 }

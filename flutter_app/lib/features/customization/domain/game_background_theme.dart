@@ -120,6 +120,26 @@ enum GameBackgroundTheme {
     label: 'Un Año Entero',
     gradientColors: [Color(0xFF0B2147), Color(0xFF8FE3FF)],
   ),
+  spStreak14(
+    id: 'sp_s_streak14',
+    label: 'Fulgor Dorado',
+    gradientColors: [Color(0xFF3A2600), Color(0xFFFFC93C)],
+  ),
+  spStreak60(
+    id: 'sp_s_streak60',
+    label: 'Sol Dorado',
+    gradientColors: [Color(0xFF3D1F00), Color(0xFFFFB200)],
+  ),
+  spStreak180(
+    id: 'sp_s_streak180',
+    label: 'Corona Dorada',
+    gradientColors: [Color(0xFF2A1B00), Color(0xFFFFD700)],
+  ),
+  spStreak500(
+    id: 'sp_s_streak500',
+    label: 'Eternidad Dorada',
+    gradientColors: [Color(0xFF1F1400), Color(0xFFFFE066)],
+  ),
   spEasy100(
     id: 'sp_s_easy100',
     label: 'Maestro Sereno',
@@ -159,6 +179,126 @@ enum GameBackgroundTheme {
     id: 'sp_s_perfect100',
     label: 'Perfección Pura',
     gradientColors: [Color(0xFF2A1A52), Color(0xFFFFD98A)],
+  ),
+  colFresa(
+    id: 'col_s_fresa',
+    label: 'Cielo de Fresa',
+    gradientColors: [Color(0xFF4A0A1E), Color(0xFFFF4D6D)],
+  ),
+  colMenta(
+    id: 'col_s_menta',
+    label: 'Cielo de Menta',
+    gradientColors: [Color(0xFF06352A), Color(0xFF2FD6A0)],
+  ),
+  colMango(
+    id: 'col_s_mango',
+    label: 'Cielo de Mango',
+    gradientColors: [Color(0xFF432200), Color(0xFFFF9F1C)],
+  ),
+  colUva(
+    id: 'col_s_uva',
+    label: 'Cielo de Uva',
+    gradientColors: [Color(0xFF1F0A45), Color(0xFF8E4DFF)],
+  ),
+  colLimon(
+    id: 'col_s_limon',
+    label: 'Cielo de Limón',
+    gradientColors: [Color(0xFF2E3300), Color(0xFFD4E300)],
+  ),
+  colMora(
+    id: 'col_s_mora',
+    label: 'Cielo Azul Mora',
+    gradientColors: [Color(0xFF081545), Color(0xFF3A6BFF)],
+  ),
+  colChicle(
+    id: 'col_s_chicle',
+    label: 'Cielo de Chicle',
+    gradientColors: [Color(0xFF45093A), Color(0xFFFF66C4)],
+  ),
+  colCoco(
+    id: 'col_s_coco',
+    label: 'Cielo de Coco',
+    gradientColors: [Color(0xFF3A2A1A), Color(0xFFE8D9C0)],
+  ),
+  colCacao(
+    id: 'col_s_cacao',
+    label: 'Cielo de Cacao',
+    gradientColors: [Color(0xFF2B1305), Color(0xFFB5703C)],
+  ),
+  colCereza(
+    id: 'col_s_cereza',
+    label: 'Cielo de Cereza',
+    gradientColors: [Color(0xFF35030F), Color(0xFFE0143C)],
+  ),
+  colKiwi(
+    id: 'col_s_kiwi',
+    label: 'Cielo de Kiwi',
+    gradientColors: [Color(0xFF17300A), Color(0xFF7BC62D)],
+  ),
+  colOceano(
+    id: 'col_s_oceano',
+    label: 'Cielo del Océano',
+    gradientColors: [Color(0xFF032B3F), Color(0xFF0FB5D6)],
+  ),
+  colSelva(
+    id: 'col_s_selva',
+    label: 'Cielo de la Selva',
+    gradientColors: [Color(0xFF052612), Color(0xFF1E9E4A)],
+  ),
+  colDesierto(
+    id: 'col_s_desierto',
+    label: 'Cielo del Desierto',
+    gradientColors: [Color(0xFF3C2008), Color(0xFFE0A050)],
+  ),
+  colGlaciar(
+    id: 'col_s_glaciar',
+    label: 'Cielo del Glaciar',
+    gradientColors: [Color(0xFF0B2A48), Color(0xFF8FD8FF)],
+  ),
+  colVolcan(
+    id: 'col_s_volcan',
+    label: 'Cielo del Volcán',
+    gradientColors: [Color(0xFF2E0702), Color(0xFFFF5A1F)],
+  ),
+  colGalaxia(
+    id: 'col_s_galaxia',
+    label: 'Cielo de la Galaxia',
+    gradientColors: [Color(0xFF0C0630), Color(0xFF9682E9)],
+  ),
+  colNeon(
+    id: 'col_s_neon',
+    label: 'Cielo de Neón',
+    gradientColors: [Color(0xFF0A0A24), Color(0xFF00F0C8)],
+  ),
+  colAurora(
+    id: 'col_s_aurora',
+    label: 'Cielo de la Aurora',
+    gradientColors: [Color(0xFF081B38), Color(0xFF3DF08A)],
+  ),
+  colCrepusculo(
+    id: 'col_s_crepusculo',
+    label: 'Cielo del Crepúsculo',
+    gradientColors: [Color(0xFF24103F), Color(0xFFFF7A59)],
+  ),
+  colMedianoche(
+    id: 'col_s_medianoche',
+    label: 'Cielo de Medianoche',
+    gradientColors: [Color(0xFF05081C), Color(0xFF7C89C2)],
+  ),
+  colAlgodon(
+    id: 'col_s_algodon',
+    label: 'Cielo de Algodón',
+    gradientColors: [Color(0xFF2C1D66), Color(0xFFFF9ED8)],
+  ),
+  colRubi(
+    id: 'col_s_rubi',
+    label: 'Cielo de Rubí',
+    gradientColors: [Color(0xFF2A0316), Color(0xFFDE578B)],
+  ),
+  colPerla(
+    id: 'col_s_perla',
+    label: 'Cielo de Perla',
+    gradientColors: [Color(0xFF262147), Color(0xFFC9C4F0)],
   );
 
   final String id;

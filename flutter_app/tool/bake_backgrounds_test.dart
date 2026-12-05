@@ -4,6 +4,8 @@
 //   python tool/pack_backgrounds.py
 //
 // They are baked once so the game only shows a picture: no cost per frame.
+import 'package:flutter_app/features/cosmetics/domain/collection_backgrounds.dart';
+import 'package:flutter_app/features/cosmetics/domain/collection_themes.dart';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -21,7 +23,13 @@ void main() {
       for (final background in [...BackgroundCatalog.all, ...BackgroundCatalog.specials]) {
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder, const Rect.fromLTWH(0, 0, side, side));
-        Art(canvas, background.id.hashCode).draw(background.id);
+        final art = Art(canvas, background.id.hashCode);
+        final set = collectionBackgrounds.where((c) => c.id == background.id).firstOrNull;
+        if (set == null) {
+          art.draw(background.id);
+        } else {
+          art.pattern(set.pattern, collectionThemes.firstWhere((t) => background.id.startsWith('col_g_${t.id}_')));
+        }
         final image = await recorder.endRecording().toImage(side.toInt(), side.toInt());
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         final file = File('build/backgrounds/${background.rarity.name}/${background.id}.png')
@@ -222,6 +230,72 @@ class Art {
     glow(at, r * 2.6, color, 0.35);
     c.drawRect(Rect.fromCenter(center: at + Offset(0, r * 0.5), width: r * 0.45, height: r), fill(hex(0xE8F0FF, 0.45)));
     c.drawArc(Rect.fromCircle(center: at, radius: r), math.pi, math.pi, true, fill(hex(color, 0.7)));
+  }
+
+  /// A collection background: its deep colour and a quiet pattern.
+  void pattern(String kind, CollectionTheme t) {
+    int rgb(Color c) => c.toARGB32() & 0xFFFFFF;
+    final main = rgb(t.main), accent = rgb(t.accent);
+    sky([rgb(Color.lerp(t.dark, Colors.black, 0.25)!), rgb(Color.lerp(t.dark, t.main, 0.12)!)]);
+    switch (kind) {
+      case 'orbs':
+        mist([main, accent], count: 16, alpha: 0.24);
+      case 'waves':
+        for (var k = 0; k < 11; k++) {
+          final path = Path()..moveTo(0, k * 72.0);
+          for (var x = 0.0; x <= side; x += 12) {
+            path.lineTo(x, k * 72 + math.sin(x / 70 + k) * 26);
+          }
+          c.drawPath(path, line(hex(k.isEven ? main : accent, 0.24), 9));
+        }
+      case 'diamonds':
+        for (var y = 0; y <= 8; y++) {
+          for (var x = 0; x <= 8; x++) {
+            c.save();
+            c.translate(x * 90.0, y * 90.0);
+            c.rotate(math.pi / 4);
+            c.drawRect(const Rect.fromLTWH(-22, -22, 44, 44), fill(hex((x + y).isEven ? main : accent, 0.14)));
+            c.restore();
+          }
+        }
+      case 'sparkle':
+        mist([main], count: 8, alpha: 0.2);
+        stars(220, accent);
+      case 'rings':
+        for (var i = 0; i < 6; i++) {
+          final at = anywhere();
+          for (var r = 24.0; r < 190; r += 34) {
+            c.drawCircle(at, r, line(hex(i.isEven ? main : accent, 0.12), 5));
+          }
+        }
+      case 'scales':
+        for (var y = 0; y <= 16; y++) {
+          for (var x = 0; x <= 9; x++) {
+            c.drawArc(Rect.fromCircle(center: Offset(x * 80.0 + (y.isEven ? 0 : 40), y * 45.0), radius: 40), 0, math.pi,
+                false, line(hex(y % 3 == 0 ? accent : main, 0.2), 5));
+          }
+        }
+      case 'rays':
+        for (var i = 0; i < 18; i++) {
+          final a = i * tau / 18;
+          c.drawPath(
+              Path()
+                ..moveTo(360, 360)
+                ..lineTo(360 + math.cos(a - 0.08) * 600, 360 + math.sin(a - 0.08) * 600)
+                ..lineTo(360 + math.cos(a + 0.08) * 600, 360 + math.sin(a + 0.08) * 600),
+              fill(hex(i.isEven ? main : accent, 0.12)));
+        }
+        glow(const Offset(360, 360), 240, accent, 0.14);
+      default:
+        for (var i = 0; i < 150; i++) {
+          final at = anywhere();
+          c.save();
+          c.translate(at.dx, at.dy);
+          c.rotate(next(tau));
+          c.drawRRect(RRect.fromLTRBR(-12, -4, 12, 4, const Radius.circular(4)), fill(hex(i % 3 == 0 ? accent : main, 0.35)));
+          c.restore();
+        }
+    }
   }
 
   void draw(String id) {
@@ -997,6 +1071,14 @@ class Art {
           c.drawCircle(at + Offset(r * 0.5, 0), r * 0.6, paint);
           polygon([at + Offset(-r * 1.08, r * 0.2), at + Offset(r * 1.08, r * 0.2), at + Offset(0, r * 1.35)], hex(0xFF8AC0, 0.35));
         }
+      case 'sp_g_streak14':
+        pattern('sparkle', const CollectionTheme('gold', '', Color(0xFFFFC93C), Color(0xFF3A2600), Color(0xFFFFF3B8)));
+      case 'sp_g_streak60':
+        pattern('rays', const CollectionTheme('gold', '', Color(0xFFFFB200), Color(0xFF3D1F00), Color(0xFFFFEFA0)));
+      case 'sp_g_streak180':
+        pattern('scales', const CollectionTheme('gold', '', Color(0xFFFFD700), Color(0xFF2A1B00), Color(0xFFFFFBE0)));
+      case 'sp_g_streak500':
+        pattern('rings', const CollectionTheme('gold', '', Color(0xFFFFE066), Color(0xFF1F1400), Color(0xFFFFFFFF)));
       case 'sp_g_streak100':
         sky([0x3A2400, 0x8A5A00], from: Alignment.topCenter, to: Alignment.bottomCenter);
         for (var k = 0; k < 24; k += 2) {

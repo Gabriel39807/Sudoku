@@ -1,3 +1,5 @@
+import '../../../core/audio/audio_events.dart';
+import '../../../core/audio/sfx.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +28,7 @@ class ShopPurchases {
     final outcome = await notifier.buyConsumable(item);
     if (!context.mounted) return;
     if (outcome == PurchaseOutcome.success) {
+      Sfx.play(AudioEvent.purchaseSuccess);
       final count = ref.read(walletProvider).countOf(item.type);
       _snack(context, ShopMessages.purchased(item, count),
           icon: ConsumableVisual.of(item.type).icon, color: ConsumableVisual.of(item.type).color);
@@ -37,6 +40,7 @@ class ShopPurchases {
   static Future<void> buyPack(BuildContext context, WidgetRef ref, ShopPack pack) async {
     final outcome = await ref.read(walletProvider.notifier).buyPack(pack);
     if (!context.mounted) return;
+    Sfx.play(outcome == PurchaseOutcome.success ? AudioEvent.purchaseSuccess : AudioEvent.purchaseFail);
     if (outcome == PurchaseOutcome.success) {
       _snack(context, ShopMessages.packPurchased(pack),
           icon: Icons.card_giftcard, color: Colors.greenAccent);
@@ -53,6 +57,7 @@ class ShopPurchases {
     ShopConsumable item,
     PurchaseOutcome outcome,
   ) {
+    Sfx.play(AudioEvent.purchaseFail);
     final wallet = ref.read(walletProvider);
     final message = outcome == PurchaseOutcome.inventoryFull
         ? ShopMessages.inventoryFull(item, wallet)
@@ -133,6 +138,7 @@ class ShopPurchases {
   /// Charges a cosmetic. Shows a message and returns false when it fails.
   static Future<bool> _payWithGems(BuildContext context, WidgetRef ref, String id, int cost) async {
     final ok = await ref.read(walletProvider.notifier).buyPremiumCosmetic(id, cost);
+    Sfx.play(ok ? AudioEvent.purchaseSuccess : AudioEvent.purchaseFail);
     if (!ok && context.mounted) {
       _snack(context, ShopMessages.insufficientGems,
           icon: Icons.info_outline_rounded, color: Colors.orangeAccent);

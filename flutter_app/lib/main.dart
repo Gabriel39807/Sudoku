@@ -4,6 +4,7 @@ import 'app/navigator_key.dart';
 import 'app/router/router.dart';
 import 'app/scaffold_messenger_key.dart';
 import 'app/theme/theme.dart';
+import 'core/audio/audio_host.dart';
 import 'features/customization/application/customization_provider.dart';
 import 'features/economy/application/quest_granter.dart';
 import 'features/rewards/presentation/reward_overlay_widget.dart';
@@ -45,6 +46,7 @@ class SudokuApp extends ConsumerWidget {
             RewardOverlayWidget(navigatorKey: appNavigatorKey),
             // Daily-streak milestones: shown over any screen, whichever win paid them.
             const StreakEventHost(),
+            AudioHost(router: goRouter),
           ],
         ),
       ),

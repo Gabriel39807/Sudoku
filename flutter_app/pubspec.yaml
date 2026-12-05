@@ -37,6 +37,7 @@ flutter:
         - asset: assets/fonts/Baloo2.ttf
   assets:
     - assets/audio/
+    - assets/audio/music/
     - assets/ui/difficulties/
     - assets/boards/easy/
     - assets/boards/intermediate/

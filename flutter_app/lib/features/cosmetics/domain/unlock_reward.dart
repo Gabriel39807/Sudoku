@@ -1,3 +1,5 @@
+import '../../../core/audio/audio_events.dart';
+import '../../../core/audio/sfx.dart';
 import '../../../shared/widgets/candy.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -146,6 +148,7 @@ class RewardQueue {
     while (_queue.isNotEmpty) {
       _isShowing = true;
       final entry = _queue.removeAt(0);
+      Sfx.play(AudioEvent.cosmeticUnlocked);
       final result = await showDialog<String>(
         context: context,
         barrierDismissible: false,

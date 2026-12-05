@@ -5,11 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   List<int?> levelsOf(Rarity rarity) => [
         for (final b in BackgroundCatalog.all)
-          if (b.rarity == rarity) b.unlockLevel,
+          if (b.rarity == rarity && !b.id.startsWith('col_')) b.unlockLevel,
       ];
 
   test('rare backgrounds unlock between levels 4 and 37', () {
-    expect(levelsOf(Rarity.rare), [4, 6, 8, 10, 14, 16, 20, 22, 24, 26, 33, 37]);
+    // The first six used to be free commons; they move, so they are rare now.
+    expect(levelsOf(Rarity.rare), [3, 7, 9, 11, 13, 17, 4, 6, 8, 10, 14, 16, 20, 22, 24, 26, 33, 37]);
   });
 
   test('epic backgrounds unlock between levels 12 and 63', () {

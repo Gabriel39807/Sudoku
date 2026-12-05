@@ -64,6 +64,29 @@ class SettingsScreen extends ConsumerWidget {
               Text('${(audio.volume * 100).round()}%'),
             ],
           ),
+        _SettingsSwitch(
+          icon: Icons.music_note_rounded,
+          iconColor: CandyColors.pink,
+          title: 'Música',
+          subtitle: 'Melodías del menú y de la partida',
+          value: audio.musicOn,
+          onChanged: audioNotifier.setMusicOn,
+        ),
+        if (audio.musicOn)
+          Row(
+            children: [
+              const Icon(Icons.music_note_rounded, color: Colors.white70),
+              Expanded(
+                child: Slider(
+                  value: audio.musicVolume,
+                  divisions: 10,
+                  activeColor: CandyColors.pink,
+                  onChanged: audioNotifier.setMusicVolume,
+                ),
+              ),
+              Text('${(audio.musicVolume * 100).round()}%'),
+            ],
+          ),
           _SettingsSwitch(
             icon: Icons.vibration,
             iconColor: Colors.blueAccent,

@@ -9,7 +9,8 @@ import 'package:flutter_app/features/economy/domain/shop_catalog.dart';
 import 'package:flutter_app/shared/rarity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-final _frames = AvatarFrameCatalog.all.where((f) => f.id != 'none').toList();
+// Collections are sold from their own screen: they have their own test.
+final _frames = AvatarFrameCatalog.all.where((f) => f.id != 'none' && !f.id.startsWith('col_')).toList();
 
 void main() {
   test('every rarity has a rich choice of frames, all sold in the shop', () {

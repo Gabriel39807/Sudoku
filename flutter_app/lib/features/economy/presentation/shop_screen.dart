@@ -1,3 +1,4 @@
+import 'widgets/collections_panel.dart';
 import 'widgets/inventory_panel.dart';
 import 'widgets/gem_store.dart';
 import 'widgets/deals_panel.dart';
@@ -36,7 +37,7 @@ class ShopScreen extends ConsumerWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1200),
             child: DefaultTabController(
-              length: 3,
+              length: 4,
               child: Column(
                 children: [
                   ShopHeader(wallet: wallet),
@@ -57,6 +58,11 @@ class ShopScreen extends ConsumerWidget {
                       const ShopSectionTitle(title: 'GEMAS Y FICHAS', color: CandyColors.pink),
                       const SizedBox(height: 14),
                       const GemStore(),
+                        ]),
+                        _page([
+                      const ShopSectionTitle(title: 'COLECCIONES', color: CandyColors.purple),
+                      const SizedBox(height: 14),
+                      const CollectionsPanel(),
                         ]),
                         _page([
                       const ShopSectionTitle(title: 'FONDOS PREMIUM'),
@@ -212,7 +218,7 @@ class _ShopTabs extends StatelessWidget {
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
           labelStyle: const TextStyle(fontFamily: CandyFonts.display, fontSize: 15),
-          tabs: const [Tab(text: 'DESTACADOS'), Tab(text: 'ESTILO'), Tab(text: 'OBJETOS')],
+          tabs: const [Tab(text: 'DESTACADOS'), Tab(text: 'SETS'), Tab(text: 'ESTILO'), Tab(text: 'OBJETOS')],
         ),
       );
 }

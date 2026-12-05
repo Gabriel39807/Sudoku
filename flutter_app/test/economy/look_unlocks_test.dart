@@ -37,7 +37,12 @@ void main() {
       expect(all.where((r) => r.quest?.hidden ?? false), isNotEmpty, reason: kind.name);
     }
     for (final kind in const [LookKind.avatar, LookKind.avatarFrame, LookKind.background]) {
-      final locked = rules(kind).where((r) => !r.free).toList();
+      // The reclassified moving backgrounds keep a level of their own.
+      const apart = {'firefly_meadow', 'calm_bubbles', 'quiet_snow', 'gentle_rain', 'falling_petals', 'soft_lights'};
+      final locked = [
+        for (final id in LookUnlocks.ids(kind))
+          if (!apart.contains(id) && !id.startsWith('col_') && !LookUnlocks.of(kind, id).free) LookUnlocks.of(kind, id),
+      ];
       for (final count in [
         locked.where((r) => r.gems != null).length,
         locked.where((r) => r.chest).length,

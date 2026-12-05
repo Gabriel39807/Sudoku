@@ -1,10 +1,14 @@
 import '../../../shared/rarity.dart';
 import 'background_cosmetic.dart';
+import 'collection_backgrounds.dart';
 
 class BackgroundCatalog {
   BackgroundCatalog._();
 
-  static final List<BackgroundCosmetic> all = _buildCatalog(_entries);
+  static final List<BackgroundCosmetic> all = _buildCatalog([
+    ..._entries,
+    for (final c in collectionBackgrounds) _BackgroundEntry(c.id, c.name, c.level, c.rarity, c.motion),
+  ]);
 
   /// Earned by feats only, outside [all].
   static final List<BackgroundCosmetic> specials = _buildCatalog(_specialEntries);
@@ -45,6 +49,10 @@ class BackgroundCatalog {
   /// epic at 12, 18 and 25, legendary at 35, 50, 65 and 80. There is no mythic
   /// background yet.
   static const List<_BackgroundEntry> _specialEntries = [
+    _BackgroundEntry('sp_g_streak14', 'Fulgor Dorado', null, Rarity.epic, BackgroundMotion.twinkle),
+    _BackgroundEntry('sp_g_streak60', 'Sol Dorado', null, Rarity.legendary, BackgroundMotion.twinkle),
+    _BackgroundEntry('sp_g_streak180', 'Corona Dorada', null, Rarity.mythic, BackgroundMotion.glow),
+    _BackgroundEntry('sp_g_streak500', 'Eternidad Dorada', null, Rarity.mythic, BackgroundMotion.glow),
     _BackgroundEntry('sp_g_streak7', 'Semana de Fuego', null, Rarity.rare, BackgroundMotion.embers),
     _BackgroundEntry('sp_g_streak30', 'Mes Imparable', null, Rarity.epic, BackgroundMotion.petals),
     _BackgroundEntry('sp_g_streak100', 'Cien Días', null, Rarity.legendary, BackgroundMotion.glow),
@@ -84,8 +92,8 @@ class BackgroundCatalog {
     _BackgroundEntry('terrazzo', 'Terrazo', null, Rarity.common),
     _BackgroundEntry('sun_rays', 'Rayos de Sol', null, Rarity.common),
     _BackgroundEntry('city_night', 'Ciudad Nocturna', null, Rarity.common),
-    _BackgroundEntry('firefly_meadow', 'Luciérnagas', null, Rarity.common, BackgroundMotion.fireflies),
-    _BackgroundEntry('calm_bubbles', 'Burbujas Serenas', null, Rarity.common, BackgroundMotion.bubbles),
+    _BackgroundEntry('firefly_meadow', 'Luciérnagas', 3, Rarity.rare, BackgroundMotion.fireflies),
+    _BackgroundEntry('calm_bubbles', 'Burbujas Serenas', 7, Rarity.rare, BackgroundMotion.bubbles),
     _BackgroundEntry('plain_wine', 'Vino', null, Rarity.common),
     _BackgroundEntry('plain_pine', 'Pino', null, Rarity.common),
     _BackgroundEntry('plain_slate', 'Pizarra', null, Rarity.common),
@@ -94,10 +102,10 @@ class BackgroundCatalog {
     _BackgroundEntry('argyle_blue', 'Rombos', null, Rarity.common),
     _BackgroundEntry('rings_violet', 'Ondas', null, Rarity.common),
     _BackgroundEntry('confetti_night', 'Confeti', null, Rarity.common),
-    _BackgroundEntry('quiet_snow', 'Nieve Quieta', null, Rarity.common, BackgroundMotion.snow),
-    _BackgroundEntry('gentle_rain', 'Llovizna', null, Rarity.common, BackgroundMotion.rain),
-    _BackgroundEntry('falling_petals', 'Pétalos', null, Rarity.common, BackgroundMotion.petals),
-    _BackgroundEntry('soft_lights', 'Luces Suaves', null, Rarity.common, BackgroundMotion.glow),
+    _BackgroundEntry('quiet_snow', 'Nieve Quieta', 9, Rarity.rare, BackgroundMotion.snow),
+    _BackgroundEntry('gentle_rain', 'Llovizna', 11, Rarity.rare, BackgroundMotion.rain),
+    _BackgroundEntry('falling_petals', 'Pétalos', 13, Rarity.rare, BackgroundMotion.petals),
+    _BackgroundEntry('soft_lights', 'Luces Suaves', 17, Rarity.rare, BackgroundMotion.glow),
     _BackgroundEntry('obsidian_flare', 'Obsidiana', 4, Rarity.rare),
     _BackgroundEntry('desert_dunes', 'Dunas', 6, Rarity.rare),
     _BackgroundEntry('crimson_rift', 'Atardecer Carmesí', 8, Rarity.rare),

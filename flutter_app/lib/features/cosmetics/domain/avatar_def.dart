@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../shared/rarity.dart';
+import 'collection_avatars.dart';
 
 /// What an avatar shows.
 enum AvatarKind { character, landscape, food, thing }
+
+/// A little something worn over a drawing.
+enum AvatarAccessory { crown, partyHat, bow, headphones, halo, flower, star, heart, leaf, bolt }
 
 enum AvatarSource {
   generated,
@@ -22,6 +26,10 @@ class AvatarDef {
   final String? unlockHint;
   final String? assetPath;
 
+  /// The drawing it reuses, when it is not its own.
+  final String? art;
+  final AvatarAccessory? accessory;
+
   const AvatarDef({
     required this.id,
     required this.name,
@@ -34,6 +42,8 @@ class AvatarDef {
     required this.description,
     this.unlockHint,
     this.assetPath,
+    this.art,
+    this.accessory,
   });
 
   String? get displayAssetPath {
@@ -45,8 +55,18 @@ class AvatarDef {
 }
 
 class AvatarCatalog {
+  static const List<AvatarDef> all = [..._classics, ...collectionAvatars];
+
   /// Earned by feats only: kept out of [all] so nothing else can hand them out.
   static const List<AvatarDef> specials = [
+    AvatarDef(id: 'sp_a_streak14', name: 'Zorro de Oro', gemCost: 0, rarity: Rarity.epic, art: 'element_fire', accessory: AvatarAccessory.star,
+        color1: Color(0xFFFFC93C), color2: Color(0xFF3A2600), description: 'Fulgor Dorado'),
+    AvatarDef(id: 'sp_a_streak60', name: 'León de Oro', gemCost: 0, rarity: Rarity.legendary, art: 'theme_crown', accessory: AvatarAccessory.halo,
+        color1: Color(0xFFFFB200), color2: Color(0xFF3D1F00), description: 'Sol Dorado'),
+    AvatarDef(id: 'sp_a_streak180', name: 'Dragón de Oro', gemCost: 0, rarity: Rarity.mythic, art: 'legend_dragon', accessory: AvatarAccessory.crown,
+        color1: Color(0xFFFFD700), color2: Color(0xFF2A1B00), description: 'Corona Dorada'),
+    AvatarDef(id: 'sp_a_streak500', name: 'Fénix de Oro', gemCost: 0, rarity: Rarity.mythic, art: 'legend_phoenix', accessory: AvatarAccessory.crown,
+        color1: Color(0xFFFFE066), color2: Color(0xFF1F1400), description: 'Eternidad Dorada'),
     AvatarDef(
       id: 'sp_a_streak7',
       name: 'Chispa',
@@ -157,7 +177,7 @@ class AvatarCatalog {
     ),
   ];
 
-  static const List<AvatarDef> all = [
+  static const List<AvatarDef> _classics = [
     // ── COMMON ────────────────────
     AvatarDef(
       id: 'geo_circle',

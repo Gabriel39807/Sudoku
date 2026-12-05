@@ -1,3 +1,5 @@
+import '../../core/audio/audio_events.dart';
+import '../../core/audio/sfx.dart';
 import 'package:flutter/material.dart';
 
 /// Shared "candy" look: vivid bevelled panels, glossy 3D buttons and ribbons.
@@ -135,7 +137,12 @@ class _CandyButtonState extends State<CandyButton> {
       enabled: widget.onPressed != null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: widget.onPressed,
+        onTap: widget.onPressed == null
+            ? null
+            : () {
+                Sfx.play(AudioEvent.uiClick);
+                widget.onPressed?.call();
+              },
         onTapDown: (_) => _press(true),
         onTapUp: (_) => _press(false),
         onTapCancel: () => _press(false),

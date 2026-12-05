@@ -16,6 +16,9 @@ class AudioService {
   AudioPlayer _player(AudioEvent event) {
     if (_playerPool.containsKey(event)) return _playerPool[event]!;
     final p = AudioPlayer();
+    // An effect never takes the audio focus away, or it would cut the music.
+    p.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build()).ignore();
+    p.setReleaseMode(ReleaseMode.stop).ignore();
     _playerPool[event] = p;
     return p;
   }

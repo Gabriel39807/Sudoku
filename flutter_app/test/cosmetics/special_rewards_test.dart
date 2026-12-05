@@ -25,7 +25,7 @@ void main() {
   test('every goal pays one exclusive piece in every section', () {
     for (final goal in goals) {
       expect(AvatarCatalog.byId('sp_a_${goal.id}'), isNotNull, reason: goal.id);
-      expect(hasAvatarArt('sp_a_${goal.id}'), isTrue, reason: goal.id);
+      expect(hasAvatarArt(AvatarCatalog.byId('sp_a_${goal.id}')!.art ?? 'sp_a_${goal.id}'), isTrue, reason: goal.id);
       expect(AvatarFrameCatalog.byId('sp_f_${goal.id}'), isNotNull, reason: goal.id);
       expect(GemFrameStyle.of('sp_b_${goal.id}'), isNotNull, reason: goal.id);
       expect(BackgroundCatalog.byId('sp_g_${goal.id}'), isNotNull, reason: goal.id);

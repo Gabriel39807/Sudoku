@@ -1,3 +1,4 @@
+import '../../cosmetics/domain/collection_themes.dart';
 import '../../../core/theme/theme_palette.dart';
 import '../../../shared/rarity.dart';
 import '../../cosmetics/domain/avatar_def.dart';
@@ -159,6 +160,10 @@ class LookUnlocks {
     ],
   };
 
+  static const _reclassified = {
+    'firefly_meadow', 'calm_bubbles', 'quiet_snow', 'gentle_rain', 'falling_petals', 'soft_lights',
+  };
+
   static final Map<String, LookUnlock> _rules = _build();
 
   /// Deals the pieces of every section into the same four sources, so no
@@ -172,9 +177,32 @@ class LookUnlocks {
       final chests = kind == LookKind.avatar || kind == LookKind.avatarFrame || kind == LookKind.background;
       final sources = chests ? const ['shop', 'chest', 'level', 'quest'] : const ['level', 'shop', 'quest'];
       var turn = 0;
-      for (final piece in _pieces[kind]!) {
+      final pieces = _pieces[kind]!;
+      bool isSet(_Piece p) => kind == LookKind.palette
+          ? int.parse(p.id) >= pieces.length - collectionThemes.length
+          : p.id.startsWith('col_');
+      // Collections: shop, chests (or the shop) and level prizes, in turns.
+      var set = 0;
+      for (final piece in pieces.where(isSet)) {
+        final name = key(kind, piece.id);
+        final slot = set++ % 3;
+        if (slot == 1 && chests) {
+          rules[name] = const LookUnlock._(chest: true);
+        } else if (slot == 2) {
+          rules[name] = LookUnlock._(level: piece.level ?? 3 + set * 95 ~/ 241);
+        } else {
+          rules[name] = LookUnlock._(gems: piece.price);
+        }
+      }
+      for (final piece in pieces.where((p) => !isSet(p))) {
         if (piece.free) continue;
         final name = key(kind, piece.id);
+        // Once free, now rare for moving: they keep an early level of their own
+        // and do not shift how the other pieces are dealt.
+        if (kind == LookKind.background && _reclassified.contains(piece.id)) {
+          rules[name] = LookUnlock._(level: piece.level);
+          continue;
+        }
         // What the shop screen sells on its own shelf stays a shop piece.
         final shelf = _shelfPrice(kind, piece.id);
         if (shelf != null) {

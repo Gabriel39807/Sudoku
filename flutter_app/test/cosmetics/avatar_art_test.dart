@@ -15,17 +15,19 @@ void main() {
       final kinds = AvatarCatalog.all.where((a) => a.rarity == rarity).map((a) => a.kind).toSet();
       expect(kinds, AvatarKind.values.toSet(), reason: rarity.name);
     }
-    expect(AvatarCatalog.all.length, 79);
+    expect(AvatarCatalog.all.length, 319);
   });
 
   test('every avatar has its own drawing and is sold in the shop', () {
     final sold = {for (final a in ShopCatalog.premiumAvatars) a.id: a.name};
-    for (final a in AvatarCatalog.all) {
+    // Collections are sold from their own screen, not from the shelf.
+    final classics = AvatarCatalog.all.where((a) => !a.id.startsWith('col_')).toList();
+    for (final a in classics) {
       expect(hasAvatarArt(a.id), isTrue, reason: a.id);
       expect(sold[a.id], a.name, reason: a.id);
     }
-    expect(AvatarCatalog.all.map((a) => a.id).toSet().length, 79);
-    expect(AvatarCatalog.all.map((a) => a.name).toSet().length, 79);
+    expect(AvatarCatalog.all.map((a) => a.id).toSet().length, 319);
+    expect(AvatarCatalog.all.map((a) => a.name).toSet().length, 319);
   });
 
   testWidgets('all drawings paint, still and moving', (tester) async {

@@ -26,4 +26,28 @@ const audioCatalog = <AudioEvent, String>{
   AudioEvent.dailyClaim: 'assets/audio/daily_claim.wav',
   AudioEvent.hintShown: 'assets/audio/hint_shown.wav',
   AudioEvent.campaignAdvance: 'assets/audio/campaign_advance.wav',
+  AudioEvent.chestOpen: 'assets/audio/chest_open.wav',
+  AudioEvent.star: 'assets/audio/star.wav',
+  AudioEvent.wheelTick: 'assets/audio/wheel_tick.wav',
+  AudioEvent.combo2: 'assets/audio/combo_2.wav',
+  AudioEvent.combo3: 'assets/audio/combo_3.wav',
+  AudioEvent.combo4: 'assets/audio/combo_4.wav',
+  AudioEvent.combo5: 'assets/audio/combo_5.wav',
+  AudioEvent.combo6: 'assets/audio/combo_6.wav',
+  AudioEvent.combo7: 'assets/audio/combo_7.wav',
+  AudioEvent.combo8: 'assets/audio/combo_8.wav',
 };
+
+const _streakLadder = [
+  AudioEvent.numberPlaced,
+  AudioEvent.combo2,
+  AudioEvent.combo3,
+  AudioEvent.combo4,
+  AudioEvent.combo5,
+  AudioEvent.combo6,
+  AudioEvent.combo7,
+  AudioEvent.combo8,
+];
+
+/// The sound of the [streak]th right number in a row: each one climbs a note.
+AudioEvent placedSound(int streak) => _streakLadder[streak.clamp(1, _streakLadder.length) - 1];
