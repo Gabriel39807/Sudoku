@@ -18,13 +18,13 @@ void main() {
     test('insufficient funds says how many tokens are missing', () {
       const wallet = Wallet(tokens: 3);
       expect(ShopMessages.insufficientFunds(offer('hint_1'), wallet),
-          'Te faltan 5 TOKENS para comprar Pista');
+          'Te faltan 5 FICHAS para comprar Pista');
     });
 
     test('insufficient funds says how many gems are missing', () {
       const wallet = Wallet(gems: 20, tokens: 9999);
       expect(ShopMessages.insufficientFunds(offer('revive'), wallet),
-          'Te faltan 5 GEMS para comprar Revivir');
+          'Te faltan 5 GEMAS para comprar Revivir');
     });
 
     test('full inventory message when already at the cap', () {

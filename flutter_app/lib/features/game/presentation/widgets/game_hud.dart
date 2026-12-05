@@ -7,6 +7,9 @@ import '../../../../shared/widgets/candy.dart';
 String difficultyLabel(String id) =>
     const {
       'easy': 'FÁCIL',
+      'intermediate': 'INTERMEDIO',
+      'evil': 'MALVADO',
+      'daily': 'DIARIO',
       'medium': 'MEDIO',
       'hard': 'DIFÍCIL',
       'expert': 'EXPERTO',

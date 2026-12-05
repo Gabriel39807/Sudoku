@@ -18,7 +18,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
   return [
     DifficultyModel(
       id: 'easy',
-      name: 'EASY',
+      name: 'FÁCIL',
       subtitle: _subtitleMap['easy']!,
       description: 'Learn the basics',
       state: DifficultyState.unlocked,
@@ -27,7 +27,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'intermediate',
-      name: 'INTERMEDIATE',
+      name: 'INTERMEDIO',
       subtitle: _subtitleMap['intermediate']!,
       description: 'Think ahead',
       state: DifficultyState.unlocked,
@@ -36,7 +36,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'hard',
-      name: 'HARD',
+      name: 'DIFÍCIL',
       subtitle: _subtitleMap['hard']!,
       description: 'Advanced logic',
       state: DifficultyState.unlocked,
@@ -45,7 +45,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'expert',
-      name: 'EXPERT',
+      name: 'EXPERTO',
       subtitle: _subtitleMap['expert']!,
       description: 'Master challenge',
       state: UnlockService.isUnlocked('expert', stats)
@@ -57,7 +57,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'evil',
-      name: 'EVIL',
+      name: 'MALVADO',
       subtitle: _subtitleMap['evil']!,
       description: 'Pure pain',
       state: UnlockService.isUnlocked('evil', stats)
@@ -69,7 +69,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'mythic',
-      name: 'MYTHIC',
+      name: 'MÍTICO',
       subtitle: UnlockService.isUnlocked('mythic', stats) ? 'Legendario' : '?????',
       description: 'Legendary challenge',
       state: UnlockService.isUnlocked('mythic', stats)
@@ -84,6 +84,6 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
 
 String _progressText(dynamic stats, String difficulty) {
   final progress = stats.unlockProgress[difficulty];
-  if (progress == null) return 'Locked';
+  if (progress == null) return 'Bloqueado';
   return '${progress.current} / ${progress.required} — ${_subtitleMap[progress.sourceDifficulty] ?? progress.sourceDifficulty}';
 }

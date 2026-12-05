@@ -45,5 +45,5 @@ class ShopMessages {
   }
 
   /// Shown when a cosmetic cannot be paid with gems.
-  static const insufficientGems = 'No tienes suficientes GEMS';
+  static const insufficientGems = 'No tienes suficientes GEMAS';
 }

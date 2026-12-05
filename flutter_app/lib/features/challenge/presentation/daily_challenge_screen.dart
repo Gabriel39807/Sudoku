@@ -1,3 +1,4 @@
+import '../../campaign/presentation/widgets/kawaii_chest.dart';
 import '../../economy/application/quest_granter.dart';
 import '../../rewards/application/reward_queue_provider.dart';
 import '../../../shared/widgets/candy.dart';
@@ -210,27 +211,34 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
           centerTitle: true,
         ),
         body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.emoji_events, size: 80,
-                    color: Theme.of(context).primaryColor),
-                const SizedBox(height: 24),
-                Text('¡Desafío completado!',
-                    style: TextStyle(
-                        fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 2)),
-                const SizedBox(height: 12),
-                Text('Nuevo puzzle mañana.',
-                    style: TextStyle(fontSize: 14, color: Colors.white54),
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 32),
-                ElevatedButton(
-                  onPressed: () => context.pop(),
-                  child: const Text('Volver al menú'),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: CandyPanel(
+                accent: CandyColors.gold,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(width: double.infinity, child: Center(child: KawaiiChest(color: CandyColors.gold, size: 150))),
+                    const SizedBox(height: 16),
+                    const FittedBox(child: CandyBanner('¡Desafío completado!', color: CandyColors.pink, fontSize: 24)),
+                    const SizedBox(height: 14),
+                    const Text('Mañana te espera un tablero nuevo.',
+                        textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Colors.white)),
+                    const SizedBox(height: 22),
+                    CandyButton(
+                      label: 'VOLVER AL MENÚ',
+                      icon: Icons.home_rounded,
+                      color: CandyColors.green,
+                      height: 56,
+                      expand: true,
+                      onPressed: () => context.pop(),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

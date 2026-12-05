@@ -73,7 +73,7 @@ void main() {
     final wallet = container.read(walletProvider);
     expect(wallet.gems, 20);
     expect(wallet.reviveConsumables, 0);
-    expect(find.text('Te faltan 5 GEMS para comprar Revivir'), findsOneWidget);
+    expect(find.text('Te faltan 5 GEMAS para comprar Revivir'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 

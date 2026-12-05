@@ -25,8 +25,8 @@ class CurrencyAssets {
 
   static String labelFor(CurrencyType type) {
     return switch (type) {
-      CurrencyType.gems => 'GEMS',
-      CurrencyType.tokens => 'TOKENS',
+      CurrencyType.gems => 'GEMAS',
+      CurrencyType.tokens => 'FICHAS',
     };
   }
 

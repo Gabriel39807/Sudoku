@@ -13,6 +13,7 @@ import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/player_level.dart';
 import '../../progression/domain/xp_calculator.dart';
 import '../../campaign/domain/campaign_level.dart';
+import 'widgets/game_hud.dart';
 import 'widgets/reward_summary_card.dart';
 
 class VictoryScreen extends ConsumerWidget {
@@ -38,8 +39,11 @@ class VictoryScreen extends ConsumerWidget {
     final showRewards = reward != null && notifier.currentContext?.mode != GameMode.campaign;
 
     // Leaving with the system back button must not swallow the rewards.
+    final gate = ref.read(rewardGateProvider.notifier);
     return PopScope(
-      onPopInvokedWithResult: (_, _) => ref.read(rewardGateProvider.notifier).release(),
+      // A pop can run while the navigator is building, where providers may not
+      // change: the release waits for it to finish.
+      onPopInvokedWithResult: (_, _) => Future(gate.release),
       child: Scaffold(
       body: SafeArea(
         child: Center(
@@ -218,7 +222,7 @@ class _XpBreakdown extends StatelessWidget {
     final hasBonus = bonusDiff != 0;
 
     final items = <_BreakdownLine>[
-      _BreakdownLine('${xpResult.difficulty.toUpperCase()} — Base', '', xpResult.base),
+      _BreakdownLine('${difficultyLabel(xpResult.difficulty).toUpperCase()} — Base', '', xpResult.base),
     ];
 
     for (final modifier in xpResult.modifiers) {
@@ -286,7 +290,7 @@ class _XpBreakdown extends StatelessWidget {
         children: [
           Text(line.label, style: TextStyle(fontSize: 12, color: color, fontWeight: line.isTotal ? FontWeight.bold : FontWeight.normal)),
           if (line.tag.isNotEmpty)
-            Text(line.tag,
+            Text('  ${line.tag}',
                 style: TextStyle(fontSize: 10, color: color.withValues(alpha: 0.5))),
           const Spacer(),
           Text(
@@ -376,10 +380,11 @@ class _StatsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final accuracy =
         state.totalMoves == 0 ? 1.0 : state.correctMoves / state.totalMoves;
-    final avgSpeed = state.elapsedSeconds == 0
-        ? 0.0
-        : (81 - (state.session?.currentBoard.where((v) => v == 0).length ?? 0)) /
-            state.elapsedSeconds;
+    final board = state.session?.currentBoard ?? const <int>[];
+    final filled = board.where((v) => v != 0).length;
+    // The speed is the player's: the givens were already on the board.
+    final givens = state.session?.fixedCells.length ?? 0;
+    final avgSpeed = state.elapsedSeconds == 0 ? 0.0 : (filled - givens) / state.elapsedSeconds;
 
     return CandyPanel(
       padding: const EdgeInsets.all(16),
@@ -395,8 +400,7 @@ class _StatsGrid extends StatelessWidget {
           _statRow('Pistas usadas', '${state.usedHints}'),
           _statRow('Racha máxima', '${state.maxCombo}'),
           _statRow('Auto Complete', state.completedWithAutocomplete ? 'Sí' : 'No'),
-          _statRow('Celdas completadas',
-              '${81 - (state.session?.currentBoard.where((v) => v == 0).length ?? 0)}'),
+          _statRow('Celdas completadas', '${filled - givens}'),
           _statRow('Velocidad promedio', '${avgSpeed.toStringAsFixed(2)} celdas/s'),
         ],
       ),
@@ -482,7 +486,11 @@ class BoardDimensionAwareHeatmap extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          GridView.count(
+          // A small map: at full width it took more than a screen on a tablet.
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 300),
+              child: GridView.count(
             crossAxisCount: boardSize,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -516,6 +524,8 @@ class BoardDimensionAwareHeatmap extends StatelessWidget {
                 ),
               );
             }),
+          ),
+            ),
           ),
         ],
       ),

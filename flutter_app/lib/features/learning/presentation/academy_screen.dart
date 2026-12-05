@@ -27,10 +27,20 @@ class AcademyScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-                child: _AcademyHeader(completed: completed, total: total, ratio: ratio)
-                    .animate()
-                    .fade(duration: 300.ms)
-                    .slideY(begin: -0.1),
+                child: Stack(
+                  children: [
+                    _AcademyHeader(completed: completed, total: total, ratio: ratio)
+                        .animate()
+                        .fade(duration: 300.ms)
+                        .slideY(begin: -0.1),
+                    // The only way out was the system back gesture.
+                    IconButton(
+                      tooltip: 'Volver',
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                    ),
+                  ],
+                ),
               ),
             ),
             ...LessonCategory.values.map((cat) => _CategorySection(

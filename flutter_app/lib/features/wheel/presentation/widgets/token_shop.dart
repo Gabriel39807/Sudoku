@@ -19,7 +19,7 @@ class TokenShop extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text('COMPRAR CON TOKENS',
+        Text('COMPRAR CON FICHAS',
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 3, color: Colors.white)),
         const SizedBox(height: 10),
         Row(

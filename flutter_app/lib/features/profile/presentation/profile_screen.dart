@@ -221,11 +221,11 @@ class _ProgressSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const rows = [
-      ('easy', 'Easy', CandyColors.green),
-      ('intermediate', 'Inter', CandyColors.blue),
-      ('hard', 'Hard', Color(0xFFD99A00)),
-      ('expert', 'Expert', CandyColors.orange),
-      ('evil', 'Evil', CandyColors.red),
+      ('easy', 'Fácil', CandyColors.green),
+      ('intermediate', 'Medio', CandyColors.blue),
+      ('hard', 'Difícil', Color(0xFFD99A00)),
+      ('expert', 'Experto', CandyColors.orange),
+      ('evil', 'Malvado', CandyColors.red),
     ];
 
     return Column(

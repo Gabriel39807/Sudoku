@@ -278,7 +278,7 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
               _RecoveryInfoRow(Icons.star, 'Recompensa: hasta $reward 💎'),
               const SizedBox(height: 24),
               CandyButton(
-                label: isFree ? 'VER ANUNCIO' : '${DailyRecoveryStorage.recoveryTokenCost} TOKENS',
+                label: isFree ? 'VER ANUNCIO' : '${DailyRecoveryStorage.recoveryTokenCost} FICHAS',
                 icon: isFree ? Icons.play_circle : Icons.token,
                 color: CandyColors.green,
                 expand: true,

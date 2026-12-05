@@ -1,3 +1,4 @@
+import '../../game/presentation/widgets/game_hud.dart';
 import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,11 +26,11 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
 
   static const _tabLabels = [
     'General',
-    'Easy',
-    'Intermediate',
-    'Hard',
-    'Expert',
-    'Evil',
+    'Fácil',
+    'Intermedio',
+    'Difícil',
+    'Experto',
+    'Malvado',
     '???',
     'CAMPAÑA',
     'DIARIO',
@@ -115,7 +116,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   }
 
   String _titleForPage(GameStats? stats) {
-    if (_currentPage == 0) return 'ESTADISTICAS';
+    if (_currentPage == 0) return 'ESTADÍSTICAS';
     if (_currentPage >= 1 && _currentPage <= 6) {
       if (_currentPage == 6 && stats != null && !UnlockService.isUnlocked('mythic', stats)) {
         return '???';
@@ -173,7 +174,7 @@ class _TabBar extends StatelessWidget {
             final isActive = i == current;
             String label;
             if (i == 6) {
-              label = mythicUnlocked ? 'MYTHIC' : '???';
+              label = mythicUnlocked ? 'MÍTICO' : '???';
             } else {
               label = _StatsScreenState._tabLabels[i];
             }
@@ -240,7 +241,7 @@ class _GeneralPage extends StatelessWidget {
           _StatRow(label: 'Abandonadas', value: '${stats.gamesAbandoned}'),
           _DividerLine(),
           _StatRow(
-            label: 'Win rate',
+            label: 'Victorias %',
             value: '${(stats.winRate * 100).toStringAsFixed(1)}%',
           ),
           _StatRow(label: 'Tiempo total jugado', value: _fmtTime(stats.totalPlayTime)),
@@ -370,7 +371,7 @@ class _ResetButton extends ConsumerWidget {
       width: double.infinity,
       child: OutlinedButton.icon(
         icon: const Icon(Icons.refresh, color: Colors.orangeAccent),
-        label: const Text('RESET ESTADISTICAS', style: TextStyle(color: Colors.orangeAccent)),
+        label: const Text('RESET ESTADÍSTICAS', style: TextStyle(color: Colors.orangeAccent)),
         style: OutlinedButton.styleFrom(
           side: const BorderSide(color: Colors.orangeAccent),
           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -445,7 +446,7 @@ class _DifficultyPage extends StatelessWidget {
             _ProgressBar(
               current: unlockProgress!.current,
               required: unlockProgress!.required,
-              label: '${unlockProgress!.sourceDifficulty.toUpperCase()} victories',
+              label: 'victorias en ${difficultyLabel(unlockProgress!.sourceDifficulty)}',
             ),
           ],
         ],
@@ -470,7 +471,7 @@ class _DifficultyPage extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              difficulty.toUpperCase(),
+              difficultyLabel(difficulty),
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 3),
             ),
           ],
@@ -490,7 +491,7 @@ class _DifficultyPage extends StatelessWidget {
         _Card(
           child: Column(
             children: [
-              _MetricItem(label: 'Win rate', value: '${winRate.toStringAsFixed(1)}%'),
+              _MetricItem(label: 'Victorias %', value: '${winRate.toStringAsFixed(1)}%'),
               _MetricItem(label: 'Mejor tiempo', value: _fmtTime(stats.bestTime)),
               _MetricItem(label: 'Tiempo total', value: _fmtTime(stats.totalWinTime)),
               _MetricItem(label: 'Tiempo promedio', value: _fmtTime(stats.averageTime)),
@@ -535,7 +536,7 @@ class _DifficultyPage extends StatelessWidget {
                 Expanded(
                   child: Text(
                     unlockProgress?.sourceDifficulty != null
-                        ? 'Gana ${unlockProgress!.required - unlockProgress!.current} mas en ${unlockProgress!.sourceDifficulty.toUpperCase()}'
+                        ? 'Gana ${unlockProgress!.required - unlockProgress!.current} más en ${difficultyLabel(unlockProgress!.sourceDifficulty)}'
                         : 'Bloqueado',
                     style: const TextStyle(color: Colors.orangeAccent, fontSize: 13),
                   ),
@@ -665,7 +666,7 @@ class _ProgressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isMythic = progress.difficulty == 'mythic';
     final hidden = isMythic && mythicLocked;
-    final label = hidden ? '???' : progress.difficulty.toUpperCase();
+    final label = hidden ? '???' : difficultyLabel(progress.difficulty);
     final icon = hidden ? Icons.help_outline : Icons.lock_open;
 
     return Container(
@@ -707,7 +708,7 @@ class _ProgressCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${progress.sourceDifficulty.toUpperCase()} victories',
+                'victorias en ${difficultyLabel(progress.sourceDifficulty)}',
                 style: const TextStyle(fontSize: 12, color: Colors.white60),
               ),
               Text(
@@ -791,7 +792,7 @@ class _DailyPageState extends ConsumerState<_DailyPage> {
           _StatRow(label: 'Partidas jugadas', value: '$gamesPlayed'),
           _StatRow(label: 'Victorias', value: '$wins'),
           _StatRow(label: 'Derrotas', value: '$losses'),
-          _StatRow(label: 'Win rate', value: '${winRate.toStringAsFixed(1)}%'),
+          _StatRow(label: 'Victorias %', value: '${winRate.toStringAsFixed(1)}%'),
           _DividerLine(),
           _StatRow(label: 'Mejor tiempo', value: _fmtTime(bestTime)),
           _StatRow(label: 'Tiempo total', value: _fmtTime(totalTime)),

@@ -43,8 +43,8 @@ void main() {
       await _open(tester, const ProfileScreen(), size);
       for (final label in [
         'Victorias', 'Derrotas', 'Winrate', 'Racha máxima', 'Victorias perfectas',
-        'Pistas usadas', 'Combo máximo', 'Notas usadas', 'Easy', 'Inter', 'Hard',
-        'Expert', 'Evil', '???',
+        'Pistas usadas', 'Combo máximo', 'Notas usadas', 'Fácil', 'Medio', 'Difícil',
+        'Experto', 'Malvado', '???',
       ]) {
         expect(find.text(label, skipOffstage: false), findsWidgets, reason: label);
       }

@@ -18,7 +18,7 @@ class RewardCards extends StatelessWidget {
         Expanded(child: RewardCard(
           icon: CurrencyAssets.iconFor(CurrencyType.gems),
           amount: gems,
-          label: 'GEMS',
+          label: 'GEMAS',
           color: CurrencyAssets.colorFor(CurrencyType.gems),
           delay: 200,
         )),
@@ -26,7 +26,7 @@ class RewardCards extends StatelessWidget {
         Expanded(child: RewardCard(
           icon: CurrencyAssets.iconFor(CurrencyType.tokens),
           amount: tokens,
-          label: 'TOKENS',
+          label: 'FICHAS',
           color: CurrencyAssets.colorFor(CurrencyType.tokens),
           delay: 300,
         )),

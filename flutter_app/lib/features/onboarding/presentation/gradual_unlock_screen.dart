@@ -175,7 +175,7 @@ class _GradualUnlockScreenState extends ConsumerState<GradualUnlockScreen>
         const Text('Has ganado:',
             style: TextStyle(fontSize: 14, color: Colors.white54)),
         const SizedBox(height: 16),
-        _RewardRow(icon: Icons.stars, label: '100 GEMS', color: const Color(0xFFE91E63)),
+        _RewardRow(icon: Icons.stars, label: '100 GEMAS', color: const Color(0xFFE91E63)),
         const SizedBox(height: 6),
         _RewardRow(icon: Icons.token, label: '25 Fichas', color: Colors.cyan),
         const SizedBox(height: 6),

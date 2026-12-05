@@ -1,3 +1,5 @@
+import '../../game/presentation/widgets/game_hud.dart';
+import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -42,23 +44,8 @@ class DifficultyScreen extends ConsumerWidget {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
-        title: Column(
-          children: [
-            Text(
-              'SELECT DIFFICULTY',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
-                  ),
-            ),
-            Text(
-              'Choose your challenge',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.secondary,
-                  ),
-            ),
-          ],
-        ),
+        centerTitle: true,
+        title: const CandyBanner('ELIGE TU RETO', color: CandyColors.pink, fontSize: 18),
       ),
       body: difficultiesAsync.when(
         data: (difficulties) {
@@ -168,7 +155,7 @@ class _ContinueCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${savedGame.difficulty.toUpperCase()} · ${savedGame.completionPercent}% · $timeStr · ${savedGame.mistakes} errores',
+                      '${difficultyLabel(savedGame.difficulty)} · ${savedGame.completionPercent}% · $timeStr · ${savedGame.mistakes} errores',
                       style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
                     ),
                   ],

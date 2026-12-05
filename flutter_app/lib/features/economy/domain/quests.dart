@@ -22,13 +22,17 @@ class Quest {
 
   /// What the lock says. Hidden quests only hint at where to look.
   String get label => switch (type) {
-        QuestType.easyWins => 'Gana $target en Easy',
-        QuestType.intermediateWins => 'Gana $target en Intermediate',
-        QuestType.hardWins => 'Gana $target en Hard',
-        QuestType.expertWins => 'Gana $target en Expert',
-        QuestType.evilWins => 'Gana $target en Evil',
-        QuestType.mythicWins => 'Gana $target en Mythic',
-        QuestType.bosses => hidden ? '??? de la campaña' : 'Vence $target jefes',
+        QuestType.easyWins => 'Gana $target en Fácil',
+        QuestType.intermediateWins => 'Gana $target en Intermedio',
+        QuestType.hardWins => 'Gana $target en Difícil',
+        QuestType.expertWins => 'Gana $target en Experto',
+        QuestType.evilWins => 'Gana $target en Malvado',
+        QuestType.mythicWins => 'Gana $target en Mítico',
+        QuestType.bosses => hidden
+            ? '??? de la campaña'
+            : target == 1
+                ? 'Vence 1 jefe'
+                : 'Vence $target jefes',
         QuestType.threeStars => '??? de la campaña',
         QuestType.lessons => '??? de la Academia',
         QuestType.nightWin || QuestType.titleTaps => '???',
