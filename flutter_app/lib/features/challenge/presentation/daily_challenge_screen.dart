@@ -1,3 +1,5 @@
+import '../../economy/application/quest_granter.dart';
+import '../../rewards/application/reward_queue_provider.dart';
 import '../../../shared/widgets/candy.dart';
 import '../../game/presentation/widgets/game_hud.dart';
 import 'dart:async';
@@ -9,6 +11,8 @@ import '../../game/domain/game_state.dart';
 import '../../../shared/widgets/pause_dialog.dart';
 import '../../game/presentation/game_screen.dart';
 import '../../game/presentation/widgets/game_area_layout.dart';
+import '../../game/presentation/widgets/game_cheer.dart';
+import '../../game/presentation/widgets/win_celebration.dart';
 import '../../settings/application/settings_provider.dart';
 import '../data/daily_challenge_service.dart';
 import '../data/daily_challenge_storage.dart';
@@ -152,6 +156,8 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
     _gameOverSub = ref.read(gameProvider.notifier).gameOverEvent.listen((won) async {
       if (!mounted) return;
       if (won) {
+        ref.read(rewardGateProvider.notifier).hold();
+        unawaited(QuestGranter.noteWin(DateTime.now()));
         final isRecovery = widget.recoveryDate != null;
         if (isRecovery) {
           final recoveryDate = DateTime.parse(widget.recoveryDate!);
@@ -162,10 +168,9 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
           await ref.read(streakProvider.notifier).onDailyWin();
         }
         if (!mounted) return;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          context.pushReplacement('/victory', extra: 'daily');
-        });
+        await celebrateWin(context);
+        if (!mounted) return;
+        context.pushReplacement('/victory', extra: 'daily');
       } else {
         await offerRevive(context, ref);
       }
@@ -333,7 +338,8 @@ class _DailyGameContentState extends ConsumerState<_DailyGameContent> {
                         children: [
                           Expanded(
                             child: GameAreaLayout(
-                              header: GameScoreboard(
+                              header: GameCheer(
+                                child: GameScoreboard(
                                 header: _DailyHeader(
                                   state: state,
                                   onExit: widget.onExit,
@@ -342,6 +348,7 @@ class _DailyGameContentState extends ConsumerState<_DailyGameContent> {
                                   stats: state.sessionStats,
                                   mode: settings.assistMode,
                                 ),
+                              ),
                               ),
                               board: const BoardAreaWidget(),
                               controls: ControlsAreaWidget(

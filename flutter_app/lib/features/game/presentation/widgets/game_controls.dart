@@ -36,7 +36,8 @@ class GameControls extends StatelessWidget {
         if (extraRow != null) extraRow,
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 24),
+            // The extra button borrows the bottom margin from the keys.
+            padding: EdgeInsets.only(left: 16, right: 16, bottom: extra == null ? 24 : 4),
             child: keypad,
           ),
         ),

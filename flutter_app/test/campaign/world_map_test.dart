@@ -36,6 +36,13 @@ Future<void> settle(WidgetTester tester) async {
   }
 }
 
+/// Jumps to the end of a chest opening.
+Future<void> skipShow(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Saltar'));
+  await tester.tap(find.text('Saltar'));
+  await settle(tester);
+}
+
 Future<void> close(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump(const Duration(seconds: 5));
@@ -93,6 +100,7 @@ void main() {
     await tester.tap(find.byKey(const Key('chest-s1_mini')));
     await settle(tester);
     expect(find.byType(ChestOpenModal), findsOneWidget);
+    await skipShow(tester);
     await tester.tap(find.text('RECOGER'));
     await settle(tester);
     await tester.tap(find.byKey(const Key('chest-s1_mini')));
@@ -105,6 +113,7 @@ void main() {
     await show(tester, const WorldScreen(stage: CampaignStage.miniSudoku), done: 50);
     expect(find.byType(WorldCompletionScreen), findsOneWidget);
     expect(find.text('MUNDO COMPLETADO'), findsOneWidget);
+    await skipShow(tester);
     await tester.tap(find.text('CONTINUAR'));
     await settle(tester);
     expect(find.byType(WorldCompletionScreen), findsNothing);

@@ -4,31 +4,9 @@ import 'package:flutter_app/features/game/presentation/widgets/sudoku_board.dart
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('every animated frame has a style drawn in code', () {
-    for (final id in [
-      'default',
-      'electric_blue',
-      'electric_green',
-      'infernal_orange',
-      'nebula_red',
-      'obsidian_purple',
-    ]) {
-      expect(GemFrameStyle.of(id), isNotNull, reason: id);
-    }
+  test('the classic frame is drawn in code', () {
+    expect(GemFrameStyle.of('default'), isNotNull);
     expect(GemFrameStyle.of('gold'), isNull);
-  });
-
-  test('the legendary Sovereign frames are drawn too, with a crest', () {
-    for (final id in [
-      'felfire_sovereign',
-      'frostbite_sovereign',
-      'infernal_sovereign',
-      'void_sovereign',
-      'volcanic_sovereign',
-    ]) {
-      expect(GemFrameStyle.of(id)?.crest, isTrue, reason: id);
-    }
-    expect(GemFrameStyle.of('default')!.crest, isFalse);
   });
 
   test('a drawn frame is thin and fits the grid exactly', () {

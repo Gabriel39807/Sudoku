@@ -48,13 +48,14 @@ void main() {
 
   testWidgets('every tab is reachable and a palette can still be chosen', (tester) async {
     final container = await _open(tester, const Size(900, 1200));
-    for (final label in ['Marcos', 'Fondos', 'Temas']) {
+    for (final label in ['Marcos', 'Tablero', 'Fondos', 'Estilo', 'Paletas']) {
       await tester.tap(find.text(label));
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
     }
     expect(find.text('PALETAS DE COLOR'), findsOneWidget);
-    final other = AppPalette.all.last;
+    // A free one: locked palettes are tested with the unlock rules.
+    final other = AppPalette.all[1];
     await tester.tap(find.text(other.label));
     await tester.pump(const Duration(seconds: 1));
     expect(container.read(customizationProvider).palette, other);

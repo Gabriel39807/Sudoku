@@ -1,3 +1,4 @@
+import '../../economy/presentation/widgets/inventory_panel.dart';
 import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +40,8 @@ class ProfileScreen extends ConsumerWidget {
                         .animate()
                         .fade()
                         .slideY(begin: -0.1),
+                    const SizedBox(height: 20),
+                    const InventoryPanel(),
                     const SizedBox(height: 20),
                     _StatsSection(stats: stats).animate().fade(delay: 200.ms),
                     const SizedBox(height: 20),

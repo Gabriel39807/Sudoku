@@ -8,6 +8,7 @@ import '../domain/chest.dart';
 import '../../onboarding/application/onboarding_provider.dart';
 import '../../game/application/game_provider.dart';
 import 'campaign_game_screen.dart';
+import 'chest_unlock_screen.dart';
 
 class CampaignShellScreen extends ConsumerStatefulWidget {
   final int level;
@@ -55,7 +56,19 @@ class _CampaignShellScreenState extends ConsumerState<CampaignShellScreen> {
     });
   }
 
-  void _onContinue() {
+  /// True while a chest is on screen, so a second tap does not repeat it.
+  bool _offering = false;
+
+  Future<void> _onContinue() async {
+    if (_offering) return;
+    _offering = true;
+    try {
+      await offerChests(context, ref, ref.read(gameProvider.notifier).campaignLevel);
+    } finally {
+      _offering = false;
+    }
+    if (!mounted) return;
+
     final notifier = ref.read(gameProvider.notifier);
 
     final currentLevel = notifier.campaignLevel;

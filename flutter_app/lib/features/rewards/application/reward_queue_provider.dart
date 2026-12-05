@@ -21,6 +21,17 @@ class RewardQueueNotifier extends Notifier<List<QueuedRewardItem>> {
   }
 }
 
+/// Closed while a game result is on screen, so rewards never cover it.
+class RewardGateNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void hold() => state = true;
+  void release() => state = false;
+}
+
+final rewardGateProvider = NotifierProvider<RewardGateNotifier, bool>(RewardGateNotifier.new);
+
 final rewardQueueProvider =
     NotifierProvider<RewardQueueNotifier, List<QueuedRewardItem>>(
   RewardQueueNotifier.new,

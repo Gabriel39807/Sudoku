@@ -1,40 +1,12 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-/// Frames drawn in code, so they fit the grid exactly at any size.
-class GemFrameStyle {
-  final Color light;
-  final Color base;
-  final Color dark;
+import '../../../cosmetics/domain/board_frame_catalog.dart';
+import '../../../cosmetics/presentation/widgets/scene_art.dart';
 
-  /// Colour behind the cells: deep enough for white digits.
-  final Color well;
+export '../../../cosmetics/domain/board_frame_catalog.dart';
 
-  /// Legendary frames carry extra jewels in the middle of every side.
-  final bool crest;
-
-  const GemFrameStyle(this.light, this.base, this.dark, this.well, {this.crest = false});
-
-  /// Width of the frame, as a fraction of the board side.
-  static const inset = 0.065;
-
-  static const _byId = {
-    'default': GemFrameStyle(Color(0xFFD9C9FF), Color(0xFF8B5CF6), Color(0xFF4C1D95), Color(0xFF241A57)),
-    'electric_blue': GemFrameStyle(Color(0xFFBDEBFF), Color(0xFF1EA7FD), Color(0xFF0B4F9C), Color(0xFF0F2557)),
-    'electric_green': GemFrameStyle(Color(0xFFD6FFB8), Color(0xFF4CD137), Color(0xFF1B6B23), Color(0xFF0F3A2C)),
-    'infernal_orange': GemFrameStyle(Color(0xFFFFE3A3), Color(0xFFFF9F1C), Color(0xFFB4530A), Color(0xFF45200F)),
-    'nebula_red': GemFrameStyle(Color(0xFFFFC2CF), Color(0xFFFF3B6B), Color(0xFF9B0F3D), Color(0xFF47102B)),
-    'obsidian_purple': GemFrameStyle(Color(0xFFF2C6FF), Color(0xFFC04CFD), Color(0xFF5B1296), Color(0xFF2A0F4A)),
-    'felfire_sovereign': GemFrameStyle(Color(0xFFEFFFC2), Color(0xFF8BE000), Color(0xFF3B6B00), Color(0xFF1C3310), crest: true),
-    'frostbite_sovereign': GemFrameStyle(Color(0xFFE0F8FF), Color(0xFF35C8FF), Color(0xFF0A5A94), Color(0xFF0D2C52), crest: true),
-    'infernal_sovereign': GemFrameStyle(Color(0xFFFFD2B0), Color(0xFFFF5A36), Color(0xFF9E1B0B), Color(0xFF3F120C), crest: true),
-    'void_sovereign': GemFrameStyle(Color(0xFFF0D6FF), Color(0xFFA855F7), Color(0xFF4A148C), Color(0xFF1F0F45), crest: true),
-    'volcanic_sovereign': GemFrameStyle(Color(0xFFFFF0B3), Color(0xFFFFB300), Color(0xFFA85200), Color(0xFF3D1F08), crest: true),
-  };
-
-  /// The style of a frame id, or null when that frame is still an image.
-  static GemFrameStyle? of(String frameId) => _byId[frameId];
-}
+part 'board_motifs.dart';
 
 /// Background, bevelled ring, corner gems and a light that travels around.
 class GemFrame extends StatefulWidget {
@@ -46,8 +18,27 @@ class GemFrame extends StatefulWidget {
 }
 
 class _GemFrameState extends State<GemFrame> with SingleTickerProviderStateMixin {
-  late final AnimationController _shine =
-      AnimationController(vsync: this, duration: const Duration(seconds: 4))..repeat();
+  late final AnimationController _shine = AnimationController(vsync: this, duration: const Duration(seconds: 4));
+
+  void _sync() {
+    if (!widget.style.moving || MediaQuery.of(context).disableAnimations) {
+      _shine.stop();
+    } else if (!_shine.isAnimating) {
+      _shine.repeat();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(GemFrame old) {
+    super.didUpdateWidget(old);
+    _sync();
+  }
 
   @override
   void dispose() {
@@ -71,6 +62,9 @@ class GemFramePainter extends CustomPainter {
   final Animation<double> shine;
 
   GemFramePainter(this.style, this.shine) : super(repaint: shine);
+
+  /// 0 under a corner stone, 1 once a decoration is clear of it.
+  static double cornerFade(double distance, double band) => ((distance - band * 0.7) / (band * 0.9)).clamp(0.0, 1.0);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -108,22 +102,28 @@ class GemFramePainter extends CustomPainter {
     );
 
     // Travelling light on the ring.
-    canvas.drawRRect(
-      outer.deflate(band * 0.45),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = band * 0.4
-        ..shader = SweepGradient(
-          colors: [
-            Colors.transparent,
-            Colors.white.withValues(alpha: 0.65),
-            Colors.transparent,
-            Colors.transparent,
-          ],
-          stops: const [0.0, 0.06, 0.12, 1.0],
-          transform: GradientRotation(shine.value * 2 * math.pi),
-        ).createShader(rect),
-    );
+    if (style.moving) {
+      canvas.drawRRect(
+        outer.deflate(band * 0.45),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = band * 0.4
+          ..shader = SweepGradient(
+            // Two lights chasing each other, each with a long soft tail.
+            colors: [
+              Colors.transparent,
+              Colors.white.withValues(alpha: 0.7),
+              Colors.transparent,
+              Colors.transparent,
+              style.light.withValues(alpha: 0.7),
+              Colors.transparent,
+              Colors.transparent,
+            ],
+            stops: const [0.0, 0.14, 0.17, 0.5, 0.64, 0.67, 1.0],
+            transform: GradientRotation(shine.value * 2 * math.pi),
+          ).createShader(rect),
+      );
+    }
 
     // Dark lip and the well that holds the cells.
     canvas.drawRRect(inner.inflate(band * 0.12), Paint()..color = style.dark);
@@ -136,44 +136,39 @@ class GemFramePainter extends CustomPainter {
         ).createShader(rect),
     );
 
+    _Motifs(canvas, size, band, style, style.moving ? shine.value : 0.2).draw();
+
+    // The crystal series and the scenes own their corners.
+    if (style.group == BoardFrameGroup.crystal || style.motif.scene != null) return;
+
     final c = band * 0.72;
-    for (final center in [
+    // Clockwise, so the glint hops from corner to corner.
+    final corners = [
       Offset(c, c),
       Offset(size.width - c, c),
-      Offset(c, size.height - c),
       Offset(size.width - c, size.height - c),
-    ]) {
-      _gem(canvas, center, band * 0.62);
+      Offset(c, size.height - c),
+    ];
+    for (var i = 0; i < corners.length; i++) {
+      final glint = style.moving ? math.max(0.0, math.cos((shine.value * 2 - i / 4) * 2 * math.pi)) : 0.0;
+      if (glint > 0) {
+        canvas.drawCircle(
+            corners[i], band * (0.56 + 0.3 * glint), Paint()..color = style.light.withValues(alpha: 0.45 * glint));
+      }
+      _gem(canvas, corners[i], band * 0.56);
+      if (glint > 0.7) _glint(canvas, corners[i], band * 0.8 * (glint - 0.7) / 0.3, shine.value * math.pi);
     }
-    if (style.crest) _crest(canvas, size, band);
   }
 
-  /// A gold-set jewel in the middle of each side, flanked by two small ones.
-  /// Everything stays inside the band, so no cell is ever covered.
-  void _crest(Canvas canvas, Size size, double band) {
-    final c = band * 0.55;
-    final sides = [
-      (Offset(size.width / 2, c), const Offset(1, 0)),
-      (Offset(size.width / 2, size.height - c), const Offset(1, 0)),
-      (Offset(c, size.height / 2), const Offset(0, 1)),
-      (Offset(size.width - c, size.height / 2), const Offset(0, 1)),
-    ];
-    for (final (center, along) in sides) {
-      final across = Offset(along.dy, along.dx);
-      Path diamond(double long, double short) => Path()
-        ..addPolygon([
-          center - along * long,
-          center - across * short,
-          center + along * long,
-          center + across * short,
-        ], true);
-
-      canvas.drawPath(diamond(band * 2.3, band * 0.52), Paint()..color = const Color(0xFFFFD23F));
-      canvas.drawPath(diamond(band * 1.9, band * 0.34), Paint()..color = style.dark);
-      _gem(canvas, center, band * 0.48);
-      _gem(canvas, center - along * (band * 1.35), band * 0.22);
-      _gem(canvas, center + along * (band * 1.35), band * 0.22);
+  /// A four pointed sparkle.
+  void _glint(Canvas canvas, Offset at, double r, double turn) {
+    final path = Path();
+    for (var i = 0; i < 8; i++) {
+      final a = turn + i * math.pi / 4;
+      final p = at + Offset(math.cos(a), math.sin(a)) * (i.isEven ? r : r * 0.18);
+      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
     }
+    canvas.drawPath(path..close(), Paint()..color = Colors.white);
   }
 
   void _gem(Canvas canvas, Offset center, double r) {
@@ -196,5 +191,5 @@ class GemFramePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(GemFramePainter old) => old.style != style;
+  bool shouldRepaint(GemFramePainter old) => old.style.id != style.id;
 }

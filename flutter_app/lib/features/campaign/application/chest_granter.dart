@@ -1,3 +1,4 @@
+import '../../economy/domain/look_unlocks.dart';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -84,10 +85,11 @@ class ChestGranter {
     );
   }
 
-  /// Every cosmetic a chest can give: avatars, avatar frames and the
-  /// backgrounds earned by level.
+  /// What chests hold: the avatars, avatar frames and backgrounds that are
+  /// only found in them.
   List<CosmeticOption> _catalog() => [
         for (final a in AvatarCatalog.all)
+          if (LookUnlocks.of(LookKind.avatar, a.id).chest)
           CosmeticOption(
             kind: MilestoneCosmeticKind.avatar,
             id: a.id,
@@ -97,7 +99,7 @@ class ChestGranter {
             assetPath: a.displayAssetPath,
           ),
         for (final f in AvatarFrameCatalog.all)
-          if (f.id != AvatarFrameCatalog.defaultId)
+          if (LookUnlocks.of(LookKind.avatarFrame, f.id).chest)
             CosmeticOption(
               kind: MilestoneCosmeticKind.frame,
               id: f.id,
@@ -107,7 +109,7 @@ class ChestGranter {
               assetPath: f.displayAssetPath,
             ),
         for (final b in BackgroundCatalog.all)
-          if (b.unlockLevel != null && !b.isAlwaysUnlocked)
+          if (LookUnlocks.of(LookKind.background, b.id).chest)
             CosmeticOption(
               kind: MilestoneCosmeticKind.background,
               id: b.id,

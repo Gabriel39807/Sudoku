@@ -3,6 +3,7 @@ import 'dart:math' as dart_math;
 import 'dart:developer' as dev;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../economy/domain/look_unlocks.dart';
 import '../../economy/domain/consumable_type.dart';
 import '../../campaign/domain/campaign_star_rules.dart';
 import '../domain/game_state.dart';
@@ -309,6 +310,8 @@ class GameNotifier extends Notifier<GameState> {
       final saved = restored.state.remainingHints;
       final maxHints = !_canUseHints ? 0 : (saved < 0 ? EconomyConfig.campaignFreeHints : saved);
       state = restored.state.copyWith(
+        // Not saved: without it the keypad offers digits already complete.
+        completedDigits: _computeCompletedDigits(restored.state.session!),
         isLoading: false,
         remainingHints: maxHints,
         advancedNotesEnabled: false,
@@ -387,7 +390,11 @@ class GameNotifier extends Notifier<GameState> {
   Future<void> restoreGame(GameState savedState) async {
     _timer?.cancel();
     _overlayPauseCount = 0;
-    state = savedState.copyWith(isLoading: false);
+    final session = savedState.session;
+    state = savedState.copyWith(
+      isLoading: false,
+      completedDigits: session == null ? null : _computeCompletedDigits(session),
+    );
     final maxHints = _canUseHints ? HintService.maxHintsFor(savedState.difficulty) : 0;
     state = state.copyWith(remainingHints: maxHints);
     if (_currentContext == null) {
@@ -628,10 +635,13 @@ class GameNotifier extends Notifier<GameState> {
     final newRows = _computeCompletedRows(session);
     final newCols = _computeCompletedCols(session);
     final newBlocks = _computeCompletedBlocks(session);
-    final oldDigits = oldState.completedDigits;
-    final oldRows = oldState.completedRows;
-    final oldCols = oldState.completedCols;
-    final oldBlocks = oldState.completedBlocks;
+    // What was complete is read from the previous board: after opening or
+    // restoring a game the stored sets are still empty.
+    final before = oldState.session;
+    final oldDigits = before == null ? oldState.completedDigits : _computeCompletedDigits(before);
+    final oldRows = before == null ? oldState.completedRows : _computeCompletedRows(before);
+    final oldCols = before == null ? oldState.completedCols : _computeCompletedCols(before);
+    final oldBlocks = before == null ? oldState.completedBlocks : _computeCompletedBlocks(before);
     var eventId = oldState.animationEventId;
     final config = session.config;
 
@@ -1339,7 +1349,7 @@ class GameNotifier extends Notifier<GameState> {
                     : Rarity.common,
         title: '¡Nivel $level!',
         cosmeticId: 'level_up_$level',
-        metadata: {'level': level, 'lines': grant.summaryLines},
+        metadata: {'level': level, 'lines': [...grant.summaryLines, ...LookUnlocks.announcementsAt(level)]},
       ));
 
       for (final milestone in LevelRewardRegistry.unlockedAt(level)) {

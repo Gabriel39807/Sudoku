@@ -22,7 +22,7 @@ void main() {
     expect(find.widgetWithText(CandyBanner, 'TIENDA'), findsOneWidget);
     expect(find.widgetWithText(CandyBanner, 'FONDOS PREMIUM'), findsOneWidget);
     expect(find.byType(CandyPanel), findsWidgets);
-    expect(find.widgetWithText(CandyButton, '650'), findsOneWidget);
+    expect(find.widgetWithText(CandyButton, '1400'), findsWidgets);
     await tester.pump(const Duration(seconds: 5));
   });
 

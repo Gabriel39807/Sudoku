@@ -5,6 +5,7 @@ import 'app/router/router.dart';
 import 'app/scaffold_messenger_key.dart';
 import 'app/theme/theme.dart';
 import 'features/customization/application/customization_provider.dart';
+import 'features/economy/application/quest_granter.dart';
 import 'features/rewards/presentation/reward_overlay_widget.dart';
 import 'features/challenge/application/streak_provider.dart';
 import 'features/challenge/presentation/streak_event_host.dart';
@@ -26,6 +27,8 @@ class SudokuApp extends ConsumerWidget {
     // Read at start so the streak is loaded (and the milestones of an old streak
     // are paid) before any screen asks for it.
     ref.read(streakProvider);
+    // Past feats and level prizes are handed over on launch.
+    ref.read(questStartupProvider);
 
     final palette = ref.watch(customizationProvider).palette;
     return StreakSnackBarListener(

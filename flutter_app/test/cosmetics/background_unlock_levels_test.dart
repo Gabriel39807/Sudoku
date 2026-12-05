@@ -8,21 +8,21 @@ void main() {
           if (b.rarity == rarity) b.unlockLevel,
       ];
 
-  test('rare backgrounds unlock at levels 4 and 8', () {
-    expect(levelsOf(Rarity.rare), [4, 8]);
+  test('rare backgrounds unlock between levels 4 and 37', () {
+    expect(levelsOf(Rarity.rare), [4, 6, 8, 10, 14, 16, 20, 22, 24, 26, 33, 37]);
   });
 
-  test('epic backgrounds unlock at levels 12, 18 and 25', () {
-    expect(levelsOf(Rarity.epic), [12, 18, 25]);
+  test('epic backgrounds unlock between levels 12 and 63', () {
+    expect(levelsOf(Rarity.epic), [12, 18, 25, 28, 31, 40, 42, 45, 48, 52, 58, 63]);
   });
 
-  test('legendary backgrounds unlock at levels 35, 50, 65 and 80', () {
-    expect(levelsOf(Rarity.legendary), [35, 50, 65, 80]);
+  test('legendary backgrounds unlock between levels 35 and 96', () {
+    expect(levelsOf(Rarity.legendary), [35, 50, 55, 60, 65, 68, 70, 73, 75, 78, 80, 83, 96]);
   });
 
-  test('common backgrounds are always unlocked and there is no mythic one yet', () {
-    expect(levelsOf(Rarity.common), [null, null]);
-    expect(levelsOf(Rarity.mythic), isEmpty);
+  test('common backgrounds are always unlocked and the mythic ones come last', () {
+    expect(levelsOf(Rarity.common), everyElement(isNull));
+    expect(levelsOf(Rarity.mythic), [85, 88, 91, 94, 97, 100]);
   });
 
   test('backgrounds are earned by level: every non-default one has a level', () {

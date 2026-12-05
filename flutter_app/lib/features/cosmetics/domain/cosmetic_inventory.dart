@@ -1,3 +1,4 @@
+import '../../economy/domain/look_unlocks.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'background_cosmetic.dart';
@@ -113,10 +114,49 @@ class CosmeticInventory {
   ) {
     return BackgroundCatalog.all.where((b) {
       if (inventory.unlockedBackgrounds.contains(b.id)) return false;
-      return b.unlockLevel != null && b.unlockLevel! <= playerLevel;
+      return LookUnlocks.of(LookKind.background, b.id).level != null && b.unlockLevel! <= playerLevel;
     }).toList();
   }
 
   /// IDs that should always be unlocked from the start.
-  static const List<String> defaultUnlockedIds = ['ember_forge', 'lava_core'];
+  static const List<String> defaultUnlockedIds = [
+    'classic',
+    'ember_forge',
+    'lava_core',
+    'mist_blue',
+    'mist_rose',
+    'mist_mint',
+    'mist_violet',
+    'mist_amber',
+    'dots_night',
+    'silk_waves',
+    'hive',
+    'leaves',
+    'sakura_night',
+    'snowfall',
+    'starfield',
+    'dark_wood',
+    'black_marble',
+    'circuit_board',
+    'mandala',
+    'sweet_hearts',
+    'paw_trail',
+    'terrazzo',
+    'sun_rays',
+    'city_night',
+    'firefly_meadow',
+    'calm_bubbles',
+    'plain_wine',
+    'plain_pine',
+    'plain_slate',
+    'polka_pink',
+    'zigzag_teal',
+    'argyle_blue',
+    'rings_violet',
+    'confetti_night',
+    'quiet_snow',
+    'gentle_rain',
+    'falling_petals',
+    'soft_lights',
+  ];
 }

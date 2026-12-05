@@ -1,3 +1,5 @@
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../economy/application/quest_granter.dart';
 import '../../progression/presentation/missions_screen.dart';
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/candy.dart';
@@ -752,12 +754,22 @@ class _CircleBtn extends StatelessWidget {
 
 // ── Title Section ───────────────────────────────────────────────────────────
 
-class _TitleSection extends StatelessWidget {
+class _TitleSection extends ConsumerWidget {
   const _TitleSection();
 
+  /// An easter egg: the title answers when it is tapped again and again.
+  Future<void> _knock(WidgetRef ref) async {
+    final prefs = await SharedPreferences.getInstance();
+    final taps = (prefs.getInt(QuestGranter.titleTapsKey) ?? 0) + 1;
+    await prefs.setInt(QuestGranter.titleTapsKey, taps);
+    if (taps >= 7) await ref.read(questGranterProvider).sync();
+  }
+
   @override
-  Widget build(BuildContext context) {
-    return Column(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return GestureDetector(
+      onTap: () => _knock(ref),
+      child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text('SUDOKU',
@@ -776,6 +788,7 @@ class _TitleSection extends StatelessWidget {
                 ))
             .animate().fade(delay: 200.ms).slideY(begin: 0.5),
       ],
+    ),
     );
   }
 }

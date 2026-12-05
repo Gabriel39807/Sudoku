@@ -5,6 +5,8 @@ import '../../cosmetics/application/avatar_inventory_provider.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
 import '../../cosmetics/domain/unlock_reward.dart';
 import '../application/wallet_provider.dart';
+import '../../cosmetics/application/cosmetics_provider.dart';
+import '../domain/look_unlocks.dart';
 import '../domain/consumable_purchase.dart';
 import '../domain/shop_catalog.dart';
 import 'shop_messages.dart';
@@ -60,21 +62,28 @@ class ShopPurchases {
 
   /// Premium backgrounds and frames (the "cosmetic" lists of the catalog).
   static Future<void> buyCosmetic(BuildContext context, WidgetRef ref, ShopCosmetic item) async {
-    if (!await _payWithGems(context, ref, item.id, item.gemCost)) return;
-    if (item.type == 'background') {
+    final isBackground = item.type == 'background';
+    // Board frames are owned under their look key, wherever they were bought.
+    final id = isBackground ? item.id : LookUnlocks.key(LookKind.boardFrame, item.id);
+    if (!await _payWithGems(context, ref, id, item.gemCost)) return;
+    if (isBackground) {
       await ref.read(cosmeticInventoryProvider.notifier).unlockBackground(item.id);
     }
     if (!context.mounted) return;
     final reward = UnlockReward.fromRarityString(
       id: 'shop_${item.id}',
-      type: RewardType.background,
+      type: isBackground ? RewardType.background : RewardType.boardFrame,
       rarityName: item.rarity,
       title: item.name,
       cosmeticId: item.id,
     );
     final result = await RewardQueue.show(context, reward);
     if (result == 'equip') {
-      ref.read(cosmeticInventoryProvider.notifier).equipBackground(item.id);
+      if (isBackground) {
+        ref.read(cosmeticInventoryProvider.notifier).equipBackground(item.id);
+      } else {
+        ref.read(cosmeticsProvider.notifier).selectFrame(item.id);
+      }
     } else if (result == 'view') {
       if (!context.mounted) return;
       context.push('/customization', extra: {'initialTab': 2});

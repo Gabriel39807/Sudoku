@@ -1,3 +1,5 @@
+import '../../rewards/presentation/reward_overlay_widget.dart';
+import '../../rewards/application/reward_queue_provider.dart';
 import '../../menu/presentation/widgets/sunburst.dart';
 import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +37,10 @@ class VictoryScreen extends ConsumerWidget {
     // Campaign levels pay from their own table (see the campaign complete card).
     final showRewards = reward != null && notifier.currentContext?.mode != GameMode.campaign;
 
-    return Scaffold(
+    // Leaving with the system back button must not swallow the rewards.
+    return PopScope(
+      onPopInvokedWithResult: (_, _) => ref.read(rewardGateProvider.notifier).release(),
+      child: Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -95,6 +100,7 @@ class VictoryScreen extends ConsumerWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -574,12 +580,16 @@ class _ActionButtons extends ConsumerWidget {
           color: CandyColors.green,
           height: 60,
           expand: true,
-          onPressed: () => context.go('/'),
+          onPressed: () async {
+            await showHeldRewards(context, ref);
+            if (context.mounted) context.go('/');
+          },
         ),
       );
     }
 
     Future<void> replay() async {
+      await showHeldRewards(context, ref);
       if (!context.mounted) return;
       await Future.microtask(() {});
       if (!context.mounted) return;
@@ -594,6 +604,7 @@ class _ActionButtons extends ConsumerWidget {
     }
 
     Future<void> next() async {
+      await showHeldRewards(context, ref);
       if (!context.mounted) return;
       await Future.microtask(() {});
       if (!context.mounted) return;
@@ -601,6 +612,7 @@ class _ActionButtons extends ConsumerWidget {
     }
 
     Future<void> home() async {
+      await showHeldRewards(context, ref);
       if (!context.mounted) return;
       await Future.microtask(() {});
       if (!context.mounted) return;

@@ -1,3 +1,4 @@
+import 'package:flutter_app/features/economy/domain/look_unlocks.dart';
 import 'package:flutter_app/features/cosmetics/domain/unlock_reward.dart';
 import 'package:flutter_app/features/economy/application/wallet_provider.dart';
 import 'package:flutter_app/features/progression/application/progression_provider.dart';
@@ -62,7 +63,7 @@ void main() {
       final queued = container.read(rewardQueueProvider).map((i) => i.reward).toList();
       final levelUp = queued.singleWhere((r) => r.type == RewardType.levelUp);
       expect(levelUp.metadata!['level'], 2);
-      expect(levelUp.metadata!['lines'], ['+10 gemas', '+10 fichas']);
+      expect(levelUp.metadata!['lines'], ['+10 gemas', '+10 fichas', ...LookUnlocks.announcementsAt(2)]);
       await finish(notifier);
     });
   });

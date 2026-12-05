@@ -1,8 +1,11 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../../../shared/rarity.dart';
 import '../../domain/avatar_def.dart';
 import '../../domain/avatar_frame_def.dart';
+import 'avatar_art.dart';
+import 'avatar_frame_art.dart';
+
+/// How much more room a framed avatar takes.
+const _framedRoom = 1.16;
 
 class PlayerProfileAvatar extends StatefulWidget {
   final String? avatarId;
@@ -28,40 +31,27 @@ class PlayerProfileAvatar extends StatefulWidget {
 
 class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
     with TickerProviderStateMixin {
-  late AnimationController _breathCtrl;
-  late AnimationController _rotateCtrl;
-  late AnimationController _glowCtrl;
-  late AnimationController _tapCtrl;
+  late final AnimationController _breathCtrl =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 3000));
+  late final AnimationController _tapCtrl =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
 
   @override
   void initState() {
     super.initState();
-    _breathCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3000),
-    )..repeat(reverse: true);
+    if (widget.showBreathing) _breathCtrl.repeat(reverse: true);
+  }
 
-    _rotateCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 8000),
-    )..repeat();
-
-    _glowCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    )..repeat(reverse: true);
-
-    _tapCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
+  @override
+  void didUpdateWidget(PlayerProfileAvatar old) {
+    super.didUpdateWidget(old);
+    if (widget.showBreathing == old.showBreathing) return;
+    widget.showBreathing ? _breathCtrl.repeat(reverse: true) : _breathCtrl.reset();
   }
 
   @override
   void dispose() {
     _breathCtrl.dispose();
-    _rotateCtrl.dispose();
-    _glowCtrl.dispose();
     _tapCtrl.dispose();
     super.dispose();
   }
@@ -77,121 +67,51 @@ class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
     final avatar =
         AvatarCatalog.byId(widget.avatarId ?? AvatarCatalog.defaultId) ??
             AvatarCatalog.defaultAvatar;
-    final frame = widget.frameId != null
-        ? AvatarFrameCatalog.byId(widget.frameId!)
-        : null;
+    final found = widget.frameId != null ? AvatarFrameCatalog.byId(widget.frameId!) : null;
+    final frame = found == null || found.style == FrameStyle.none ? null : found;
+    // A framed avatar takes a little more room; decorations spill past it.
+    final total = frame == null ? widget.size : widget.size * _framedRoom;
 
-    final isGenFrame = frame != null && frame.source == AvatarFrameSource.generated;
-    final isAssetFrame = frame != null && frame.source == AvatarFrameSource.asset && frame.displayAssetPath != null;
-
-    final frameThickness = isGenFrame ? frame.thickness : 0;
-    final glowRadius = (widget.showGlow && isGenFrame ? frame.glowRadius : 0);
-    final totalSize = widget.size + frameThickness * 2 + glowRadius;
-
-    return AnimatedBuilder(
-      animation: Listenable.merge([_breathCtrl, _rotateCtrl, _glowCtrl, _tapCtrl]),
-      builder: (context, _) {
-        final breath =
-            1.0 + (widget.showBreathing ? _breathCtrl.value * 0.03 : 0);
-        final angle = _rotateCtrl.value * 2 * math.pi;
-        final glowPulse = _glowCtrl.value;
-        final tapScale = 1.0 - _tapCtrl.value * 0.05;
-
-        final child = Transform.scale(
-          scale: breath * tapScale,
-          child: SizedBox(
-            width: totalSize,
-            height: totalSize,
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                if (isGenFrame)
-                  _buildFrameRing(
-                    frame,
-                    totalSize,
-                    angle,
-                    avatar.isAnimated || frame.isAnimated,
-                    glowPulse,
-                  ),
-                _buildAvatarDisk(avatar),
-                if (isAssetFrame)
-                  _buildAssetFrameOverlay(frame, widget.size),
-              ],
-            ),
-          ),
-        );
-
-        if (widget.onTap != null) {
-          return GestureDetector(onTap: _onTap, child: child);
-        }
-        return child;
-      },
+    Widget child = SizedBox(
+      width: total,
+      height: total,
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          _buildAvatarDisk(avatar),
+          if (frame != null) _spill(frame),
+        ],
+      ),
     );
+
+    child = AnimatedBuilder(
+      animation: Listenable.merge([_breathCtrl, _tapCtrl]),
+      child: child,
+      builder: (context, child) => Transform.scale(
+        scale: (1 + _breathCtrl.value * 0.03) * (1 - _tapCtrl.value * 0.05),
+        child: child,
+      ),
+    );
+
+    if (widget.onTap != null) {
+      return GestureDetector(onTap: _onTap, child: child);
+    }
+    return child;
   }
 
-  Widget _buildFrameRing(
-    AvatarFrameDef frame,
-    double totalSize,
-    double angle,
-    bool animated,
-    double glowPulse,
-  ) {
-    final glowRadius = frame.glowRadius;
-
-    return Container(
-      width: totalSize,
-      height: totalSize,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: animated
-            ? SweepGradient(
-                colors: [
-                  frame.primaryColor,
-                  frame.secondaryColor,
-                  frame.primaryColor,
-                  frame.secondaryColor,
-                  frame.primaryColor,
-                ],
-                stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
-                transform: GradientRotation(angle),
-              )
-            : SweepGradient(
-                colors: [
-                  frame.primaryColor,
-                  frame.secondaryColor,
-                  frame.primaryColor,
-                ],
-                stops: const [0.0, 0.5, 1.0],
-              ),
-        boxShadow: glowRadius > 0
-            ? [
-                BoxShadow(
-                  color: frame.primaryColor
-                      .withValues(alpha: 0.3 + glowPulse * 0.25),
-                  blurRadius: glowRadius + glowPulse * 6,
-                  spreadRadius: glowRadius * 0.3,
-                ),
-                BoxShadow(
-                  color: frame.secondaryColor.withValues(alpha: 0.15 + glowPulse * 0.15),
-                  blurRadius: glowRadius * 1.5,
-                  spreadRadius: 1 + glowPulse * 2,
-                ),
-              ]
-            : null,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: EdgeInsets.all(frame.thickness),
-        child: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: Color(0xFF1D1650),
-          ),
-        ),
-      ),
+  /// The frame, centred over the avatar and larger than the room it takes.
+  Widget _spill(AvatarFrameDef frame) {
+    final asset = frame.source == AvatarFrameSource.asset;
+    final extent = asset ? widget.size : widget.size * frameBleed;
+    return OverflowBox(
+      minWidth: extent,
+      maxWidth: extent,
+      minHeight: extent,
+      maxHeight: extent,
+      child: asset
+          ? Image.asset(frame.displayAssetPath!, fit: BoxFit.contain)
+          : AvatarFrameArt(frame: frame, size: widget.size),
     );
   }
 
@@ -209,60 +129,6 @@ class _PlayerProfileAvatarState extends State<PlayerProfileAvatar>
         ),
       );
     }
-
-    final diskSize = widget.size;
-    final isMythic = avatar.rarity == Rarity.mythic;
-    final isLegendary = avatar.rarity == Rarity.legendary;
-
-    return Container(
-      width: diskSize,
-      height: diskSize,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: isMythic
-            ? SweepGradient(
-                colors: [
-                  avatar.color1,
-                  avatar.color2,
-                  avatar.color1.withValues(alpha: 0.7),
-                  avatar.color2,
-                  avatar.color1,
-                ],
-                stops: const [0.0, 0.3, 0.6, 0.8, 1.0],
-              )
-            : LinearGradient(
-                colors: [avatar.color1, avatar.color2],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-        boxShadow: isLegendary || isMythic
-            ? [
-                BoxShadow(
-                  color: avatar.color1.withValues(alpha: 0.35 + _glowCtrl.value * 0.2),
-                  blurRadius: 12,
-                  spreadRadius: 2 + _glowCtrl.value * 3,
-                ),
-              ]
-            : null,
-      ),
-      child: Center(
-        child: Icon(
-          avatar.icon,
-          size: diskSize * 0.45,
-          color: Colors.white.withValues(alpha: 0.9),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAssetFrameOverlay(AvatarFrameDef frame, double size) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Image.asset(
-        frame.displayAssetPath!,
-        fit: BoxFit.contain,
-      ),
-    );
+    return AvatarArt(avatar: avatar, size: widget.size);
   }
 }

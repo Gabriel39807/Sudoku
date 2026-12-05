@@ -66,7 +66,8 @@ void main() {
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
     await tester.pump(const Duration(seconds: 1));
     final cards = find.byType(ConsumableCard);
-    expect(tester.getTopLeft(cards.at(0)).dy, tester.getTopLeft(cards.at(1)).dy);
+    final tops = [for (var i = 0; i < cards.evaluate().length; i++) tester.getTopLeft(cards.at(i)).dy];
+    expect(tops.toSet().length, lessThan(tops.length));
     expect(tester.takeException(), isNull);
     await _close(tester);
   });

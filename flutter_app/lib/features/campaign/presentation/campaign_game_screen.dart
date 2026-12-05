@@ -1,3 +1,6 @@
+import '../../economy/application/quest_granter.dart';
+import '../../rewards/presentation/reward_overlay_widget.dart';
+import '../../rewards/application/reward_queue_provider.dart';
 import '../../game/presentation/widgets/game_controls.dart';
 import '../../game/presentation/widgets/game_hud.dart';
 import '../../../shared/widgets/game_exit_dialog.dart' show GameExitAction;
@@ -8,6 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../game/application/game_provider.dart';
 import '../../game/presentation/widgets/game_area_layout.dart';
+import '../../game/presentation/widgets/game_cheer.dart';
+import '../../game/presentation/widgets/win_celebration.dart';
 import '../../game/presentation/widgets/sudoku_board.dart';
 import '../../game/presentation/widgets/keypad_widget.dart';
 import '../../game/presentation/widgets/actions_widget.dart';
@@ -93,13 +98,18 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
     _gameOverSub = ref.read(gameProvider.notifier).gameOverEvent.listen((won) async {
       if (!mounted) return;
       if (won) {
+        ref.read(rewardGateProvider.notifier).hold();
+        unawaited(QuestGranter.noteWin(DateTime.now()));
         final gameState = ref.read(gameProvider);
+        final result = ref.read(gameProvider.notifier).lastCampaignResult;
+        await celebrateWin(context);
+        if (!mounted) return;
         setState(() {
           _levelComplete = true;
           _isDefeat = false;
           _elapsedAtWin = gameState.elapsedSeconds;
           _mistakesAtWin = gameState.errors;
-          _result = ref.read(gameProvider.notifier).lastCampaignResult;
+          _result = result;
         });
       } else {
         if (await offerRevive(context, ref) || !mounted) return;
@@ -169,7 +179,8 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                           children: [
                             Expanded(
                               child: GameAreaLayout(
-                                header: GameScoreboard(
+                                header: GameCheer(
+                                  child: GameScoreboard(
                                   header: CampaignHeader(
                                     level: widget.level,
                                     variant: widget.variant,
@@ -183,6 +194,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                                     stats: state.sessionStats,
                                     maxMistakes: state.rules?.maxMistakes,
                                   ),
+                                ),
                                 ),
                                 board: Center(
                                   child: Padding(
@@ -258,8 +270,10 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
     ref.read(gameProvider.notifier).resumeTimer();
   }
 
-  void _onContinue() {
+  Future<void> _onContinue() async {
     if (!mounted) return;
+    await showHeldRewards(context, ref);
+    if (!mounted || !_levelComplete) return;
     setState(() {
       _levelComplete = false;
       _isDefeat = false;
@@ -273,8 +287,10 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
     });
   }
 
-  void _onRepeat() {
+  Future<void> _onRepeat() async {
     if (!mounted) return;
+    await showHeldRewards(context, ref);
+    if (!mounted || !_levelComplete) return;
     setState(() {
       _levelComplete = false;
       _isDefeat = false;
@@ -288,8 +304,10 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
     });
   }
 
-  void _onHome() {
+  Future<void> _onHome() async {
     if (!mounted) return;
+    await showHeldRewards(context, ref);
+    if (!mounted || !_levelComplete) return;
     setState(() {
       _levelComplete = false;
       _isDefeat = false;

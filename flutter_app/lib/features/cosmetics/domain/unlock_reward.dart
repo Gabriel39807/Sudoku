@@ -7,6 +7,7 @@ import '../../../ui/currency/currency_assets.dart';
 import '../../../ui/currency/currency_type.dart';
 import 'background_cosmetic.dart';
 import 'background_catalog.dart';
+import '../../game/presentation/widgets/gem_frame.dart';
 import '../presentation/widgets/player_profile_avatar.dart';
 
 // ── Reward Model ──────────────────────────────────────────────────────────
@@ -251,71 +252,11 @@ class RewardPreview extends StatelessWidget {
         );
 
       case RewardType.boardFrame:
-        return Container(
+        final style = GemFrameStyle.of(reward.cosmeticId);
+        return SizedBox(
           width: 120,
           height: 120,
-          decoration: BoxDecoration(
-            color: const Color(0xFF2E2463),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white12),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              children: [
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Image.asset(
-                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/tl.webp',
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Image.asset(
-                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/tr.webp',
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-                Positioned(
-                  bottom: 8,
-                  left: 8,
-                  child: Image.asset(
-                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/bl.webp',
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-                Positioned(
-                  bottom: 8,
-                  right: 8,
-                  child: Image.asset(
-                    'assets/cosmetics/board_frames/${_frameRarity(reward.cosmeticId)}/${reward.cosmeticId}/br.webp',
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                  ),
-                ),
-                Center(
-                  child: Text(
-                    reward.title,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white38,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: style == null ? const Icon(Icons.grid_on, size: 80, color: Colors.white) : GemFrame(style: style),
         );
 
       case RewardType.achievement:
@@ -374,21 +315,10 @@ class RewardPreview extends StatelessWidget {
     }
   }
 
-  String _frameRarity(String id) {
-    const rarityMap = {
-      'default': 'common',
-      'gold': 'rare',
-      'crystal': 'rare',
-      'crystal_reference_v2': 'rare',
-      'shadow': 'rare',
-    };
-    return rarityMap[id] ?? 'common';
-  }
-
   String _assetPathFor(String bgId) {
     final bg = BackgroundCatalog.byId(bgId);
     if (bg != null) return bg.assetPath;
-    return 'assets/cosmetics/backgrounds/rare/default_board.webp';
+    return BackgroundCatalog.defaultAssetPath;
   }
 }
 

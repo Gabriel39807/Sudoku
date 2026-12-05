@@ -1,3 +1,4 @@
+import '../../economy/application/quest_granter.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -189,6 +190,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       _lesson!.id,
       awardXp: !xpAlreadyAwarded,
     );
+    // Some pieces hide in the Academy.
+    await ref.read(questGranterProvider).sync();
 
     int xpEarned = 0;
     List<String> newlyUnlocked = [];

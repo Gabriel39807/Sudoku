@@ -1,3 +1,4 @@
+import '../../economy/domain/look_unlocks.dart';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,13 +120,19 @@ class StreakMilestoneGranter {
 
     List<GrantedCosmetic> unowned(Rarity rarity) => [
           for (final a in AvatarCatalog.all)
-            if (a.rarity == rarity && !ownedAvatars.contains(a.id))
+            if (a.rarity == rarity && !ownedAvatars.contains(a.id) && LookUnlocks.of(LookKind.avatar, a.id).quest == null)
               GrantedCosmetic(kind: MilestoneCosmeticKind.avatar, id: a.id, name: a.name, rarity: a.rarity),
           for (final f in AvatarFrameCatalog.all)
-            if (f.rarity == rarity && f.id != AvatarFrameCatalog.defaultId && !ownedFrames.contains(f.id))
+            if (f.rarity == rarity &&
+                f.id != AvatarFrameCatalog.defaultId &&
+                !ownedFrames.contains(f.id) &&
+                LookUnlocks.of(LookKind.avatarFrame, f.id).quest == null)
               GrantedCosmetic(kind: MilestoneCosmeticKind.frame, id: f.id, name: f.name, rarity: f.rarity),
           for (final b in BackgroundCatalog.all)
-            if (b.rarity == rarity && !b.isAlwaysUnlocked && !ownedBackgrounds.contains(b.id))
+            if (b.rarity == rarity &&
+                !b.isAlwaysUnlocked &&
+                !ownedBackgrounds.contains(b.id) &&
+                LookUnlocks.of(LookKind.background, b.id).quest == null)
               GrantedCosmetic(
                 kind: MilestoneCosmeticKind.background,
                 id: b.id,

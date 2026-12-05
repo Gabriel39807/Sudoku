@@ -197,7 +197,7 @@ class GameState {
       completionPercent: session == null ? 0.0 : filled / total * 100.0,
       remainingHints: remainingHints,
       currentStreak: correctStreak,
-      currentCombo: maxCombo,
+      currentCombo: correctStreak,
       accuracy: totalMoves == 0 ? 1.0 : correctMoves / totalMoves,
       totalMoves: totalMoves,
       correctMoves: correctMoves,

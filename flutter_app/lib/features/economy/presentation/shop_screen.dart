@@ -7,10 +7,14 @@ import '../application/wallet_provider.dart';
 import '../domain/consumable_type.dart';
 import '../domain/shop_catalog.dart';
 import '../domain/wallet.dart';
+import '../../cosmetics/application/cosmetic_inventory_provider.dart';
+import '../../cosmetics/domain/background_catalog.dart';
+import '../../game/presentation/widgets/gem_frame.dart';
+import '../application/look_ownership_provider.dart';
+import '../domain/look_unlocks.dart';
 import 'shop_purchases.dart';
 import 'widgets/consumable_card.dart';
 import 'widgets/pack_carousel.dart';
-import 'widgets/pack_cover.dart';
 import 'widgets/shop_cosmetic_card.dart';
 import 'widgets/shop_header.dart';
 import 'widgets/shop_section_title.dart';
@@ -59,6 +63,7 @@ class ShopScreen extends ConsumerWidget {
                       const SizedBox(height: 14),
                       _CosmeticGrid([
                         for (final item in ShopCatalog.premiumAvatars)
+                          if (LookUnlocks.of(LookKind.avatar, item.id).gems != null)
                           _avatarCard(context, ref, wallet, item, isFrame: false),
                       ]),
                       const SizedBox(height: 24),
@@ -66,6 +71,7 @@ class ShopScreen extends ConsumerWidget {
                       const SizedBox(height: 14),
                       _CosmeticGrid([
                         for (final item in ShopCatalog.premiumAvatarFrames)
+                          if (LookUnlocks.of(LookKind.avatarFrame, item.id).gems != null)
                           _avatarCard(context, ref, wallet, item, isFrame: true),
                       ]),
                       const SizedBox(height: 24),
@@ -119,29 +125,18 @@ class ShopScreen extends ConsumerWidget {
     final rarity = Rarity.fromName(item.rarity);
     return ShopCosmeticCard(
       leading: item.type == 'background'
-          ? SizedBox(
-              width: double.infinity,
-              height: 84,
-              child: PackCover(item.id == 'premium_neon' ? CoverArt.neonCity : CoverArt.voidSky),
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Image.asset(BackgroundCatalog.byId(item.id)!.assetPath,
+                  width: double.infinity, height: 84, fit: BoxFit.cover),
             )
-          : Container(
-        width: 76,
-        height: 76,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [CandyColors.lighten(rarity.color), CandyColors.darken(rarity.color, 0.2)],
-          ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Colors.white, width: 2),
-        ),
-        child: const Icon(Icons.filter_frames, size: 44, color: Colors.white),
-      ),
+          : SizedBox.square(dimension: 84, child: GemFrame(style: GemFrameStyle.of(item.id)!)),
       name: item.name,
       rarity: rarity,
       kind: item.type == 'background' ? 'Fondo' : 'Marco',
-      owned: wallet.ownedPremiumCosmetics.contains(item.id),
+      owned: item.type == 'background'
+          ? ref.watch(cosmeticInventoryProvider).isUnlocked(item.id)
+          : ref.watch(lookOwnershipProvider).owns(LookKind.boardFrame, item.id),
       gemCost: item.gemCost,
       gems: wallet.gems,
       onBuy: () => ShopPurchases.buyCosmetic(context, ref, item),

@@ -52,6 +52,10 @@ Future<void> show(WidgetTester tester, Widget child, {double width = 400, double
   await tester.pump(const Duration(milliseconds: 1300));
   await tester.pump(const Duration(milliseconds: 100));
   await tester.pump(const Duration(seconds: 3));
+  // Jump to the end of the opening, where everything won is listed.
+  await tester.ensureVisible(find.text('Saltar'));
+  await tester.tap(find.text('Saltar'));
+  await tester.pump(const Duration(seconds: 1));
 }
 
 void main() {

@@ -11,7 +11,11 @@ import '../../../cosmetics/domain/frame_skin.dart';
 import '../../../settings/application/settings_provider.dart';
 import '../../../settings/domain/settings_model.dart';
 import '../../../campaign/domain/sudoku_variant.dart';
+import 'completion_burst.dart';
 import 'gem_frame.dart';
+import '../../../cosmetics/domain/background_catalog.dart';
+import '../../../cosmetics/presentation/widgets/board_backdrop.dart';
+import '../../../../shared/widgets/candy.dart';
 
 class SudokuBoardWidget extends ConsumerStatefulWidget {
   /// Fog (boss mechanic): hides what the player filled outside the row, column
@@ -68,14 +72,55 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
   StreamSubscription<int>? _colSub;
   StreamSubscription<int>? _blockSub;
 
+  /// Fireworks still burning, as cell indexes of the board.
+  final _bursts = <({int id, List<int> cells, Color color, bool big})>[];
+  int _nextBurst = 0;
+
+  void _burst(List<int> cells, Color color, {bool big = true}) {
+    if (!mounted || !ref.read(settingsProvider).boardAnimations) return;
+    setState(() => _bursts.add((id: _nextBurst++, cells: cells, color: color, big: big)));
+  }
+
+  /// A single correct number gets a small spark of its own.
+  void _sparkNewNumber(GameState? before, GameState after) {
+    if (before == null || before.session?.boardId != after.session?.boardId) return;
+    final size = after.board.length;
+    if (before.board.length != size) return;
+    final placed = <int>[
+      for (var r = 0; r < size; r++)
+        for (var c = 0; c < size; c++)
+          if (before.board[r][c].value == 0 && after.board[r][c].value != 0 && !after.board[r][c].isError) r * size + c,
+    ];
+    // Several at once is an autocomplete or a restored game.
+    if (placed.length == 1) _burst(placed, CandyColors.gold, big: false);
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final notifier = ref.read(gameProvider.notifier);
-      _rowSub = notifier.rowCompleted.listen((r) => _triggerGlow(row: r));
-      _colSub = notifier.colCompleted.listen((c) => _triggerGlow(col: c));
-      _blockSub = notifier.blockCompleted.listen((b) => _triggerGlow(block: b));
+      BoardConfig config() => ref.read(gameProvider).session?.config ?? BoardConfig.normal9;
+      _rowSub = notifier.rowCompleted.listen((r) {
+        _triggerGlow(row: r);
+        final n = config().boardSize;
+        _burst([for (var c = 0; c < n; c++) r * n + c], CandyColors.green);
+      });
+      _colSub = notifier.colCompleted.listen((c) {
+        _triggerGlow(col: c);
+        final n = config().boardSize;
+        _burst([for (var r = 0; r < n; r++) r * n + c], CandyColors.blue);
+      });
+      _blockSub = notifier.blockCompleted.listen((b) {
+        _triggerGlow(block: b);
+        final cfg = config();
+        final top = (b ~/ cfg.blocksPerRow) * cfg.subgridHeight;
+        final left = (b % cfg.blocksPerRow) * cfg.subgridWidth;
+        _burst([
+          for (var r = top; r < top + cfg.subgridHeight; r++)
+            for (var c = left; c < left + cfg.subgridWidth; c++) r * cfg.boardSize + c,
+        ], CandyColors.pink);
+      });
     });
   }
 
@@ -112,6 +157,7 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<GameState>(gameProvider, _sparkNewNumber);
     final state = ref.watch(gameProvider);
     final config = state.session?.config ?? BoardConfig.normal9;
     final size = config.boardSize;
@@ -142,13 +188,22 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
             width: boardSize,
             height: boardSize,
             child: Stack(
+              clipBehavior: Clip.none,
               children: [
                 // 1. Background (bottom layer)
-                if (drawn != null)
+                if (drawn != null) ...[
                   Positioned.fill(
                     child: IgnorePointer(child: GemFrame(style: drawn)),
-                  )
-                else ...[
+                  ),
+                  // The chosen board background, which is dark enough for the digits.
+                  if (BackgroundCatalog.byId(inventory.equippedBackground ?? '') case final background?)
+                    Positioned.fill(
+                      child: Padding(
+                        padding: EdgeInsets.all(safeInset),
+                        child: BoardBackdrop(background: background, still: !settings.boardAnimations),
+                      ),
+                    ),
+                ] else ...[
                   // 1. Background (bottom layer)
                   Positioned.fill(
                     child: ClipRRect(
@@ -175,6 +230,21 @@ class _SudokuBoardWidgetState extends ConsumerState<SudokuBoardWidget>
                 if (frame.ornaments != null)
                   IgnorePointer(
                     child: _buildOrnaments(frame.ornaments!, safeInset),
+                  ),
+                // 5. Fireworks (on top of everything, taps pass through)
+                for (final burst in _bursts)
+                  Positioned.fill(
+                    key: ValueKey(burst.id),
+                    child: CompletionBurst(
+                      cells: [
+                        for (final i in burst.cells)
+                          Rect.fromLTWH(safeInset + (i % size) * cellSize, safeInset + (i ~/ size) * cellSize,
+                              cellSize, cellSize),
+                      ],
+                      color: burst.color,
+                      big: burst.big,
+                      onDone: () => setState(() => _bursts.removeWhere((b) => b.id == burst.id)),
+                    ),
                   ),
               ],
             ),

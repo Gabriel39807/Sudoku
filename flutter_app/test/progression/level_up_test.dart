@@ -7,6 +7,7 @@ import 'package:flutter_app/features/cosmetics/domain/background_catalog.dart';
 import 'package:flutter_app/features/economy/application/wallet_provider.dart';
 import 'package:flutter_app/features/economy/domain/consumable_type.dart';
 import 'package:flutter_app/features/economy/domain/economy_config.dart';
+import 'package:flutter_app/features/economy/domain/look_unlocks.dart';
 import 'package:flutter_app/features/economy/domain/wallet.dart';
 import 'package:flutter_app/features/progression/application/progression_provider.dart';
 import 'package:flutter_app/features/progression/domain/level_rewards.dart';
@@ -156,7 +157,13 @@ void main() {
     test('the cosmetic is saved in storage', () async {
       final c = await start(level: 9);
       await c.read(playerLevelProvider.notifier).addXp(xpBetween(9, 10));
-      final granted = c.read(playerLevelProvider.notifier).lastGrants.single.cosmetics.single;
+      // Level 10 also unlocks a background, so pick the avatar.
+      final granted = c
+          .read(playerLevelProvider.notifier)
+          .lastGrants
+          .single
+          .cosmetics
+          .singleWhere((x) => x.kind == MilestoneCosmeticKind.avatar);
       final prefs = await SharedPreferences.getInstance();
       expect(jsonDecode(prefs.getString('avatar_owned_ids')!), contains(granted.id));
       expect(AvatarCatalog.byId(granted.id)!.rarity, Rarity.rare);
@@ -204,7 +211,7 @@ void main() {
       expect(grant.items.single.cutByCap, isTrue);
     });
 
-    test('there is no mythic background yet: it is skipped, not invented', () async {
+    test('with every background owned, the mythic one is skipped, not invented', () async {
       final c = await start(level: 99, prefs: {
         'progression_claimed_milestones': <String>[
           for (final r in LevelRewardRegistry.all) if (r.level != 100) '${r.level}',
@@ -242,9 +249,11 @@ void main() {
       });
       await c.read(playerLevelProvider.notifier).addXp(xpBetween(9, 10));
       final grant = c.read(playerLevelProvider.notifier).lastGrants.single;
-      final firstRare = AvatarCatalog.all.firstWhere((a) => a.rarity == Rarity.rare);
+      // Milestones never hand out what a quest pays.
+      final firstRare = AvatarCatalog.all
+          .firstWhere((a) => a.rarity == Rarity.rare && LookUnlocks.of(LookKind.avatar, a.id).quest == null);
       final refund = (firstRare.gemCost * EconomyConfig.duplicateCosmeticRefund).round();
-      expect(grant.cosmetics, isEmpty);
+      expect(grant.cosmetics.where((x) => x.kind == MilestoneCosmeticKind.avatar), isEmpty);
       expect(grant.refundGems, refund);
       // Level 10 pays 10 gems; the refund comes on top.
       expect(c.read(walletProvider).gems, 10 + refund);
@@ -252,22 +261,22 @@ void main() {
   });
 
   group('backgrounds earned by level', () {
-    test('reaching level 12 unlocks the epic background of that level and says so', () async {
-      final c = await start(level: 11, claimed: true);
-      await c.read(playerLevelProvider.notifier).addXp(xpBetween(11, 12));
-      expect(c.read(cosmeticInventoryProvider).unlockedBackgrounds, contains('shadow_glass'));
+    test('reaching level 8 unlocks the rare background of that level and says so', () async {
+      final c = await start(level: 7, claimed: true);
+      await c.read(playerLevelProvider.notifier).addXp(xpBetween(7, 8));
+      expect(c.read(cosmeticInventoryProvider).unlockedBackgrounds, contains('crimson_rift'));
       final grant = c.read(playerLevelProvider.notifier).lastGrants.single;
-      expect(grant.cosmetics.map((x) => x.id), ['shadow_glass']);
+      expect(grant.cosmetics.map((x) => x.id), ['crimson_rift']);
       expect(grant.cosmetics.single.kind, MilestoneCosmeticKind.background);
     });
 
     test('a jump over several background levels unlocks every one passed', () async {
       final c = await start(level: 3, claimed: true);
-      await c.read(playerLevelProvider.notifier).addXp(xpBetween(3, 9));
+      await c.read(playerLevelProvider.notifier).addXp(xpBetween(3, 21));
       final unlocked = c.read(cosmeticInventoryProvider).unlockedBackgrounds;
-      expect(unlocked, containsAll(['obsidian_flare', 'crimson_rift']));
+      expect(unlocked, containsAll(['crimson_rift', 'coral_reef']));
       final granted = c.read(playerLevelProvider.notifier).lastGrants.expand((g) => g.cosmetics).map((x) => x.id);
-      expect(granted, containsAll(['obsidian_flare', 'crimson_rift']));
+      expect(granted, containsAll(['crimson_rift', 'coral_reef']));
     });
 
     test('a background is not announced twice when the milestone already gave it', () async {

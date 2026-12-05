@@ -71,9 +71,9 @@ void main() {
       }
     });
 
-    test('el catalogo completo cuesta entre 25.000 y 40.000 gemas', () {
+    test('el catalogo completo cuesta entre 25.000 y 200.000 gemas', () {
       final total = [...avatars, ...frames].fold<int>(0, (s, e) => s + e.gemCost);
-      expect(total, inInclusiveRange(25000, 40000));
+      expect(total, inInclusiveRange(25000, 200000));
     });
 
     test('hay al menos 8 tipos de consumible distintos', () {

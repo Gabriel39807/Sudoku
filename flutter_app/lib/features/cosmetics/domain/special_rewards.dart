@@ -1,0 +1,91 @@
+import '../../../shared/rarity.dart';
+
+/// What a special goal counts. All of them only ever grow.
+enum SpecialMetric {
+  streakDays,
+  wins,
+  perfectWins,
+  easyWins,
+  intermediateWins,
+  hardWins,
+  expertWins,
+  evilWins,
+  mythicWins,
+}
+
+/// A feat that pays one exclusive piece in every section. They are never sold,
+/// dropped by chests or given by level.
+class SpecialGoal {
+  final String id;
+  final String title;
+  final SpecialMetric metric;
+  final int target;
+  final Rarity rarity;
+
+  const SpecialGoal(this.id, this.title, this.metric, this.target, this.rarity);
+
+  String get requirement => switch (metric) {
+        SpecialMetric.streakDays => 'Racha de $target días',
+        SpecialMetric.wins => 'Gana $target partidas',
+        SpecialMetric.perfectWins => '$target victorias perfectas',
+        SpecialMetric.easyWins => 'Gana $target en Easy',
+        SpecialMetric.intermediateWins => 'Gana $target en Intermediate',
+        SpecialMetric.hardWins => 'Gana $target en Hard',
+        SpecialMetric.expertWins => 'Gana $target en Expert',
+        SpecialMetric.evilWins => 'Gana $target en Evil',
+        SpecialMetric.mythicWins => 'Gana $target en Mythic',
+      };
+}
+
+class SpecialRewards {
+  SpecialRewards._();
+
+  static const goals = <SpecialGoal>[
+    SpecialGoal('streak7', 'Semana de Fuego', SpecialMetric.streakDays, 7, Rarity.rare),
+    SpecialGoal('streak30', 'Mes Imparable', SpecialMetric.streakDays, 30, Rarity.epic),
+    SpecialGoal('streak100', 'Cien Días', SpecialMetric.streakDays, 100, Rarity.legendary),
+    SpecialGoal('streak365', 'Un Año Entero', SpecialMetric.streakDays, 365, Rarity.mythic),
+    SpecialGoal('easy100', 'Maestro Sereno', SpecialMetric.easyWins, 100, Rarity.epic),
+    SpecialGoal('inter100', 'Mente Ágil', SpecialMetric.intermediateWins, 100, Rarity.epic),
+    SpecialGoal('hard50', 'Corazón de Acero', SpecialMetric.hardWins, 50, Rarity.legendary),
+    SpecialGoal('expert50', 'Gran Experto', SpecialMetric.expertWins, 50, Rarity.legendary),
+    SpecialGoal('evil25', 'Domador del Mal', SpecialMetric.evilWins, 25, Rarity.mythic),
+    SpecialGoal('mythic10', 'Leyenda Mítica', SpecialMetric.mythicWins, 10, Rarity.mythic),
+    SpecialGoal('wins500', 'Quinientas Victorias', SpecialMetric.wins, 500, Rarity.legendary),
+    SpecialGoal('perfect100', 'Perfección Pura', SpecialMetric.perfectWins, 100, Rarity.mythic),
+  ];
+
+  static SpecialGoal byId(String id) => goals.firstWhere((g) => g.id == id);
+}
+
+/// Where the player stands on every goal.
+class SpecialProgress {
+  final int bestStreak;
+  final int wins;
+  final int perfectWins;
+  final Map<String, int> winsByDifficulty;
+
+  const SpecialProgress({
+    this.bestStreak = 0,
+    this.wins = 0,
+    this.perfectWins = 0,
+    this.winsByDifficulty = const {},
+  });
+
+  int valueOf(SpecialMetric metric) => switch (metric) {
+        SpecialMetric.streakDays => bestStreak,
+        SpecialMetric.wins => wins,
+        SpecialMetric.perfectWins => perfectWins,
+        SpecialMetric.easyWins => winsByDifficulty['easy'] ?? 0,
+        SpecialMetric.intermediateWins => winsByDifficulty['intermediate'] ?? 0,
+        SpecialMetric.hardWins => winsByDifficulty['hard'] ?? 0,
+        SpecialMetric.expertWins => winsByDifficulty['expert'] ?? 0,
+        SpecialMetric.evilWins => winsByDifficulty['evil'] ?? 0,
+        SpecialMetric.mythicWins => winsByDifficulty['mythic'] ?? 0,
+      };
+
+  bool earned(String goalId) {
+    final goal = SpecialRewards.byId(goalId);
+    return valueOf(goal.metric) >= goal.target;
+  }
+}

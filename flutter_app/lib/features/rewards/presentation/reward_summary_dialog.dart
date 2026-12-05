@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -19,7 +21,11 @@ class RewardSummaryDialog extends StatelessWidget {
     return Dialog.fullscreen(
       child: CandyBackdrop(
         color: Color.lerp(best.color, CandyColors.purple, 0.55)!,
-        child: SafeArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RewardRays(color: best.color),
+            SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
@@ -65,9 +71,85 @@ class RewardSummaryDialog extends StatelessWidget {
             ),
           ),
         ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// A slow sunburst and falling confetti behind the prizes.
+class RewardRays extends StatefulWidget {
+  final Color color;
+  const RewardRays({super.key, required this.color});
+
+  @override
+  State<RewardRays> createState() => _RewardRaysState();
+}
+
+class _RewardRaysState extends State<RewardRays> with SingleTickerProviderStateMixin {
+  late final AnimationController _turn = AnimationController(vsync: this, duration: const Duration(seconds: 9));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _turn.stop();
+    } else if (!_turn.isAnimating) {
+      _turn.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _RaysPainter(widget.color, _turn))));
+}
+
+class _RaysPainter extends CustomPainter {
+  final Color color;
+  final Animation<double> turn;
+  _RaysPainter(this.color, this.turn) : super(repaint: turn);
+
+  static const _confetti = [CandyColors.gold, CandyColors.pink, CandyColors.blue, CandyColors.green];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height * 0.45);
+    final reach = size.longestSide;
+    final ray = Paint()..color = Color.lerp(color, Colors.white, 0.6)!.withValues(alpha: 0.12);
+    for (var i = 0; i < 14; i++) {
+      final a = (i + turn.value) * math.pi / 7;
+      canvas.drawPath(
+        Path()
+          ..moveTo(center.dx, center.dy)
+          ..lineTo(center.dx + math.cos(a - 0.1) * reach, center.dy + math.sin(a - 0.1) * reach)
+          ..lineTo(center.dx + math.cos(a + 0.1) * reach, center.dy + math.sin(a + 0.1) * reach)
+          ..close(),
+        ray,
+      );
+    }
+    for (var i = 0; i < 36; i++) {
+      final x = (i * 97 % 360) / 360 * size.width + math.sin((turn.value * 4 + i) * math.pi) * 8;
+      final y = ((turn.value * (1 + i % 3) + i * 0.137) % 1) * size.height;
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(turn.value * math.pi * (6 + i % 5));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(const Rect.fromLTWH(-4, -6, 8, 12), const Radius.circular(2)),
+        Paint()..color = _confetti[i % _confetti.length].withValues(alpha: 0.75),
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RaysPainter old) => old.color != color;
 }
 
 class _RewardTile extends ConsumerStatefulWidget {

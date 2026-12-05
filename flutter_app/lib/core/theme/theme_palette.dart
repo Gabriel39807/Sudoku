@@ -308,7 +308,101 @@ class AppPalette {
     campaignAccent: const Color(0xFFCF6679),
   );
 
-  static final List<AppPalette> all = [classic, inferno, arcane, gold, emerald, ice, blood];
+  /// A palette built from its six identifying colours.
+  static AppPalette _themed(
+          String label, Color primary, Color secondary, Color accent, Color background, Color surface, Color border) =>
+      AppPalette(
+        label: label,
+        primary: primary,
+        secondary: secondary,
+        accent: accent,
+        background: background,
+        surface: surface,
+        border: border,
+        glow: primary,
+        textPrimary: _white,
+        textSecondary: _white70,
+        success: const Color(0xFF66BB6A),
+        warning: const Color(0xFFFFA726),
+        danger: const Color(0xFFEF5350),
+        buttonPrimary: primary,
+        buttonSecondary: secondary,
+        buttonPressed: Color.lerp(primary, Colors.black, 0.15)!,
+        buttonDisabled: background,
+        cardBackground: surface,
+        cardBorder: border,
+        rewardGold: const Color(0xFFFFD700),
+        rewardSoul: accent,
+        rewardToken: primary,
+        wheelAccent: accent,
+        campaignAccent: primary,
+      );
 
-  static AppPalette fromIndex(int index) => all[index.clamp(0, all.length - 1)];
+  static final AppPalette sakura = _themed('Sakura', const Color(0xFFFF6FA5), const Color(0xFFA83A6B),
+      const Color(0xFFFFD1E3), const Color(0xFF2A0F1C), const Color(0xFF44172C), const Color(0xFF6E2846));
+
+  static final AppPalette ocean = _themed('Ocean', const Color(0xFF1EA7FD), const Color(0xFF0B4F9C),
+      const Color(0xFF7FE3FF), const Color(0xFF041A33), const Color(0xFF0A2B52), const Color(0xFF15457A));
+
+  static final AppPalette sunset = _themed('Sunset', const Color(0xFFFF8A3D), const Color(0xFFB23A48),
+      const Color(0xFFFFD166), const Color(0xFF260B14), const Color(0xFF45142A), const Color(0xFF6E2440));
+
+  static final AppPalette forest = _themed('Forest', const Color(0xFF5FAD41), const Color(0xFF2D6A27),
+      const Color(0xFFC5E86C), const Color(0xFF0E1F0C), const Color(0xFF1A3516), const Color(0xFF2F5526));
+
+  static final AppPalette candy = _themed('Candy', const Color(0xFFFF4FA3), const Color(0xFF7B2FF7),
+      const Color(0xFF5CE1E6), const Color(0xFF210A3D), const Color(0xFF3A1466), const Color(0xFF5C2A96));
+
+  static final AppPalette midnight = _themed('Midnight', const Color(0xFF5C7CFA), const Color(0xFF1F2A6B),
+      const Color(0xFFA5B4FC), const Color(0xFF060818), const Color(0xFF10142E), const Color(0xFF242B57));
+
+  static final AppPalette lava = _themed('Lava', const Color(0xFFFF5A36), const Color(0xFF6E1405),
+      const Color(0xFFFFC24B), const Color(0xFF170604), const Color(0xFF2E0D08), const Color(0xFF55190F));
+
+  static final List<AppPalette> all = [
+    classic, inferno, arcane, gold, emerald, ice, blood, //
+    sakura, ocean, sunset, forest, candy, midnight, lava,
+  ];
+
+  /// Earned by feats, one per goal id. Saved from 100 up, so adding ordinary
+  /// palettes never moves them.
+  static final Map<String, AppPalette> specials = {
+    'streak7': _themed('Semana de Fuego', const Color(0xFFFF6A1F), const Color(0xFF8A2400),
+        const Color(0xFFFFD2A6), const Color(0xFF35100A), const Color(0xFF35100A), const Color(0xFF8A2400)),
+    'streak30': _themed('Mes Imparable', const Color(0xFFE83E9C), const Color(0xFF7A0E52),
+        const Color(0xFFFFC2E8), const Color(0xFF31081F), const Color(0xFF31081F), const Color(0xFF7A0E52)),
+    'streak100': _themed('Cien Días', const Color(0xFFF2B705), const Color(0xFF8A5A00),
+        const Color(0xFFFFF1B0), const Color(0xFF322006), const Color(0xFF322006), const Color(0xFF8A5A00)),
+    'streak365': _themed('Un Año Entero', const Color(0xFF7FE3FF), const Color(0xFF2F6FB0),
+        const Color(0xFFE9FDFF), const Color(0xFF0C2340), const Color(0xFF0C2340), const Color(0xFF2F6FB0)),
+    'easy100': _themed('Maestro Sereno', const Color(0xFF5AD66F), const Color(0xFF1B6E3A),
+        const Color(0xFFD6FFD0), const Color(0xFF0A2A18), const Color(0xFF0A2A18), const Color(0xFF1B6E3A)),
+    'inter100': _themed('Mente Ágil', const Color(0xFF3E8BFF), const Color(0xFF12388F),
+        const Color(0xFFCDE4FF), const Color(0xFF0A1638), const Color(0xFF0A1638), const Color(0xFF12388F)),
+    'hard50': _themed('Corazón de Acero', const Color(0xFF8F9BB8), const Color(0xFF39415A),
+        const Color(0xFFE6EBF5), const Color(0xFF161A28), const Color(0xFF161A28), const Color(0xFF39415A)),
+    'expert50': _themed('Gran Experto', const Color(0xFF9B4DFF), const Color(0xFF3E1285),
+        const Color(0xFFE8CCFF), const Color(0xFF1B0A38), const Color(0xFF1B0A38), const Color(0xFF3E1285)),
+    'evil25': _themed('Domador del Mal', const Color(0xFFD91E36), const Color(0xFF5E0614),
+        const Color(0xFFFFB8B8), const Color(0xFF22040A), const Color(0xFF22040A), const Color(0xFF5E0614)),
+    'mythic10': _themed('Leyenda Mítica', const Color(0xFFD457FF), const Color(0xFF3A0F6E),
+        const Color(0xFFFFE6FA), const Color(0xFF17062E), const Color(0xFF17062E), const Color(0xFF3A0F6E)),
+    'wins500': _themed('Quinientas Victorias', const Color(0xFF12C4A8), const Color(0xFF05605A),
+        const Color(0xFFC9FFF2), const Color(0xFF052A28), const Color(0xFF052A28), const Color(0xFF05605A)),
+    'perfect100': _themed('Perfección Pura', const Color(0xFFFFD86B), const Color(0xFF9A6BD0),
+        const Color(0xFFFFFFFF), const Color(0xFF241640), const Color(0xFF241640), const Color(0xFF9A6BD0)),
+  };
+
+  static const _specialBase = 100;
+
+  static int indexOf(AppPalette palette) {
+    final special = specials.values.toList().indexOf(palette);
+    return special >= 0 ? _specialBase + special : all.indexOf(palette);
+  }
+
+  static AppPalette fromIndex(int index) {
+    final special = index - _specialBase;
+    if (special >= 0 && special < specials.length) return specials.values.elementAt(special);
+    return all[index.clamp(0, all.length - 1)];
+  }
 }

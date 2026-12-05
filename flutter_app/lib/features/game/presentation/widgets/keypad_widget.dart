@@ -1,6 +1,7 @@
 import 'game_area_layout.dart';
 import '../../../../shared/widgets/candy.dart';
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -29,9 +30,11 @@ class KeypadWidget extends ConsumerWidget {
         // Beside the board the keys fill the column, width and height.
         final wide = GameAreaLayout.isWide(context);
         final keyHeight = wide
-            ? (h / rows - 8).clamp(30.0, 150.0)
-            : (h * (1.0 / (rows + (tablet ? 0.5 : 1))))
-                .clamp(40.0, tablet ? 104.0 : 72.0);
+            ? (h / rows - 8).clamp(24.0, 150.0)
+            : math.min(
+                (h * (1.0 / (rows + (tablet ? 0.5 : 1)))).clamp(40.0, tablet ? 104.0 : 72.0),
+                math.max(24.0, h / rows - 6),
+              );
         final fontSize = (keyHeight * 0.38).clamp(14.0, tablet ? 40.0 : 26.0);
         final keyWidth = wide ? double.infinity : keyHeight * (tablet ? 1.5 : 1.2);
         const spacing = 6.0;

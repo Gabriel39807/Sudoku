@@ -1,3 +1,7 @@
+import '../../economy/application/quest_granter.dart';
+import '../../rewards/application/reward_queue_provider.dart';
+import 'widgets/game_cheer.dart';
+import 'widgets/win_celebration.dart';
 import 'widgets/game_controls.dart';
 import '../../../shared/widgets/candy.dart';
 import 'widgets/game_hud.dart';
@@ -38,9 +42,6 @@ class GameScreen extends ConsumerStatefulWidget {
 }
 
 class _GameScreenState extends ConsumerState<GameScreen> {
-  OverlayEntry? _digitFeedback;
-  OverlayEntry? _comboFeedback;
-  StreamSubscription<int>? _comboSub;
   StreamSubscription<bool>? _gameOverSub;
 
   final _hintKeys = HintTargetKeys();
@@ -57,7 +58,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       if (!mounted) return;
       await _showDifficultyIntroIfNeeded();
       _listenToDigitCompleted();
-      _listenToCombo();
       _listenToGameOver();
       _setupHintEngine();
     });
@@ -151,21 +151,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   void _listenToDigitCompleted() {
     final notifier = ref.read(gameProvider.notifier);
     _digitSub = notifier.digitCompleted.listen((digit) {
-      _showDigitFeedback(digit);
       if (!mounted) return;
       ref.read(hintEngineProvider.notifier).onNumberCompleted();
-    });
-  }
-
-  void _listenToCombo() {
-    _comboSub?.cancel();
-    _comboSub = ref.read(gameProvider.notifier).comboEvent.listen((streak) {
-      if (streak > 1) {
-        _showComboFeedback(streak);
-      } else {
-        _comboFeedback?.remove();
-        _comboFeedback = null;
-      }
     });
   }
 
@@ -176,6 +163,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
         if (won) {
+          ref.read(rewardGateProvider.notifier).hold();
+          unawaited(QuestGranter.noteWin(DateTime.now()));
+          await celebrateWin(context);
+          if (!mounted) return;
           context.pushReplacement('/victory', extra: widget.difficulty);
         } else {
           if (await offerRevive(context, ref) || !mounted) return;
@@ -230,88 +221,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     engine.startStuckDetection();
   }
 
-  void _showDigitFeedback(int digit) {
-    if (!mounted) return;
-    _digitFeedback?.remove();
-    final overlay = Overlay.of(context);
-    _digitFeedback = OverlayEntry(
-      builder: (context) => Positioned(
-        top: MediaQuery.of(context).padding.top + 100,
-        left: 0, right: 0,
-        child: Material(
-          color: Colors.transparent,
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.greenAccent.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(99),
-                border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.4)),
-              ),
-              child: Text(
-                'Digit $digit completed',
-                style: const TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    overlay.insert(_digitFeedback!);
-    Future.delayed(const Duration(seconds: 2), () {
-      _digitFeedback?.remove();
-      _digitFeedback = null;
-    });
-  }
-
-  void _showComboFeedback(int streak) {
-    if (!mounted) return;
-    _comboFeedback?.remove();
-    final overlay = Overlay.of(context);
-    _comboFeedback = OverlayEntry(
-      builder: (context) => Positioned(
-        top: MediaQuery.of(context).padding.top + 150,
-        left: 0, right: 0,
-        child: Material(
-          color: Colors.transparent,
-          child: Center(
-            child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 400),
-              builder: (context, value, child) => Opacity(
-                opacity: value,
-                child: Transform.scale(scale: 1 + (1 - value) * 0.2, child: child),
-              ),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Colors.orangeAccent.withValues(alpha: 0.2), Colors.deepOrangeAccent.withValues(alpha: 0.15)],
-                  ),
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.5)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.whatshot, color: Colors.orangeAccent, size: 18),
-                    const SizedBox(width: 8),
-                    Text('Combo x$streak', style: const TextStyle(color: Colors.orangeAccent, fontWeight: FontWeight.bold, fontSize: 16)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    overlay.insert(_comboFeedback!);
-    Future.delayed(const Duration(seconds: 2), () {
-      _comboFeedback?.remove();
-      _comboFeedback = null;
-    });
-  }
-
   Future<void> _showDifficultyIntroIfNeeded() async {
     final gs = ref.read(gameProvider);
     if (gs.session != null && gs.session!.status != GameStatus.playing) return;
@@ -337,9 +246,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   @override
   void dispose() {
-    _digitFeedback?.remove();
-    _comboFeedback?.remove();
-    _comboSub?.cancel();
     _gameOverSub?.cancel();
     _digitSub?.cancel();
     _hintOverlayManager.hide();
@@ -392,9 +298,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                           children: [
                             Expanded(
                               child: GameAreaLayout(
-                                header: GameScoreboard(
-                                  header: GameHeaderWidget(state: state, settings: settings, onExit: () => _showExitDialog(context)),
-                                  stats: SessionStatsBarWidget(stats: state.sessionStats, mode: settings.assistMode),
+                                header: GameCheer(
+                                  child: GameScoreboard(
+                                    header: GameHeaderWidget(state: state, settings: settings, onExit: () => _showExitDialog(context)),
+                                    stats: SessionStatsBarWidget(stats: state.sessionStats, mode: settings.assistMode),
+                                  ),
                                 ),
                                 board: BoardAreaWidget(),
                                 controls: ControlsAreaWidget(

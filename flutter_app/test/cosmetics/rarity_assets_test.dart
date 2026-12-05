@@ -24,14 +24,14 @@ void main() {
     test('known asset paths stay identical', () {
       String pathOf(String id) => BackgroundCatalog.byId(id)!.assetPath;
       expect(pathOf('ember_forge'), 'assets/cosmetics/backgrounds/common/ember_forge.webp');
-      expect(pathOf('obsidian_flare'), 'assets/cosmetics/backgrounds/rare/default_board.webp');
+      expect(pathOf('obsidian_flare'), 'assets/cosmetics/backgrounds/rare/obsidian_flare.webp');
       expect(pathOf('shadow_glass'), 'assets/cosmetics/backgrounds/epic/shadow_glass.webp');
       expect(pathOf('pagoda'), 'assets/cosmetics/backgrounds/legendary/pagoda.webp');
     });
 
     test('default background path is unchanged', () {
       expect(BackgroundCatalog.defaultAssetPath,
-          'assets/cosmetics/backgrounds/rare/default_board.webp');
+          'assets/cosmetics/backgrounds/common/mist_violet.webp');
     });
 
     test('a background can be mythic', () {
@@ -60,7 +60,6 @@ void main() {
         gemCost: 1,
         rarity: Rarity.mythic,
         source: AvatarSource.asset,
-        icon: Icons.circle,
         color1: Color(0xFF000000),
         color2: Color(0xFF000000),
         description: '',
@@ -85,8 +84,10 @@ void main() {
             reason: a.id);
       }
       for (final f in AvatarFrameCatalog.all) {
-        expect(f.isAnimated, f.rarity == Rarity.mythic || f.rarity == Rarity.legendary,
-            reason: f.id);
+        // Frames of lower rarities may move too; the exclusive ones always do.
+        if (f.rarity == Rarity.mythic || f.rarity == Rarity.legendary) {
+          expect(f.isAnimated, isTrue, reason: f.id);
+        }
       }
     });
   });

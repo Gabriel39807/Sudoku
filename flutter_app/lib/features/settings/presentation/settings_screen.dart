@@ -1,3 +1,4 @@
+import '../../../shared/vibration_helper.dart';
 import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,9 +68,15 @@ class SettingsScreen extends ConsumerWidget {
             icon: Icons.vibration,
             iconColor: Colors.blueAccent,
             title: 'Vibrar al error',
-            subtitle: 'Vibración al colocar un número incorrecto',
+            subtitle: ref.watch(vibrationMotorProvider).asData?.value == false
+                ? 'Este dispositivo no tiene motor de vibración'
+                : 'Al errar un número (en modo Experto no vibra)',
             value: settings.vibrateOnError,
-            onChanged: (v) => notifier.setVibrateOnError(v),
+            onChanged: (v) {
+              notifier.setVibrateOnError(v);
+              // A taste of it, so it is clear that it works.
+              if (v) VibrationHelper.vibrateError();
+            },
           ),
       ],
     );

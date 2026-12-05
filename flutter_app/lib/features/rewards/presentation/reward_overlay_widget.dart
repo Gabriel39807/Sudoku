@@ -1,8 +1,26 @@
+import '../../economy/application/quest_granter.dart';
 import 'dart:developer' as dev;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../application/reward_queue_provider.dart';
 import 'reward_summary_dialog.dart';
+
+/// Shows what was held back, waits for the player to close it and opens the
+/// gate again. Call it before leaving a result screen.
+Future<void> showHeldRewards(BuildContext context, WidgetRef ref) async {
+  final gate = ref.read(rewardGateProvider.notifier);
+  // What this result earned by quest joins the same screen.
+  await ref.read(questGranterProvider).sync();
+  final items = ref.read(rewardQueueProvider.notifier).dequeueAll();
+  if (items.isNotEmpty && context.mounted) {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => RewardSummaryDialog(rewards: [for (final item in items) item.reward]),
+    );
+  }
+  gate.release();
+}
 
 class RewardOverlayWidget extends ConsumerStatefulWidget {
   const RewardOverlayWidget({super.key, required this.navigatorKey});
@@ -26,6 +44,9 @@ class _RewardOverlayWidgetState extends ConsumerState<RewardOverlayWidget> {
         _processQueue();
       }
     });
+    ref.listen(rewardGateProvider, (prev, held) {
+      if (!held && ref.read(rewardQueueProvider).isNotEmpty) _processQueue();
+    });
     return const SizedBox.shrink();
   }
 
@@ -40,7 +61,7 @@ class _RewardOverlayWidgetState extends ConsumerState<RewardOverlayWidget> {
         // Rewards granted by one event are queued one by one: wait a frame so
         // they all share one screen.
         await WidgetsBinding.instance.endOfFrame;
-        if (!navigatorContext.mounted) break;
+        if (!navigatorContext.mounted || ref.read(rewardGateProvider)) break;
         final items = ref.read(rewardQueueProvider.notifier).dequeueAll();
         if (items.isEmpty) break;
         dev.log('[RewardOverlay] Showing ${items.length} rewards');

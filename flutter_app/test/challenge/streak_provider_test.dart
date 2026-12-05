@@ -458,7 +458,11 @@ void main() {
 
     test('pays back 35 % of its price when the player owns every Legendary frame', () async {
       final w = await reach100(prefs: {
-        'avatar_frame_owned_ids': jsonEncode(['none', 'frame_phoenix', 'frame_dragon']),
+        'avatar_frame_owned_ids': jsonEncode([
+          'none',
+          for (final f in AvatarFrameCatalog.all)
+            if (f.rarity == Rarity.legendary) f.id,
+        ]),
       });
       final grant = w.milestoneEvents.last.grant;
       expect(grant.cosmetic, isNull);

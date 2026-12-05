@@ -1,5 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import 'package:vibration/vibration.dart';
+
+/// Whether the device has a motor at all: many tablets do not.
+final vibrationMotorProvider = FutureProvider<bool>((ref) async {
+  try {
+    return await Vibration.hasVibrator();
+  } catch (_) {
+    return true; // Unknown: say nothing.
+  }
+});
 
 class VibrationHelper {
   static Future<void> vibrateError() async {

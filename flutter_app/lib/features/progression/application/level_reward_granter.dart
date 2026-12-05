@@ -1,3 +1,4 @@
+import '../../economy/domain/look_unlocks.dart';
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,7 +96,7 @@ class LevelRewardGranter {
     await inventory.ready;
     final owned = _ref.read(cosmeticInventoryProvider).unlockedBackgrounds;
     final due = BackgroundCatalog.all
-        .where((b) => b.unlockLevel != null && b.unlockLevel! <= level && !owned.contains(b.id))
+        .where((b) => LookUnlocks.of(LookKind.background, b.id).level != null && b.unlockLevel! <= level && !owned.contains(b.id))
         .toList()
       ..sort((a, b) => a.unlockLevel!.compareTo(b.unlockLevel!));
     final unlocked = <GrantedCosmetic>[];
@@ -175,7 +176,9 @@ class LevelRewardGranter {
       case MilestoneCosmeticKind.avatar:
         final avatars = _ref.read(avatarInventoryProvider.notifier);
         await avatars.ready;
-        final all = AvatarCatalog.all.where((a) => a.rarity == wanted.rarity).toList();
+        final all = AvatarCatalog.all
+            .where((a) => a.rarity == wanted.rarity && LookUnlocks.of(LookKind.avatar, a.id).quest == null)
+            .toList();
         if (all.isEmpty) return const _Skipped();
         final owned = _ref.read(avatarInventoryProvider).ownedAvatarIds;
         final next = all.where((a) => !owned.contains(a.id)).firstOrNull;
@@ -192,7 +195,10 @@ class LevelRewardGranter {
         final avatars = _ref.read(avatarInventoryProvider.notifier);
         await avatars.ready;
         final all = AvatarFrameCatalog.all
-            .where((f) => f.rarity == wanted.rarity && f.id != AvatarFrameCatalog.defaultId)
+            .where((f) =>
+                f.rarity == wanted.rarity &&
+                f.id != AvatarFrameCatalog.defaultId &&
+                LookUnlocks.of(LookKind.avatarFrame, f.id).quest == null)
             .toList();
         if (all.isEmpty) return const _Skipped();
         final owned = _ref.read(avatarInventoryProvider).ownedFrameIds;
@@ -231,7 +237,7 @@ class LevelRewardGranter {
   List<BackgroundCosmetic> _backgroundsOfRarityOrCloser(Rarity rarity) {
     for (var i = rarity.index; i >= 0; i--) {
       final found = BackgroundCatalog.all
-          .where((b) => b.rarity == Rarity.values[i] && b.unlockLevel != null && !b.isAlwaysUnlocked)
+          .where((b) => b.rarity == Rarity.values[i] && LookUnlocks.of(LookKind.background, b.id).level != null)
           .toList()
         ..sort((a, b) => a.unlockLevel!.compareTo(b.unlockLevel!));
       if (found.isNotEmpty) return found;

@@ -18,7 +18,11 @@ import '../../../core/theme/theme_palette.dart';
 import '../../../shared/rarity.dart';
 import '../../customization/application/customization_provider.dart';
 import '../../customization/domain/game_background_theme.dart';
+import '../../economy/domain/look_unlocks.dart';
+import 'widgets/look_lock.dart';
+import 'widgets/board_backdrop.dart';
 import 'widgets/player_profile_avatar.dart';
+import 'widgets/specials_button.dart';
 
 class CustomizationScreen extends ConsumerStatefulWidget {
   final int initialTab;
@@ -33,13 +37,17 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
     with TickerProviderStateMixin {
   late TabController _tabController;
 
+  /// Section and sub-section that [CustomizationScreen.initialTab] opens:
+  /// avatars, avatar frames, board backgrounds or palettes.
+  (int, int) get _entry => const [(0, 0), (0, 1), (1, 1), (2, 1)][widget.initialTab.clamp(0, 3)];
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 4,
+      length: 3,
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 3),
+      initialIndex: _entry.$1,
     );
   }
 
@@ -53,11 +61,18 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
   Widget build(BuildContext context) {
     final avatarInv = ref.watch(avatarInventoryProvider);
 
-    final preview = _AvatarPreviewWidget(
-      key: const ValueKey('avatar-preview'),
-      avatarId: avatarInv.selectedAvatarId,
-      frameId: avatarInv.selectedFrameId,
+    // What is on show follows what is being dressed up.
+    final preview = AnimatedBuilder(
+      animation: _tabController,
+      builder: (context, _) => _tabController.index == 1
+          ? const _BoardPreview(key: ValueKey('board-preview'))
+          : _AvatarPreviewWidget(
+              key: const ValueKey('avatar-preview'),
+              avatarId: avatarInv.selectedAvatarId,
+              frameId: avatarInv.selectedFrameId,
+            ),
     );
+    int opening(int section) => _entry.$1 == section ? _entry.$2 : 0;
     final catalogue = Column(
       children: [
         Padding(
@@ -67,11 +82,19 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
         Expanded(
           child: TabBarView(
             controller: _tabController,
-            children: const [
-              _AvatarsTab(),
-              _AvatarFramesTab(),
-              _FondosTab(),
-              _TemasTab(),
+            children: [
+              _Section(initial: opening(0), slots: const [SpecialSlot.avatar, SpecialSlot.avatarFrame], parts: const [
+                ('Avatares', _AvatarsTab()),
+                ('Marcos', _AvatarFramesTab()),
+              ]),
+              _Section(initial: opening(1), slots: const [SpecialSlot.boardFrame, SpecialSlot.background], parts: const [
+                ('Marcos', _BoardFrames()),
+                ('Fondos', _FondosTab()),
+              ]),
+              _Section(initial: opening(2), slots: const [SpecialSlot.sky, SpecialSlot.palette], parts: const [
+                ('Pantalla', _PantallaTab()),
+                ('Paletas', _TemasTab()),
+              ]),
             ],
           ),
         ),
@@ -118,16 +141,15 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
   }
 }
 
-/// The four sections as big pills, each with its own color.
+/// The three sections as big pills, each with its own color.
 class _CandyTabs extends StatelessWidget {
   final TabController controller;
   const _CandyTabs({required this.controller});
 
   static const _tabs = [
-    ('Avatares', Icons.face, CandyColors.pink),
-    ('Marcos', Icons.filter_frames, CandyColors.orange),
-    ('Fondos', Icons.landscape, CandyColors.green),
-    ('Temas', Icons.palette, CandyColors.blue),
+    ('Perfil', Icons.face, CandyColors.pink),
+    ('Tablero', Icons.grid_on, CandyColors.orange),
+    ('Estilo', Icons.palette, CandyColors.blue),
   ];
 
   @override
@@ -194,6 +216,154 @@ class _CandyTabs extends StatelessWidget {
   }
 }
 
+// ── Section ─────────────────────────────────────────────────────────────────
+
+/// One of the big sections, split in two halves.
+class _Section extends StatefulWidget {
+  final List<(String, Widget)> parts;
+  final int initial;
+  final List<SpecialSlot> slots;
+
+  const _Section({required this.parts, required this.slots, required this.initial});
+
+  @override
+  State<_Section> createState() => _SectionState();
+}
+
+class _SectionState extends State<_Section> {
+  late int _index = widget.initial;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        children: [
+          Container(
+            margin: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(color: const Color(0x55000000), borderRadius: BorderRadius.circular(99)),
+            child: Row(
+              children: [
+                for (var i = 0; i < widget.parts.length; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => setState(() => _index = i),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        decoration: BoxDecoration(
+                          color: _index == i ? Colors.white : null,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          widget.parts[i].$1,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: CandyFonts.display,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: _index == i ? const Color(0xFF3A1078) : Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          SpecialsButton(widget.slots[_index]),
+          Expanded(child: KeyedSubtree(key: ValueKey(_index), child: widget.parts[_index].$2)),
+        ],
+      );
+}
+
+// ── Board Preview ───────────────────────────────────────────────────────────
+
+/// A small board wearing the chosen frame and background.
+class _BoardPreview extends ConsumerWidget {
+  const _BoardPreview({super.key});
+
+  static const _digits = {0: '5', 4: '7', 11: '9', 20: '8', 24: '6', 31: '2', 40: '3', 49: '1', 60: '4', 70: '5', 80: '9'};
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final frame = ref.watch(cosmeticsProvider).selectedFrame;
+    final style = GemFrameStyle.of(frame.id) ?? GemFrameStyle.all.first;
+    final background = BackgroundCatalog.byId(ref.watch(cosmeticInventoryProvider).equippedBackground ?? '');
+
+    return CandyPanel(
+      accent: style.rarity.color,
+      padding: const EdgeInsets.all(12),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final stacked = box.maxWidth < 300;
+          final side = stacked ? box.maxWidth - 20 : 118.0;
+          final board = SizedBox.square(
+            dimension: side,
+            child: Stack(
+              fit: StackFit.expand,
+              clipBehavior: Clip.none,
+              children: [
+                GemFrame(key: ValueKey(style.id), style: style),
+                Padding(
+                  padding: EdgeInsets.all(side * GemFrameStyle.inset),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (background != null) BoardBackdrop(key: ValueKey(background.id), background: background),
+                      GridView.count(
+                        crossAxisCount: 9,
+                        padding: EdgeInsets.zero,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: [
+                          for (var i = 0; i < 81; i++)
+                            DecoratedBox(
+                              decoration: BoxDecoration(border: Border.all(color: Colors.white24, width: 0.5)),
+                              child: _digits.containsKey(i)
+                                  ? FittedBox(
+                                      child: Text(_digits[i]!,
+                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                                    )
+                                  : null,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+          final names = Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: stacked ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+            children: [
+              Text(style.name,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontFamily: CandyFonts.display, fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
+              const SizedBox(height: 4),
+              _Pill(text: style.rarity.label, color: style.rarity.color),
+            ],
+          );
+          return stacked
+              ? SizedBox(
+                  width: double.infinity,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Padding(padding: const EdgeInsets.all(8), child: board),
+                    const SizedBox(height: 8),
+                    names,
+                  ]),
+                )
+              : Row(children: [
+                  Padding(padding: const EdgeInsets.all(4), child: board),
+                  const SizedBox(width: 18),
+                  Expanded(child: names),
+                ]);
+        },
+      ),
+    );
+  }
+}
+
 // ── Avatar Preview ──────────────────────────────────────────────────────────
 
 class _AvatarPreviewWidget extends StatelessWidget {
@@ -224,6 +394,8 @@ class _AvatarPreviewWidget extends StatelessWidget {
             size: stacked ? 150 : 80,
             showBreathing: true,
           );
+          // Room around it for the decorations of the frame.
+          final framed = Padding(padding: EdgeInsets.all(stacked ? 24 : 12), child: picture);
           final names = Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment:
@@ -254,12 +426,12 @@ class _AvatarPreviewWidget extends StatelessWidget {
                   width: double.infinity,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    children: [picture, const SizedBox(height: 10), names],
+                    children: [framed, const SizedBox(height: 10), names],
                   ),
                 )
               : Row(
                   children: [
-                    picture,
+                    framed,
                     const SizedBox(width: 18),
                     Expanded(child: names),
                   ],
@@ -294,14 +466,30 @@ class _Pill extends StatelessWidget {
 
 // ── Avatars Tab ─────────────────────────────────────────────────────────────
 
-class _AvatarsTab extends ConsumerWidget {
+class _AvatarsTab extends ConsumerStatefulWidget {
   const _AvatarsTab();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AvatarsTab> createState() => _AvatarsTabState();
+}
+
+class _AvatarsTabState extends ConsumerState<_AvatarsTab> {
+  static const _filters = <(String, AvatarKind?)>[
+    ('Todos', null),
+    ('Personajes', AvatarKind.character),
+    ('Paisajes', AvatarKind.landscape),
+    ('Comida', AvatarKind.food),
+    ('Objetos', AvatarKind.thing),
+  ];
+
+  /// Kind on show, or null for the whole collection.
+  AvatarKind? _kind;
+
+  @override
+  Widget build(BuildContext context) {
     final inv = ref.watch(avatarInventoryProvider);
     final notifier = ref.read(avatarInventoryProvider.notifier);
-    final catalog = AvatarCatalog.all;
+    final catalog = AvatarCatalog.all.where((a) => _kind == null || a.kind == _kind).toList();
 
     final common =
         catalog.where((a) => a.rarity == Rarity.common).toList();
@@ -315,6 +503,20 @@ class _AvatarsTab extends ConsumerWidget {
     return CustomScrollView(
       physics: const ClampingScrollPhysics(),
       slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (label, kind) in _filters)
+                  _FilterChip(label: label, active: _kind == kind, onTap: () => setState(() => _kind = kind)),
+              ],
+            ),
+          ),
+        ),
         _AvatarSection(
           title: 'COMUNES',
           avatars: common,
@@ -349,6 +551,29 @@ class _AvatarsTab extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// A pill that narrows a collection.
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  const _FilterChip({required this.label, required this.active, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(
+            color: active ? CandyColors.pink : const Color(0x66000000),
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: active ? Colors.white : Colors.white30, width: active ? 2 : 1),
+          ),
+          child: Text(label, style: const TextStyle(fontFamily: CandyFonts.display, fontSize: 13, color: Colors.white)),
+        ),
+      );
 }
 
 class _AvatarSection extends StatelessWidget {
@@ -386,7 +611,15 @@ class _AvatarSection extends StatelessWidget {
               (context, index) {
                 final avatar = avatars[index];
                 final owned = inv.ownsAvatar(avatar.id);
-                return _CollectibleTile(
+                return LookLock(
+                  kind: LookKind.avatar,
+                  id: avatar.id,
+                  owned: owned,
+                  onBought: () async {
+                    await notifier.unlockAvatar(avatar.id);
+                    await notifier.selectAvatar(avatar.id);
+                  },
+                  child: _CollectibleTile(
                   name: avatar.name,
                   color: avatar.rarity.color,
                   owned: owned,
@@ -399,7 +632,7 @@ class _AvatarSection extends StatelessWidget {
                     showGlow: false,
                     showBreathing: false,
                   ),
-                );
+                ));
               },
               childCount: avatars.length,
             ),
@@ -485,16 +718,32 @@ class _CollectibleTile extends StatelessWidget {
 
 // ── Avatar Frames Tab ──────────────────────────────────────────────────────
 
-class _AvatarFramesTab extends ConsumerWidget {
+class _AvatarFramesTab extends ConsumerStatefulWidget {
   const _AvatarFramesTab();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_AvatarFramesTab> createState() => _AvatarFramesTabState();
+}
+
+class _AvatarFramesTabState extends ConsumerState<_AvatarFramesTab> {
+  static final _filters = <(String, bool Function(AvatarFrameDef))>[
+    ('Todos', (_) => true),
+    ('Animados', (f) => f.isAnimated),
+    ('Colores', (f) => f.style.group == FrameGroup.colors),
+    ('Naturaleza', (f) => f.style.group == FrameGroup.nature),
+    ('Elementos', (f) => f.style.group == FrameGroup.elements),
+    ('Fantasía', (f) => f.style.group == FrameGroup.fantasy),
+    ('Diversión', (f) => f.style.group == FrameGroup.fun),
+  ];
+
+  int _filter = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final inv = ref.watch(avatarInventoryProvider);
     final notifier = ref.read(avatarInventoryProvider.notifier);
-    final cosmetics = ref.watch(cosmeticsProvider);
     final frames = AvatarFrameCatalog.all
-        .where((f) => f.id != 'none')
+        .where((f) => f.id != 'none' && _filters[_filter].$2(f))
         .toList();
 
     final common =
@@ -511,70 +760,145 @@ class _AvatarFramesTab extends ConsumerWidget {
     return CustomScrollView(
       physics: const ClampingScrollPhysics(),
       slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var i = 0; i < _filters.length; i++)
+                  _FilterChip(label: _filters[i].$1, active: _filter == i, onTap: () => setState(() => _filter = i)),
+              ],
+            ),
+          ),
+        ),
         _FrameSection(
-          title: 'MARCOS DE AVATAR (COMUNES)',
+          title: 'COMUNES',
           frames: common,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'MARCOS DE AVATAR (RAROS)',
+          title: 'RAROS',
           frames: rare,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'MARCOS DE AVATAR (ÉPICOS)',
+          title: 'ÉPICOS',
           frames: epic,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'MARCOS DE AVATAR (LEGENDARIOS)',
+          title: 'LEGENDARIOS',
           frames: legendary,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'MARCOS DE AVATAR (MÍTICOS)',
+          title: 'MÍTICOS',
           frames: mythic,
           inv: inv,
           notifier: notifier,
-        ),
-        SliverToBoxAdapter(
-          child: _SectionHeader(title: 'MARCOS DE TABLERO'),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          sliver: SliverGrid(
-            gridDelegate:
-                const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 220,
-              childAspectRatio: 1.1,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final frame = cosmetics.availableFrames[index];
-                final isSelected =
-                    frame.id == cosmetics.selectedFrame.id;
-                return _FrameCard(
-                  frame: frame,
-                  isSelected: isSelected,
-                  onTap: () => ref
-                      .read(cosmeticsProvider.notifier)
-                      .selectFrame(frame.id),
-                );
-              },
-              childCount: cosmetics.availableFrames.length,
-            ),
-          ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );
   }
+}
+
+/// The collection of board frames, filtered by theme.
+class _BoardFrames extends ConsumerStatefulWidget {
+  const _BoardFrames();
+
+  @override
+  ConsumerState<_BoardFrames> createState() => _BoardFramesState();
+}
+
+class _BoardFramesState extends ConsumerState<_BoardFrames> {
+  static final _filters = <(String, bool Function(GemFrameStyle))>[
+    ('Todos', (_) => true),
+    ('Cristal', (f) => f.group == BoardFrameGroup.crystal),
+    ('Animados', (f) => f.moving),
+    ('Colores', (f) => f.group == BoardFrameGroup.colors),
+    ('Naturaleza', (f) => f.group == BoardFrameGroup.nature),
+    ('Elementos', (f) => f.group == BoardFrameGroup.elements),
+    ('Fantasía', (f) => f.group == BoardFrameGroup.fantasy),
+    ('Diversión', (f) => f.group == BoardFrameGroup.fun),
+  ];
+
+  int _filter = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final cosmetics = ref.watch(cosmeticsProvider);
+    final frames = cosmetics.availableFrames.where((skin) {
+      final style = GemFrameStyle.of(skin.id);
+      return style != null && !skin.id.startsWith('sp_') && _filters[_filter].$2(style);
+    }).toList();
+
+    return CustomScrollView(
+      physics: const ClampingScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var i = 0; i < _filters.length; i++)
+                  _FilterChip(label: _filters[i].$1, active: _filter == i, onTap: () => setState(() => _filter = i)),
+              ],
+            ),
+          ),
+        ),
+        for (final (title, rarity) in const [
+          ('COMUNES', Rarity.common),
+          ('RAROS', Rarity.rare),
+          ('ÉPICOS', Rarity.epic),
+          ('LEGENDARIOS', Rarity.legendary),
+          ('MÍTICOS', Rarity.mythic),
+        ])
+          ..._group(title, [for (final f in frames) if (f.rarity == rarity.name) f], cosmetics.selectedFrame.id),
+        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+      ],
+    );
+  }
+
+  List<Widget> _group(String title, List<FrameSkin> frames, String selected) => [
+        if (frames.isNotEmpty) ...[
+          SliverToBoxAdapter(child: _SectionHeader(title: title)),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverGrid(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 200,
+                childAspectRatio: 0.9,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final frame = frames[index];
+                  void wear() => ref.read(cosmeticsProvider.notifier).selectFrame(frame.id);
+                  return LookLock(
+                    kind: LookKind.boardFrame,
+                    id: frame.id,
+                    onBought: wear,
+                    child: _FrameCard(frame: frame, isSelected: frame.id == selected, onTap: wear),
+                  );
+                },
+                childCount: frames.length,
+              ),
+            ),
+          ),
+        ],
+      ];
 }
 
 class _FrameSection extends StatelessWidget {
@@ -612,20 +936,32 @@ class _FrameSection extends StatelessWidget {
               (context, index) {
                 final frame = frames[index];
                 final owned = inv.ownsFrame(frame.id);
-                return _CollectibleTile(
+                return LookLock(
+                  kind: LookKind.avatarFrame,
+                  id: frame.id,
+                  owned: owned,
+                  onBought: () async {
+                    await notifier.unlockFrame(frame.id);
+                    await notifier.selectFrame(frame.id);
+                  },
+                  child: _CollectibleTile(
                   name: frame.name,
                   color: frame.rarity.color,
                   owned: owned,
                   selected: inv.selectedFrameId == frame.id,
                   onTap: owned ? () => notifier.selectFrame(frame.id) : null,
-                  picture: PlayerProfileAvatar(
-                    avatarId: null,
-                    frameId: frame.id,
-                    size: 56,
-                    showGlow: false,
-                    showBreathing: false,
+                  // Room around it for flames, wings and the like.
+                  picture: Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: PlayerProfileAvatar(
+                      avatarId: null,
+                      frameId: frame.id,
+                      size: 56,
+                      showGlow: false,
+                      showBreathing: false,
+                    ),
                   ),
-                );
+                ));
               },
               childCount: frames.length,
             ),
@@ -638,120 +974,146 @@ class _FrameSection extends StatelessWidget {
 
 // ── Fondos Tab ──────────────────────────────────────────────────────────────
 
-class _FondosTab extends ConsumerWidget {
+class _FondosTab extends ConsumerStatefulWidget {
   const _FondosTab();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_FondosTab> createState() => _FondosTabState();
+}
+
+class _FondosTabState extends ConsumerState<_FondosTab> {
+  static const _filters = ['Todos', 'Animados', 'Míos'];
+
+  int _filter = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final inventory = ref.watch(cosmeticInventoryProvider);
-    final playerLevel = ref.watch(playerLevelProvider);
-    final customization = ref.watch(customizationProvider);
-    final catalog = BackgroundCatalog.all;
+    final notifier = ref.read(cosmeticInventoryProvider.notifier);
+    final playerLevel = ref.watch(playerLevelProvider).level;
+    final shown = BackgroundCatalog.all
+        .where((b) => switch (_filter) { 1 => b.motion != null, 2 => inventory.isUnlocked(b.id), _ => true })
+        .toList();
+    final off = inventory.equippedBackground == null;
 
-    final unlocked = catalog
-        .where((bg) => inventory.isUnlocked(bg.id))
-        .toList()
-      ..sort((a, b) {
-        if (inventory.equippedBackground == a.id) return -1;
-        if (inventory.equippedBackground == b.id) return 1;
-        return 0;
-      });
-
-    final locked = catalog
-        .where((bg) => !inventory.isUnlocked(bg.id))
-        .toList()
-      ..sort((a, b) =>
-          (a.unlockLevel ?? 999).compareTo(b.unlockLevel ?? 999));
+    void tap(BackgroundCosmetic bg) {
+      if (!inventory.isUnlocked(bg.id)) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Se desbloquea en nivel ${bg.unlockLevel}', textAlign: TextAlign.center),
+          behavior: SnackBarBehavior.floating,
+          duration: 2.seconds,
+        ));
+        return;
+      }
+      // Tapping the one in use takes it off.
+      inventory.equippedBackground == bg.id ? notifier.unequipBackground() : notifier.equipBackground(bg.id);
+    }
 
     return CustomScrollView(
       physics: const ClampingScrollPhysics(),
       slivers: [
-        if (unlocked.isNotEmpty) ...[
-          SliverToBoxAdapter(
-            child: _SectionHeader(title: 'FONDOS DESBLOQUEADOS'),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverGrid(
-              gridDelegate:
-                  const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 220,
-              childAspectRatio: 0.85,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final bg = unlocked[index];
-                  final equipped =
-                      inventory.equippedBackground == bg.id;
-                  return _BackgroundCard(
-                    background: bg,
-                    unlocked: true,
-                    equipped: equipped,
-                    playerLevel: playerLevel.level,
-                    onTap: equipped
-                        ? null
-                        : () => ref
-                            .read(cosmeticInventoryProvider.notifier)
-                            .equipBackground(bg.id),
-                  );
-                },
-                childCount: unlocked.length,
-              ),
-            ),
-          ),
-        ],
-        if (locked.isNotEmpty) ...[
-          SliverToBoxAdapter(
-            child: _SectionHeader(title: 'FONDOS POR DESBLOQUEAR'),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.only(
-                left: 16, right: 16, bottom: 24),
-            sliver: SliverGrid(
-              gridDelegate:
-                  const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 220,
-              childAspectRatio: 0.85,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final bg = locked[index];
-                  return _BackgroundCard(
-                    background: bg,
-                    unlocked: false,
-                    equipped: false,
-                    playerLevel: playerLevel.level,
-                    onTap: () {
-                      final msg = bg.unlockLevel != null
-                          ? 'Se desbloquea en nivel ${bg.unlockLevel}'
-                          : 'Próximamente disponible';
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(msg,
-                              textAlign: TextAlign.center),
-                          behavior: SnackBarBehavior.floating,
-                          duration: 2.seconds,
-                          shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(12)),
-                          margin: const EdgeInsets.symmetric(
-                              horizontal: 40, vertical: 80),
-                        ),
-                      );
-                    },
-                  );
-                },
-                childCount: locked.length,
-              ),
-            ),
-          ),
-        ],
         SliverToBoxAdapter(
-          child: _SectionHeader(title: 'FONDOS GLOBALES'),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (var i = 0; i < _filters.length; i++)
+                  _FilterChip(label: _filters[i], active: _filter == i, onTap: () => setState(() => _filter = i)),
+              ],
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: GestureDetector(
+              onTap: notifier.unequipBackground,
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: const Color(0x66000000),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: off ? CandyColors.gold : Colors.white30, width: off ? 3 : 1),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(off ? Icons.check_circle : Icons.hide_image_outlined,
+                        size: 20, color: off ? CandyColors.gold : Colors.white),
+                    const SizedBox(width: 8),
+                    const Text('Sin fondo',
+                        style: TextStyle(fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        for (final (title, rarity) in const [
+          ('COMUNES', Rarity.common),
+          ('RAROS', Rarity.rare),
+          ('ÉPICOS', Rarity.epic),
+          ('LEGENDARIOS', Rarity.legendary),
+          ('MÍTICOS', Rarity.mythic),
+        ])
+          if (shown.any((b) => b.rarity == rarity)) ...[
+            SliverToBoxAdapter(child: _SectionHeader(title: title)),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverGrid.extent(
+                maxCrossAxisExtent: 220,
+                childAspectRatio: 0.85,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                children: [
+                  for (final bg in shown.where((b) => b.rarity == rarity))
+                    LookLock(
+                      kind: LookKind.background,
+                      id: bg.id,
+                      // Specials are not listed, free ones are always there.
+                      owned: inventory.isUnlocked(bg.id) || LookUnlocks.of(LookKind.background, bg.id).free,
+                      onBought: () async {
+                        await notifier.unlockBackground(bg.id);
+                        await notifier.equipBackground(bg.id);
+                      },
+                      child: _BackgroundCard(
+                        background: bg,
+                        unlocked: inventory.isUnlocked(bg.id),
+                        equipped: inventory.equippedBackground == bg.id,
+                        playerLevel: playerLevel,
+                        onTap: () => tap(bg),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+      ],
+    );
+  }
+}
+
+/// The skies behind the menus.
+class _PantallaTab extends ConsumerWidget {
+  const _PantallaTab();
+
+  static final _skies = [
+    for (final sky in GameBackgroundTheme.values)
+      if (!sky.id.startsWith('sp_')) sky,
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final customization = ref.watch(customizationProvider);
+    return CustomScrollView(
+      physics: const ClampingScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(
+          child: _SectionHeader(title: 'FONDOS DE PANTALLA'),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -765,12 +1127,17 @@ class _FondosTab extends ConsumerWidget {
             ),
             delegate: SliverChildBuilderDelegate(
               (context, index) {
-                final bg = GameBackgroundTheme.values[index];
+                final bg = _skies[index];
                 final selected = customization.background == bg;
-                return _GlobalBgCard(
-                    background: bg, selected: selected);
+                return LookLock(
+                  kind: LookKind.sky,
+                  id: bg.id,
+                  onBought: () => ref.read(customizationProvider.notifier).setBackground(bg),
+                  child: _GlobalBgCard(
+                    background: bg, selected: selected),
+                );
               },
-              childCount: GameBackgroundTheme.values.length,
+              childCount: _skies.length,
             ),
           ),
         ),
@@ -829,7 +1196,7 @@ class _BackgroundCard extends StatelessWidget {
             ? _rarityColor(background.rarity).withValues(alpha: 0.4)
             : const Color(0xFF5B4BB7);
     final borderWidth = equipped ? 3.0 : unlocked ? 1.5 : 1.0;
-    final tapEnabled = !equipped && onTap != null;
+    final tapEnabled = onTap != null;
     final isLocked = !unlocked;
 
     return GestureDetector(
@@ -862,6 +1229,9 @@ class _BackgroundCard extends StatelessWidget {
                 children: [
                   Image.asset(background.assetPath,
                       fit: BoxFit.cover),
+                  if (background.motion != null)
+                    const Positioned(
+                        left: 8, top: 8, child: Icon(Icons.auto_awesome, size: 18, color: Colors.white)),
                   if (isLocked)
                     Container(
                       color: Colors.black54,
@@ -875,7 +1245,7 @@ class _BackgroundCard extends StatelessWidget {
                             padding:
                                 const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
-                              'Nivel ${background.unlockLevel ?? 1}',
+                              LookUnlocks.of(LookKind.background, background.id).label,
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.bold,
@@ -883,7 +1253,7 @@ class _BackgroundCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (_showProgress) ...[
+                          if (_showProgress && LookUnlocks.of(LookKind.background, background.id).level != null) ...[
                             const SizedBox(height: 6),
                             _progressBar(),
                           ],
@@ -1039,8 +1409,12 @@ class _TemasTab extends ConsumerWidget {
               (context, index) {
                 final palette = AppPalette.all[index];
                 final selected = customization.palette == palette;
-                return _PaletteCard(
-                    palette: palette, selected: selected);
+                return LookLock(
+                  kind: LookKind.palette,
+                  id: '$index',
+                  onBought: () => ref.read(customizationProvider.notifier).setPalette(palette),
+                  child: _PaletteCard(palette: palette, selected: selected),
+                );
               },
               childCount: AppPalette.all.length,
             ),
@@ -1084,17 +1458,16 @@ class _FrameCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Center(
-                child: SizedBox(
-                  width: 80,
-                  height: 80,
-                  child: GemFrameStyle.of(frame.id) != null
-                      ? GemFrame(
-                          key: ValueKey(frame.id),
-                          style: GemFrameStyle.of(frame.id)!,
-                        )
-                      : Image.asset(frame.framePath,
-                          fit: BoxFit.contain),
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Center(
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: GemFrame(
+                    key: ValueKey(frame.id),
+                    style: GemFrameStyle.of(frame.id)!,
+                  ),
+                ),
                 ),
               ),
             ),
@@ -1102,26 +1475,17 @@ class _FrameCard extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                   horizontal: 8, vertical: 6),
               color: Colors.black26,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
                 children: [
-                  Flexible(
-                    child: Text(frame.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600)),
-                  ),
-                  if (frame.rarity != 'common')
-                    Text(
-                      frame.rarity.toUpperCase(),
+                  Text(frame.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
+                  Text(Rarity.fromName(frame.rarity).label,
                       style: TextStyle(
-                        fontSize: 11,
-                        color: _frameRarityColor(frame.rarity),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: CandyColors.lighten(Rarity.fromName(frame.rarity).color, 0.25))),
                 ],
               ),
             ),
@@ -1129,17 +1493,6 @@ class _FrameCard extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  Color _frameRarityColor(String rarity) {
-    switch (rarity) {
-      case 'rare':
-        return const Color(0xFFD7B45A);
-      case 'uncommon':
-        return CandyColors.gold;
-      default:
-        return Colors.white70;
-    }
   }
 }
 

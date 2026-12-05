@@ -50,7 +50,7 @@ class CustomizationNotifier extends Notifier<CustomizationState> {
 
   Future<void> setPalette(AppPalette palette) async {
     state = state.copyWith(palette: palette);
-    await CustomizationStorage.savePaletteIndex(AppPalette.all.indexOf(palette));
+    await CustomizationStorage.savePaletteIndex(AppPalette.indexOf(palette));
   }
 
   Future<void> setBackground(GameBackgroundTheme background) async {
