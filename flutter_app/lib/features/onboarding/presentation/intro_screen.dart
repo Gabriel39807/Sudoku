@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../campaign/domain/campaign_level.dart';
 import '../application/onboarding_provider.dart';
+import '../../../shared/widgets/candy.dart';
+import '../../campaign/presentation/widgets/level_complete/stars_row.dart';
 
 class IntroScreen extends ConsumerStatefulWidget {
   const IntroScreen({super.key});
@@ -13,224 +15,154 @@ class IntroScreen extends ConsumerStatefulWidget {
   ConsumerState<IntroScreen> createState() => _IntroScreenState();
 }
 
-class _IntroScreenState extends ConsumerState<IntroScreen>
-    with SingleTickerProviderStateMixin {
-  final _phrases = [
-    'SUDOKU no es solo números.',
-    'Es concentración.',
-    'Patrones.',
-    'Velocidad.',
-    'Dominio.',
-    'Aquí comienza tu viaje.',
+class _IntroScreenState extends ConsumerState<IntroScreen> {
+  /// What the journey promises, one idea per card.
+  static const _steps = [
+    ('SUDOKU no es solo números.', Icons.grid_on_rounded, CandyColors.purple),
+    ('Es concentración.', Icons.psychology_rounded, CandyColors.blue),
+    ('Patrones.', Icons.extension_rounded, CandyColors.green),
+    ('Velocidad.', Icons.bolt_rounded, CandyColors.orange),
+    ('Dominio.', Icons.emoji_events_rounded, CandyColors.pink),
+    ('Aquí comienza tu viaje.', Icons.map_rounded, CandyColors.purple),
   ];
 
-  late final AnimationController _bgCtrl;
-  late final Animation<double> _bgAnim;
-  int _currentIndex = 0;
+  int _index = 0;
   bool _showButton = false;
-  Timer? _advanceTimer;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _bgCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 20),
-    );
-    _bgAnim = Tween<double>(begin: 1.0, end: 1.3).animate(
-      CurvedAnimation(parent: _bgCtrl, curve: Curves.easeInOut),
-    );
-    _bgCtrl.forward();
-    _startSequence();
+    _schedule(1800);
   }
 
-  void _startSequence() {
-    _scheduleNext(1500);
+  void _schedule(int ms) {
+    _timer?.cancel();
+    _timer = Timer(Duration(milliseconds: ms), _advance);
   }
 
-  void _scheduleNext(int delayMs) {
-    _advanceTimer?.cancel();
-    _advanceTimer = Timer(Duration(milliseconds: delayMs), () {
-      if (_currentIndex < _phrases.length - 1) {
-        setState(() => _currentIndex++);
-        _scheduleNext(2800);
-      } else {
-        setState(() => _showButton = true);
-      }
-    });
+  /// Runs on its own, or as fast as the player taps.
+  void _advance() {
+    if (_showButton) return;
+    if (_index < _steps.length - 1) {
+      setState(() => _index++);
+      _schedule(2600);
+    } else {
+      _timer?.cancel();
+      setState(() => _showButton = true);
+    }
   }
 
   @override
   void dispose() {
-    _advanceTimer?.cancel();
-    _bgCtrl.dispose();
+    _timer?.cancel();
     super.dispose();
   }
 
   void _onStart() {
     ref.read(onboardingProvider.notifier).completeIntro();
     final stage = CampaignStage.fromLevel(1);
-    context.pushReplacement('/campaign-game',
-        extra: {'level': 1, 'variant': stage.variant.name});
+    context.pushReplacement('/campaign-game', extra: {'level': 1, 'variant': stage.variant.name});
   }
 
   @override
   Widget build(BuildContext context) {
+    final (text, icon, color) = _steps[_index];
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF1D1650), Color(0xFF1A0A2E), Color(0xFF1D1650)],
-          ),
-        ),
-        child: Stack(
-          children: [
-            // Animated particles (simple dots)
-            ...List.generate(30, (i) => _Particle(i: i, anim: _bgAnim)),
-            // Central content
-            SafeArea(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _advance,
+        child: CandyBackdrop(
+          color: color,
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Spacer(flex: 2),
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          CandyStar(size: 56, lit: true),
+                          CandyStar(size: 84, lit: true),
+                          CandyStar(size: 56, lit: true),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      const FittedBox(child: CandyBanner('¡BIENVENIDO!', fontSize: 30)),
+                      const SizedBox(height: 24),
                       AnimatedSwitcher(
-                        duration: 600.ms,
-                        transitionBuilder: (child, anim) => FadeTransition(
-                          opacity: anim,
-                          child: ScaleTransition(
-                            scale: Tween(begin: 1.1, end: 1.0).animate(anim),
-                            child: child,
-                          ),
-                        ),
-                        child: Text(
-                          _phrases[_currentIndex],
-                          key: ValueKey(_currentIndex),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2,
-                            height: 1.3,
-                            color: Colors.white,
+                        duration: 450.ms,
+                        switchInCurve: Curves.easeOutBack,
+                        transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                        child: SizedBox(
+                          key: ValueKey(_index),
+                          width: double.infinity,
+                          child: CandyPanel(
+                            accent: color,
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              children: [
+                                Icon(icon, size: 72, color: Colors.white),
+                                const SizedBox(height: 12),
+                                Text(
+                                  text,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontFamily: CandyFonts.display,
+                                    fontSize: 26,
+                                    color: Colors.white,
+                                    shadows: candyTextShadow,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      AnimatedOpacity(
-                        opacity: _showButton ? 1.0 : 0.0,
-                        duration: 800.ms,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 60, height: 2,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < _steps.length; i++)
+                            AnimatedContainer(
+                              duration: 250.ms,
+                              width: i == _index ? 26 : 10,
+                              height: 10,
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(1),
-                                gradient: const LinearGradient(
-                                  colors: [Colors.amber, Colors.amberAccent],
-                                ),
+                                color: i <= _index ? CandyColors.gold : Colors.white30,
+                                borderRadius: BorderRadius.circular(99),
                               ),
                             ),
-                            const SizedBox(height: 32),
-                            _StartButton(onTap: _onStart),
-                          ],
-                        ),
+                        ],
                       ),
-                      const Spacer(flex: 3),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        height: 70,
+                        child: _showButton
+                            ? CandyButton(
+                                label: 'COMENZAR',
+                                color: CandyColors.green,
+                                height: 62,
+                                fontSize: 22,
+                                onPressed: _onStart,
+                              ).animate().scale(duration: 500.ms, curve: Curves.elasticOut)
+                            : const Center(
+                                child: Text('Toca para seguir', style: TextStyle(color: Colors.white70)),
+                              ),
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StartButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _StartButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 200,
-      height: 54,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(27),
-          gradient: const LinearGradient(
-            colors: [Color(0xFF6C3FB5), Color(0xFF9C4DFF)],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF9C4DFF).withValues(alpha: 0.4),
-              blurRadius: 24,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(27),
-            child: const Center(
-              child: Text(
-                'COMENZAR',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 3,
-                  color: Colors.white,
-                ),
-              ),
-            ),
           ),
         ),
-      ),
-    ).animate().shimmer(duration: 2000.ms, delay: 1600.ms, color: Colors.white24);
-  }
-}
-
-class _Particle extends StatelessWidget {
-  final int i;
-  final Animation<double> anim;
-  const _Particle({required this.i, required this.anim});
-
-  @override
-  Widget build(BuildContext context) {
-    final seed = i * 137.5;
-    final x = ((seed * 1.7) % 100) / 100;
-    final y = ((seed * 2.3 + 50) % 100) / 100;
-    final size = 1.5 + (i % 3) * 1.0;
-    final delay = (i % 8) * 800;
-    return Positioned(
-      left: (MediaQuery.of(context).size.width * x).clamp(0, MediaQuery.of(context).size.width - 10),
-      top: (MediaQuery.of(context).size.height * y).clamp(0, MediaQuery.of(context).size.height - 10),
-      child: AnimatedBuilder(
-        animation: anim,
-        builder: (context, child) => Transform.scale(
-          scale: anim.value,
-          child: Opacity(
-            opacity: 0.3 + (i % 3) * 0.2,
-            child: Container(
-              width: size, height: size,
-              decoration: BoxDecoration(
-                color: Colors.amber.shade200,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        ).animate(onPlay: (c) => c.repeat()).then(delay: delay.ms).fadeIn(duration: 600.ms).then()
-          .shimmer(duration: 3000.ms, color: Colors.white54),
       ),
     );
   }

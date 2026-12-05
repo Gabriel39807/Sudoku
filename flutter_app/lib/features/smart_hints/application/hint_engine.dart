@@ -113,7 +113,7 @@ class HintEngine extends Notifier<HintEngineStatus> {
   }
 
   void _tryShow(HintType type) {
-    if (ref.read(hintEngineProvider) == HintEngineStatus.showing) return;
+    if (state == HintEngineStatus.showing) return;
 
     final hintState = ref.read(hintStateProvider);
     final config = SmartHintConfig.all.firstWhere((c) => c.type == type);

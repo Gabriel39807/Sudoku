@@ -11,6 +11,7 @@ enum SpecialMetric {
   expertWins,
   evilWins,
   mythicWins,
+  level,
 }
 
 /// A feat that pays one exclusive piece in every section. They are never sold,
@@ -34,6 +35,7 @@ class SpecialGoal {
         SpecialMetric.expertWins => 'Gana $target en Expert',
         SpecialMetric.evilWins => 'Gana $target en Evil',
         SpecialMetric.mythicWins => 'Gana $target en Mythic',
+        SpecialMetric.level => 'Llega al nivel $target',
       };
 }
 
@@ -55,7 +57,21 @@ class SpecialRewards {
     SpecialGoal('perfect100', 'Perfección Pura', SpecialMetric.perfectWins, 100, Rarity.mythic),
   ];
 
-  static SpecialGoal byId(String id) => goals.firstWhere((g) => g.id == id);
+  /// The biggest feats: each pays a mythic avatar frame and board frame.
+  static const trophies = <SpecialGoal>[
+    SpecialGoal('easy1000', 'Mil Calmas', SpecialMetric.easyWins, 1000, Rarity.mythic),
+    SpecialGoal('inter500', 'Torbellino', SpecialMetric.intermediateWins, 500, Rarity.mythic),
+    SpecialGoal('hard300', 'Titán', SpecialMetric.hardWins, 300, Rarity.mythic),
+    SpecialGoal('expert200', 'Archimaestro', SpecialMetric.expertWins, 200, Rarity.mythic),
+    SpecialGoal('evil100', 'Señor del Abismo', SpecialMetric.evilWins, 100, Rarity.mythic),
+    SpecialGoal('mythic50', 'Divinidad', SpecialMetric.mythicWins, 50, Rarity.mythic),
+    SpecialGoal('wins1000', 'Mil Coronas', SpecialMetric.wins, 1000, Rarity.mythic),
+    SpecialGoal('level50', 'Medio Camino', SpecialMetric.level, 50, Rarity.mythic),
+    SpecialGoal('level100', 'Centenario', SpecialMetric.level, 100, Rarity.mythic),
+    SpecialGoal('level150', 'Eterno', SpecialMetric.level, 150, Rarity.mythic),
+  ];
+
+  static SpecialGoal byId(String id) => [...goals, ...trophies].firstWhere((g) => g.id == id);
 }
 
 /// Where the player stands on every goal.
@@ -64,12 +80,14 @@ class SpecialProgress {
   final int wins;
   final int perfectWins;
   final Map<String, int> winsByDifficulty;
+  final int level;
 
   const SpecialProgress({
     this.bestStreak = 0,
     this.wins = 0,
     this.perfectWins = 0,
     this.winsByDifficulty = const {},
+    this.level = 1,
   });
 
   int valueOf(SpecialMetric metric) => switch (metric) {
@@ -82,6 +100,7 @@ class SpecialProgress {
         SpecialMetric.expertWins => winsByDifficulty['expert'] ?? 0,
         SpecialMetric.evilWins => winsByDifficulty['evil'] ?? 0,
         SpecialMetric.mythicWins => winsByDifficulty['mythic'] ?? 0,
+        SpecialMetric.level => level,
       };
 
   bool earned(String goalId) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../domain/sudoku_variant.dart';
+import '../../../shared/widgets/candy.dart';
 
 class TutorialScreen extends StatefulWidget {
   final int level;
@@ -79,16 +80,8 @@ class _TutorialScreenState extends State<TutorialScreen> {
     final isLast = _currentPage == _pages.length - 1;
 
     return Scaffold(
-      body: AnimatedContainer(
-        duration: 400.ms,
-        curve: Curves.easeInOut,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [page.gradientColors.first, page.gradientColors.last],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
+      body: CandyBackdrop(
+        color: page.gradientColors.first,
         child: SafeArea(
           child: Column(
             children: [
@@ -98,22 +91,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   controller: _pageCtrl,
                   itemCount: _pages.length,
                   onPageChanged: (i) => setState(() => _currentPage = i),
-                  itemBuilder: (_, i) {
-                    final p = _pages[i];
-                    return AnimatedSwitcher(
-                      duration: 400.ms,
-                      transitionBuilder: (child, anim) {
-                        return SlideTransition(
-                          position: Tween<Offset>(
-                            begin: const Offset(0.3, 0),
-                            end: Offset.zero,
-                          ).animate(anim),
-                          child: FadeTransition(opacity: anim, child: child),
-                        );
-                      },
-                      child: _buildPage(p, key: ValueKey(i)),
-                    );
-                  },
+                  itemBuilder: (_, i) => _buildPage(_pages[i], key: ValueKey(i)),
                 ),
               ),
               _buildBottomNav(isLast),
@@ -147,54 +125,62 @@ class _TutorialScreenState extends State<TutorialScreen> {
   }
 
   Widget _buildPage(_TutorialPage page, {Key? key}) {
-    return SingleChildScrollView(
+    Text body(String text, double size) => Text(text,
+        textAlign: TextAlign.center, style: TextStyle(fontSize: size, height: 1.4, color: Colors.white));
+    return Center(
       key: key,
-      padding: const EdgeInsets.symmetric(horizontal: 28),
-      child: Column(
-        children: [
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(page.icon, size: 48, color: Colors.white),
-          ).animate().fade(duration: 400.ms).scale(begin: Offset(0.8, 0.8), curve: Curves.easeOutBack),
-          const SizedBox(height: 24),
-          Text(page.title, style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, letterSpacing: 4, color: Colors.white))
-              .animate().fade(delay: 200.ms).slideY(begin: 0.3),
-          const SizedBox(height: 12),
-          Text(page.subtitle, textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15, color: Colors.white.withValues(alpha: 0.9), height: 1.4))
-              .animate().fade(delay: 300.ms).slideY(begin: 0.3),
-          const SizedBox(height: 32),
-          _buildMiniBoard(page.highlight),
-          const SizedBox(height: 32),
-          Text(page.description, textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.8), height: 1.6))
-              .animate().fade(delay: 400.ms).slideY(begin: 0.3),
-          const SizedBox(height: 40),
-        ],
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(page.icon, size: 40, color: CandyColors.gold),
+                  const SizedBox(width: 10),
+                  Flexible(child: FittedBox(child: CandyBanner(page.title, fontSize: 28))),
+                ],
+              ).animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
+              const SizedBox(height: 12),
+              body(page.subtitle, 17),
+              const SizedBox(height: 16),
+              CandyPanel(
+                accent: page.gradientColors.first,
+                padding: const EdgeInsets.all(8),
+                child: _buildMiniBoard(page.highlight),
+              ),
+              const SizedBox(height: 16),
+              body(page.description, 14),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildMiniBoard(Set<String> highlighted) {
     final size = widget.variant.boardSize;
-    final cellSize = (MediaQuery.of(context).size.width - 100) / size;
+    // As big as the screen allows both ways: wide tablets are not tall.
+    final screen = MediaQuery.of(context).size;
+    final side = [screen.width - 100, screen.height * 0.42, 420.0].reduce((a, b) => a < b ? a : b);
+    final cellSize = side / size;
     final sw = widget.variant.config.subgridWidth;
     final sh = widget.variant.config.subgridHeight;
 
     return Container(
+      key: const ValueKey('tutorial_board'),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: List.generate(size, (r) {
           return Row(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(size, (c) {
               final key = '$r,$c';
@@ -234,21 +220,16 @@ class _TutorialScreenState extends State<TutorialScreen> {
 
   Widget _buildBottomNav(bool isLast) {
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       child: SizedBox(
-        width: double.infinity, height: 52,
-        child: ElevatedButton(
+        width: 320,
+        child: CandyButton(
+          label: isLast ? '¡A JUGAR!' : 'SIGUIENTE',
+          color: isLast ? CandyColors.green : CandyColors.pink,
+          height: 58,
+          fontSize: 20,
+          expand: true,
           onPressed: _goNext,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            elevation: 0,
-          ),
-          child: Text(
-            isLast ? 'A JUGAR!' : 'SIGUIENTE',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, letterSpacing: 2),
-          ),
         ),
       ),
     );

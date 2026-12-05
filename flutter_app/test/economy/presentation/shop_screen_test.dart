@@ -27,10 +27,13 @@ Future<ProviderContainer> openShop(
   ));
   await container.read(walletProvider.notifier).ready;
   await tester.pump(const Duration(seconds: 1));
+  await tester.tap(find.text('OBJETOS'));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
   await tester.scrollUntilVisible(
     find.byKey(ValueKey('offer_$offerKey')),
     300,
-    scrollable: find.byType(Scrollable).first,
+    scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first,
   );
   await tester.pump(const Duration(seconds: 1));
   return container;

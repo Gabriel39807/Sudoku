@@ -7,6 +7,7 @@ import '../../../challenge/application/streak_provider.dart';
 import '../../../customization/application/customization_provider.dart';
 import '../../../customization/domain/game_background_theme.dart';
 import '../../../game/presentation/widgets/gem_frame.dart';
+import '../../../progression/application/progression_provider.dart';
 import '../../../stats/application/stats_provider.dart';
 import '../../application/avatar_inventory_provider.dart';
 import '../../application/cosmetic_inventory_provider.dart';
@@ -27,10 +28,17 @@ final specialProgressProvider = Provider<SpecialProgress>((ref) {
     wins: stats?.gamesWon ?? 0,
     perfectWins: stats?.perfectVictories ?? 0,
     winsByDifficulty: stats?.winsByDifficulty ?? const {},
+    level: ref.watch(playerLevelProvider).level,
   );
 });
 
 /// Opens the pieces of a section that are earned by feats.
+/// Grand trophies only exist as avatar frames and board frames.
+List<SpecialGoal> _goalsFor(SpecialSlot slot) => [
+      ...SpecialRewards.goals,
+      if (slot == SpecialSlot.avatarFrame || slot == SpecialSlot.boardFrame) ...SpecialRewards.trophies,
+    ];
+
 class SpecialsButton extends ConsumerWidget {
   final SpecialSlot slot;
 
@@ -39,7 +47,8 @@ class SpecialsButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(specialProgressProvider);
-    final earned = SpecialRewards.goals.where((g) => progress.earned(g.id)).length;
+    final goals = _goalsFor(slot);
+    final earned = goals.where((g) => progress.earned(g.id)).length;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: GestureDetector(
@@ -61,7 +70,7 @@ class SpecialsButton extends ConsumerWidget {
             children: [
               const Icon(Icons.workspace_premium, size: 20, color: CandyColors.gold),
               const SizedBox(width: 8),
-              Text('ESPECIALES  $earned / ${SpecialRewards.goals.length}',
+              Text('ESPECIALES  $earned / ${goals.length}',
                   style: const TextStyle(fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white)),
             ],
           ),
@@ -88,9 +97,9 @@ class _SpecialsSheet extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 220, childAspectRatio: 0.8, crossAxisSpacing: 12, mainAxisSpacing: 12),
-      itemCount: SpecialRewards.goals.length,
+      itemCount: _goalsFor(slot).length,
       itemBuilder: (context, index) {
-        final goal = SpecialRewards.goals[index];
+        final goal = _goalsFor(slot)[index];
         final g = goal.id;
         var name = goal.title;
         var owned = false;

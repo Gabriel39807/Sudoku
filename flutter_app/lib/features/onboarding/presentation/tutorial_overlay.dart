@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../../shared/widgets/candy.dart';
 
 class TutorialOverlay extends StatelessWidget {
   final int level;
@@ -68,60 +69,34 @@ class TutorialOverlay extends StatelessWidget {
               child: Center(
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 40),
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1A1040).withValues(alpha: 0.92),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: const Color(0xFF9C4DFF).withValues(alpha: 0.4),
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(lesson.title,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1,
-                            color: Color(0xFF9C4DFF),
-                          )).animate().fade(duration: 400.ms).slideY(begin: 0.2),
-                      const SizedBox(height: 10),
-                      Text(lesson.text,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            height: 1.4,
-                            color: Colors.white,
-                          )).animate().fade(delay: 200.ms, duration: 400.ms),
-                      const SizedBox(height: 14),
-                      // Mentor phrase
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(
-                            color: Colors.amber.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Row(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: CandyPanel(
+                    accent: CandyColors.pink,
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        FittedBox(child: CandyBanner(lesson.title, fontSize: 18)),
+                        const SizedBox(height: 12),
+                        Text(lesson.text,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 16, height: 1.4, color: Colors.white)),
+                        const SizedBox(height: 14),
+                        Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.auto_awesome, size: 14, color: Colors.amber.shade300),
+                            const Icon(Icons.auto_awesome, size: 16, color: CandyColors.gold),
                             const SizedBox(width: 6),
-                            Text(lesson.mentorTip,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.amber.shade200,
-                                  fontStyle: FontStyle.italic,
-                                )),
+                            Flexible(
+                              child: Text(lesson.mentorTip,
+                                  style: const TextStyle(
+                                      fontSize: 13, color: CandyColors.gold, fontWeight: FontWeight.w800)),
+                            ),
                           ],
                         ),
-                      ).animate().fade(delay: 500.ms, duration: 400.ms),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ).animate().scale(duration: 450.ms, curve: Curves.easeOutBack),
                 ),
               ),
             ),

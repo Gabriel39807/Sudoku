@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/widgets/candy.dart';
 import '../../../economy/application/look_ownership_provider.dart';
-import '../../../economy/application/wallet_provider.dart';
 import '../../../economy/domain/look_unlocks.dart';
+import '../../../economy/presentation/look_purchase.dart';
 
 /// Covers a piece the player does not have yet: it shows how to get it, and a
 /// tap explains it or sells it. Owned pieces pass through untouched.
@@ -86,23 +86,6 @@ class LookLock extends ConsumerWidget {
       });
       return;
     }
-    final wallet = ref.read(walletProvider.notifier);
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(name),
-        content: Text('¿Comprar por ${rule.gems} gemas?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('No')),
-          FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Comprar')),
-        ],
-      ),
-    );
-    if (yes != true) return;
-    if (await wallet.buyPremiumCosmetic(LookUnlocks.key(kind, id), rule.gems!)) {
-      onBought();
-    } else {
-      say('No te alcanzan las gemas');
-    }
+    if (await confirmAndBuyLook(context, ref, kind: kind, id: id, price: rule.gems!)) onBought();
   }
 }

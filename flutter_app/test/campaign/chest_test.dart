@@ -23,7 +23,8 @@ WorldChest chest(ChestType type, int level) =>
 void main() {
   group('chests of a world', () {
     test('world 4 has its mini, world, two boss and completion chests', () {
-      final chests = chestsForStage(CampaignStage.assisted);
+      // The every-ten-levels chests are checked with the grand trophies.
+      final chests = chestsForStage(CampaignStage.assisted).where((c) => !c.id.contains('_extra_'));
       expect(chests.map((c) => (c.id, c.level, c.type)), [
         ('s4_mini', 235, ChestType.mini),
         ('s4_world', 245, ChestType.world),
@@ -35,7 +36,8 @@ void main() {
 
     test('a world without bosses has mini, world and completion chests', () {
       final chests = chestsForStage(CampaignStage.miniSudoku);
-      expect(chests.map((c) => c.level), [10, 20, 50]);
+      expect(chests.where((c) => !c.id.contains('_extra_')).map((c) => c.level), [10, 20, 50]);
+      expect(chests.last.type, ChestType.completion);
     });
 
     test('chestsAtLevel finds the chest of a level and nothing elsewhere', () {

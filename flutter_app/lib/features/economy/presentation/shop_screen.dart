@@ -1,3 +1,7 @@
+import 'widgets/inventory_panel.dart';
+import 'widgets/gem_store.dart';
+import 'widgets/deals_panel.dart';
+import '../../cosmetics/application/avatar_inventory_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/rarity.dart';
@@ -31,13 +35,16 @@ class ShopScreen extends ConsumerWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1200),
-            child: Column(
-              children: [
-                ShopHeader(wallet: wallet),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-                    children: [
+            child: DefaultTabController(
+              length: 3,
+              child: Column(
+                children: [
+                  ShopHeader(wallet: wallet),
+                  const _ShopTabs(),
+                  Expanded(
+                    child: TabBarView(
+                      children: [
+                        _page([
                       const ShopSectionTitle(title: 'PACKS', color: CandyColors.orange),
                       const SizedBox(height: 14),
                       PackCarousel(
@@ -45,6 +52,13 @@ class ShopScreen extends ConsumerWidget {
                         onBuy: (pack) => ShopPurchases.buyPack(context, ref, pack),
                       ),
                       const SizedBox(height: 24),
+                          const DealsPanel(),
+                          const SizedBox(height: 24),
+                      const ShopSectionTitle(title: 'GEMAS Y FICHAS', color: CandyColors.pink),
+                      const SizedBox(height: 14),
+                      const GemStore(),
+                        ]),
+                        _page([
                       const ShopSectionTitle(title: 'FONDOS PREMIUM'),
                       const SizedBox(height: 14),
                       _CosmeticGrid([
@@ -75,6 +89,10 @@ class ShopScreen extends ConsumerWidget {
                           _avatarCard(context, ref, wallet, item, isFrame: true),
                       ]),
                       const SizedBox(height: 24),
+                        ]),
+                        _page([
+                          const InventoryPanel(),
+                          const SizedBox(height: 24),
                       const ShopSectionTitle(title: 'CONSUMIBLES', color: CandyColors.green),
                       const SizedBox(height: 14),
                       _ConsumableGrid(_consumableCards(context, ref, wallet, ShopCatalog.consumables)),
@@ -86,16 +104,21 @@ class ShopScreen extends ConsumerWidget {
                       const ShopSectionTitle(title: 'CONSUMIBLES PREMIUM', color: CandyColors.orange),
                       const SizedBox(height: 14),
                       _ConsumableGrid(_consumableCards(context, ref, wallet, ShopCatalog.gemConsumables)),
-                    ],
+                        ]),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  Widget _page(List<Widget> children) =>
+      ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 100), children: children);
 
   /// One card per consumable type found in [offers], in catalog order.
   List<Widget> _consumableCards(
@@ -159,7 +182,10 @@ class ShopScreen extends ConsumerWidget {
       ),
       name: item.name,
       rarity: Rarity.fromName(item.rarity),
-      owned: wallet.ownedPremiumCosmetics.contains(item.id),
+      // Bought here or from the customization menu, the inventory knows.
+      owned: isFrame
+          ? ref.watch(avatarInventoryProvider).ownsFrame(item.id)
+          : ref.watch(avatarInventoryProvider).ownsAvatar(item.id),
       gemCost: item.gemCost,
       gems: wallet.gems,
       onBuy: () => isFrame
@@ -167,6 +193,28 @@ class ShopScreen extends ConsumerWidget {
           : ShopPurchases.buyAvatar(context, ref, item),
     );
   }
+}
+
+class _ShopTabs extends StatelessWidget {
+  const _ShopTabs();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(color: CandyColors.wellBottom, borderRadius: BorderRadius.circular(99)),
+        child: TabBar(
+          indicatorSize: TabBarIndicatorSize.tab,
+          dividerColor: Colors.transparent,
+          indicator: BoxDecoration(
+              color: CandyColors.pink,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(color: Colors.white, width: 2)),
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
+          labelStyle: const TextStyle(fontFamily: CandyFonts.display, fontSize: 15),
+          tabs: const [Tab(text: 'DESTACADOS'), Tab(text: 'ESTILO'), Tab(text: 'OBJETOS')],
+        ),
+      );
 }
 
 /// Equal-width tiles: as many as fit, at least two.

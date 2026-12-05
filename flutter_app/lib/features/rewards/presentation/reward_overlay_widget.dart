@@ -9,17 +9,28 @@ import 'reward_summary_dialog.dart';
 /// gate again. Call it before leaving a result screen.
 Future<void> showHeldRewards(BuildContext context, WidgetRef ref) async {
   final gate = ref.read(rewardGateProvider.notifier);
-  // What this result earned by quest joins the same screen.
-  await ref.read(questGranterProvider).sync();
-  final items = ref.read(rewardQueueProvider.notifier).dequeueAll();
-  if (items.isNotEmpty && context.mounted) {
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => RewardSummaryDialog(rewards: [for (final item in items) item.reward]),
-    );
+  // The caller navigates after this, so nothing here may keep the player in.
+  try {
+    // What this result earned by quest joins the same screen.
+    debugPrint('[Rewards] syncing quests');
+    await ref.read(questGranterProvider).sync().timeout(const Duration(seconds: 2));
+    final items = ref.read(rewardQueueProvider.notifier).dequeueAll();
+    debugPrint('[Rewards] showing ${items.length}');
+    if (items.isNotEmpty && context.mounted) {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => RewardSummaryDialog(rewards: [for (final item in items) item.reward]),
+      );
+    }
+    debugPrint('[Rewards] done');
+  } catch (error, stack) {
+    // Queued rewards stay and are shown by the overlay once the gate opens.
+    debugPrint('[Rewards] skipped: $error');
+    debugPrintStack(stackTrace: stack);
+  } finally {
+    gate.release();
   }
-  gate.release();
 }
 
 class RewardOverlayWidget extends ConsumerStatefulWidget {

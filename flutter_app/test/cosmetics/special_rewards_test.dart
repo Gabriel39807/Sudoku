@@ -18,7 +18,7 @@ void main() {
 
   test('there are goals for streaks and for wins of every difficulty', () {
     expect(goals.length, greaterThanOrEqualTo(12));
-    expect(goals.map((g) => g.metric).toSet(), SpecialMetric.values.toSet());
+    expect([...goals, ...SpecialRewards.trophies].map((g) => g.metric).toSet(), SpecialMetric.values.toSet());
     expect(goals.where((g) => g.metric == SpecialMetric.easyWins).map((g) => g.target), contains(100));
   });
 

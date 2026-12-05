@@ -15,11 +15,18 @@ Future<void> _open(WidgetTester tester, Size size) async {
   await tester.pump(const Duration(seconds: 1));
 }
 
+Future<void> _tab(WidgetTester tester, String name) async {
+  await tester.tap(find.text(name));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
 void main() {
   testWidgets('the shop is built from candy ribbons, panels and buttons', (tester) async {
     await _open(tester, const Size(800, 1200));
 
     expect(find.widgetWithText(CandyBanner, 'TIENDA'), findsOneWidget);
+    await _tab(tester, 'ESTILO');
     expect(find.widgetWithText(CandyBanner, 'FONDOS PREMIUM'), findsOneWidget);
     expect(find.byType(CandyPanel), findsWidgets);
     expect(find.widgetWithText(CandyButton, '1400'), findsWidgets);
@@ -29,6 +36,7 @@ void main() {
   testWidgets('cosmetics sit side by side, also on a phone', (tester) async {
     await _open(tester, const Size(360, 780));
 
+    await _tab(tester, 'ESTILO');
     final cards = find.byType(ShopCosmeticCard);
     expect(tester.getTopLeft(cards.at(0)).dy, tester.getTopLeft(cards.at(1)).dy);
     expect(tester.takeException(), isNull);

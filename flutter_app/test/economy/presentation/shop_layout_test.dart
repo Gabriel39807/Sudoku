@@ -61,9 +61,12 @@ void main() {
 
   testWidgets('a wide screen is used: consumables sit side by side', (tester) async {
     await _open(tester, const Size(1138, 711));
-    await tester.scrollUntilVisible(find.text('CONSUMIBLES'), 400,
-        scrollable: find.byType(Scrollable).first);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.tap(find.text('OBJETOS'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    final list = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
+    await tester.scrollUntilVisible(find.text('CONSUMIBLES'), 300, scrollable: list);
+    await tester.drag(list, const Offset(0, -300));
     await tester.pump(const Duration(seconds: 1));
     final cards = find.byType(ConsumableCard);
     final tops = [for (var i = 0; i < cards.evaluate().length; i++) tester.getTopLeft(cards.at(i)).dy];

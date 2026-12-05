@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../campaign/data/campaign_storage.dart';
 import '../../cosmetics/application/avatar_inventory_provider.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
+import '../../cosmetics/domain/special_rewards.dart';
 import '../../cosmetics/domain/unlock_reward.dart';
 import '../../learning/data/lesson_storage.dart';
 import '../../progression/application/progression_provider.dart';
@@ -65,6 +66,7 @@ class QuestGranter {
     await avatars.ready;
     await backgrounds.ready;
     await kept.ready;
+    await _trophies(level);
 
     for (final kind in LookKind.values) {
       for (final id in LookUnlocks.ids(kind)) {
@@ -94,6 +96,27 @@ class QuestGranter {
         }
         _announce(kind, id, secret: rule.quest?.hidden ?? false);
       }
+    }
+  }
+
+  /// Tells the player the moment a grand trophy is theirs.
+  Future<void> _trophies(int level) async {
+    final stats = await StatsStorage.loadStats();
+    final progress =
+        SpecialProgress(level: level, wins: stats.gamesWon, winsByDifficulty: stats.winsByDifficulty);
+    final kept = _ref.read(keptLooksProvider.notifier);
+    for (final trophy in SpecialRewards.trophies) {
+      final key = 'trophy_${trophy.id}';
+      if (!progress.earned(trophy.id) || _ref.read(keptLooksProvider).contains(key)) continue;
+      await kept.keep(key);
+      _ref.read(rewardQueueProvider.notifier).enqueue(UnlockReward(
+            id: key,
+            type: RewardType.boardFrame,
+            rarity: trophy.rarity,
+            title: trophy.title,
+            description: '${trophy.requirement}: marco de avatar y de tablero exclusivos',
+            cosmeticId: 'sp_b_${trophy.id}',
+          ));
     }
   }
 

@@ -148,6 +148,17 @@ List<WorldChest> chestsForStage(CampaignStage stage) {
     chests.add(WorldChest(id: 's${s}_boss_main', level: stage.bossConfig!.bossLevel, type: ChestType.boss));
   }
   chests.add(WorldChest(id: 's${s}_complete', level: stage.levelEnd, type: ChestType.completion));
+  // One every ten levels, so the next prize is never far; each fiftieth is big.
+  final taken = {for (final chest in chests) chest.level};
+  if (stage.levelCount >= 50) {
+    for (var offset = 10; offset <= stage.levelCount; offset += 10) {
+      final level = start + offset - 1;
+      if (taken.contains(level)) continue;
+      final type = offset % 50 == 0 ? ChestType.world : ChestType.mini;
+      // The completion chest stays last: screens rely on it.
+      chests.insert(chests.length - 1, WorldChest(id: 's${s}_extra_$offset', level: level, type: type));
+    }
+  }
   return chests;
 }
 
