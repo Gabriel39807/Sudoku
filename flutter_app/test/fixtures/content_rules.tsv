@@ -1,0 +1,996 @@
+avatar:geo_circle	free
+avatar:geo_square	gems
+avatar:geo_triangle	En cofres
+avatar:geo_hex	Nivel 4
+avatar:geo_diamond	Gana 10 en Easy
+avatar:land_beach	gems
+avatar:land_forest	En cofres
+avatar:char_chick	Nivel 7
+avatar:char_pig	Vence 1 jefes
+avatar:char_monkey	gems
+avatar:char_bear	En cofres
+avatar:land_meadow	Nivel 10
+avatar:land_balloon	Vence 1 jefes
+avatar:food_donut	gems
+avatar:food_icecream	En cofres
+avatar:food_watermelon	Nivel 12
+avatar:thing_ball	??? de la Academia
+avatar:thing_dice	gems
+avatar:char_girl	En cofres
+avatar:char_boy	Nivel 14
+avatar:element_fire	???
+avatar:element_rune	gems
+avatar:element_crystal	En cofres
+avatar:char_koala	Nivel 33
+avatar:element_frost	Gana 5 en Hard
+avatar:element_neon	gems
+avatar:land_desert	En cofres
+avatar:char_tiger	Nivel 35
+avatar:char_axolotl	Gana 5 en Hard
+avatar:char_raccoon	gems
+avatar:char_deer	En cofres
+avatar:land_lighthouse	Nivel 38
+avatar:land_autumn	Vence 3 jefes
+avatar:food_burger	gems
+avatar:food_cupcake	En cofres
+avatar:thing_gamepad	Nivel 40
+avatar:thing_guitar	Vence 3 jefes
+avatar:char_chef	gems
+avatar:char_detective	En cofres
+avatar:theme_cyber	Nivel 52
+avatar:theme_cosmic	???
+avatar:theme_glitch	gems
+avatar:theme_crown	En cofres
+avatar:char_ninja	Nivel 54
+avatar:land_sakura	Gana 3 en Expert
+avatar:char_pirate	gems
+avatar:char_wizard	En cofres
+avatar:char_mermaid	Nivel 56
+avatar:char_samurai	Gana 3 en Expert
+avatar:land_reef	gems
+avatar:land_candy	En cofres
+avatar:food_pizza	Nivel 59
+avatar:food_boba	??? de la campaña
+avatar:thing_rocket	gems
+avatar:thing_headphones	En cofres
+avatar:char_hero	Nivel 61
+avatar:char_princess	Gana 20 en Hard
+avatar:legend_dragon	gems
+avatar:legend_phoenix	En cofres
+avatar:legend_unicorn	Nivel 73
+avatar:legend_eclipse	??? de la Academia
+avatar:legend_void	gems
+avatar:legend_aurora	En cofres
+avatar:legend_kitsune	Nivel 75
+avatar:legend_wolf	Gana 10 en Expert
+avatar:legend_castle	gems
+avatar:legend_crystal	En cofres
+avatar:food_cake	Nivel 77
+avatar:thing_car	Gana 10 en Expert
+avatar:thing_sword	gems
+avatar:char_skull	En cofres
+avatar:mythic_eternity	Nivel 90
+avatar:mythic_aether	??? de la campaña
+avatar:mythic_ocean	gems
+avatar:mythic_volcano	En cofres
+avatar:mythic_golden	Nivel 93
+avatar:mythic_rainbow	??? de la campaña
+avatar:food_apple	gems
+avatar:thing_trophy	En cofres
+avatar:col_a_fresa_0	gems
+avatar:col_a_fresa_1	En cofres
+avatar:col_a_fresa_2	Nivel 4
+avatar:col_a_fresa_3	gems
+avatar:col_a_fresa_4	En cofres
+avatar:col_a_fresa_5	Nivel 5
+avatar:col_a_fresa_6	gems
+avatar:col_a_fresa_7	En cofres
+avatar:col_a_fresa_8	Nivel 6
+avatar:col_a_fresa_9	gems
+avatar:col_a_menta_0	En cofres
+avatar:col_a_menta_1	Nivel 7
+avatar:col_a_menta_2	gems
+avatar:col_a_menta_3	En cofres
+avatar:col_a_menta_4	Nivel 8
+avatar:col_a_menta_5	gems
+avatar:col_a_menta_6	En cofres
+avatar:col_a_menta_7	Nivel 10
+avatar:col_a_menta_8	gems
+avatar:col_a_menta_9	En cofres
+avatar:col_a_mango_0	Nivel 11
+avatar:col_a_mango_1	gems
+avatar:col_a_mango_2	En cofres
+avatar:col_a_mango_3	Nivel 12
+avatar:col_a_mango_4	gems
+avatar:col_a_mango_5	En cofres
+avatar:col_a_mango_6	Nivel 13
+avatar:col_a_mango_7	gems
+avatar:col_a_mango_8	En cofres
+avatar:col_a_mango_9	Nivel 14
+avatar:col_a_uva_0	gems
+avatar:col_a_uva_1	En cofres
+avatar:col_a_uva_2	Nivel 16
+avatar:col_a_uva_3	gems
+avatar:col_a_uva_4	En cofres
+avatar:col_a_uva_5	Nivel 17
+avatar:col_a_uva_6	gems
+avatar:col_a_uva_7	En cofres
+avatar:col_a_uva_8	Nivel 18
+avatar:col_a_uva_9	gems
+avatar:col_a_limon_0	En cofres
+avatar:col_a_limon_1	Nivel 19
+avatar:col_a_limon_2	gems
+avatar:col_a_limon_3	En cofres
+avatar:col_a_limon_4	Nivel 20
+avatar:col_a_limon_5	gems
+avatar:col_a_limon_6	En cofres
+avatar:col_a_limon_7	Nivel 21
+avatar:col_a_limon_8	gems
+avatar:col_a_limon_9	En cofres
+avatar:col_a_mora_0	Nivel 23
+avatar:col_a_mora_1	gems
+avatar:col_a_mora_2	En cofres
+avatar:col_a_mora_3	Nivel 24
+avatar:col_a_mora_4	gems
+avatar:col_a_mora_5	En cofres
+avatar:col_a_mora_6	Nivel 25
+avatar:col_a_mora_7	gems
+avatar:col_a_mora_8	En cofres
+avatar:col_a_mora_9	Nivel 26
+avatar:col_a_chicle_0	gems
+avatar:col_a_chicle_1	En cofres
+avatar:col_a_chicle_2	Nivel 27
+avatar:col_a_chicle_3	gems
+avatar:col_a_chicle_4	En cofres
+avatar:col_a_chicle_5	Nivel 29
+avatar:col_a_chicle_6	gems
+avatar:col_a_chicle_7	En cofres
+avatar:col_a_chicle_8	Nivel 30
+avatar:col_a_chicle_9	gems
+avatar:col_a_coco_0	En cofres
+avatar:col_a_coco_1	Nivel 31
+avatar:col_a_coco_2	gems
+avatar:col_a_coco_3	En cofres
+avatar:col_a_coco_4	Nivel 32
+avatar:col_a_coco_5	gems
+avatar:col_a_coco_6	En cofres
+avatar:col_a_coco_7	Nivel 33
+avatar:col_a_coco_8	gems
+avatar:col_a_coco_9	En cofres
+avatar:col_a_cacao_0	Nivel 34
+avatar:col_a_cacao_1	gems
+avatar:col_a_cacao_2	En cofres
+avatar:col_a_cacao_3	Nivel 36
+avatar:col_a_cacao_4	gems
+avatar:col_a_cacao_5	En cofres
+avatar:col_a_cacao_6	Nivel 37
+avatar:col_a_cacao_7	gems
+avatar:col_a_cacao_8	En cofres
+avatar:col_a_cacao_9	Nivel 38
+avatar:col_a_cereza_0	gems
+avatar:col_a_cereza_1	En cofres
+avatar:col_a_cereza_2	Nivel 39
+avatar:col_a_cereza_3	gems
+avatar:col_a_cereza_4	En cofres
+avatar:col_a_cereza_5	Nivel 40
+avatar:col_a_cereza_6	gems
+avatar:col_a_cereza_7	En cofres
+avatar:col_a_cereza_8	Nivel 42
+avatar:col_a_cereza_9	gems
+avatar:col_a_kiwi_0	En cofres
+avatar:col_a_kiwi_1	Nivel 43
+avatar:col_a_kiwi_2	gems
+avatar:col_a_kiwi_3	En cofres
+avatar:col_a_kiwi_4	Nivel 44
+avatar:col_a_kiwi_5	gems
+avatar:col_a_kiwi_6	En cofres
+avatar:col_a_kiwi_7	Nivel 45
+avatar:col_a_kiwi_8	gems
+avatar:col_a_kiwi_9	En cofres
+avatar:col_a_oceano_0	Nivel 46
+avatar:col_a_oceano_1	gems
+avatar:col_a_oceano_2	En cofres
+avatar:col_a_oceano_3	Nivel 47
+avatar:col_a_oceano_4	gems
+avatar:col_a_oceano_5	En cofres
+avatar:col_a_oceano_6	Nivel 49
+avatar:col_a_oceano_7	gems
+avatar:col_a_oceano_8	En cofres
+avatar:col_a_oceano_9	Nivel 50
+avatar:col_a_selva_0	gems
+avatar:col_a_selva_1	En cofres
+avatar:col_a_selva_2	Nivel 51
+avatar:col_a_selva_3	gems
+avatar:col_a_selva_4	En cofres
+avatar:col_a_selva_5	Nivel 52
+avatar:col_a_selva_6	gems
+avatar:col_a_selva_7	En cofres
+avatar:col_a_selva_8	Nivel 53
+avatar:col_a_selva_9	gems
+avatar:col_a_desierto_0	En cofres
+avatar:col_a_desierto_1	Nivel 55
+avatar:col_a_desierto_2	gems
+avatar:col_a_desierto_3	En cofres
+avatar:col_a_desierto_4	Nivel 56
+avatar:col_a_desierto_5	gems
+avatar:col_a_desierto_6	En cofres
+avatar:col_a_desierto_7	Nivel 57
+avatar:col_a_desierto_8	gems
+avatar:col_a_desierto_9	En cofres
+avatar:col_a_glaciar_0	Nivel 58
+avatar:col_a_glaciar_1	gems
+avatar:col_a_glaciar_2	En cofres
+avatar:col_a_glaciar_3	Nivel 59
+avatar:col_a_glaciar_4	gems
+avatar:col_a_glaciar_5	En cofres
+avatar:col_a_glaciar_6	Nivel 60
+avatar:col_a_glaciar_7	gems
+avatar:col_a_glaciar_8	En cofres
+avatar:col_a_glaciar_9	Nivel 62
+avatar:col_a_volcan_0	gems
+avatar:col_a_volcan_1	En cofres
+avatar:col_a_volcan_2	Nivel 63
+avatar:col_a_volcan_3	gems
+avatar:col_a_volcan_4	En cofres
+avatar:col_a_volcan_5	Nivel 64
+avatar:col_a_volcan_6	gems
+avatar:col_a_volcan_7	En cofres
+avatar:col_a_volcan_8	Nivel 65
+avatar:col_a_volcan_9	gems
+avatar:col_a_galaxia_0	En cofres
+avatar:col_a_galaxia_1	Nivel 66
+avatar:col_a_galaxia_2	gems
+avatar:col_a_galaxia_3	En cofres
+avatar:col_a_galaxia_4	Nivel 68
+avatar:col_a_galaxia_5	gems
+avatar:col_a_galaxia_6	En cofres
+avatar:col_a_galaxia_7	Nivel 69
+avatar:col_a_galaxia_8	gems
+avatar:col_a_galaxia_9	En cofres
+avatar:col_a_neon_0	Nivel 70
+avatar:col_a_neon_1	gems
+avatar:col_a_neon_2	En cofres
+avatar:col_a_neon_3	Nivel 71
+avatar:col_a_neon_4	gems
+avatar:col_a_neon_5	En cofres
+avatar:col_a_neon_6	Nivel 72
+avatar:col_a_neon_7	gems
+avatar:col_a_neon_8	En cofres
+avatar:col_a_neon_9	Nivel 73
+avatar:col_a_aurora_0	gems
+avatar:col_a_aurora_1	En cofres
+avatar:col_a_aurora_2	Nivel 75
+avatar:col_a_aurora_3	gems
+avatar:col_a_aurora_4	En cofres
+avatar:col_a_aurora_5	Nivel 76
+avatar:col_a_aurora_6	gems
+avatar:col_a_aurora_7	En cofres
+avatar:col_a_aurora_8	Nivel 77
+avatar:col_a_aurora_9	gems
+avatar:col_a_crepusculo_0	En cofres
+avatar:col_a_crepusculo_1	Nivel 78
+avatar:col_a_crepusculo_2	gems
+avatar:col_a_crepusculo_3	En cofres
+avatar:col_a_crepusculo_4	Nivel 79
+avatar:col_a_crepusculo_5	gems
+avatar:col_a_crepusculo_6	En cofres
+avatar:col_a_crepusculo_7	Nivel 81
+avatar:col_a_crepusculo_8	gems
+avatar:col_a_crepusculo_9	En cofres
+avatar:col_a_medianoche_0	Nivel 82
+avatar:col_a_medianoche_1	gems
+avatar:col_a_medianoche_2	En cofres
+avatar:col_a_medianoche_3	Nivel 83
+avatar:col_a_medianoche_4	gems
+avatar:col_a_medianoche_5	En cofres
+avatar:col_a_medianoche_6	Nivel 84
+avatar:col_a_medianoche_7	gems
+avatar:col_a_medianoche_8	En cofres
+avatar:col_a_medianoche_9	Nivel 85
+avatar:col_a_algodon_0	gems
+avatar:col_a_algodon_1	En cofres
+avatar:col_a_algodon_2	Nivel 86
+avatar:col_a_algodon_3	gems
+avatar:col_a_algodon_4	En cofres
+avatar:col_a_algodon_5	Nivel 88
+avatar:col_a_algodon_6	gems
+avatar:col_a_algodon_7	En cofres
+avatar:col_a_algodon_8	Nivel 89
+avatar:col_a_algodon_9	gems
+avatar:col_a_rubi_0	En cofres
+avatar:col_a_rubi_1	Nivel 90
+avatar:col_a_rubi_2	gems
+avatar:col_a_rubi_3	En cofres
+avatar:col_a_rubi_4	Nivel 91
+avatar:col_a_rubi_5	gems
+avatar:col_a_rubi_6	En cofres
+avatar:col_a_rubi_7	Nivel 92
+avatar:col_a_rubi_8	gems
+avatar:col_a_rubi_9	En cofres
+avatar:col_a_perla_0	Nivel 94
+avatar:col_a_perla_1	gems
+avatar:col_a_perla_2	En cofres
+avatar:col_a_perla_3	Nivel 95
+avatar:col_a_perla_4	gems
+avatar:col_a_perla_5	En cofres
+avatar:col_a_perla_6	Nivel 96
+avatar:col_a_perla_7	gems
+avatar:col_a_perla_8	En cofres
+avatar:col_a_perla_9	Nivel 97
+avatarFrame:none	free
+avatarFrame:frame_metallic	gems
+avatarFrame:frame_minimal	En cofres
+avatarFrame:frame_ocean	Nivel 3
+avatarFrame:frame_rose	Gana 10 en Easy
+avatarFrame:frame_lime	gems
+avatarFrame:frame_gold	En cofres
+avatarFrame:frame_rainbow	Nivel 6
+avatarFrame:frame_red	Vence 1 jefes
+avatarFrame:frame_violet	gems
+avatarFrame:frame_orange	En cofres
+avatarFrame:frame_black	Nivel 9
+avatarFrame:frame_copper	Vence 1 jefes
+avatarFrame:frame_mint	gems
+avatarFrame:frame_sky	En cofres
+avatarFrame:frame_stripes	Nivel 11
+avatarFrame:frame_bee	??? de la Academia
+avatarFrame:frame_pearls	gems
+avatarFrame:frame_gumballs	En cofres
+avatarFrame:frame_scallop	Nivel 13
+avatarFrame:frame_petal	??? de la Academia
+avatarFrame:frame_pixel	gems
+avatarFrame:frame_energy	En cofres
+avatarFrame:frame_crystal	Nivel 32
+avatarFrame:frame_flowers	Gana 5 en Hard
+avatarFrame:frame_laurel	gems
+avatarFrame:frame_hearts	En cofres
+avatarFrame:frame_candy	Nivel 34
+avatarFrame:frame_paws	Gana 5 en Hard
+avatarFrame:frame_paws_pink	gems
+avatarFrame:frame_clover	En cofres
+avatarFrame:frame_notes	Nivel 37
+avatarFrame:frame_snowflake	Vence 3 jefes
+avatarFrame:frame_sea	gems
+avatarFrame:frame_confetti	En cofres
+avatarFrame:frame_gears	Nivel 39
+avatarFrame:frame_emerald	Vence 3 jefes
+avatarFrame:frame_sapphire	gems
+avatarFrame:frame_lavender	En cofres
+avatarFrame:frame_olive	Nivel 41
+avatarFrame:frame_love	??? de la Academia
+avatarFrame:frame_mintcandy	gems
+avatarFrame:frame_neon	En cofres
+avatarFrame:frame_cosmic	Nivel 53
+avatarFrame:frame_bloom	Gana 3 en Expert
+avatarFrame:frame_ice	gems
+avatarFrame:frame_bubbles	En cofres
+avatarFrame:frame_stars	Nivel 55
+avatarFrame:frame_butterflies	Gana 3 en Expert
+avatarFrame:frame_monarch	gems
+avatarFrame:frame_blizzard	En cofres
+avatarFrame:frame_tide	Nivel 58
+avatarFrame:frame_party	??? de la campaña
+avatarFrame:frame_concert	gems
+avatarFrame:frame_clockwork	En cofres
+avatarFrame:frame_retro	Nivel 60
+avatarFrame:frame_toxic	??? de la campaña
+avatarFrame:frame_sunset	gems
+avatarFrame:frame_lucky	En cofres
+avatarFrame:frame_halloween	Nivel 63
+avatarFrame:frame_dragon	??? de la Academia
+avatarFrame:frame_phoenix	gems
+avatarFrame:frame_fire	En cofres
+avatarFrame:frame_storm	Nivel 74
+avatarFrame:frame_sakura	??? de la Academia
+avatarFrame:frame_comet	gems
+avatarFrame:frame_meteor	En cofres
+avatarFrame:frame_aurora	Nivel 76
+avatarFrame:frame_runes	Gana 10 en Expert
+avatarFrame:frame_vampire	gems
+avatarFrame:frame_redstorm	En cofres
+avatarFrame:frame_greenfire	Nivel 79
+avatarFrame:frame_emberdragon	Gana 10 en Expert
+avatarFrame:frame_void	gems
+avatarFrame:frame_aether	En cofres
+avatarFrame:frame_bluefire	Nivel 91
+avatarFrame:frame_crown	??? de la campaña
+avatarFrame:frame_cosmos	gems
+avatarFrame:frame_arcane	En cofres
+avatarFrame:frame_icephoenix	Nivel 94
+avatarFrame:frame_goldfire	Gana 1 en Mythic
+avatarFrame:frame_candyland	gems
+avatarFrame:frame_soccer	En cofres
+avatarFrame:frame_race	Nivel 67
+avatarFrame:frame_panda	Gana 20 en Hard
+avatarFrame:frame_kittens	gems
+avatarFrame:frame_beehive	En cofres
+avatarFrame:frame_xmas	Nivel 69
+avatarFrame:frame_aquarium	??? de la campaña
+avatarFrame:frame_train	gems
+avatarFrame:frame_lanterns	En cofres
+avatarFrame:frame_spooky	Nivel 83
+avatarFrame:frame_steampunk	??? de la campaña
+avatarFrame:frame_slime	gems
+avatarFrame:frame_castle	En cofres
+avatarFrame:frame_solar	Nivel 97
+avatarFrame:frame_serpent	Gana 1 en Mythic
+avatarFrame:frame_pharaoh	gems
+avatarFrame:frame_fireworks	En cofres
+avatarFrame:col_f_fresa_0	gems
+avatarFrame:col_f_fresa_1	En cofres
+avatarFrame:col_f_fresa_2	Nivel 4
+avatarFrame:col_f_fresa_3	gems
+avatarFrame:col_f_fresa_4	En cofres
+avatarFrame:col_f_menta_0	Nivel 5
+avatarFrame:col_f_menta_1	gems
+avatarFrame:col_f_menta_2	En cofres
+avatarFrame:col_f_menta_3	Nivel 6
+avatarFrame:col_f_menta_4	gems
+avatarFrame:col_f_mango_0	En cofres
+avatarFrame:col_f_mango_1	Nivel 7
+avatarFrame:col_f_mango_2	gems
+avatarFrame:col_f_mango_3	En cofres
+avatarFrame:col_f_mango_4	Nivel 8
+avatarFrame:col_f_uva_0	gems
+avatarFrame:col_f_uva_1	En cofres
+avatarFrame:col_f_uva_2	Nivel 10
+avatarFrame:col_f_uva_3	gems
+avatarFrame:col_f_uva_4	En cofres
+avatarFrame:col_f_limon_0	Nivel 11
+avatarFrame:col_f_limon_1	gems
+avatarFrame:col_f_limon_2	En cofres
+avatarFrame:col_f_limon_3	Nivel 12
+avatarFrame:col_f_limon_4	gems
+avatarFrame:col_f_mora_0	En cofres
+avatarFrame:col_f_mora_1	Nivel 13
+avatarFrame:col_f_mora_2	gems
+avatarFrame:col_f_mora_3	En cofres
+avatarFrame:col_f_mora_4	Nivel 14
+avatarFrame:col_f_chicle_0	gems
+avatarFrame:col_f_chicle_1	En cofres
+avatarFrame:col_f_chicle_2	Nivel 16
+avatarFrame:col_f_chicle_3	gems
+avatarFrame:col_f_chicle_4	En cofres
+avatarFrame:col_f_coco_0	Nivel 17
+avatarFrame:col_f_coco_1	gems
+avatarFrame:col_f_coco_2	En cofres
+avatarFrame:col_f_coco_3	Nivel 18
+avatarFrame:col_f_coco_4	gems
+avatarFrame:col_f_cacao_0	En cofres
+avatarFrame:col_f_cacao_1	Nivel 19
+avatarFrame:col_f_cacao_2	gems
+avatarFrame:col_f_cacao_3	En cofres
+avatarFrame:col_f_cacao_4	Nivel 20
+avatarFrame:col_f_cereza_0	gems
+avatarFrame:col_f_cereza_1	En cofres
+avatarFrame:col_f_cereza_2	Nivel 21
+avatarFrame:col_f_cereza_3	gems
+avatarFrame:col_f_cereza_4	En cofres
+avatarFrame:col_f_kiwi_0	Nivel 23
+avatarFrame:col_f_kiwi_1	gems
+avatarFrame:col_f_kiwi_2	En cofres
+avatarFrame:col_f_kiwi_3	Nivel 24
+avatarFrame:col_f_kiwi_4	gems
+avatarFrame:col_f_oceano_0	En cofres
+avatarFrame:col_f_oceano_1	Nivel 25
+avatarFrame:col_f_oceano_2	gems
+avatarFrame:col_f_oceano_3	En cofres
+avatarFrame:col_f_oceano_4	Nivel 26
+avatarFrame:col_f_selva_0	gems
+avatarFrame:col_f_selva_1	En cofres
+avatarFrame:col_f_selva_2	Nivel 27
+avatarFrame:col_f_selva_3	gems
+avatarFrame:col_f_selva_4	En cofres
+avatarFrame:col_f_desierto_0	Nivel 29
+avatarFrame:col_f_desierto_1	gems
+avatarFrame:col_f_desierto_2	En cofres
+avatarFrame:col_f_desierto_3	Nivel 30
+avatarFrame:col_f_desierto_4	gems
+avatarFrame:col_f_glaciar_0	En cofres
+avatarFrame:col_f_glaciar_1	Nivel 31
+avatarFrame:col_f_glaciar_2	gems
+avatarFrame:col_f_glaciar_3	En cofres
+avatarFrame:col_f_glaciar_4	Nivel 32
+avatarFrame:col_f_volcan_0	gems
+avatarFrame:col_f_volcan_1	En cofres
+avatarFrame:col_f_volcan_2	Nivel 33
+avatarFrame:col_f_volcan_3	gems
+avatarFrame:col_f_volcan_4	En cofres
+avatarFrame:col_f_galaxia_0	Nivel 34
+avatarFrame:col_f_galaxia_1	gems
+avatarFrame:col_f_galaxia_2	En cofres
+avatarFrame:col_f_galaxia_3	Nivel 36
+avatarFrame:col_f_galaxia_4	gems
+avatarFrame:col_f_neon_0	En cofres
+avatarFrame:col_f_neon_1	Nivel 37
+avatarFrame:col_f_neon_2	gems
+avatarFrame:col_f_neon_3	En cofres
+avatarFrame:col_f_neon_4	Nivel 38
+avatarFrame:col_f_aurora_0	gems
+avatarFrame:col_f_aurora_1	En cofres
+avatarFrame:col_f_aurora_2	Nivel 39
+avatarFrame:col_f_aurora_3	gems
+avatarFrame:col_f_aurora_4	En cofres
+avatarFrame:col_f_crepusculo_0	Nivel 40
+avatarFrame:col_f_crepusculo_1	gems
+avatarFrame:col_f_crepusculo_2	En cofres
+avatarFrame:col_f_crepusculo_3	Nivel 42
+avatarFrame:col_f_crepusculo_4	gems
+avatarFrame:col_f_medianoche_0	En cofres
+avatarFrame:col_f_medianoche_1	Nivel 43
+avatarFrame:col_f_medianoche_2	gems
+avatarFrame:col_f_medianoche_3	En cofres
+avatarFrame:col_f_medianoche_4	Nivel 44
+avatarFrame:col_f_algodon_0	gems
+avatarFrame:col_f_algodon_1	En cofres
+avatarFrame:col_f_algodon_2	Nivel 45
+avatarFrame:col_f_algodon_3	gems
+avatarFrame:col_f_algodon_4	En cofres
+avatarFrame:col_f_rubi_0	Nivel 46
+avatarFrame:col_f_rubi_1	gems
+avatarFrame:col_f_rubi_2	En cofres
+avatarFrame:col_f_rubi_3	Nivel 47
+avatarFrame:col_f_rubi_4	gems
+avatarFrame:col_f_perla_0	En cofres
+avatarFrame:col_f_perla_1	Nivel 49
+avatarFrame:col_f_perla_2	gems
+avatarFrame:col_f_perla_3	En cofres
+avatarFrame:col_f_perla_4	Nivel 50
+boardFrame:default	free
+boardFrame:board_silver	free
+boardFrame:board_gold	free
+boardFrame:board_rose	free
+boardFrame:board_ocean	free
+boardFrame:board_night	free
+boardFrame:board_sailor	free
+boardFrame:board_caramel	free
+boardFrame:board_bee	Nivel 2
+boardFrame:board_pearls	gems
+boardFrame:board_gumballs	Gana 10 en Easy
+boardFrame:board_cookie	Nivel 5
+boardFrame:board_lace	gems
+boardFrame:board_pixel	Gana 10 en Easy
+boardFrame:board_garden	Nivel 21
+boardFrame:board_spring	gems
+boardFrame:board_vines	??? de la campaña
+boardFrame:board_autumn	Nivel 25
+boardFrame:board_laurel	gems
+boardFrame:board_clover	Gana 30 en Easy
+boardFrame:board_paws	Nivel 28
+boardFrame:board_hearts	gems
+boardFrame:board_stars	???
+boardFrame:board_snowflake	Nivel 30
+boardFrame:board_music	gems
+boardFrame:board_party	???
+boardFrame:board_circuit	Nivel 31
+boardFrame:board_scales	gems
+boardFrame:board_butterflies	Gana 30 en Intermediate
+boardFrame:board_bloom	Nivel 47
+boardFrame:board_love	gems
+boardFrame:board_blizzard	???
+boardFrame:board_tide	Nivel 48
+boardFrame:board_soda	gems
+boardFrame:board_glacier	???
+boardFrame:board_concert	Nivel 49
+boardFrame:board_arcade	gems
+boardFrame:board_matrix	???
+boardFrame:board_galaxy	Nivel 51
+boardFrame:board_fiesta	gems
+boardFrame:board_wildfire	Gana 1 en Evil
+boardFrame:board_storm	gems
+boardFrame:board_sakura	Nivel 70
+boardFrame:board_aurora	gems
+boardFrame:board_comet	gems
+boardFrame:board_runes	Gana 1 en Evil
+boardFrame:board_dragon	Nivel 72
+boardFrame:board_rainbow	gems
+boardFrame:board_bluefire	Gana 5 en Evil
+boardFrame:board_holyfire	Nivel 86
+boardFrame:board_redstorm	gems
+boardFrame:board_nebula	Gana 5 en Evil
+boardFrame:board_arcane	Nivel 87
+boardFrame:board_meteor	gems
+boardFrame:board_prism	??? de la campaña
+boardFrame:board_emperor	Nivel 88
+boardFrame:board_empress	gems
+boardFrame:board_grape	??? de la Academia
+boardFrame:board_mint	Nivel 16
+boardFrame:board_lemonade	gems
+boardFrame:board_marbles	Gana 10 en Intermediate
+boardFrame:board_koi	Nivel 42
+boardFrame:board_kitten	gems
+boardFrame:board_lucky	??? de la campaña
+boardFrame:board_olive	Nivel 62
+boardFrame:board_jungle	gems
+boardFrame:board_toxic	Gana 1 en Evil
+boardFrame:board_darkfire	Nivel 89
+boardFrame:board_thunder_gold	gems
+boardFrame:board_abyss	??? de la Academia
+boardFrame:crystal_ruby	Nivel 44
+boardFrame:crystal_amethyst	gems
+boardFrame:crystal_sapphire	??? de la Academia
+boardFrame:crystal_emerald	Nivel 45
+boardFrame:crystal_amber	gems
+boardFrame:crystal_aqua	??? de la Academia
+boardFrame:crystal_rose	Nivel 46
+boardFrame:crystal_onyx	gems
+boardFrame:crystal_diamond	??? de la Academia
+boardFrame:crystal_ruby_live	Nivel 65
+boardFrame:crystal_sapphire_live	gems
+boardFrame:crystal_amethyst_live	Gana 20 en Hard
+boardFrame:crystal_ruby_lord	Nivel 80
+boardFrame:crystal_amethyst_queen	gems
+boardFrame:crystal_sapphire_titan	??? de la campaña
+boardFrame:crystal_emerald_guard	Nivel 81
+boardFrame:crystal_diamond_throne	gems
+boardFrame:crystal_amber_heart	Gana 1 en Mythic
+boardFrame:crystal_onyx_eclipse	Nivel 95
+boardFrame:board_candyland	gems
+boardFrame:board_soccer	Gana 20 en Hard
+boardFrame:board_race	Nivel 66
+boardFrame:board_panda	gems
+boardFrame:board_kittens	??? de la campaña
+boardFrame:board_beehive	Nivel 68
+boardFrame:board_xmas	gems
+boardFrame:board_aquarium	??? de la campaña
+boardFrame:board_train	Nivel 82
+boardFrame:board_lanterns	gems
+boardFrame:board_spooky	??? de la campaña
+boardFrame:board_steampunk	Nivel 84
+boardFrame:board_slime	gems
+boardFrame:board_castle	??? de la campaña
+boardFrame:board_solar	Nivel 96
+boardFrame:board_serpent	gems
+boardFrame:board_pharaoh	Gana 1 en Mythic
+boardFrame:board_fireworks	Nivel 99
+boardFrame:col_b_fresa_0	gems
+boardFrame:col_b_fresa_1	gems
+boardFrame:col_b_fresa_2	Nivel 4
+boardFrame:col_b_fresa_3	gems
+boardFrame:col_b_fresa_4	gems
+boardFrame:col_b_menta_0	Nivel 5
+boardFrame:col_b_menta_1	gems
+boardFrame:col_b_menta_2	gems
+boardFrame:col_b_menta_3	Nivel 6
+boardFrame:col_b_menta_4	gems
+boardFrame:col_b_mango_0	gems
+boardFrame:col_b_mango_1	Nivel 7
+boardFrame:col_b_mango_2	gems
+boardFrame:col_b_mango_3	gems
+boardFrame:col_b_mango_4	Nivel 8
+boardFrame:col_b_uva_0	gems
+boardFrame:col_b_uva_1	gems
+boardFrame:col_b_uva_2	Nivel 10
+boardFrame:col_b_uva_3	gems
+boardFrame:col_b_uva_4	gems
+boardFrame:col_b_limon_0	Nivel 11
+boardFrame:col_b_limon_1	gems
+boardFrame:col_b_limon_2	gems
+boardFrame:col_b_limon_3	Nivel 12
+boardFrame:col_b_limon_4	gems
+boardFrame:col_b_mora_0	gems
+boardFrame:col_b_mora_1	Nivel 13
+boardFrame:col_b_mora_2	gems
+boardFrame:col_b_mora_3	gems
+boardFrame:col_b_mora_4	Nivel 14
+boardFrame:col_b_chicle_0	gems
+boardFrame:col_b_chicle_1	gems
+boardFrame:col_b_chicle_2	Nivel 16
+boardFrame:col_b_chicle_3	gems
+boardFrame:col_b_chicle_4	gems
+boardFrame:col_b_coco_0	Nivel 17
+boardFrame:col_b_coco_1	gems
+boardFrame:col_b_coco_2	gems
+boardFrame:col_b_coco_3	Nivel 18
+boardFrame:col_b_coco_4	gems
+boardFrame:col_b_cacao_0	gems
+boardFrame:col_b_cacao_1	Nivel 19
+boardFrame:col_b_cacao_2	gems
+boardFrame:col_b_cacao_3	gems
+boardFrame:col_b_cacao_4	Nivel 20
+boardFrame:col_b_cereza_0	gems
+boardFrame:col_b_cereza_1	gems
+boardFrame:col_b_cereza_2	Nivel 21
+boardFrame:col_b_cereza_3	gems
+boardFrame:col_b_cereza_4	gems
+boardFrame:col_b_kiwi_0	Nivel 23
+boardFrame:col_b_kiwi_1	gems
+boardFrame:col_b_kiwi_2	gems
+boardFrame:col_b_kiwi_3	Nivel 24
+boardFrame:col_b_kiwi_4	gems
+boardFrame:col_b_oceano_0	gems
+boardFrame:col_b_oceano_1	Nivel 25
+boardFrame:col_b_oceano_2	gems
+boardFrame:col_b_oceano_3	gems
+boardFrame:col_b_oceano_4	Nivel 26
+boardFrame:col_b_selva_0	gems
+boardFrame:col_b_selva_1	gems
+boardFrame:col_b_selva_2	Nivel 27
+boardFrame:col_b_selva_3	gems
+boardFrame:col_b_selva_4	gems
+boardFrame:col_b_desierto_0	Nivel 29
+boardFrame:col_b_desierto_1	gems
+boardFrame:col_b_desierto_2	gems
+boardFrame:col_b_desierto_3	Nivel 30
+boardFrame:col_b_desierto_4	gems
+boardFrame:col_b_glaciar_0	gems
+boardFrame:col_b_glaciar_1	Nivel 31
+boardFrame:col_b_glaciar_2	gems
+boardFrame:col_b_glaciar_3	gems
+boardFrame:col_b_glaciar_4	Nivel 32
+boardFrame:col_b_volcan_0	gems
+boardFrame:col_b_volcan_1	gems
+boardFrame:col_b_volcan_2	Nivel 33
+boardFrame:col_b_volcan_3	gems
+boardFrame:col_b_volcan_4	gems
+boardFrame:col_b_galaxia_0	Nivel 34
+boardFrame:col_b_galaxia_1	gems
+boardFrame:col_b_galaxia_2	gems
+boardFrame:col_b_galaxia_3	Nivel 36
+boardFrame:col_b_galaxia_4	gems
+boardFrame:col_b_neon_0	gems
+boardFrame:col_b_neon_1	Nivel 37
+boardFrame:col_b_neon_2	gems
+boardFrame:col_b_neon_3	gems
+boardFrame:col_b_neon_4	Nivel 38
+boardFrame:col_b_aurora_0	gems
+boardFrame:col_b_aurora_1	gems
+boardFrame:col_b_aurora_2	Nivel 39
+boardFrame:col_b_aurora_3	gems
+boardFrame:col_b_aurora_4	gems
+boardFrame:col_b_crepusculo_0	Nivel 40
+boardFrame:col_b_crepusculo_1	gems
+boardFrame:col_b_crepusculo_2	gems
+boardFrame:col_b_crepusculo_3	Nivel 42
+boardFrame:col_b_crepusculo_4	gems
+boardFrame:col_b_medianoche_0	gems
+boardFrame:col_b_medianoche_1	Nivel 43
+boardFrame:col_b_medianoche_2	gems
+boardFrame:col_b_medianoche_3	gems
+boardFrame:col_b_medianoche_4	Nivel 44
+boardFrame:col_b_algodon_0	gems
+boardFrame:col_b_algodon_1	gems
+boardFrame:col_b_algodon_2	Nivel 45
+boardFrame:col_b_algodon_3	gems
+boardFrame:col_b_algodon_4	gems
+boardFrame:col_b_rubi_0	Nivel 46
+boardFrame:col_b_rubi_1	gems
+boardFrame:col_b_rubi_2	gems
+boardFrame:col_b_rubi_3	Nivel 47
+boardFrame:col_b_rubi_4	gems
+boardFrame:col_b_perla_0	gems
+boardFrame:col_b_perla_1	Nivel 49
+boardFrame:col_b_perla_2	gems
+boardFrame:col_b_perla_3	gems
+boardFrame:col_b_perla_4	Nivel 50
+background:classic	free
+background:ember_forge	free
+background:lava_core	free
+background:mist_blue	free
+background:mist_rose	free
+background:mist_mint	free
+background:mist_violet	free
+background:mist_amber	free
+background:dots_night	free
+background:silk_waves	free
+background:hive	free
+background:leaves	free
+background:sakura_night	free
+background:snowfall	free
+background:starfield	free
+background:dark_wood	free
+background:black_marble	free
+background:circuit_board	free
+background:mandala	free
+background:sweet_hearts	free
+background:paw_trail	free
+background:terrazzo	free
+background:sun_rays	free
+background:city_night	free
+background:firefly_meadow	Nivel 3
+background:calm_bubbles	Nivel 7
+background:plain_wine	free
+background:plain_pine	free
+background:plain_slate	free
+background:polka_pink	free
+background:zigzag_teal	free
+background:argyle_blue	free
+background:rings_violet	free
+background:confetti_night	free
+background:quiet_snow	Nivel 9
+background:gentle_rain	Nivel 11
+background:falling_petals	Nivel 13
+background:soft_lights	Nivel 17
+background:obsidian_flare	gems
+background:desert_dunes	En cofres
+background:crimson_rift	Nivel 8
+background:bamboo_grove	Gana 10 en Intermediate
+background:old_library	gems
+background:origami	En cofres
+background:coral_reef	Nivel 20
+background:cloud_sea	??? de la campaña
+background:lighthouse	gems
+background:lavender_field	En cofres
+background:red_canyon	Nivel 33
+background:penguin_ice	Gana 30 en Easy
+background:shadow_glass	gems
+background:void_ember	En cofres
+background:infernal_crystal	Nivel 25
+background:rainy_window	Gana 30 en Intermediate
+background:autumn_park	gems
+background:lantern_sky	En cofres
+background:paper_city	Nivel 42
+background:crystal_cave	Gana 30 en Intermediate
+background:blossom_hill	gems
+background:mushroom_glade	En cofres
+background:deep_trench	Nivel 58
+background:twin_moons	Gana 30 en Intermediate
+background:molten_depths	gems
+background:abyss_core	En cofres
+background:spiral_galaxy	Nivel 55
+background:volcano	??? de la campaña
+background:shadow_veil	gems
+background:sunken_ruins	En cofres
+background:snow_village	Nivel 70
+background:ember_castle	Gana 1 en Evil
+background:jellyfish	gems
+background:meteor_night	gems
+background:pagoda	En cofres
+background:ringed_world	Nivel 83
+background:world_tree	gems
+background:black_hole	Gana 5 en Evil
+background:dragon_temple	gems
+background:sky_gate	En cofres
+background:enchanted_forest	Nivel 94
+background:crystal_palace	Gana 5 en Evil
+background:cosmic_ocean	gems
+background:col_g_fresa_0	gems
+background:col_g_fresa_1	En cofres
+background:col_g_fresa_2	Nivel 52
+background:col_g_menta_0	gems
+background:col_g_menta_1	En cofres
+background:col_g_menta_2	Nivel 54
+background:col_g_mango_0	gems
+background:col_g_mango_1	En cofres
+background:col_g_mango_2	Nivel 56
+background:col_g_uva_0	gems
+background:col_g_uva_1	En cofres
+background:col_g_uva_2	Nivel 58
+background:col_g_limon_0	gems
+background:col_g_limon_1	En cofres
+background:col_g_limon_2	Nivel 60
+background:col_g_mora_0	gems
+background:col_g_mora_1	En cofres
+background:col_g_mora_2	Nivel 62
+background:col_g_chicle_0	gems
+background:col_g_chicle_1	En cofres
+background:col_g_chicle_2	Nivel 64
+background:col_g_coco_0	gems
+background:col_g_coco_1	En cofres
+background:col_g_coco_2	Nivel 66
+background:col_g_cacao_0	gems
+background:col_g_cacao_1	En cofres
+background:col_g_cacao_2	Nivel 68
+background:col_g_cereza_0	gems
+background:col_g_cereza_1	En cofres
+background:col_g_cereza_2	Nivel 70
+background:col_g_kiwi_0	gems
+background:col_g_kiwi_1	En cofres
+background:col_g_kiwi_2	Nivel 72
+background:col_g_oceano_0	gems
+background:col_g_oceano_1	En cofres
+background:col_g_oceano_2	Nivel 74
+background:col_g_selva_0	gems
+background:col_g_selva_1	En cofres
+background:col_g_selva_2	Nivel 76
+background:col_g_desierto_0	gems
+background:col_g_desierto_1	En cofres
+background:col_g_desierto_2	Nivel 78
+background:col_g_glaciar_0	gems
+background:col_g_glaciar_1	En cofres
+background:col_g_glaciar_2	Nivel 80
+background:col_g_volcan_0	gems
+background:col_g_volcan_1	En cofres
+background:col_g_volcan_2	Nivel 82
+background:col_g_galaxia_0	gems
+background:col_g_galaxia_1	En cofres
+background:col_g_galaxia_2	Nivel 84
+background:col_g_neon_0	gems
+background:col_g_neon_1	En cofres
+background:col_g_neon_2	Nivel 86
+background:col_g_aurora_0	gems
+background:col_g_aurora_1	En cofres
+background:col_g_aurora_2	Nivel 88
+background:col_g_crepusculo_0	gems
+background:col_g_crepusculo_1	En cofres
+background:col_g_crepusculo_2	Nivel 90
+background:col_g_medianoche_0	gems
+background:col_g_medianoche_1	En cofres
+background:col_g_medianoche_2	Nivel 92
+background:col_g_algodon_0	gems
+background:col_g_algodon_1	En cofres
+background:col_g_algodon_2	Nivel 94
+background:col_g_rubi_0	gems
+background:col_g_rubi_1	En cofres
+background:col_g_rubi_2	Nivel 96
+background:col_g_perla_0	gems
+background:col_g_perla_1	En cofres
+background:col_g_perla_2	Nivel 98
+sky:dark_space	free
+sky:midnight_blue	free
+sky:emerald_mist	free
+sky:royal_crimson	free
+sky:warm_amber	Nivel 18
+sky:cosmic_purple	gems
+sky:arctic_dawn	Gana 10 en Intermediate
+sky:sunset_blaze	Nivel 20
+sky:cotton_candy	gems
+sky:deep_ocean	??? de la campaña
+sky:aurora	Nivel 24
+sky:lava_glow	gems
+sky:spring_meadow	Gana 30 en Easy
+sky:golden_hour	Nivel 27
+sky:lavender	gems
+sky:starry_night	???
+sky:col_s_fresa	gems
+sky:col_s_menta	gems
+sky:col_s_mango	Nivel 4
+sky:col_s_uva	gems
+sky:col_s_limon	gems
+sky:col_s_mora	Nivel 5
+sky:col_s_chicle	gems
+sky:col_s_coco	gems
+sky:col_s_cacao	Nivel 6
+sky:col_s_cereza	gems
+sky:col_s_kiwi	gems
+sky:col_s_oceano	Nivel 7
+sky:col_s_selva	gems
+sky:col_s_desierto	gems
+sky:col_s_glaciar	Nivel 8
+sky:col_s_volcan	gems
+sky:col_s_galaxia	gems
+sky:col_s_neon	Nivel 10
+sky:col_s_aurora	gems
+sky:col_s_crepusculo	gems
+sky:col_s_medianoche	Nivel 11
+sky:col_s_algodon	gems
+sky:col_s_rubi	gems
+sky:col_s_perla	Nivel 12
+palette:0	free|Classic
+palette:1	free|Inferno
+palette:2	free|Arcane
+palette:3	free|Gold
+palette:4	Nivel 17|Emerald
+palette:5	gems|Ice
+palette:6	Gana 10 en Intermediate|Blood
+palette:7	Nivel 19|Sakura
+palette:8	gems|Ocean
+palette:9	??? de la campaña|Sunset
+palette:10	Nivel 23|Forest
+palette:11	gems|Candy
+palette:12	Gana 30 en Easy|Midnight
+palette:13	Nivel 26|Lava
+palette:14	gems|Paleta de Fresa
+palette:15	gems|Paleta de Menta
+palette:16	Nivel 4|Paleta de Mango
+palette:17	gems|Paleta de Uva
+palette:18	gems|Paleta de Limón
+palette:19	Nivel 5|Paleta Azul Mora
+palette:20	gems|Paleta de Chicle
+palette:21	gems|Paleta de Coco
+palette:22	Nivel 6|Paleta de Cacao
+palette:23	gems|Paleta de Cereza
+palette:24	gems|Paleta de Kiwi
+palette:25	Nivel 7|Paleta del Océano
+palette:26	gems|Paleta de la Selva
+palette:27	gems|Paleta del Desierto
+palette:28	Nivel 8|Paleta del Glaciar
+palette:29	gems|Paleta del Volcán
+palette:30	gems|Paleta de la Galaxia
+palette:31	Nivel 10|Paleta de Neón
+palette:32	gems|Paleta de la Aurora
+palette:33	gems|Paleta del Crepúsculo
+palette:34	Nivel 11|Paleta de Medianoche
+palette:35	gems|Paleta de Algodón
+palette:36	gems|Paleta de Rubí
+palette:37	Nivel 12|Paleta de Perla

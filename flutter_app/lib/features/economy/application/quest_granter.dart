@@ -14,8 +14,8 @@ import '../domain/look_unlocks.dart';
 import '../domain/quests.dart';
 import 'look_ownership_provider.dart';
 
-/// Hands over the pieces earned by quests, and the avatars and avatar frames
-/// earned by level. Safe to call as often as wanted.
+/// Hands over the pieces earned by quests, and the avatars, avatar frames and
+/// backgrounds earned by level. Safe to call as often as wanted.
 class QuestGranter {
   QuestGranter(this._ref);
 
@@ -72,7 +72,9 @@ class QuestGranter {
       for (final id in LookUnlocks.ids(kind)) {
         final rule = LookUnlocks.of(kind, id);
         final byQuest = rule.quest != null && done.done(rule.quest!);
-        final byLevel = (kind == LookKind.avatar || kind == LookKind.avatarFrame) &&
+        // Backgrounds are also given on level up; this covers the ones added
+        // after the player had already passed their level.
+        final byLevel = (kind == LookKind.avatar || kind == LookKind.avatarFrame || kind == LookKind.background) &&
             rule.level != null &&
             level >= rule.level!;
         if (!byQuest && !byLevel) continue;

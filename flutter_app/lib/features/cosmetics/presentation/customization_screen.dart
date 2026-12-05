@@ -347,13 +347,16 @@ class _BoardPreview extends ConsumerWidget {
             ],
           );
           return stacked
-              ? SizedBox(
-                  width: double.infinity,
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Padding(padding: const EdgeInsets.all(8), child: board),
-                    const SizedBox(height: 8),
-                    names,
-                  ]),
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: box.maxWidth,
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Padding(padding: const EdgeInsets.all(8), child: board),
+                      const SizedBox(height: 8),
+                      names,
+                    ]),
+                  ),
                 )
               : Row(children: [
                   Padding(padding: const EdgeInsets.all(4), child: board),
@@ -424,11 +427,15 @@ class _AvatarPreviewWidget extends StatelessWidget {
             ],
           );
           return stacked
-              ? SizedBox(
-                  width: double.infinity,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [framed, const SizedBox(height: 10), names],
+              // A short side column (phone on its side) shrinks the preview.
+              ? FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: box.maxWidth,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [framed, const SizedBox(height: 10), names],
+                    ),
                   ),
                 )
               : Row(

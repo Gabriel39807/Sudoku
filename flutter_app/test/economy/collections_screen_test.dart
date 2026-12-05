@@ -18,7 +18,7 @@ void main() {
     for (final collection in Collections.all) {
       expect(find.text(collection.name), findsOneWidget);
     }
-    expect(find.text('0 / 25'), findsNWidgets(24));
+    expect(find.text('0 / 25'), findsNWidgets(Collections.all.length));
 
     await tester.tap(find.text(Collections.all.first.name));
     await tester.pump(const Duration(seconds: 1));

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../cosmetics/domain/collection_themes.dart';
 import '../../../core/theme/theme_palette.dart';
 import '../../../shared/rarity.dart';
@@ -189,9 +191,12 @@ class LookUnlocks {
         if (slot == 1 && chests) {
           rules[name] = const LookUnlock._(chest: true);
         } else if (slot == 2) {
-          rules[name] = LookUnlock._(level: piece.level ?? 3 + set * 95 ~/ 241);
+          // Capped: later collections keep their prizes reachable.
+          rules[name] = LookUnlock._(level: piece.level ?? math.min(99, 3 + set * 95 ~/ 241));
         } else {
-          rules[name] = LookUnlock._(gems: piece.price);
+          // Avatars and their frames already carry the collection price.
+          final listed = kind == LookKind.avatar || kind == LookKind.avatarFrame;
+          rules[name] = LookUnlock._(gems: listed ? piece.price : piece.price * 11 ~/ 20);
         }
       }
       for (final piece in pieces.where((p) => !isSet(p))) {

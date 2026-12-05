@@ -13,11 +13,17 @@ class RewardSummaryDialog extends StatelessWidget {
   final List<UnlockReward> rewards;
   const RewardSummaryDialog({super.key, required this.rewards});
 
+  /// Cards shown at once; the rarest first, so the best is never hidden.
+  static const _shown = 12;
+
   @override
   Widget build(BuildContext context) {
     final best = rewards
         .map((r) => r.rarity)
         .reduce((a, b) => a.index >= b.index ? a : b);
+    final top = rewards.length <= _shown
+        ? rewards
+        : ([...rewards]..sort((a, b) => b.rarity.index - a.rarity.index)).sublist(0, _shown);
     return Dialog.fullscreen(
       child: CandyBackdrop(
         color: Color.lerp(best.color, CandyColors.purple, 0.55)!,
@@ -44,8 +50,8 @@ class RewardSummaryDialog extends StatelessWidget {
                         spacing: 16,
                         runSpacing: 16,
                         children: [
-                          for (var i = 0; i < rewards.length; i++)
-                            _RewardTile(reward: rewards[i])
+                          for (var i = 0; i < top.length; i++)
+                            _RewardTile(reward: top[i])
                                 .animate(delay: (120 * i).ms)
                                 .fade(duration: 300.ms)
                                 .scale(
@@ -57,6 +63,12 @@ class RewardSummaryDialog extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (rewards.length > top.length) ...[
+                  Text('+${rewards.length - top.length} más en tu armario',
+                      style: const TextStyle(
+                          fontFamily: CandyFonts.display, fontSize: 18, color: Colors.white, shadows: candyTextShadow)),
+                  const SizedBox(height: 10),
+                ],
                 SizedBox(
                   width: 320,
                   child: CandyButton(

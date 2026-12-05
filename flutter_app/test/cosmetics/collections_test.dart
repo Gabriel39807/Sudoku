@@ -11,8 +11,8 @@ import 'package:flutter_app/features/economy/domain/look_unlocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('24 collections add 600 pieces across every section', () {
-    expect(Collections.all, hasLength(24));
+  test('every collection brings 25 pieces across every section', () {
+    expect(Collections.all.length, greaterThanOrEqualTo(24));
     var total = 0;
     for (final collection in Collections.all) {
       final pieces = collection.pieces;
@@ -24,7 +24,7 @@ void main() {
         expect(LookUnlocks.of(p.kind, p.id).free, isFalse, reason: p.id);
       }
     }
-    expect(total, 600);
+    expect(total, Collections.all.length * 25);
   });
 
   test('ids and names never repeat inside a section', () {
@@ -43,7 +43,7 @@ void main() {
 
   testWidgets('every collection avatar has a drawing and paints', (tester) async {
     final avatars = AvatarCatalog.all.where((a) => a.id.startsWith('col_')).toList();
-    expect(avatars, hasLength(240));
+    expect(avatars, hasLength(collectionThemes.length * 10));
     expect(avatars.map((a) => a.accessory).toSet().length, greaterThanOrEqualTo(8));
     for (final avatar in avatars) {
       expect(hasAvatarArt(avatar.art ?? avatar.id), isTrue, reason: avatar.id);

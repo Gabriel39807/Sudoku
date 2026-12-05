@@ -108,8 +108,8 @@ class _LuckyWheelScreenState extends ConsumerState<LuckyWheelScreen>
       ),
       body: Center(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Spacer(flex: 1),
             Text(
               state.canSpin ? '¡Gira para ganar!' : 'Ya giraste hoy',
               style: GoogleFonts.rajdhani(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white70, letterSpacing: 1),
@@ -120,9 +120,10 @@ class _LuckyWheelScreenState extends ConsumerState<LuckyWheelScreen>
                 child: Text('✨ x2 ACTIVO: tu próximo premio se duplica',
                     style: GoogleFonts.exo2(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amberAccent)),
               ),
-            const SizedBox(height: 24),
-            _WheelWidget(currentAngle: _currentAngle, spinning: _spinning),
-            const SizedBox(height: 32),
+            const SizedBox(height: 16),
+            // The wheel takes what is left, so the button never leaves the screen.
+            Flexible(child: _WheelWidget(currentAngle: _currentAngle, spinning: _spinning)),
+            const SizedBox(height: 20),
             SizedBox(
               width: 200, height: 56,
               child: ElevatedButton(
@@ -142,7 +143,7 @@ class _LuckyWheelScreenState extends ConsumerState<LuckyWheelScreen>
                 ),
               ),
             ),
-            const Spacer(flex: 2),
+            const SizedBox(height: 16),
           ],
         ),
       ),
@@ -161,7 +162,7 @@ class _WheelWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final size = math.min(constraints.maxWidth, 360.0);
+        final size = math.min(math.min(constraints.maxWidth, constraints.maxHeight), 360.0);
         return SizedBox(
           width: size,
           height: size,

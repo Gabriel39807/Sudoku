@@ -70,8 +70,13 @@ class SpecialsButton extends ConsumerWidget {
             children: [
               const Icon(Icons.workspace_premium, size: 20, color: CandyColors.gold),
               const SizedBox(width: 8),
-              Text('ESPECIALES  $earned / ${goals.length}',
-                  style: const TextStyle(fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white)),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text('ESPECIALES  $earned / ${goals.length}',
+                      style: const TextStyle(fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white)),
+                ),
+              ),
             ],
           ),
         ),

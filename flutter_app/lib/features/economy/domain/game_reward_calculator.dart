@@ -140,6 +140,10 @@ class GameRewardCalculator {
     if (guessing) {
       gems = (gems / 2).round();
     }
+    // Flat, after every multiplier.
+    if (input.firstWinOfDay && gemsBase > 0) {
+      gems += EconomyConfig.firstWinOfDayGemBonus;
+    }
 
     // Tokens: fixed by difficulty (the daily challenge has its own amount) and
     // one guaranteed extra token for a perfect game. Nothing is random.

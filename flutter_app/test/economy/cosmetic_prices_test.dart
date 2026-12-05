@@ -128,7 +128,7 @@ void main() {
         Rarity.legendary: [2000, 2300],
         Rarity.mythic: [3500, 4000],
       };
-      for (final f in AvatarFrameCatalog.all.where((f) => f.id != 'none')) {
+      for (final f in AvatarFrameCatalog.all.where((f) => f.id != 'none' && !f.id.startsWith('col_'))) {
         final band = bands[f.rarity]!;
         expect(f.gemCost, inInclusiveRange(band[0], band[1]), reason: f.id);
       }

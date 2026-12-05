@@ -22,7 +22,7 @@ void main() {
       final reward = notifier.lastReward!;
       expect(reward.perfect, isTrue);
       expect(reward.tokens, 5); // hard 4 + 1 perfect
-      expect(reward.gems, inInclusiveRange(12, 14)); // 10-12 + 20 %
+      expect(reward.gems, inInclusiveRange(52, 54)); // 10-12 + 20 % + first win of the day
       expect(reward.xp, 195); // 100 * (1 + .30 + .20) * 1.30 (first win of the day)
       expect(notifier.lastEarnedXp, reward.xp);
 

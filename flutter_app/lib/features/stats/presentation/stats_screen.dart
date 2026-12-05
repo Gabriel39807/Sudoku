@@ -303,26 +303,32 @@ class _HeroMetric extends StatelessWidget {
         children: [
           Icon(icon, size: 56, color: Colors.white),
           const SizedBox(width: 20),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label.toUpperCase(),
-                  style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 3,
-                      color: Colors.white,
-                      shadows: candyTextShadow)),
-              Text(
-                value,
-                style: const TextStyle(
-                    fontFamily: CandyFonts.display,
-                    fontSize: 52,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    shadows: candyTextShadow),
-              ),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label.toUpperCase(),
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 3,
+                        color: Colors.white,
+                        shadows: candyTextShadow)),
+                // A long time or a narrow phone shrinks the number.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    value,
+                    style: const TextStyle(
+                        fontFamily: CandyFonts.display,
+                        fontSize: 52,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        shadows: candyTextShadow),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

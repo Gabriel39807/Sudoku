@@ -123,6 +123,10 @@ class EconomyConfig {
     'daily': RewardRange(8, 10),
   };
 
+  /// Extra gems for the first game won each day: the reason to come back, and
+  /// what keeps the collections within reach.
+  static const firstWinOfDayGemBonus = 40;
+
   /// Tokens per finished game, by difficulty id.
   static const gameTokensByDifficulty = <String, int>{
     'easy': 2,
