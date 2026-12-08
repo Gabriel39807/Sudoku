@@ -1,3 +1,4 @@
+import '../../../l10n/catalog/catalog.dart';
 /// Feats that give a piece away. The hidden ones never say how they are done.
 enum QuestType {
   easyWins,
@@ -22,20 +23,20 @@ class Quest {
 
   /// What the lock says. Hidden quests only hint at where to look.
   String get label => switch (type) {
-        QuestType.easyWins => 'Gana $target en Fácil',
-        QuestType.intermediateWins => 'Gana $target en Intermedio',
-        QuestType.hardWins => 'Gana $target en Difícil',
-        QuestType.expertWins => 'Gana $target en Experto',
-        QuestType.evilWins => 'Gana $target en Malvado',
-        QuestType.mythicWins => 'Gana $target en Mítico',
+        QuestType.easyWins => trf('Gana {target} en Fácil', {'target': target}),
+        QuestType.intermediateWins => trf('Gana {target} en Intermedio', {'target': target}),
+        QuestType.hardWins => trf('Gana {target} en Difícil', {'target': target}),
+        QuestType.expertWins => trf('Gana {target} en Experto', {'target': target}),
+        QuestType.evilWins => trf('Gana {target} en Malvado', {'target': target}),
+        QuestType.mythicWins => trf('Gana {target} en Mítico', {'target': target}),
         QuestType.bosses => hidden
-            ? '??? de la campaña'
+            ? tr('??? de la campaña')
             : target == 1
-                ? 'Vence 1 jefe'
-                : 'Vence $target jefes',
-        QuestType.threeStars => '??? de la campaña',
-        QuestType.lessons => '??? de la Academia',
-        QuestType.nightWin || QuestType.titleTaps => '???',
+                ? tr('Vence 1 jefe')
+                : trf('Vence {target} jefes', {'target': target}),
+        QuestType.threeStars => tr('??? de la campaña'),
+        QuestType.lessons => tr('??? de la Academia'),
+        QuestType.nightWin || QuestType.titleTaps => tr('???'),
       };
 
   static const all = <Quest>[

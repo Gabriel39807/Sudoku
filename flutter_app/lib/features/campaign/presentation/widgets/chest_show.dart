@@ -14,6 +14,7 @@ import 'chest_fx.dart';
 import 'chest_reward_lines.dart';
 import 'wiggle.dart';
 import 'kawaii_chest.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Hits the chest takes before it bursts.
 const _hits = 3;
@@ -118,11 +119,11 @@ class _ChestShowState extends State<ChestShow> with TickerProviderStateMixin {
 
   String get _hint => switch (_phase) {
         _Phase.charging => switch (_hits - _taps) {
-            3 => '¡Tocá 3 veces!',
-            2 => '¡Tocá 2 veces más!',
-            _ => '¡Una más!',
+            3 => context.l10n.campaignToca3Veces,
+            2 => context.l10n.campaignToca2VecesMas,
+            _ => context.l10n.campaignUnaMas,
           },
-        _Phase.prizes => 'Tocá para seguir',
+        _Phase.prizes => context.l10n.campaignTocaParaSeguir,
         _ => ' ',
       };
 
@@ -181,7 +182,7 @@ class _ChestShowState extends State<ChestShow> with TickerProviderStateMixin {
                 : Center(
                     child: TextButton(
                       onPressed: _skip,
-                      child: Text('Saltar',
+                      child: Text(context.l10n.campaignSaltar,
                           style: TextStyle(fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white70)),
                     ),
                   ),

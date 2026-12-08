@@ -1,0 +1,1517 @@
+{
+  "@@locale": "es",
+  "settingsLanguageTitle": "IDIOMA",
+  "@settingsLanguageTitle": {
+    "description": "Settings section title"
+  },
+  "languageAutomatic": "Automático",
+  "languageAutomaticHint": "Usa el idioma de tu teléfono",
+  "menuMisiones": "Misiones",
+  "menuLogros": "Logros",
+  "menuMundos": "Mundos",
+  "menuAcademia": "Academia",
+  "menuEstadisticas": "Estadísticas",
+  "menuDatos": "Datos",
+  "menuTienda": "Tienda",
+  "menuPersonalizar": "Personalizar",
+  "menuEstilo": "Estilo",
+  "menuPerfil": "Perfil",
+  "menuComenzarAventura": "COMENZAR AVENTURA",
+  "menuCampanaNivel1": "Campaña · Nivel 1",
+  "menuReanudar": "REANUDAR",
+  "menuNivelEnProgreso": "Nivel en progreso",
+  "menuContinuar": "CONTINUAR",
+  "menuNivel": "Nivel {activeRunLevel}",
+  "@menuNivel": {
+    "placeholders": {
+      "activeRunLevel": {}
+    }
+  },
+  "menuCampanaAlDia": "🏆  CAMPAÑA AL DÍA",
+  "menuNuevosMundosProximamente": "Nuevos mundos · Próximamente",
+  "menuNivelCompletados": "Nivel {nextLevel}  ·  {count} / {total} completados",
+  "@menuNivelCompletados": {
+    "placeholders": {
+      "nextLevel": {},
+      "count": {},
+      "total": {}
+    }
+  },
+  "menuAjustes": "Ajustes",
+  "menuMiPerfil": "Mi perfil",
+  "menuSugardoku": "SUGARDOKU",
+  "menuSudokuDulce": "SUDOKU DULCE",
+  "menuTrofeos": "TROFEOS",
+  "menuGratis": "¡GRATIS!",
+  "menuRuleta": "Ruleta",
+  "difficultyEligeTuReto": "ELIGE TU RETO",
+  "difficultyError": "Error: {err}",
+  "@difficultyError": {
+    "placeholders": {
+      "err": {}
+    }
+  },
+  "difficultyContinuarPartida": "CONTINUAR PARTIDA",
+  "difficultyErrores": "{difficulty} · {completionPercent}% · {timeStr} · {mistakes} errores",
+  "@difficultyErrores": {
+    "placeholders": {
+      "difficulty": {},
+      "completionPercent": {},
+      "timeStr": {},
+      "mistakes": {}
+    }
+  },
+  "campaignVolverAlInicio": "VOLVER AL INICIO",
+  "campaignSalirDelNivel": "SALIR DEL NIVEL",
+  "campaignGuardaParaSeguirDespues": "Guarda para seguir después donde lo dejaste.\nSi abandonas, pierdes el progreso del nivel.",
+  "campaignGuardarYSalir": "GUARDAR Y SALIR",
+  "campaignAbandonar": "ABANDONAR",
+  "campaignSeguirJugando": "SEGUIR JUGANDO",
+  "campaignNivelPausado": "NIVEL {level} PAUSADO",
+  "@campaignNivelPausado": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "campaignMundos": "MUNDOS",
+  "campaignNivelesCompletados": "{completedCount}/{totalCount} niveles completados",
+  "@campaignNivelesCompletados": {
+    "placeholders": {
+      "completedCount": {},
+      "totalCount": {}
+    }
+  },
+  "campaignJackpot": "¡JACKPOT!",
+  "campaignRecoger": "RECOGER",
+  "campaignCofreDesbloqueado": "¡COFRE DESBLOQUEADO!",
+  "campaignAbrirAhora": "ABRIR AHORA",
+  "campaignMasTarde": "Más tarde",
+  "campaignTecnicaDescubierta": "TÉCNICA DESCUBIERTA",
+  "campaignTierTotalseen": "Nivel {tier} · {seen}/{length}",
+  "@campaignTierTotalseen": {
+    "placeholders": {
+      "tier": {
+        "type": "int"
+      },
+      "seen": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignFilas": "FILAS",
+  "campaignCadaFilaTieneLos": "Cada fila tiene los números del 1 al {size} sin repetir",
+  "@campaignCadaFilaTieneLos": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "campaignEnSudokuCadaFila": "En Sudoku, cada FILA debe contener todos los números exactamente una vez.\n\nSi ves un número repetido en la misma fila, es un error.",
+  "campaignColumnas": "COLUMNAS",
+  "campaignCadaColumnaTambienTiene": "Cada columna también tiene los números del 1 al {size} sin repetir",
+  "@campaignCadaColumnaTambienTiene": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "campaignLoMismoAplicaPara": "Lo mismo aplica para cada COLUMNA.\n\nNo puedes repetir el mismo número en una columna.",
+  "campaignBloques": "BLOQUES",
+  "campaignLosBloquesDeX": "Los bloques de {subgridWidth}x{subgridHeight} también",
+  "@campaignLosBloquesDeX": {
+    "placeholders": {
+      "subgridWidth": {},
+      "subgridHeight": {}
+    }
+  },
+  "campaignCadaBloqueSubgridDebe": "Cada BLOQUE (subgrid) debe tener los números del 1 al {size} sin repetir.\n\nEs la regla más importante del Sudoku.",
+  "@campaignCadaBloqueSubgridDebe": {
+    "placeholders": {
+      "size": {}
+    }
+  },
+  "campaignJefeNivel": "JEFE · NIVEL {level}",
+  "@campaignJefeNivel": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "campaignReglasDelCombate": "REGLAS DEL COMBATE",
+  "campaignComenzar": "COMENZAR",
+  "campaignRecompensa": "RECOMPENSA {multiplier}",
+  "@campaignRecompensa": {
+    "placeholders": {
+      "multiplier": {}
+    }
+  },
+  "campaignHastaXpFichasGemas": "Hasta +{xp} XP · +{tokens} fichas · +{gems} gemas",
+  "@campaignHastaXpFichasGemas": {
+    "placeholders": {
+      "xp": {},
+      "tokens": {},
+      "gems": {}
+    }
+  },
+  "campaignNivel": "NIVEL {level}",
+  "@campaignNivel": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "campaignJefe": "JEFE · {label} {level}",
+  "@campaignJefe": {
+    "placeholders": {
+      "label": {},
+      "level": {}
+    }
+  },
+  "campaignProximamente": "PRÓXIMAMENTE",
+  "campaignSaltar": "Saltar",
+  "campaignReintentar": "REINTENTAR",
+  "campaignMapa": "MAPA",
+  "campaignAbrirSiguienteNivel": "Abrir siguiente nivel",
+  "campaignPlatinar": "PLATINAR",
+  "campaignJefeDerrotado": "JEFE DERROTADO",
+  "campaignPerfecto": "PERFECTO",
+  "campaignNivel2": "Nivel {level} · {stageName}",
+  "@campaignNivel2": {
+    "placeholders": {
+      "level": {},
+      "stageName": {}
+    }
+  },
+  "campaignNivelSuperado": "NIVEL SUPERADO",
+  "campaignTodaviaPodesMejorarEste": "Todavía puedes mejorar este nivel",
+  "campaignProximo": "PRÓXIMO",
+  "campaignNivel3": "Nivel {nextLevel}",
+  "@campaignNivel3": {
+    "placeholders": {
+      "nextLevel": {}
+    }
+  },
+  "campaignCompletado": "{stageName} completado",
+  "@campaignCompletado": {
+    "placeholders": {
+      "stageName": {}
+    }
+  },
+  "campaignCapituloCompletado": "CAPÍTULO {chapterNumber} COMPLETADO",
+  "@campaignCapituloCompletado": {
+    "placeholders": {
+      "chapterNumber": {}
+    }
+  },
+  "campaignMejor": "Mejor: {filled}{empty}",
+  "@campaignMejor": {
+    "placeholders": {
+      "filled": {},
+      "empty": {}
+    }
+  },
+  "campaignSinRecompensaNuevaSolo": "Sin recompensa nueva: solo pagan las estrellas que mejoras",
+  "campaignGemas": "GEMAS",
+  "campaignFichas": "FICHAS",
+  "campaignXp": "XP",
+  "campaignXp2": "+{xpEarned} XP",
+  "@campaignXp2": {
+    "placeholders": {
+      "xpEarned": {}
+    }
+  },
+  "campaignXpParaNivel": "{pct}% · {remaining} XP para nivel {level}",
+  "@campaignXpParaNivel": {
+    "placeholders": {
+      "pct": {},
+      "remaining": {},
+      "level": {}
+    }
+  },
+  "campaignObjetivoPerdido": "OBJETIVO PERDIDO",
+  "campaignTiempo": "Tiempo",
+  "campaignSinErrores": "Sin errores",
+  "campaignSinAyudas": "Sin ayudas",
+  "campaignSinReinicios": "Sin reinicios",
+  "campaignSinContinuar": "Sin continuar",
+  "campaignReintentaParaConseguirPlatino": "Reintenta para conseguir PLATINO",
+  "campaignErrores": "Errores",
+  "campaignAyudas": "Ayudas",
+  "campaignPlatinado": "PLATINADO",
+  "campaignJuga": "¡JUEGA!",
+  "campaignMundoCompletado": "MUNDO COMPLETADO",
+  "campaignJugar": "JUGAR",
+  "campaignNiveles": "{done}/{levelCount} niveles",
+  "@campaignNiveles": {
+    "placeholders": {
+      "done": {},
+      "levelCount": {}
+    }
+  },
+  "challengeCargandoDesafioDiario": "Cargando desafío diario…",
+  "challengeDesafioDiario": "DESAFÍO DIARIO",
+  "challengeDesafioCompletado": "¡Desafío completado!",
+  "challengeMananaTeEsperaUn": "Mañana te espera un tablero nuevo.",
+  "challengeVolverAlMenu": "VOLVER AL MENÚ",
+  "challengeRachaDiaria": "RACHA DIARIA",
+  "challengeDia": "DÍA {streak}",
+  "@challengeDia": {
+    "placeholders": {
+      "streak": {}
+    }
+  },
+  "challengeDiaConsecutivo": "{streak, plural, =1{{streak} día consecutivo} other{{streak} días consecutivos}}",
+  "@challengeDiaConsecutivo": {
+    "placeholders": {
+      "streak": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeMejorRacha": "Mejor racha: {bestStreak}",
+  "@challengeMejorRacha": {
+    "placeholders": {
+      "bestStreak": {}
+    }
+  },
+  "challengePara": "{currentStreak} para {label}",
+  "@challengePara": {
+    "placeholders": {
+      "currentStreak": {},
+      "label": {}
+    }
+  },
+  "challengeCadaProtectorCubre1": "Cada protector cubre 1 día sin jugar y se usa solo",
+  "challengeProtectores": "PROTECTORES",
+  "challengeSinBonusActivosLlega": "Sin bonus activos: llega a {days} días para ganar {what}",
+  "@challengeSinBonusActivosLlega": {
+    "placeholders": {
+      "days": {},
+      "what": {}
+    }
+  },
+  "challengeBonusActivos": "BONUS ACTIVOS",
+  "challengeGemas": "Gemas +{round} %",
+  "@challengeGemas": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "challengeXp": "XP +{round} %",
+  "@challengeXp": {
+    "placeholders": {
+      "round": {}
+    }
+  },
+  "challengeHitoDeLaRacha": "HITO DE LA RACHA DIARIA",
+  "challengeRachaDeDias": "¡RACHA DE {days} DÍAS!",
+  "@challengeRachaDeDias": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "challengeRecibiste": "Recibiste",
+  "challengeGenial": "¡GENIAL!",
+  "challengeRecompensasDeLaRacha": "RECOMPENSAS DE LA RACHA DIARIA",
+  "challengeDias": "{days} días",
+  "@challengeDias": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "challengeEnD": "En {daysLeft} d",
+  "@challengeEnD": {
+    "placeholders": {
+      "daysLeft": {}
+    }
+  },
+  "challengeProximoHito": "PRÓXIMO HITO",
+  "challengeCompletasteTodosLosHitos": "Completaste todos los hitos de la racha diaria",
+  "challengeRecuperarDesafio": "RECUPERAR DESAFÍO",
+  "challengePuedesVolverAJugar": "Puedes volver a jugar este desafío diario perdido.",
+  "challengeCancelar": "CANCELAR",
+  "challengeCerrar": "Cerrar",
+  "cosmeticsPersonalizar": "PERSONALIZAR",
+  "cosmeticsComunes": "COMUNES",
+  "cosmeticsRaros": "RAROS",
+  "cosmeticsEpicos": "ÉPICOS",
+  "cosmeticsLegendarios": "LEGENDARIOS",
+  "cosmeticsMiticos": "MÍTICOS",
+  "cosmeticsSeDesbloqueaEnNivel": "Se desbloquea en nivel {unlockLevel}",
+  "@cosmeticsSeDesbloqueaEnNivel": {
+    "placeholders": {
+      "unlockLevel": {}
+    }
+  },
+  "cosmeticsSinFondo": "Sin fondo",
+  "cosmeticsFondosDePantalla": "FONDOS DE PANTALLA",
+  "cosmeticsActivo": "ACTIVO",
+  "cosmeticsTocaParaMasInfo": "TOCA PARA MÁS INFO",
+  "cosmeticsPaletasDeColor": "PALETAS DE COLOR",
+  "cosmeticsActiva": "ACTIVA",
+  "cosmeticsEspeciales": "ESPECIALES  {earned} / {length}",
+  "@cosmeticsEspeciales": {
+    "placeholders": {
+      "earned": {},
+      "length": {}
+    }
+  },
+  "economyComprar": "COMPRAR",
+  "economyAhoraNo": "Ahora no",
+  "economyCasiLoTienes": "¡CASI LO TIENES!",
+  "economyGanarEnLaRuleta": "GANAR EN LA RULETA",
+  "economyPacks": "PACKS",
+  "economyGemasYFichas": "GEMAS Y FICHAS",
+  "economyColecciones": "COLECCIONES",
+  "economyFondosPremium": "FONDOS PREMIUM",
+  "economyMarcosPremium": "MARCOS PREMIUM",
+  "economyAvatares": "AVATARES",
+  "economyMarcosDeAvatar": "MARCOS DE AVATAR",
+  "economyConsumibles": "CONSUMIBLES",
+  "economyProtectoresDeRacha": "PROTECTORES DE RACHA",
+  "economyConsumiblesPremium": "CONSUMIBLES PREMIUM",
+  "economyDestacados": "DESTACADOS",
+  "economySets": "SETS",
+  "economyEstilo": "ESTILO",
+  "economyObjetos": "OBJETOS",
+  "economyUsar": "USAR",
+  "economyEquipado": "¡Equipado!",
+  "economyLleno": "LLENO",
+  "economyOfertasDelDia": "OFERTAS DEL DÍA",
+  "economyCambianEnHMin": "Cambian en {inHours} h {inMinutes} min",
+  "@economyCambianEnHMin": {
+    "placeholders": {
+      "inHours": {},
+      "inMinutes": {}
+    }
+  },
+  "economyTuyo": "¡TUYO!",
+  "economyLasComprasConDinero": "Las compras con dinero real todavía no están activas",
+  "economyMiMochila": "MI MOCHILA",
+  "economyAhorras": "AHORRAS {saved} %",
+  "@economyAhorras": {
+    "placeholders": {
+      "saved": {}
+    }
+  },
+  "economyPropiedad": "PROPIEDAD",
+  "economyTienda": "TIENDA",
+  "gameDerrota": "DERROTA",
+  "gameLlegasteAlMaximoDe": "Llegaste al máximo de errores.\n¡La próxima sale!",
+  "gameMenu": "MENÚ",
+  "gameAutoCompletar": "AUTO COMPLETAR",
+  "gameNivel": "NIVEL {level}",
+  "@gameNivel": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "gameXp": "+{earnedXp} XP",
+  "@gameXp": {
+    "placeholders": {
+      "earnedXp": {}
+    }
+  },
+  "gameXp2": "{currentXp} / {xpForNext} XP",
+  "@gameXp2": {
+    "placeholders": {
+      "currentXp": {},
+      "xpForNext": {}
+    }
+  },
+  "gameResultado": "RESULTADO",
+  "gameHeatmap": "HEATMAP",
+  "gameDeshacer": "DESHACER",
+  "gameBorrar": "BORRAR",
+  "gameSinPistas": "SIN PISTAS",
+  "gameSeleccionaUnaCasilla": "Selecciona una casilla",
+  "gameLlegasteAlLimiteDe": "Llegaste al límite de pistas de esta partida",
+  "gamePausa": "PAUSA",
+  "gameJefeNoSePueden": "Jefe {boss}: no se pueden usar {what} en este nivel",
+  "@gameJefeNoSePueden": {
+    "placeholders": {
+      "boss": {},
+      "what": {}
+    }
+  },
+  "gameNoTeQuedanPistas": "No te quedan pistas disponibles.",
+  "gameSinNotasAvanzadas": "SIN NOTAS AVANZADAS",
+  "gameNoTeQuedanNotas": "No te quedan notas avanzadas.\nCompra más en la tienda.",
+  "gameSalir": "Salir",
+  "gameRevivir": "¿REVIVIR?",
+  "gameNoGracias": "NO, GRACIAS",
+  "gameRecompensas": "RECOMPENSAS",
+  "gamePartidaPerfectaGemasY": "Partida perfecta: +{round}% gemas y +{gamePerfectBonusTokens, plural, =1{1 ficha} other{{gamePerfectBonusTokens} fichas}}",
+  "@gamePartidaPerfectaGemasY": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      },
+      "gamePerfectBonusTokens": {
+        "type": "int"
+      }
+    }
+  },
+  "gameNivel2": "¡NIVEL {level}!",
+  "@gameNivel2": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "gameDesbloqueaste": "Desbloqueaste: {name} ({label})",
+  "@gameDesbloqueaste": {
+    "placeholders": {
+      "name": {},
+      "label": {}
+    }
+  },
+  "gameMision": "Misión: {title}",
+  "@gameMision": {
+    "placeholders": {
+      "title": {}
+    }
+  },
+  "gameTableroCompletado": "¡Tablero completado!",
+  "learningVolver": "Volver",
+  "learningTecnicasDominadas": "{completed} / {total} técnicas dominadas",
+  "@learningTecnicasDominadas": {
+    "placeholders": {
+      "completed": {},
+      "total": {}
+    }
+  },
+  "learningXp": "+{xp} XP",
+  "@learningXp": {
+    "placeholders": {
+      "xp": {}
+    }
+  },
+  "learningRepeticionDePracticaSin": "Repetición de práctica — sin XP adicional",
+  "learningVolverALaAcademia": "VOLVER A LA ACADEMIA",
+  "learningLeccionNoEncontrada": "Lección no encontrada",
+  "learningVerDemostracion": "VER DEMOSTRACIÓN",
+  "learningDemostracion": "DEMOSTRACIÓN · {demoStep}/{length}",
+  "@learningDemostracion": {
+    "placeholders": {
+      "demoStep": {
+        "type": "int"
+      },
+      "length": {
+        "type": "int"
+      }
+    }
+  },
+  "learningAnterior": "ANTERIOR",
+  "learningNoHayEjerciciosDisponibles": "No hay ejercicios disponibles",
+  "learningPractica": "PRÁCTICA",
+  "learningConfirmar": "CONFIRMAR",
+  "learningIntentarDeNuevo": "INTENTAR DE NUEVO",
+  "notificationsTeAvisamos": "¿TE AVISAMOS?",
+  "notificationsPocosAvisosNuncaMas": "Pocos avisos, nunca más de dos al día. Puedes cambiarlo en Ajustes.",
+  "notificationsActivar": "ACTIVAR",
+  "onboardingDesbloqueado": "DESBLOQUEADO",
+  "onboardingVolver": "VOLVER",
+  "onboardingNuevosDesafiosDesbloqueados": "Nuevos desafíos desbloqueados",
+  "onboardingDesafioDiario": "Desafío Diario",
+  "onboardingPersonalizacion": "Personalización",
+  "onboardingTutorialCompletado": "¡TUTORIAL COMPLETADO!",
+  "onboardingHasGanado": "Has ganado:",
+  "onboardingT100Gemas": "100 GEMAS",
+  "onboardingT25Fichas": "25 Fichas",
+  "onboardingFondoHorizonteCelestial": "Fondo: Horizonte Celestial",
+  "onboardingInsigniaIniciado": "Insignia: Iniciado",
+  "onboardingIrAlInicio": "IR AL INICIO",
+  "onboardingBienvenido": "¡BIENVENIDO!",
+  "onboardingTocaParaSeguir": "Toca para seguir",
+  "onboardingColocaUnNumero": "Coloca un número",
+  "onboardingTocaUnaCeldaVacia": "Toca una celda vacía,\nluego el número en el teclado.",
+  "onboardingFilasYColumnas": "Filas y columnas",
+  "onboardingCadaNumeroApareceUna": "Cada número aparece\nuna vez por fila y columna.",
+  "onboardingBloques": "Bloques",
+  "onboardingTambienUnaVezPor": "También una vez por\ncada bloque 2×2.",
+  "onboardingNotas": "Notas",
+  "onboardingUsaNotasParaMarcar": "Usa notas para marcar\nposibles candidatos.",
+  "onboardingFlujoCompleto": "Flujo completo",
+  "onboardingCombinaTodoNotasFilas": "Combina todo:\nnotas, filas, bloques.",
+  "profilePerfil": "PERFIL",
+  "profileError": "Error: {e}",
+  "@profileError": {
+    "placeholders": {
+      "e": {}
+    }
+  },
+  "profileNivel": "NIVEL {level}",
+  "@profileNivel": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "profileXpTotal": "{totalXp} XP total",
+  "@profileXpTotal": {
+    "placeholders": {
+      "totalXp": {}
+    }
+  },
+  "profileXp": "{currentXp} / {xpForNext} XP",
+  "@profileXp": {
+    "placeholders": {
+      "currentXp": {},
+      "xpForNext": {}
+    }
+  },
+  "profileEstadisticas": "ESTADÍSTICAS",
+  "profileProgresion": "PROGRESIÓN",
+  "profileVictoriasEnClasicoY": "Victorias en clásico y desafío diario",
+  "progressionMisiones": "MISIONES",
+  "progressionNoHayMisionesHoy": "No hay misiones hoy",
+  "progressionVuelveMananaParaNuevos": "Vuelve mañana para nuevos desafíos.",
+  "progressionMisionesDiarias": "MISIONES DIARIAS",
+  "progressionCompletaDesafiosParaGanar": "Completa desafíos para ganar XP, gemas y fichas",
+  "progressionDeCompletadas": "{done} de {total} completadas",
+  "@progressionDeCompletadas": {
+    "placeholders": {
+      "done": {},
+      "total": {}
+    }
+  },
+  "progressionCompletada": "¡COMPLETADA!",
+  "progressionXp": "+{xp} XP",
+  "@progressionXp": {
+    "placeholders": {
+      "xp": {}
+    }
+  },
+  "rewardsMasEnTuArmario": "+{length} más en tu armario",
+  "@rewardsMasEnTuArmario": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "settingsModoDeAsistencia": "MODO DE ASISTENCIA",
+  "settingsElBonoUsaEl": "El bono usa el modo más fácil que tuviste durante la partida. En la campaña mandan las reglas del nivel.",
+  "settingsSonidoYVibracion": "SONIDO Y VIBRACIÓN",
+  "settingsSonido": "Sonido",
+  "settingsEfectosAlJugar": "Efectos al jugar",
+  "settingsMusica": "Música",
+  "settingsMelodiasDelMenuY": "Melodías del menú y de la partida",
+  "settingsVibrarAlError": "Vibrar al error",
+  "settingsTableroYAyudas": "TABLERO Y AYUDAS",
+  "settingsResaltarRegionSeleccionada": "Resaltar región seleccionada",
+  "settingsIluminarFilaColumnaY": "Iluminar fila, columna y bloque de la celda activa",
+  "settingsResaltarIguales": "Resaltar iguales",
+  "settingsIluminarTodasLasCeldas": "Iluminar todas las celdas con el mismo número",
+  "settingsAnimacionesTablero": "Animaciones tablero",
+  "settingsEfectosVisualesAlCompletar": "Efectos visuales al completar filas, columnas y bloques",
+  "settingsSubcuadrosIntensos": "Subcuadros intensos",
+  "settingsMayorContrasteEnBordes": "Mayor contraste en bordes de bloques para mejor legibilidad",
+  "settingsMostrarAutocompletar": "Mostrar autocompletar",
+  "settingsBotonParaCompletarAutomaticamente": "Botón para completar automáticamente las celdas restantes",
+  "settingsAutoCandidatos": "Auto candidatos",
+  "settingsConLasNotasAvanzadas": "Con las notas avanzadas activas, las mantiene al día",
+  "settingsDatos": "DATOS",
+  "settingsResetTablerosJugados": "Reset tableros jugados",
+  "settingsPermiteVolverAJugar": "Permite volver a jugar tableros ya completados",
+  "settingsResetearHistorialDeTableros": "Resetear historial de tableros",
+  "settingsSeBorraraElRegistro": "Se borrará el registro de tableros jugados. Las estadísticas no se modificarán.",
+  "settingsHistorialDeTablerosReseteado": "Historial de tableros reseteado",
+  "settingsResetDeEstadisticas": "Reset de estadísticas",
+  "settingsBorraTablerosJugadosEstadisticas": "Borra tableros jugados, estadísticas y caché de partidas",
+  "settingsResetearEstadisticas": "Resetear estadísticas",
+  "settingsSeBorraranEstadisticasY": "Se borrarán estadísticas y tableros jugados. Tu nivel, monedas y compras se conservan. No se puede deshacer.",
+  "settingsEstadisticasReseteadas": "Estadísticas reseteadas",
+  "settingsAvisos": "AVISOS",
+  "settingsRecordatorios": "Recordatorios",
+  "settingsPocosAvisosNuncaMas": "Pocos avisos, nunca más de dos al día",
+  "settingsGiroGratisDeLa": "Giro gratis de la ruleta",
+  "settingsCuandoVuelveAEstar": "Cuando vuelve a estar disponible",
+  "settingsDesafioDiario": "Desafío diario",
+  "settingsSiTodaviaNoHas": "Si todavía no has ganado hoy",
+  "settingsRachaEnRiesgo": "Racha en riesgo",
+  "settingsAntesDeQueSe": "Antes de que se acabe el día",
+  "settingsLegalYAyuda": "LEGAL Y AYUDA",
+  "settingsPoliticaDePrivacidad": "Política de privacidad",
+  "settingsQueDatosUsaEl": "Qué datos usa el juego y tus derechos",
+  "settingsTerminosDeUso": "Términos de uso",
+  "settingsReglasDelJuegoY": "Reglas del juego y monedas virtuales",
+  "settingsProbabilidades": "Probabilidades",
+  "settingsQuePuedeSalirEn": "Qué puede salir en la ruleta y los cofres",
+  "settingsComprasYReembolsos": "Compras y reembolsos",
+  "settingsPagosRetractoYReversion": "Pagos, retracto y reversión",
+  "settingsAnuncios": "Anuncios",
+  "settingsAnunciosConRecompensaY": "Anuncios con recompensa y tu elección",
+  "settingsLicencias": "Licencias",
+  "settingsFuentesYBibliotecasDe": "Fuentes y bibliotecas de terceros",
+  "settingsContacto": "{appName} {version} · Contacto: {contact}",
+  "@settingsContacto": {
+    "placeholders": {
+      "appName": {},
+      "version": {},
+      "contact": {}
+    }
+  },
+  "settingsAjustes": "AJUSTES",
+  "settingsCancelar": "Cancelar",
+  "settingsContinuar": "Continuar",
+  "settingsClasico": "Clásico",
+  "settingsCasual": "Casual",
+  "settingsExperto": "Experto",
+  "settingsExtremo": "Extremo",
+  "settingsIntensidad": "Intensidad",
+  "statsLogros": "LOGROS",
+  "statsError": "Error: {e}",
+  "@statsError": {
+    "placeholders": {
+      "e": {}
+    }
+  },
+  "statsPartidasJugadas": "Partidas jugadas",
+  "statsPartidasIniciadas": "Partidas iniciadas",
+  "statsVictorias": "Victorias",
+  "statsDerrotas": "Derrotas",
+  "statsAbandonadas": "Abandonadas",
+  "statsVictorias2": "Victorias %",
+  "statsTiempoTotalJugado": "Tiempo total jugado",
+  "statsMejorTiempoGlobal": "Mejor tiempo global",
+  "statsRachaActual": "Racha actual",
+  "statsRachaMaxima": "Racha maxima",
+  "statsVictoriasConPistas": "Victorias con pistas",
+  "statsVictoriasPerfectas": "Victorias perfectas",
+  "statsCompletadasConAutocomplete": "Completadas con autocomplete",
+  "statsCompletadasConPistas": "Completadas con pistas",
+  "statsTotalPistasUsadas": "Total pistas usadas",
+  "statsComboMaximo": "Combo máximo",
+  "statsNotasUsadas": "Notas usadas",
+  "statsResetEstadisticas": "RESET ESTADÍSTICAS",
+  "statsResetearEstadisticas": "Resetear estadisticas",
+  "statsSeBorraranTodasLas": "Se borraran todas las estadisticas.",
+  "statsResetear": "Resetear",
+  "statsCompletaLosRequisitosPara": "Completa los requisitos para desbloquear",
+  "statsVictoriasEn": "victorias en {sourceDifficulty}",
+  "@statsVictoriasEn": {
+    "placeholders": {
+      "sourceDifficulty": {}
+    }
+  },
+  "statsMejorTiempo": "Mejor tiempo",
+  "statsTiempoTotal": "Tiempo total",
+  "statsTiempoPromedio": "Tiempo promedio",
+  "statsPistasUsadas": "Pistas usadas",
+  "statsAutocomplete": "Autocomplete",
+  "statsConPistas": "Con pistas",
+  "statsProgresoDesbloqueoSiguiente": "Progreso desbloqueo siguiente",
+  "statsProgresoDeDesbloqueo": "PROGRESO DE DESBLOQUEO",
+  "statsRachaDiaria": "Racha diaria",
+  "statsMejorRachaDiaria": "Mejor racha diaria",
+  "statsErroresTotales": "Errores totales",
+  "statsPerfectas": "Perfectas",
+  "statsProgreso": "PROGRESO",
+  "statsCompletados": "Completados",
+  "statsEstrellas": "Estrellas",
+  "statsPlatinados": "Platinados (★★★)",
+  "statsCompletado": "% Completado",
+  "statsBatalla": "BATALLA",
+  "statsJefesDerrotados": "Jefes Derrotados",
+  "statsJefesPerfectos": "Jefes Perfectos",
+  "statsRachaActual2": "Racha Actual",
+  "statsMejorRacha": "Mejor Racha",
+  "statsErroresTotales2": "Errores Totales",
+  "statsStatsBossGuardadas": "Stats Boss (guardadas)",
+  "statsCampana": "CAMPAÑA",
+  "statsNivelesCompletados": "{completed} / {totalLevels} niveles completados",
+  "@statsNivelesCompletados": {
+    "placeholders": {
+      "completed": {},
+      "totalLevels": {}
+    }
+  },
+  "statsTokens": "Tokens",
+  "statsGemas": "Gemas",
+  "wheelNoTienesGirosDisponibles": "No tienes giros disponibles. Vuelve mañana.",
+  "wheelRuletaDeLaSuerte": "RULETA DE LA SUERTE",
+  "wheelX2ActivoTuProximo": "✨ x2 ACTIVO: tu próximo premio se duplica",
+  "wheelRuleta": "RULETA",
+  "wheelSinConexion": "Sin conexión",
+  "wheelLimiteGirosAlmacenadosUsa": "Límite: {wheelMaxStoredSpins} giros almacenados. Usa algunos antes de comprar más.",
+  "@wheelLimiteGirosAlmacenadosUsa": {
+    "placeholders": {
+      "wheelMaxStoredSpins": {}
+    }
+  },
+  "wheelX2ActivoTuProximo2": "✨ x2 ACTIVO · tu próximo premio se duplica",
+  "wheelVerAnuncio": "Ver anuncio",
+  "wheelT1Giro": "+1 giro",
+  "wheelComprarGiros": "Comprar giros",
+  "wheelXActivo": "✨ x{shownMultiplier} ACTIVO",
+  "@wheelXActivo": {
+    "placeholders": {
+      "shownMultiplier": {}
+    }
+  },
+  "wheelTuProximoPremioSe": "Tu próximo premio se duplica",
+  "wheelComprarConFichas": "COMPRAR CON FICHAS",
+  "wheelGiro": "{spins, plural, =1{+1 giro} other{+{spins} giros}}",
+  "@wheelGiro": {
+    "placeholders": {
+      "spins": {
+        "type": "int"
+      }
+    }
+  },
+  "wheelAhorras": "Ahorras {saving}%",
+  "@wheelAhorras": {
+    "placeholders": {
+      "saving": {}
+    }
+  },
+  "wheelSinTiradas": "SIN TIRADAS",
+  "sharedPartidaGuardada": "PARTIDA GUARDADA",
+  "sharedTienesUnaPartidaGuardada": "Tienes una partida guardada en {mode}.",
+  "@sharedTienesUnaPartidaGuardada": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedPartidaEncontrada": "PARTIDA ENCONTRADA",
+  "sharedTienesUnaPartidaSin": "Tienes una partida sin terminar en {mode}.",
+  "@sharedTienesUnaPartidaSin": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedSalirDePartida": "SALIR DE PARTIDA",
+  "sharedProgreso": "Progreso",
+  "sharedPistas": "Pistas",
+  "sharedPuedesGuardarTuProgreso": "Puedes guardar tu progreso antes de salir",
+  "sharedGuardarPartida": "GUARDAR PARTIDA",
+  "sharedContinuarJugando": "CONTINUAR JUGANDO",
+  "sharedNuevaPartida": "NUEVA PARTIDA",
+  "sharedReiniciar": "REINICIAR",
+  "sharedSalir": "SALIR",
+  "sharedPartidaGuardadaDetectada": "PARTIDA GUARDADA DETECTADA",
+  "sharedTienesUnaPartidaGuardada2": "Tienes una partida guardada en curso",
+  "sharedEmpezarNueva": "EMPEZAR NUEVA",
+  "campaignProximamente2": "Próximamente",
+  "campaignCompletaElMundoAnterior": "Completa el mundo anterior",
+  "campaignCofreListo": "🎁 ¡Cofre listo!",
+  "campaignCofres": "🎁 {opened}/{length} cofres",
+  "@campaignCofres": {
+    "placeholders": {
+      "opened": {},
+      "length": {}
+    }
+  },
+  "campaignCofrePequeno": "Cofre pequeño",
+  "campaignCofreDelMundo": "Cofre del mundo",
+  "campaignCofreDeJefe": "Cofre de jefe",
+  "campaignCofreDeLaCorona": "¡Cofre de la corona!",
+  "campaignAJugar": "¡A JUGAR!",
+  "campaignSiguiente": "SIGUIENTE",
+  "campaignJefe2": "JEFE · {bossLabel}",
+  "@campaignJefe2": {
+    "placeholders": {
+      "bossLabel": {}
+    }
+  },
+  "campaignPistasInventarioLleno": "Pistas: inventario lleno",
+  "campaignNotasAvanzadasInventarioLleno": "Notas avanzadas: inventario lleno",
+  "campaignToca3Veces": "¡Toca 3 veces!",
+  "campaignToca2VecesMas": "¡Toca 2 veces más!",
+  "campaignUnaMas": "¡Una más!",
+  "campaignTocaParaSeguir": "Toca para seguir",
+  "campaignVolverAlMapa": "VOLVER AL MAPA",
+  "campaignSiguienteNivel": "SIGUIENTE NIVEL",
+  "campaignMiniSudoku": "Mini Sudoku",
+  "campaignSudoku66": "Sudoku 6×6",
+  "campaignSudoku88": "Sudoku 8×8",
+  "campaignSudokuClasico": "Sudoku Clásico",
+  "campaignAbriTuCofre": "¡Abre tu cofre!",
+  "campaignFalta1Nivel": "¡Falta 1 nivel!",
+  "campaignFaltanNiveles": "¡Faltan {left} niveles!",
+  "@campaignFaltanNiveles": {
+    "placeholders": {
+      "left": {}
+    }
+  },
+  "campaignAbierto": "ABIERTO",
+  "campaignAbrir": "¡ABRIR!",
+  "campaignFalta1": "¡FALTA 1!",
+  "campaignFaltan": "¡FALTAN {left}!",
+  "@campaignFaltan": {
+    "placeholders": {
+      "left": {}
+    }
+  },
+  "campaignGranCofre": "GRAN COFRE",
+  "campaignCofre": "COFRE",
+  "challengeRachaDiariaHoyYa": "Racha diaria: {days}. Hoy ya sumaste",
+  "@challengeRachaDiariaHoyYa": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "challengeRacha": "RACHA",
+  "challengeFalta1Dia": "Falta 1 día",
+  "challengeFaltanDias": "Faltan {daysLeft} días",
+  "@challengeFaltanDias": {
+    "placeholders": {
+      "daysLeft": {}
+    }
+  },
+  "challengeProtectorDeRachaUsado": "¡Protector de racha usado! Te quedan {remaining}.",
+  "@challengeProtectorDeRachaUsado": {
+    "placeholders": {
+      "remaining": {}
+    }
+  },
+  "challengePerdisteTuRachaDiaria": "¡Perdiste tu racha diaria! No tenías suficientes protectores.",
+  "challengeFaltanDias2": "Faltan {left} días",
+  "@challengeFaltanDias2": {
+    "placeholders": {
+      "left": {}
+    }
+  },
+  "challengeDias3": "{previousDays} días",
+  "@challengeDias3": {
+    "placeholders": {
+      "previousDays": {}
+    }
+  },
+  "challengeInicio": "Inicio",
+  "challengeGratisHoy": "GRATIS HOY",
+  "challengeFichas": "{recoveryTokenCost} FICHAS",
+  "@challengeFichas": {
+    "placeholders": {
+      "recoveryTokenCost": {}
+    }
+  },
+  "cosmeticsSeDesbloqueaEnEl": "{name} se desbloquea en el nivel {level}",
+  "@cosmeticsSeDesbloqueaEnEl": {
+    "placeholders": {
+      "name": {},
+      "level": {}
+    }
+  },
+  "cosmeticsSeEncuentraEnLos": "{name} se encuentra en los cofres",
+  "@cosmeticsSeEncuentraEnLos": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "cosmeticsEsUnSecreto": "Es un secreto… {label}",
+  "@cosmeticsEsUnSecreto": {
+    "placeholders": {
+      "label": {}
+    }
+  },
+  "cosmeticsConseguido": "¡Conseguido!",
+  "difficultyLocked": "Locked",
+  "economyTeFaltanGemas": "Te faltan {missing} gemas",
+  "@economyTeFaltanGemas": {
+    "placeholders": {
+      "missing": {}
+    }
+  },
+  "economyTeQuedaranGemas": "Te quedarán {price} gemas",
+  "@economyTeQuedaranGemas": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "economyComprarPronto": "COMPRAR · PRONTO",
+  "economyTienes": "+{quantity} {item} · tienes {newCount}/{cap}",
+  "@economyTienes": {
+    "placeholders": {
+      "quantity": {},
+      "item": {},
+      "newCount": {},
+      "cap": {}
+    }
+  },
+  "economyAnadidoATuInventario": "¡{name} añadido a tu inventario!",
+  "@economyAnadidoATuInventario": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "economyFondo": "Fondo",
+  "economyMarco": "Marco",
+  "gameVictoriaPerfecta": "¡VICTORIA PERFECTA!",
+  "gameVictoria": "VICTORIA",
+  "gameSuperado": "¡SUPERADO!",
+  "gameCompletado": "COMPLETADO",
+  "gameSinErroresSinPistas": "Sin errores, sin pistas",
+  "gameCompletadoConPistas": "Completado con pistas",
+  "gameLoLograsteAPesar": "¡Lo lograste a pesar de los errores!",
+  "gameCompletadoConAutoComplete": "Completado con auto complete",
+  "gameSudokuResuelto": "Sudoku resuelto",
+  "gameSinErroresNiPistas": "Sin errores ni pistas",
+  "gameDentroDelTiempoObjetivo": "Dentro del tiempo objetivo",
+  "gameVelocidad": "Velocidad",
+  "gameCombo": "Combo",
+  "gameAutoComplete": "Auto Complete",
+  "gameSi": "Sí",
+  "gameNo": "No",
+  "gamePistaIlim": "PISTA ILIM",
+  "gameSinNotas": "SIN NOTAS",
+  "gameLapiz": "LÁPIZ",
+  "gameNotas": "NOTAS+",
+  "gameEscudoOn": "ESCUDO ON",
+  "gameEscudo": "ESCUDO {shieldStock}",
+  "@gameEscudo": {
+    "placeholders": {
+      "shieldStock": {}
+    }
+  },
+  "gameCongelado": "CONGELADO",
+  "gameCongelar": "CONGELAR {freezeStock}",
+  "@gameCongelar": {
+    "placeholders": {
+      "freezeStock": {}
+    }
+  },
+  "gameSeguiEstaPartidaDonde": "Sigue esta partida donde la dejaste.",
+  "gameNoTeQuedanCompra": "No te quedan. Compra uno y sigue la partida. Tienes {gems} gemas.",
+  "@gameNoTeQuedanCompra": {
+    "placeholders": {
+      "gems": {}
+    }
+  },
+  "gameRevivir2": "REVIVIR ({stock})",
+  "@gameRevivir2": {
+    "placeholders": {
+      "stock": {}
+    }
+  },
+  "gameComprarYRevivir": "COMPRAR Y REVIVIR · {price}",
+  "@gameComprarYRevivir": {
+    "placeholders": {
+      "price": {}
+    }
+  },
+  "gameGemasX": " · gemas x{multiplier}",
+  "@gameGemasX": {
+    "placeholders": {
+      "multiplier": {
+        "type": "String"
+      }
+    }
+  },
+  "learningTecnicaDominada": "¡Técnica Dominada!",
+  "learningTecnicaPracticada": "Técnica Practicada",
+  "learningIrALaPractica": "IR A LA PRÁCTICA",
+  "learningCorrecto": "¡Correcto!",
+  "learningIncorrecto": "Incorrecto",
+  "menuRuletaTienesUnGiro": "Ruleta: tienes un giro gratis",
+  "rewardsNuevoDesbloqueo": "¡NUEVO DESBLOQUEO!",
+  "rewardsDesbloqueos": "¡{length} DESBLOQUEOS!",
+  "@rewardsDesbloqueos": {
+    "placeholders": {
+      "length": {}
+    }
+  },
+  "rewardsEquipado": "EQUIPADO",
+  "rewardsEquipar": "EQUIPAR",
+  "settingsEsteDispositivoNoTiene": "Este dispositivo no tiene motor de vibración",
+  "settingsErroresIlimitadosYPistas": "Errores ilimitados y pistas. Con 6 o más errores, gemas y fichas a la mitad.",
+  "settingsMaximo3ErroresCon": "Máximo 3 errores, con pistas y autocompletar. Recompensa normal.",
+  "settingsT3ErroresSinPistas": "3 errores, sin pistas, autocompletar ni vibración. Bono: +10 % XP.",
+  "settingsT1VidaSinPausa": "1 vida, sin pausa, pistas ni autocompletar. Bono: +25 % XP y +20 % gemas.",
+  "statsSigueJugandoParaDescubrir": "Sigue jugando para descubrir este logro...",
+  "statsMitico": "MÍTICO",
+  "statsGanaMasEn": "Gana {current} más en {sourceDifficulty}",
+  "@statsGanaMasEn": {
+    "placeholders": {
+      "current": {},
+      "sourceDifficulty": {}
+    }
+  },
+  "wheelGiraParaGanar": "¡Gira para ganar!",
+  "wheelYaGirasteHoy": "Ya giraste hoy",
+  "wheelGirando": "GIRANDO...",
+  "wheelGirar": "🎡 GIRAR",
+  "wheelListo": "✅ LISTO",
+  "wheelAceptar": "ACEPTAR",
+  "wheelRecompensa": "RECOMPENSA",
+  "wheelBuenPremio": "BUEN PREMIO",
+  "wheelPremioRaro": "PREMIO RARO",
+  "wheelCasi": "¡CASI!",
+  "wheelRecoger": "¡RECOGER!",
+  "wheelGirar2": "¡GIRAR!",
+  "campaignCadaIntentoMejoraTu": "Cada intento mejora tu ruta",
+  "campaignLas3EstrellasSiguen": "Las 3 estrellas siguen disponibles",
+  "campaignVuelvePorElPlatino": "Vuelve por el platino",
+  "campaignLaPracticaLlevaA": "La práctica lleva a la perfección",
+  "campaignSeguiMejorandoNivelPor": "Sigue mejorando, nivel por nivel",
+  "campaignElProximoIntentoSera": "El próximo intento será el mejor",
+  "campaignNuevoNivel": "Nuevo nivel",
+  "campaignNiveles2": "{done}/{levelCount} niveles · {stars} ⭐",
+  "@campaignNiveles2": {
+    "placeholders": {
+      "done": {},
+      "levelCount": {},
+      "stars": {}
+    }
+  },
+  "campaignErroresIntentos": "{timeStr} · {bestMistakes} errores · {attempts} intentos",
+  "@campaignErroresIntentos": {
+    "placeholders": {
+      "timeStr": {},
+      "bestMistakes": {},
+      "attempts": {}
+    }
+  },
+  "campaignSinJugarHastaXp": "Sin jugar · hasta +{xp} XP",
+  "@campaignSinJugarHastaXp": {
+    "placeholders": {
+      "xp": {}
+    }
+  },
+  "campaignIntentos": "{attempts} intentos",
+  "@campaignIntentos": {
+    "placeholders": {
+      "attempts": {}
+    }
+  },
+  "campaignCeldas": "CELDAS",
+  "campaignErrores2": "ERRORES",
+  "campaignCombo": "COMBO",
+  "campaignPrecision": "PRECISIÓN",
+  "campaignFichas2": "+{tokens} fichas",
+  "@campaignFichas2": {
+    "placeholders": {
+      "tokens": {}
+    }
+  },
+  "campaignGemas2": "+{gems} gemas",
+  "@campaignGemas2": {
+    "placeholders": {
+      "gems": {}
+    }
+  },
+  "campaignGirosDeRuleta": "+{spins} giros de ruleta",
+  "@campaignGirosDeRuleta": {
+    "placeholders": {
+      "spins": {}
+    }
+  },
+  "campaignYaTeniasGemas": "Ya tenías {name}: +{refundGems} gemas",
+  "@campaignYaTeniasGemas": {
+    "placeholders": {
+      "name": {},
+      "refundGems": {}
+    }
+  },
+  "campaignCofreGarantizadoCosmeticoEpico": "Cofre garantizado: cosmético ÉPICO",
+  "campaignIntentaloDeNuevo": "INTÉNTALO DE NUEVO",
+  "campaignNivelReintentaParaAvanzar": "Nivel {level} · Reintenta para avanzar",
+  "@campaignNivelReintentaParaAvanzar": {
+    "placeholders": {
+      "level": {}
+    }
+  },
+  "campaignMuyBien": "¡MUY BIEN!",
+  "campaignIncreible": "¡INCREÍBLE!",
+  "challengeRachaDiariaGanaHoy": "Racha diaria: gana hoy para empezar",
+  "challengeRachaDiariaGanaHoy2": "Racha diaria: {days}. Gana hoy para mantenerla",
+  "@challengeRachaDiariaGanaHoy2": {
+    "placeholders": {
+      "days": {}
+    }
+  },
+  "challengeHoyYaSumasteTu": "Hoy ya sumaste tu día",
+  "challengeGanaHoyUnDesafio": "Gana hoy un desafío diario o un nivel de campaña para seguir con tu racha",
+  "challengePerdisteTuRachaGana": "Perdiste tu racha. ¡Gana hoy para empezar otra!",
+  "challengeGanaHoyUnDesafio2": "Gana hoy un desafío diario o un nivel de campaña para empezar tu racha",
+  "challengeReclamado": "RECLAMADO",
+  "challengeUsasteProtectoresDeRacha": "¡Usaste {consumed} protectores de racha! Te quedan {remaining}.",
+  "@challengeUsasteProtectoresDeRacha": {
+    "placeholders": {
+      "consumed": {},
+      "remaining": {}
+    }
+  },
+  "challengeEnero": "ENERO",
+  "challengeFebrero": "FEBRERO",
+  "challengeMarzo": "MARZO",
+  "challengeAbril": "ABRIL",
+  "challengeMayo": "MAYO",
+  "challengeJunio": "JUNIO",
+  "challengeJulio": "JULIO",
+  "challengeAgosto": "AGOSTO",
+  "challengeSeptiembre": "SEPTIEMBRE",
+  "challengeOctubre": "OCTUBRE",
+  "challengeNoviembre": "NOVIEMBRE",
+  "challengeDiciembre": "DICIEMBRE",
+  "challengeCompletaPrimeroElDesafio": "Completa primero el desafío de hoy para desbloquear desafíos atrasados.",
+  "challengeDebesRecuperarPrimeroEl": "Debes recuperar primero el desafío del {oldestStr}.",
+  "@challengeDebesRecuperarPrimeroEl": {
+    "placeholders": {
+      "oldestStr": {}
+    }
+  },
+  "challengeDificultad": "Dificultad: {diffLabel}",
+  "@challengeDificultad": {
+    "placeholders": {
+      "diffLabel": {}
+    }
+  },
+  "challengeRecompensaHasta": "Recompensa: hasta {reward} 💎",
+  "@challengeRecompensaHasta": {
+    "placeholders": {
+      "reward": {}
+    }
+  },
+  "challengeMesAnterior": "Mes anterior",
+  "challengeMesSiguiente": "Mes siguiente",
+  "challengeCompletado": "Completado",
+  "challengeHoy": "Hoy",
+  "challengeRecuperable": "Recuperable",
+  "cosmeticsAvatares": "Avatares",
+  "cosmeticsMarcos": "Marcos",
+  "cosmeticsFondos": "Fondos",
+  "cosmeticsPantalla": "Pantalla",
+  "cosmeticsPaletas": "Paletas",
+  "cosmeticsTablero": "Tablero",
+  "cosmeticsTodos": "Todos",
+  "cosmeticsPersonajes": "Personajes",
+  "cosmeticsPaisajes": "Paisajes",
+  "cosmeticsComida": "Comida",
+  "cosmeticsObjetos": "Objetos",
+  "cosmeticsAnimados": "Animados",
+  "cosmeticsColores": "Colores",
+  "cosmeticsNaturaleza": "Naturaleza",
+  "cosmeticsElementos": "Elementos",
+  "cosmeticsFantasia": "Fantasía",
+  "cosmeticsDiversion": "Diversión",
+  "cosmeticsCristal": "Cristal",
+  "cosmeticsMios": "Míos",
+  "economyTeFaltan": "Te faltan {missing} {currency}",
+  "@economyTeFaltan": {
+    "placeholders": {
+      "missing": {},
+      "currency": {}
+    }
+  },
+  "economyTeFaltanParaComprar": "Te faltan {missing} {currency} para comprar {label}",
+  "@economyTeFaltanParaComprar": {
+    "placeholders": {
+      "missing": {},
+      "currency": {},
+      "label": {}
+    }
+  },
+  "economyYaTienesElMaximo": "Ya tienes el máximo de {pluralLabel} ({count}/{cap})",
+  "@economyYaTienesElMaximo": {
+    "placeholders": {
+      "pluralLabel": {},
+      "count": {},
+      "cap": {}
+    }
+  },
+  "economyNoHayEspacioPara": "No hay espacio para {quantity} {item}: tienes {count}/{cap}",
+  "@economyNoHayEspacioPara": {
+    "placeholders": {
+      "quantity": {},
+      "item": {},
+      "count": {},
+      "cap": {}
+    }
+  },
+  "economyNoHayEspacioPara2": "No hay espacio para {name}: tienes {count}/{cap} {pluralLabel}",
+  "@economyNoHayEspacioPara2": {
+    "placeholders": {
+      "name": {},
+      "count": {},
+      "cap": {},
+      "pluralLabel": {}
+    }
+  },
+  "economyTeFaltanParaComprar2": "Te faltan {balance} {currency} para comprar {name}",
+  "@economyTeFaltanParaComprar2": {
+    "placeholders": {
+      "balance": {},
+      "currency": {},
+      "name": {}
+    }
+  },
+  "economyPunadoDeGemas": "Puñado de gemas",
+  "economyT300Gemas": "300 gemas",
+  "economyCofreDeGemas": "Cofre de gemas",
+  "economyT1500Gemas": "1500 gemas",
+  "economyMontanaDeGemas": "Montaña de gemas",
+  "economyT5000Gemas": "5000 gemas",
+  "economyBolsaDeFichas": "Bolsa de fichas",
+  "economyT500Fichas": "500 fichas",
+  "economyPackInicial": "Pack inicial",
+  "economyT500Gemas200Fichas": "500 gemas + 200 fichas",
+  "gamePartida": "PARTIDA",
+  "gameBase": "{difficulty} — Base",
+  "@gameBase": {
+    "placeholders": {
+      "difficulty": {
+        "type": "String"
+      }
+    }
+  },
+  "gameBonusDiario": "Bonus Diario",
+  "gameT1erVictoriaDelDia": "1er Victoria del Día",
+  "gameBonusPorModo": "Bonus por modo",
+  "gameTotalXp": "TOTAL XP",
+  "gamePrecision": "Precisión",
+  "gameRachaMaxima": "Racha máxima",
+  "gameCeldasCompletadas": "Celdas completadas",
+  "gameVelocidadPromedio": "Velocidad promedio",
+  "gameCeldasS": "{speed} celdas/s",
+  "@gameCeldasS": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "gameRapido": "Rápido",
+  "gameLento": "Lento",
+  "gameError": "Error",
+  "gameReplay": "REPLAY",
+  "gameNotasAvanzadas": "notas avanzadas",
+  "gameCombinacionX": "¡COMBINACIÓN x{lines}!",
+  "@gameCombinacionX": {
+    "placeholders": {
+      "lines": {}
+    }
+  },
+  "gameFilaCompletada": "¡Fila completada!",
+  "gameColumnaCompletada": "¡Columna completada!",
+  "gameBloqueCompletado": "¡Bloque completado!",
+  "gameTodosLos": "¡Todos los {digit}!",
+  "@gameTodosLos": {
+    "placeholders": {
+      "digit": {}
+    }
+  },
+  "gameComboX": "¡Combo x{combo}!",
+  "@gameComboX": {
+    "placeholders": {
+      "combo": {
+        "type": "int"
+      }
+    }
+  },
+  "gameFacil": "FÁCIL",
+  "gameIntermedio": "INTERMEDIO",
+  "gameMalvado": "MALVADO",
+  "gameDiario": "DIARIO",
+  "gameMedio": "MEDIO",
+  "gameDificil": "DIFÍCIL",
+  "gameExperto": "EXPERTO",
+  "gameExtremo": "EXTREMO",
+  "gameMaestro": "MAESTRO",
+  "gameNoTeQuedanY": "No te quedan y te faltan gemas ({gems} de {price}).",
+  "@gameNoTeQuedanY": {
+    "placeholders": {
+      "gems": {},
+      "price": {}
+    }
+  },
+  "gameRachaPerfectaRotaLlevabas": "Racha perfecta rota (llevabas {streakBefore})",
+  "@gameRachaPerfectaRotaLlevabas": {
+    "placeholders": {
+      "streakBefore": {}
+    }
+  },
+  "gameRachaPerfecta": "Racha perfecta: {streakAfter}{bonus}",
+  "@gameRachaPerfecta": {
+    "placeholders": {
+      "streakAfter": {},
+      "bonus": {}
+    }
+  },
+  "gameFelicidades": "¡FELICIDADES!",
+  "learningAcademia": "ACADEMIA",
+  "learningSudoku": "SUDOKU",
+  "notificationsTuGiroGratisDe": "Tu giro gratis de la ruleta ya está listo",
+  "notificationsHayUnDesafioDiario": "Hay un desafío diario nuevo",
+  "notificationsTuRachaEstaEn": "Tu racha está en riesgo",
+  "onboardingAprendiz": "Aprendiz",
+  "onboardingIntermedio": "Intermedio",
+  "onboardingAvanzado": "Avanzado",
+  "onboardingCaos": "Caos",
+  "onboardingLegendario": "Legendario",
+  "onboardingPerfectoParaEmpezarResuelve": "Perfecto para empezar. Resuelve tableros con celdas predefinidas, solo necesitas lógica básica.",
+  "onboardingNuevasTecnicasAparecenPares": "Nuevas técnicas aparecen. Pares descubiertos y ocultos te harán pensar antes de colocar.",
+  "onboardingParesSenaladoresYReduccion": "Pares señaladores y reducción de caja-línea. El tablero exige más de tu concentración.",
+  "onboardingXwingYSwordfishPatrones": "XWing y Swordfish. Patrones avanzados que pocos dominan. Bienvenido al siguiente nivel.",
+  "onboardingXywingCadaMovimientoCuenta": "XYWing. Cada movimiento cuenta. Un error y el tablero se vuelve contra ti.",
+  "onboardingCadenasForzadasSoloLos": "Cadenas forzadas. Solo los mejores leyendarios superan este desafío.",
+  "onboardingHasCompletadoElTutorial": "Has completado el tutorial.\nNuevos modos te esperan.",
+  "onboardingUnRetoNuevoCada": "Un reto nuevo cada día.\nCompleta todos los días del mes.",
+  "onboardingConsigueCosmeticosYVentajas": "Consigue cosméticos y ventajas\njugando.",
+  "onboardingHazElJuegoTuyo": "Haz el juego tuyo.\nFondos, colores y más.",
+  "onboardingSudokuNoEsSolo": "SUDOKU no es solo números.",
+  "onboardingEsConcentracion": "Es concentración.",
+  "onboardingPatrones": "Patrones.",
+  "onboardingVelocidad": "Velocidad.",
+  "onboardingDominio": "Dominio.",
+  "onboardingAquiComienzaTuViaje": "Aquí comienza tu viaje.",
+  "onboardingBien": "Bien.",
+  "onboardingLasLineasGuianEl": "Las líneas guían el camino.",
+  "onboardingElBloqueCompletaLa": "El bloque completa la regla.",
+  "onboardingAnotarEsPensar": "Anotar es pensar.",
+  "onboardingAhoraEntiendesElPatron": "Ahora entiendes el patrón.",
+  "profileWinrate": "Winrate",
+  "profileFacil": "Fácil",
+  "profileMedio": "Medio",
+  "profileDificil": "Difícil",
+  "profileMalvado": "Malvado",
+  "progressionElite": "ÉLITE",
+  "settingsAlErrarUnNumero": "Al errar un número (en modo Experto no vibra)",
+  "statsGeneral": "General",
+  "statsCampana2": "CAMPANA",
+  "statsBloqueado": "Bloqueado",
+  "statsDerrotadosPerfectos": "{storedBosses} derrotados / {storedBossPerfect} perfectos",
+  "@statsDerrotadosPerfectos": {
+    "placeholders": {
+      "storedBosses": {},
+      "storedBossPerfect": {}
+    }
+  },
+  "wheelConectateParaSincronizarRecompensas": "Conéctate para sincronizar recompensas",
+  "wheelSinConexion2": "SIN CONEXIÓN",
+  "wheelTiradaGratis": "TIRADA GRATIS",
+  "wheelGirosDisponibles": "GIROS DISPONIBLES",
+  "wheelRestantes": "{extraSpins} restantes",
+  "@wheelRestantes": {
+    "placeholders": {
+      "extraSpins": {}
+    }
+  },
+  "wheelGiroPublicitario": "GIRO PUBLICITARIO",
+  "wheelDisponible": "{adSpins} disponible",
+  "@wheelDisponible": {
+    "placeholders": {
+      "adSpins": {}
+    }
+  },
+  "sharedRacha": "Racha",
+  "appPrivacidad": "PRIVACIDAD",
+  "appTerminos": "TÉRMINOS",
+  "appCompras": "COMPRAS",
+  "appAnuncios": "ANUNCIOS",
+  "challengeMissedDaysCovered": "Faltaste {count} {count, plural, one{día} other{días}}: tus protectores los cubrirán al ganar hoy",
+  "@challengeMissedDaysCovered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignHintsAdded": "+{count} {count, plural, one{pista} other{pistas}}",
+  "@campaignHintsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignHintsAddedFull": "+{count} {count, plural, one{pista} other{pistas}} (inventario lleno)",
+  "@campaignHintsAddedFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignNotesAdded": "+{count} {count, plural, one{nota avanzada} other{notas avanzadas}}",
+  "@campaignNotesAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignNotesAddedFull": "+{count} {count, plural, one{nota avanzada} other{notas avanzadas}} (inventario lleno)",
+  "@campaignNotesAddedFull": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sharedTienesUnaPartidaGuardadaDel": "Tienes una partida guardada en {mode} del {date}.",
+  "@sharedTienesUnaPartidaGuardadaDel": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "campaignErroresN": "{count, plural, =1{{count} error} other{{count} errores}}",
+  "@campaignErroresN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignAyudasN": "{count, plural, =1{{count} ayuda} other{{count} ayudas}}",
+  "@campaignAyudasN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignReiniciosN": "{count, plural, =1{{count} reinicio} other{{count} reinicios}}",
+  "@campaignReiniciosN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignContinuacionesN": "{count, plural, =1{{count} continuación} other{{count} continuaciones}}",
+  "@campaignContinuacionesN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeDiasN": "{count, plural, =1{{count} día} other{{count} días}}",
+  "@challengeDiasN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonAnd": " y ",
+  "challengeDiaDeMes": "{day} de {month}",
+  "@challengeDiaDeMes": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "gamePistaN": "PISTA {count}",
+  "@gamePistaN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "kittyEtiqueta": "Gomi, tu gatito de caramelo",
+  "kittyFelicitacion": "¡Lo lograste!",
+  "kittyConsuelo": "¡Casi! La próxima sale."
+}

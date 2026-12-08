@@ -1,3 +1,6 @@
+import 'package:flutter_app/features/game/application/game_provider.dart';
+import 'package:flutter_app/features/settings/application/settings_provider.dart';
+import 'package:flutter_app/features/settings/domain/settings_model.dart';
 import 'package:flutter_app/features/economy/domain/look_unlocks.dart';
 import 'package:flutter_app/features/cosmetics/domain/unlock_reward.dart';
 import 'package:flutter_app/features/economy/application/wallet_provider.dart';
@@ -90,6 +93,34 @@ void main() {
       expect(wallet.gems, reward.gems + noHints.gemsReward);
       expect(notifier.lastCompletedMissions.map((m) => m.id), ['no_hints']);
       expect(container.read(missionsProvider).single.rewardClaimed, isTrue);
+      await finish(notifier);
+    });
+  });
+
+  group('what the game counts', () {
+    test('the first win unlocks its achievement in that same game', () async {
+      final (container, notifier) = await startGame(blanks: 1);
+      final done = notifier.gameOverEvent.first;
+      notifier.selectCell(0, 0);
+      notifier.inputNumber(gameTestSolution[0]);
+      expect(await done, isTrue);
+
+      expect(container.read(achievementsProvider)['wins_1']!.unlocked, isTrue);
+      await finish(notifier);
+    });
+
+    test('the mistake that loses the game counts against the accuracy', () async {
+      final (container, notifier) = await startGame(blanks: 1);
+      // Extreme: one life, so the first mistake is the fatal one.
+      await container.read(settingsProvider.notifier).setAssistMode(AssistMode.extreme);
+      final done = notifier.gameOverEvent.first;
+      notifier.selectCell(0, 0);
+      notifier.inputNumber(gameTestSolution[1]);
+      expect(await done, isFalse);
+
+      final state = container.read(gameProvider);
+      expect(state.totalMoves, 1);
+      expect(state.correctMoves, 0);
       await finish(notifier);
     });
   });

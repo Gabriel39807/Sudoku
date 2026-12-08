@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 class BoardTheme {
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final String backgroundPath;
   final String frameId;
   final bool locked;
@@ -10,12 +12,12 @@ class BoardTheme {
 
   const BoardTheme({
     required this.id,
-    required this.name,
+    required String name,
     required this.backgroundPath,
     required this.frameId,
     this.locked = false,
     this.rarity = 'common',
-  });
+  }) : _name = name;
 
   ImageProvider get imageProvider => AssetImage(backgroundPath);
 
@@ -29,7 +31,7 @@ class BoardTheme {
   }) {
     return BoardTheme(
       id: id ?? this.id,
-      name: name ?? this.name,
+      name: name ?? _name,
       backgroundPath: backgroundPath ?? this.backgroundPath,
       frameId: frameId ?? this.frameId,
       locked: locked ?? this.locked,

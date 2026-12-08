@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/rarity.dart';
 import '../presentation/widgets/scene_art.dart';
 import 'collection_avatar_frames.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// How a frame is drawn.
 enum FrameStyle {
@@ -170,7 +171,8 @@ enum AvatarFrameSource {
 
 class AvatarFrameDef {
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final int gemCost;
   final Rarity rarity;
   final AvatarFrameSource source;
@@ -184,7 +186,7 @@ class AvatarFrameDef {
 
   const AvatarFrameDef({
     required this.id,
-    required this.name,
+    required String name,
     required this.gemCost,
     required this.rarity,
     this.source = AvatarFrameSource.generated,
@@ -193,7 +195,7 @@ class AvatarFrameDef {
     this.secondaryColor = Colors.grey,
     this.isAnimated = false,
     this.assetPath,
-  });
+  }) : _name = name;
 
   String? get displayAssetPath {
     if (source != AvatarFrameSource.asset) return null;

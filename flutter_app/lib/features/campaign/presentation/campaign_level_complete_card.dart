@@ -18,6 +18,7 @@ import 'widgets/level_complete/replay_note.dart';
 import 'widgets/level_complete/reward_cards.dart';
 import 'widgets/level_complete/star_feedback.dart';
 import 'widgets/level_complete/stars_row.dart';
+import '../../../l10n/l10n.dart';
 
 class CampaignLevelCompleteCard extends ConsumerStatefulWidget {
   final int level;
@@ -39,7 +40,7 @@ class CampaignLevelCompleteCard extends ConsumerStatefulWidget {
   final VoidCallback? onRepeat;
   final VoidCallback? onHome;
 
-  const CampaignLevelCompleteCard({
+  CampaignLevelCompleteCard({
     super.key,
     required this.level,
     required this.elapsedSeconds,
@@ -68,13 +69,13 @@ class _CampaignLevelCompleteCardState extends ConsumerState<CampaignLevelComplet
   late List<CardParticle> _particles;
   late List<CardParticle> _confetti;
 
-  static const _motivationalMessages = [
-    'Cada intento mejora tu ruta',
-    'Las 3 estrellas siguen disponibles',
-    'Vuelve por el platino',
-    'La práctica lleva a la perfección',
-    'Seguí mejorando, nivel por nivel',
-    'El próximo intento será el mejor',
+  static List<String> get _motivationalMessages => [
+     currentL10n.campaignCadaIntentoMejoraTu,
+     currentL10n.campaignLas3EstrellasSiguen,
+     currentL10n.campaignVuelvePorElPlatino,
+     currentL10n.campaignLaPracticaLlevaA,
+     currentL10n.campaignSeguiMejorandoNivelPor,
+     currentL10n.campaignElProximoIntentoSera,
   ];
 
   @override
@@ -269,7 +270,7 @@ class _CampaignLevelCompleteCardState extends ConsumerState<CampaignLevelComplet
                                 NextLevelPreview(
                                   currentLevel: widget.level,
                                   nextLevel: nextLevel,
-                                  nextChapterName: nextChapter?.name ?? 'Nuevo nivel',
+                                  nextChapterName: nextChapter?.name ??  context.l10n.campaignNuevoNivel,
                                   nextStage: nextStage,
                                   isBossNext: nextStage.isBossLevel(nextLevel),
                                 ),

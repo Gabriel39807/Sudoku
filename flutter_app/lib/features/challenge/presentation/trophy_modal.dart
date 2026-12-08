@@ -1,3 +1,5 @@
+import '../../../ui/currency/currency_type.dart';
+import '../../economy/presentation/not_enough_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -9,6 +11,7 @@ import '../../economy/application/wallet_provider.dart';
 import '../../onboarding/domain/onboarding_progress.dart';
 import '../../../shared/widgets/candy.dart';
 import '../../../shared/widgets/game_modal_card.dart';
+import '../../../l10n/l10n.dart';
 
 Future<void> showTrophyModal(BuildContext context) async {
   final collection = await TrophyCollection.load();
@@ -20,8 +23,8 @@ Future<void> showTrophyModal(BuildContext context) async {
     builder: (ctx) => Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      shape: const RoundedRectangleBorder(),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+      shape: RoundedRectangleBorder(),
+      insetPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 16),
       child: _TrophyContent(
         year: DateTime.now().year,
         month: DateTime.now().month,
@@ -40,7 +43,7 @@ class _TrophyContent extends ConsumerStatefulWidget {
   final TrophyCollection collection;
   final String? installDate;
 
-  const _TrophyContent({
+  _TrophyContent({
     required this.year,
     required this.month,
     required this.collection,
@@ -107,9 +110,9 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
     });
   }
 
-  static const _monthNames = [
-    'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
-    'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE',
+  static List<String> get _monthNames => [
+     currentL10n.challengeEnero,  currentL10n.challengeFebrero,  currentL10n.challengeMarzo,  currentL10n.challengeAbril,  currentL10n.challengeMayo,  currentL10n.challengeJunio,
+     currentL10n.challengeJulio,  currentL10n.challengeAgosto,  currentL10n.challengeSeptiembre,  currentL10n.challengeOctubre,  currentL10n.challengeNoviembre,  currentL10n.challengeDiciembre,
   ];
 
   static const _dayNames = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -191,7 +194,7 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
     final todayKey = TrophyCollection.dateKey(now);
     if (!widget.collection.completedDates.contains(todayKey)) {
       if (!mounted) return;
-      _showSnackBar('Completa primero el desafío de hoy para desbloquear desafíos atrasados.');
+      _showSnackBar( context.l10n.challengeCompletaPrimeroElDesafio);
       return;
     }
 
@@ -199,8 +202,8 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
     final oldest = _oldestRecoverableDate();
     if (oldest == null || date != oldest) {
       if (!mounted) return;
-      final oldestStr = '${oldest!.day} de ${_monthNames[oldest.month - 1]}';
-      _showSnackBar('Debes recuperar primero el desafío del $oldestStr.');
+      final oldestStr = context.l10n.challengeDiaDeMes(oldest!.day, _monthNames[oldest.month - 1]);
+      _showSnackBar( context.l10n.challengeDebesRecuperarPrimeroEl(oldestStr));
       return;
     }
 
@@ -220,7 +223,9 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
       final ok = await wallet.spendTokens(DailyRecoveryStorage.recoveryTokenCost);
       if (!ok) {
         if (!mounted) return;
-        _showSnackBar('No tienes suficientes Tokens.');
+        showNotEnough(context,
+            currency: CurrencyType.tokens,
+            missing: DailyRecoveryStorage.recoveryTokenCost - ref.read(walletProvider).tokens);
         return;
       }
     } else {
@@ -265,28 +270,28 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
                 child: const Icon(Icons.restore_page, size: 28, color: Colors.amber),
               ).animate().scale(begin: const Offset(0, 0), duration: 400.ms, curve: Curves.easeOutBack),
               const SizedBox(height: 16),
-              const CandyBanner('RECUPERAR DESAFÍO', color: CandyColors.orange, fontSize: 16),
+              CandyBanner(context.l10n.challengeRecuperarDesafio, color: CandyColors.orange, fontSize: 16),
               const SizedBox(height: 8),
-              Text('Puedes volver a jugar este desafío diario perdido.',
+              Text(context.l10n.challengePuedesVolverAJugar,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 13, color: Colors.white)),
               const SizedBox(height: 20),
               _RecoveryInfoRow(Icons.calendar_today, dateStr),
               const SizedBox(height: 8),
-              _RecoveryInfoRow(Icons.speed, 'Dificultad: $diffLabel'),
+              _RecoveryInfoRow(Icons.speed,  context.l10n.challengeDificultad(diffLabel)),
               const SizedBox(height: 8),
-              _RecoveryInfoRow(Icons.star, 'Recompensa: hasta $reward 💎'),
+              _RecoveryInfoRow(Icons.star,  context.l10n.challengeRecompensaHasta(reward)),
               const SizedBox(height: 24),
               CandyButton(
-                label: isFree ? 'VER ANUNCIO' : '${DailyRecoveryStorage.recoveryTokenCost} FICHAS',
-                icon: isFree ? Icons.play_circle : Icons.token,
+                label: isFree ? context.l10n.challengeGratisHoy : context.l10n.challengeFichas(DailyRecoveryStorage.recoveryTokenCost),
+                icon: isFree ? Icons.card_giftcard : Icons.token,
                 color: CandyColors.green,
                 expand: true,
                 onPressed: () => Navigator.pop(ctx, true),
               ),
               const SizedBox(height: 10),
               CandyButton(
-                label: 'CANCELAR',
+                label: context.l10n.challengeCancelar,
                 color: CandyColors.purple,
                 height: 44,
                 fontSize: 15,
@@ -350,7 +355,7 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
                   left: wide ? 6 : null,
                   right: wide ? null : 6,
                   child: IconButton(
-                    tooltip: 'Cerrar',
+                    tooltip: context.l10n.challengeCerrar,
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close, color: Colors.white),
                   ),
@@ -369,7 +374,7 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const CandyBanner('TROFEOS', color: CandyColors.orange, fontSize: 22),
+        CandyBanner(context.l10n.menuTrofeos, color: CandyColors.orange, fontSize: 22),
         const SizedBox(height: 12),
         Container(
           width: 88,
@@ -386,13 +391,13 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _arrow(Icons.chevron_left, 'Mes anterior', _canGoPrev() ? _goPrev : null),
+            _arrow(Icons.chevron_left,  context.l10n.challengeMesAnterior, _canGoPrev() ? _goPrev : null),
             Expanded(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   '${_monthNames[_currentMonth - 1]} $_currentYear',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: CandyFonts.display,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -402,7 +407,7 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
                 ),
               ),
             ),
-            _arrow(Icons.chevron_right, 'Mes siguiente', _canGoNext() ? _goNext : null),
+            _arrow(Icons.chevron_right,  context.l10n.challengeMesSiguiente, _canGoNext() ? _goNext : null),
           ],
         ),
         const SizedBox(height: 10),
@@ -422,20 +427,20 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
         ),
         const SizedBox(height: 4),
         Text('$completed / $totalDays',
-            style: const TextStyle(
+            style: TextStyle(
                 fontFamily: CandyFonts.display,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 color: Colors.white)),
         const SizedBox(height: 10),
-        const Wrap(
+        Wrap(
           spacing: 8,
           runSpacing: 6,
           alignment: WrapAlignment.center,
           children: [
-            _LegendDot(CandyColors.green, 'Completado'),
-            _LegendDot(CandyColors.gold, 'Hoy'),
-            _LegendDot(CandyColors.orange, 'Recuperable'),
+            _LegendDot(CandyColors.green,  context.l10n.challengeCompletado),
+            _LegendDot(CandyColors.gold,  context.l10n.challengeHoy),
+            _LegendDot(CandyColors.orange,  context.l10n.challengeRecuperable),
           ],
         ),
       ],

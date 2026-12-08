@@ -1,4 +1,5 @@
 import 'economy_config.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// Every consumable a player can hold in the wallet.
 ///
@@ -13,12 +14,15 @@ enum ConsumableType {
   timeFreeze('Congelar tiempo', 'Congelaciones de tiempo', EconomyConfig.maxTimeFreezes),
   revive('Revivir', 'Revivir', EconomyConfig.maxRevives);
 
-  final String label;
-  final String pluralLabel;
+  final String _label;
+
+  String get label => tr(_label);
+  final String _pluralLabel;
+  String get pluralLabel => tr(_pluralLabel);
   final int cap;
 
   /// False while the game gives the item no effect: the shop does not offer it.
   bool get isForSale => this != errorCheck && this != eagleEye;
 
-  const ConsumableType(this.label, this.pluralLabel, this.cap);
+  const ConsumableType(String label, String pluralLabel, this.cap) : _label = label, _pluralLabel = pluralLabel;
 }

@@ -34,7 +34,7 @@ void main() {
     expect(badge(53).state, BadgeState.current);
     expect(badge(54).state, BadgeState.locked);
     expect(badge(53).stageNum, 2);
-    expect(find.text('¡JUGÁ!'), findsOneWidget);
+    expect(find.text('¡JUEGA!'), findsOneWidget);
     expect(find.byType(TrailSegment), findsWidgets);
     expect(tester.takeException(), isNull);
 

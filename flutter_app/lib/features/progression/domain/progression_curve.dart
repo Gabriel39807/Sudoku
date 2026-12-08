@@ -1,3 +1,4 @@
+import '../../../l10n/catalog/catalog.dart';
 enum ProgressionTier { onboarding, midgame, longGame, endgame }
 
 class ProgressionCurve {
@@ -36,15 +37,15 @@ class ProgressionCurve {
   }
 
   static String titleForLevel(int level) {
-    if (level >= 96) return 'Eternal Solver';
-    if (level >= 86) return 'Mythic';
-    if (level >= 71) return 'Legend';
-    if (level >= 56) return 'Grand Master';
-    if (level >= 41) return 'Master';
-    if (level >= 31) return 'Strategist';
-    if (level >= 21) return 'Expert';
-    if (level >= 11) return 'Solver';
-    return 'Beginner';
+    if (level >= 96) return tr('Eternal Solver');
+    if (level >= 86) return tr('Mythic');
+    if (level >= 71) return tr('Legend');
+    if (level >= 56) return tr('Grand Master');
+    if (level >= 41) return tr('Master');
+    if (level >= 31) return tr('Strategist');
+    if (level >= 21) return tr('Expert');
+    if (level >= 11) return tr('Solver');
+    return tr('Beginner');
   }
 
   static int _onboardingXp(int level) {

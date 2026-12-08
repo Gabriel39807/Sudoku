@@ -1,7 +1,10 @@
+import '../../../l10n/catalog/catalog.dart';
 class Achievement {
   final String id;
-  final String title;
-  final String description;
+  final String _title;
+  String get title => tr(_title);
+  final String _description;
+  String get description => tr(_description);
   final int target;
   final int xpReward;
   final String iconName;
@@ -12,8 +15,8 @@ class Achievement {
 
   Achievement({
     required this.id,
-    required this.title,
-    required this.description,
+    required String title,
+    required String description,
     required this.target,
     this.xpReward = 50,
     this.iconName = 'emoji_events',
@@ -21,7 +24,7 @@ class Achievement {
     this.progress = 0,
     this.unlocked = false,
     this.unlockedAt,
-  });
+  }) : _title = title, _description = description;
 
   double get ratio => target > 0 ? (progress / target).clamp(0.0, 1.0) : 0.0;
   bool get isNew => unlockedAt != null;
@@ -57,8 +60,8 @@ class Achievement {
   Achievement copyWith({int? progress, bool? unlocked, DateTime? unlockedAt}) =>
       Achievement(
         id: id,
-        title: title,
-        description: description,
+        title: _title,
+        description: _description,
         target: target,
         xpReward: xpReward,
         iconName: iconName,

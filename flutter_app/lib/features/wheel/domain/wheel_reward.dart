@@ -4,6 +4,7 @@ import '../../../ui/currency/currency_assets.dart';
 import '../../../ui/currency/currency_type.dart';
 import '../../economy/domain/consumable_type.dart';
 import '../../economy/domain/economy_config.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// Spin types: free (daily), ad (watch), token (buy with tokens), premium (future IAP).
 enum SpinType { free, ad, token, premium }
@@ -35,7 +36,8 @@ enum WheelPrizeKind {
 class WheelReward {
   final String id;
   final String icon;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
 
   /// Units given: currency, items or spins. For `x2_reward` it is the
   /// multiplier (2). Zero for the empty prize.
@@ -45,10 +47,10 @@ class WheelReward {
   const WheelReward({
     required this.id,
     required this.icon,
-    required this.label,
+    required String label,
     required this.amount,
     required this.rarity,
-  });
+  }) : _label = label;
 
   /// Short text drawn on the wheel segment.
   String get displayText => switch (kind) {
@@ -132,10 +134,10 @@ _Look _look(WheelPrizeSpec s) {
     'token_20' => (icon: tokenIcon, label: 'Tokens', rarity: RewardRarity.medium, color: const Color(0xFF1976D2)),
     'token_40' => (icon: tokenIcon, label: 'Tokens', rarity: RewardRarity.rare, color: const Color(0xFF0D47A1)),
     'token_75' => (icon: tokenIcon, label: 'Tokens', rarity: RewardRarity.jackpot, color: const Color(0xFF1A237E)),
-    'gem_2' => (icon: gemIcon, label: 'Gemas', rarity: RewardRarity.common, color: const Color(0xFFF48FB1)),
-    'gem_5' => (icon: gemIcon, label: 'Gemas', rarity: RewardRarity.common, color: const Color(0xFFEC407A)),
-    'gem_10' => (icon: gemIcon, label: 'Gemas', rarity: RewardRarity.medium, color: const Color(0xFFD81B60)),
-    'gem_15' => (icon: gemIcon, label: 'Gemas', rarity: RewardRarity.rare, color: const Color(0xFFAD1457)),
+    'gem_2' => (icon: gemIcon, label: tr('Gemas'), rarity: RewardRarity.common, color: const Color(0xFFF48FB1)),
+    'gem_5' => (icon: gemIcon, label: tr('Gemas'), rarity: RewardRarity.common, color: const Color(0xFFEC407A)),
+    'gem_10' => (icon: gemIcon, label: tr('Gemas'), rarity: RewardRarity.medium, color: const Color(0xFFD81B60)),
+    'gem_15' => (icon: gemIcon, label: tr('Gemas'), rarity: RewardRarity.rare, color: const Color(0xFFAD1457)),
     'hint_1' => (
         icon: '\u{1F4A1}',
         label: ConsumableType.hint.label,
@@ -166,9 +168,9 @@ _Look _look(WheelPrizeSpec s) {
         rarity: RewardRarity.rare,
         color: const Color(0xFF673AB7),
       ),
-    'x2_reward' => (icon: '\u{2728}', label: 'Premio x2', rarity: RewardRarity.rare, color: const Color(0xFFFFC107)),
-    'free_spin' => (icon: '\u{1F504}', label: 'Giro gratis', rarity: RewardRarity.medium, color: const Color(0xFFFF7043)),
-    _ => (icon: '\u{274C}', label: 'Intentar de nuevo', rarity: RewardRarity.common, color: const Color(0xFF616161)),
+    'x2_reward' => (icon: '\u{2728}', label: tr('Premio x2'), rarity: RewardRarity.rare, color: const Color(0xFFFFC107)),
+    'free_spin' => (icon: '\u{1F504}', label: tr('Giro gratis'), rarity: RewardRarity.medium, color: const Color(0xFFFF7043)),
+    _ => (icon: '\u{274C}', label: tr('Intentar de nuevo'), rarity: RewardRarity.common, color: const Color(0xFF616161)),
   };
 }
 

@@ -4,6 +4,7 @@ import '../../domain/campaign_level.dart';
 import '../../domain/campaign_progress.dart';
 import '../../domain/campaign_reward_calculator.dart';
 import 'boss_intro.dart';
+import '../../../../l10n/l10n.dart';
 
 class CampaignLevelTile extends StatelessWidget {
   final int level;
@@ -64,8 +65,7 @@ class CampaignLevelTile extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          'NIVEL $level',
+                        Text(context.l10n.campaignNivel(level),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 15,
@@ -75,7 +75,7 @@ class CampaignLevelTile extends StatelessWidget {
                         if (bossType != null) ...[
                           const SizedBox(width: 8),
                           _BossBadge(
-                            text: 'JEFE · ${bossType.label} ${BossIntro.multiplierLabel(stage.bossMultiplierForLevel(level))}',
+                            text: context.l10n.campaignJefe(bossType.label, BossIntro.multiplierLabel(stage.bossMultiplierForLevel(level))),
                             dimmed: !unlocked,
                           ),
                         ],
@@ -142,13 +142,13 @@ class CampaignLevelTile extends StatelessWidget {
   String _subtitle(bool completed, CampaignLevelResult? result, int level) {
     if (completed && result != null) {
       final timeStr = _fmtTime(result.bestTimeSeconds);
-      return '$timeStr · ${result.bestMistakes} errores · ${result.attempts} intentos';
+      return  currentL10n.campaignErroresIntentos(timeStr, result.bestMistakes, result.attempts);
     }
     if (result == null) {
       final most = CampaignRewardCalculator.maxFor(level);
-      return 'Sin jugar · hasta +${most.xp} XP';
+      return  currentL10n.campaignSinJugarHastaXp(most.xp);
     }
-    return '${result.attempts} intentos';
+    return  currentL10n.campaignIntentos(result.attempts);
   }
 
   String _fmtTime(int seconds) {

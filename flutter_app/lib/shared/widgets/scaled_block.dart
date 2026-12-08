@@ -7,7 +7,10 @@ class ScaledBlock extends StatelessWidget {
   final double width;
   final Widget child;
 
-  const ScaledBlock({super.key, required this.width, required this.child});
+  /// Where the block sits when there is room to spare.
+  final Alignment alignment;
+
+  const ScaledBlock({super.key, required this.width, required this.child, this.alignment = Alignment.center});
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +22,7 @@ class ScaledBlock extends StatelessWidget {
         // Expanded on purpose: a FittedBox under loose constraints never grows.
         child: SizedBox.expand(
           child: FittedBox(
+            alignment: alignment,
             fit: tablet ? BoxFit.contain : BoxFit.scaleDown,
             child: SizedBox(width: width, child: child),
           ),

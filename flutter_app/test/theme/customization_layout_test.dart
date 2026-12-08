@@ -32,8 +32,8 @@ void main() {
   const preview = ValueKey('avatar-preview');
 
   testWidgets('on a tablet the preview sits beside the catalogue', (tester) async {
-    // The owner's tablet in portrait: 1600x2560 at density 360.
-    await _open(tester, const Size(711, 1138));
+    // The owner's tablet sideways; upright the preview goes on top.
+    await _open(tester, const Size(1138, 711));
     expect(tester.getSize(find.byKey(preview)).width, lessThan(320));
     expect(find.text('COMUNES'), findsOneWidget);
     await _close(tester);

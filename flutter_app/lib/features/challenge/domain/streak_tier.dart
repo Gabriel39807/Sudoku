@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// Look of the daily streak flame. Each tier starts on a milestone day (3, 7,
 /// 14 and 30), so the flame grows exactly when a reward is paid. The rewards
@@ -97,13 +98,15 @@ enum StreakTier {
 
   final int min;
   final int? max;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   final String icon;
   final Color flameColor;
   final Color glowColor;
   final Color accentColor;
   final Color textColor;
-  final String description;
+  final String _description;
+  String get description => tr(_description);
   final double glowIntensity;
   final double flameScale;
   final double pulseSpeed;
@@ -112,20 +115,20 @@ enum StreakTier {
   final bool hasSparkles;
 
   const StreakTier(this.min, this.max, {
-    required this.label,
+    required String label,
     required this.icon,
     required this.flameColor,
     required this.glowColor,
     required this.accentColor,
     required this.textColor,
-    required this.description,
+    required String description,
     required this.glowIntensity,
     required this.flameScale,
     required this.pulseSpeed,
     required this.hasParticles,
     required this.hasAura,
     required this.hasSparkles,
-  });
+  }) : _label = label, _description = description;
 
   bool contains(int streak) => streak >= min && (max == null || streak <= max!);
 

@@ -21,6 +21,7 @@ import '../../game/presentation/widgets/revive_offer.dart';
 import '../application/streak_provider.dart';
 import '../../../shared/widgets/game_exit_dialog.dart';
 import '../domain/trophy_collection.dart';
+import '../../../l10n/l10n.dart';
 
 class DailyChallengeScreen extends ConsumerStatefulWidget {
   final String? recoveryDate;
@@ -61,7 +62,7 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
         final shouldContinue = await showUnsavedGameDialog(
           context,
           difficulty: savedData['difficulty'] as String? ?? 'daily',
-          modeLabel: 'DAILY CHALLENGE',
+          modeLabel:  context.l10n.challengeDesafioDiario,
         );
         if (!mounted) return;
 
@@ -105,17 +106,17 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
        final session = GameSession.restore(
          boardId: savedData['boardId'] as String,
          difficulty: savedData['difficulty'] as String,
-         initialBoard: (savedData['initialBoard'] as List).cast<int>(),
-         currentBoard: (savedData['currentBoard'] as List).cast<int>(),
+         initialBoard: (savedData[ 'initialBoard'] as List).cast<int>(),
+         currentBoard: (savedData[ 'currentBoard'] as List).cast<int>(),
          solution: (savedData['solution'] as List).cast<int>(),
-         fixedCells: Set<int>.from((savedData['fixedCells'] as List).cast<int>()),
+         fixedCells: Set<int>.from((savedData[ 'fixedCells'] as List).cast<int>()),
          notes: (savedData['notes'] as Map<String, dynamic>).map(
            (k, v) => MapEntry(int.parse(k), Set<int>.from((v as List).cast<int>())),
          ),
          mistakes: savedData['mistakes'] as int,
-         hintsUsed: savedData['hintsUsed'] as int? ?? 0,
+         hintsUsed: savedData[ 'hintsUsed'] as int? ?? 0,
          retries: savedData['retries'] as int? ?? 0,
-         continuesUsed: savedData['continuesUsed'] as int? ?? 0,
+         continuesUsed: savedData[ 'continuesUsed'] as int? ?? 0,
          elapsed: Duration(milliseconds: savedData['elapsed'] as int),
          paused: savedData['paused'] as bool,
          status: GameStatus.values[savedData['status'] as int],
@@ -123,24 +124,24 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
       final restored = GameState(
         session: session,
         isLoading: false,
-        correctStreak: savedData['correctStreak'] as int? ?? 0,
-        maxCombo: savedData['maxCombo'] as int? ?? 0,
-        usedHints: savedData['hintsUsed'] as int? ?? 0,
-        remainingHints: savedData['remainingHints'] as int? ?? 3,
-        cellTimeMs: (savedData['cellTimeMs'] as Map<String, dynamic>? ?? {})
+        correctStreak: savedData[ 'correctStreak'] as int? ?? 0,
+        maxCombo: savedData[ 'maxCombo'] as int? ?? 0,
+        usedHints: savedData[ 'hintsUsed'] as int? ?? 0,
+        remainingHints: savedData[ 'remainingHints'] as int? ?? 3,
+        cellTimeMs: (savedData[ 'cellTimeMs'] as Map<String, dynamic>? ?? {})
             .map((k, v) => MapEntry(int.parse(k), v as int)),
-        noteUsageCount: savedData['noteUsageCount'] as int? ?? 0,
-        totalMoves: savedData['totalMoves'] as int? ?? 0,
-        correctMoves: savedData['correctMoves'] as int? ?? 0,
-        advancedNotesEnabled: savedData['advancedNotesEnabled'] as bool? ?? false,
-        advancedNotesUnlockedForRun: savedData['advancedNotesUnlockedForRun'] as bool? ?? false,
-        manualNotes: savedData['manualNotes'] != null
-            ? (savedData['manualNotes'] as Map<String, dynamic>).map(
+        noteUsageCount: savedData[ 'noteUsageCount'] as int? ?? 0,
+        totalMoves: savedData[ 'totalMoves'] as int? ?? 0,
+        correctMoves: savedData[ 'correctMoves'] as int? ?? 0,
+        advancedNotesEnabled: savedData[ 'advancedNotesEnabled'] as bool? ?? false,
+        advancedNotesUnlockedForRun: savedData[ 'advancedNotesUnlockedForRun'] as bool? ?? false,
+        manualNotes: savedData[ 'manualNotes'] != null
+            ? (savedData[ 'manualNotes'] as Map<String, dynamic>).map(
                 (k, v) => MapEntry(int.parse(k), Set<int>.from((v as List).cast<int>())),
               )
             : null,
-        completedWithAutocomplete: savedData['completedWithAutocomplete'] as bool? ?? false,
-        autoCompleteUsed: savedData['autoCompleteUsed'] as int? ?? 0,
+        completedWithAutocomplete: savedData[ 'completedWithAutocomplete'] as bool? ?? false,
+        autoCompleteUsed: savedData[ 'autoCompleteUsed'] as int? ?? 0,
       );
       await ref.read(gameProvider.notifier).restoreGame(restored.withBoosters(savedData));
     } catch (_) {
@@ -194,7 +195,7 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
             children: [
               const CircularProgressIndicator(),
               const SizedBox(height: 16),
-              Text('Cargando desafío diario…',
+              Text(context.l10n.challengeCargandoDesafioDiario,
                   style: TextStyle(color: Colors.white54, fontSize: 14)),
             ],
           ),
@@ -206,7 +207,7 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
       return Scaffold(
         appBar: AppBar(
           leading: BackButton(onPressed: () => context.pop()),
-          title: const Text('DESAFÍO DIARIO',
+          title: Text(context.l10n.challengeDesafioDiario,
               style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
           centerTitle: true,
         ),
@@ -223,13 +224,13 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
                   children: [
                     const SizedBox(width: double.infinity, child: Center(child: KawaiiChest(color: CandyColors.gold, size: 150))),
                     const SizedBox(height: 16),
-                    const FittedBox(child: CandyBanner('¡Desafío completado!', color: CandyColors.pink, fontSize: 24)),
+                    FittedBox(child: CandyBanner(context.l10n.challengeDesafioCompletado, color: CandyColors.pink, fontSize: 24)),
                     const SizedBox(height: 14),
-                    const Text('Mañana te espera un tablero nuevo.',
+                    Text(context.l10n.challengeMananaTeEsperaUn,
                         textAlign: TextAlign.center, style: TextStyle(fontSize: 15, color: Colors.white)),
                     const SizedBox(height: 22),
                     CandyButton(
-                      label: 'VOLVER AL MENÚ',
+                      label: context.l10n.challengeVolverAlMenu,
                       icon: Icons.home_rounded,
                       color: CandyColors.green,
                       height: 56,
@@ -256,7 +257,7 @@ class _DailyChallengeScreenState extends ConsumerState<DailyChallengeScreen> {
   }
 
   Future<void> _handleExit(BuildContext context) async {
-    final action = await showGameExitDialog(context, ref, 'daily', modeLabel: 'DAILY CHALLENGE');
+    final action = await showGameExitDialog(context, ref, 'daily', modeLabel:  context.l10n.challengeDesafioDiario);
     if (action == null || !mounted) return;
     await Future.microtask(() {});
     if (!mounted) return;
@@ -406,7 +407,7 @@ class _DailyHeader extends StatelessWidget {
     final boardId = DailyChallengeService.currentBoardId ?? '';
 
     return GameHud(
-      eyebrow: 'DESAFÍO DIARIO',
+      eyebrow:  context.l10n.challengeDesafioDiario,
       title: difficultyLabel(diff),
       caption: '$dateStr · $boardId',
       color: CandyColors.blue,

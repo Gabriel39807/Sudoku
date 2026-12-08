@@ -50,9 +50,9 @@ void main() {
     await _pump(tester, ChestOpenModal(chest: _result.chest, result: _result));
     await tester.pump(const Duration(seconds: 5));
     expect(_chest(tester).open, 0, reason: 'it waits for the player');
-    expect(find.text('¡Tocá 3 veces!'), findsOneWidget);
+    expect(find.text('¡Toca 3 veces!'), findsOneWidget);
     await _tapChest(tester);
-    expect(find.text('¡Tocá 2 veces más!'), findsOneWidget);
+    expect(find.text('¡Toca 2 veces más!'), findsOneWidget);
     await _tapChest(tester);
     expect(find.text('¡Una más!'), findsOneWidget);
     await _tapChest(tester);
@@ -69,7 +69,7 @@ void main() {
       await _tapChest(tester);
     }
     await _wait(tester);
-    for (final prize in ['+2 fichas', '+3 gemas', '+1 pistas']) {
+    for (final prize in ['+2 fichas', '+3 gemas', '+1 pista']) {
       expect(find.byKey(const Key('reward-card')), findsOneWidget);
       expect(find.text(prize), findsOneWidget);
       await _tapChest(tester);

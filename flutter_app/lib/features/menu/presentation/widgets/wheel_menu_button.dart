@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/widgets/candy.dart';
 import '../../../wheel/application/wheel_provider.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Round roulette button of the menu. While the free daily spin is waiting it
 /// jumps and wears a "¡GRATIS!" tag.
@@ -74,7 +75,7 @@ class _WheelMenuButtonState extends ConsumerState<WheelMenuButton>
     );
 
     return Tooltip(
-      message: free ? 'Ruleta: tienes un giro gratis' : 'Ruleta',
+      message: free ? context.l10n.menuRuletaTienesUnGiro : context.l10n.menuRuleta,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
@@ -106,9 +107,9 @@ class _WheelMenuButtonState extends ConsumerState<WheelMenuButton>
                         borderRadius: BorderRadius.circular(99),
                         border: Border.all(color: Colors.white, width: 2),
                       ),
-                      child: const Text('¡GRATIS!', style: _label),
+                      child: Text(context.l10n.menuGratis, style: _label),
                     )
-                  : const Text('Ruleta', style: _label),
+                  : Text(context.l10n.menuRuleta, style: _label),
             ),
           ],
         ),

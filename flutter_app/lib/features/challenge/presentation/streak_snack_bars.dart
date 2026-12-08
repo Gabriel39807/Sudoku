@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/streak_event.dart';
+import '../../../l10n/l10n.dart';
 
 /// The snack bar text of a streak event (Spanish), or null when the event is not
 /// shown as a snack bar (a milestone has its own celebration).
 String? streakEventMessage(StreakEvent event) => switch (event) {
       StreakShieldConsumed(:final remaining, :final consumed) => consumed == 1
-          ? '¡Protector de racha usado! Te quedan $remaining.'
-          : '¡Usaste $consumed protectores de racha! Te quedan $remaining.',
-      StreakLost() => '¡Perdiste tu racha diaria! No tenías suficientes protectores.',
+          ? currentL10n.challengeProtectorDeRachaUsado(remaining)
+          :  currentL10n.challengeUsasteProtectoresDeRacha(consumed, remaining),
+      StreakLost() => currentL10n.challengePerdisteTuRachaDiaria,
       StreakMilestoneReached() => null,
     };
 

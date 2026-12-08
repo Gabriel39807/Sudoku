@@ -1,4 +1,5 @@
 import 'sudoku_variant.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// Boss mechanics for special levels.
 enum BossType {
@@ -10,21 +11,21 @@ enum BossType {
 
   String get label {
     return switch (this) {
-      BossType.perfect => 'PERFECTO',
-      BossType.timeAttack => 'CONTRARRELOJ',
-      BossType.noHelp => 'SIN AYUDA',
-      BossType.fog => 'NIEBLA',
-      BossType.mixed => 'MIXTO',
+      BossType.perfect => tr('PERFECTO'),
+      BossType.timeAttack => tr('CONTRARRELOJ'),
+      BossType.noHelp => tr('SIN AYUDA'),
+      BossType.fog => tr('NIEBLA'),
+      BossType.mixed => tr('MIXTO'),
     };
   }
 
   String get description {
     return switch (this) {
-      BossType.perfect => 'Completá sin errores',
-      BossType.timeAttack => 'Tiempo reducido',
-      BossType.noHelp => 'Sin pistas ni notas',
-      BossType.fog => 'Visibilidad reducida',
-      BossType.mixed => 'Desafío combinado',
+      BossType.perfect => tr('Completa sin errores'),
+      BossType.timeAttack => tr('Tiempo reducido'),
+      BossType.noHelp => tr('Sin pistas ni notas'),
+      BossType.fog => tr('Visibilidad reducida'),
+      BossType.mixed => tr('Desafío combinado'),
     };
   }
 }
@@ -34,16 +35,18 @@ class CampaignChapter {
   final int number;
   final int startLevel;
   final int endLevel;
-  final String name;
-  final String description;
+  final String _name;
+  String get name => tr(_name);
+  final String _description;
+  String get description => tr(_description);
 
   const CampaignChapter({
     required this.number,
     required this.startLevel,
     required this.endLevel,
-    required this.name,
-    required this.description,
-  });
+    required String name,
+    required String description,
+  }) : _name = name, _description = description;
 
   int get levelCount => endLevel - startLevel + 1;
   bool contains(int level) => level >= startLevel && level <= endLevel;
@@ -97,7 +100,7 @@ class StageBossConfig {
 enum CampaignStage {
   miniSudoku(
     name: 'Mini Sudoku',
-    subtitle: 'Aprendé las bases',
+    subtitle: 'Aprende las bases',
     levelStart: 1,
     levelEnd: 50,
     variant: SudokuVariant.mini4,
@@ -259,25 +262,29 @@ enum CampaignStage {
     ),
   );
 
-  final String name;
-  final String subtitle;
+  final String _name;
+
+  String get name => tr(_name);
+  final String _subtitle;
+  String get subtitle => tr(_subtitle);
   final int levelStart;
   final int levelEnd;
   final SudokuVariant variant;
-  final String description;
+  final String _description;
+  String get description => tr(_description);
   final int datasetStage;
   final StageBossConfig? bossConfig;
 
   const CampaignStage({
-    required this.name,
-    required this.subtitle,
+    required String name,
+    required String subtitle,
     required this.levelStart,
     required this.levelEnd,
     required this.variant,
-    required this.description,
+    required String description,
     required this.datasetStage,
     required this.bossConfig,
-  });
+  }) : _name = name, _subtitle = subtitle, _description = description;
 
   /// Worlds up to this dataset stage ship with boards; later ones are planned
   /// content that is defined here but cannot be entered yet.

@@ -12,6 +12,7 @@ import '../../../../shared/widgets/game_modal_card.dart';
 import '../../../../features/smart_hints/domain/hint_target_keys.dart';
 import '../../../economy/application/wallet_provider.dart';
 import '../../../economy/domain/economy_config.dart';
+import '../../../../l10n/l10n.dart';
 
 class ActionsWidget extends ConsumerWidget {
   final VoidCallback? onShopRequested;
@@ -58,25 +59,25 @@ class ActionsWidget extends ConsumerWidget {
     final isExpert = assistMode == AssistMode.expert;
     final showHints = !isExpert && !isExtreme && (rules?.allowHints ?? true);
     final hintLabel = remainingHints < 0
-        ? 'PISTA ILIM'
-        : 'PISTA ${remainingHints > 0 ? remainingHints : hintStock.clamp(0, boughtLeft)}';
+        ? context.l10n.gamePistaIlim
+        : context.l10n.gamePistaN(remainingHints > 0 ? remainingHints : hintStock.clamp(0, boughtLeft).toInt());
 
     final buttons = <Widget>[
       _ActionButton(
         icon: Icons.undo,
-        label: 'DESHACER',
+        label: context.l10n.gameDeshacer,
         onTap: canUndo ? () => ref.read(gameProvider.notifier).undo() : null,
         isDisabled: !canUndo,
       ),
       _ActionButton(
         icon: Icons.backspace_outlined,
-        label: 'BORRAR',
+        label: context.l10n.gameBorrar,
         key: hintKeys?.erase,
         onTap: () => ref.read(gameProvider.notifier).erase(),
       ),
       _ActionButton(
         icon: Icons.edit,
-        label: notesLocked ? 'SIN NOTAS' : 'LÁPIZ',
+        label: notesLocked ? context.l10n.gameSinNotas : context.l10n.gameLapiz,
         key: hintKeys?.notes,
         isActive: pencilMode,
         locked: notesLocked,
@@ -86,12 +87,12 @@ class ActionsWidget extends ConsumerWidget {
       ),
       _ActionButton(
         icon: Icons.auto_awesome,
-        label: advNotesLocked ? 'SIN NOTAS' : 'NOTAS+',
+        label: advNotesLocked ? context.l10n.gameSinNotas : context.l10n.gameNotas,
         key: hintKeys?.advNotes,
         isActive: advancedNotes,
         locked: advNotesLocked,
         onTap: advNotesLocked
-            ? () => _showLockedMessage(context, rules, 'notas avanzadas')
+            ? () => _showLockedMessage(context, rules,  context.l10n.gameNotasAvanzadas)
             : () async {
           final ok = await ref.read(gameProvider.notifier).toggleAdvancedNotes();
           if (!ok && context.mounted) {
@@ -103,7 +104,7 @@ class ActionsWidget extends ConsumerWidget {
       if (hintsLocked)
         _ActionButton(
           icon: Icons.lightbulb_outline,
-          label: 'SIN PISTAS',
+          label: context.l10n.gameSinPistas,
           locked: true,
           onTap: () => _showLockedMessage(context, rules, 'pistas'),
         )
@@ -115,11 +116,11 @@ class ActionsWidget extends ConsumerWidget {
             final result = await ref.read(gameProvider.notifier).useHint();
             if (result == HintResult.noSelection) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Selecciona una casilla')),
+                SnackBar(content: Text(context.l10n.gameSeleccionaUnaCasilla)),
               );
             } else if (result == HintResult.limitReached && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Llegaste al límite de pistas de esta partida')),
+                SnackBar(content: Text(context.l10n.gameLlegasteAlLimiteDe)),
               );
             } else if (result == HintResult.noHints && context.mounted) {
               final wantsShop = await _showNoHintsDialog(context);
@@ -130,7 +131,7 @@ class ActionsWidget extends ConsumerWidget {
       if ((shieldStock > 0 && shieldsLeft) || shieldActive)
         _ActionButton(
           icon: Icons.gpp_good_outlined,
-          label: shieldActive ? 'ESCUDO ON' : 'ESCUDO $shieldStock',
+          label: shieldActive ? context.l10n.gameEscudoOn : context.l10n.gameEscudo(shieldStock),
           isActive: shieldActive,
           onTap: shieldActive
               ? null
@@ -139,7 +140,7 @@ class ActionsWidget extends ConsumerWidget {
       if ((freezeStock > 0 && freezesLeft) || freezeActive)
         _ActionButton(
           icon: Icons.ac_unit,
-          label: freezeActive ? 'CONGELADO' : 'CONGELAR $freezeStock',
+          label: freezeActive ? context.l10n.gameCongelado : context.l10n.gameCongelar(freezeStock),
           isActive: freezeActive,
           onTap: freezeActive
               ? null
@@ -148,7 +149,7 @@ class ActionsWidget extends ConsumerWidget {
       if (!isExtreme)
         _ActionButton(
           icon: Icons.pause,
-          label: 'PAUSA',
+          label: context.l10n.gamePausa,
           onTap: () => ref.read(gameProvider.notifier).togglePause(),
         ),
     ];
@@ -191,7 +192,7 @@ class ActionsWidget extends ConsumerWidget {
 void _showLockedMessage(BuildContext context, CampaignLevelRules? rules, String what) {
   final boss = rules?.boss?.type.label ?? '';
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text('Jefe $boss: no se pueden usar $what en este nivel')),
+    SnackBar(content: Text(context.l10n.gameJefeNoSePueden(boss, what))),
   );
 }
 
@@ -291,10 +292,10 @@ Future<bool> _showNoHintsDialog(BuildContext context) async {
           Icon(Icons.lightbulb_outline, size: 40, color: Theme.of(context).primaryColor)
               .animate().fade().scale(begin: Offset(0, 0)),
           const SizedBox(height: 16),
-          const Text('SIN PISTAS',
+          Text(context.l10n.gameSinPistas,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2)),
           const SizedBox(height: 8),
-          const Text('No te quedan pistas disponibles.',
+          Text(context.l10n.gameNoTeQuedanPistas,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: Colors.white54)),
           const SizedBox(height: 24),
@@ -306,7 +307,7 @@ Future<bool> _showNoHintsDialog(BuildContext context) async {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: const Text('COMPRAR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+              child: Text(context.l10n.economyComprar, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
             ),
           ),
           const SizedBox(height: 10),
@@ -318,7 +319,7 @@ Future<bool> _showNoHintsDialog(BuildContext context) async {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: const Text('CANCELAR', style: TextStyle(fontSize: 13, color: Colors.white54)),
+              child: Text(context.l10n.challengeCancelar, style: TextStyle(fontSize: 13, color: Colors.white54)),
             ),
           ),
         ],
@@ -339,10 +340,10 @@ Future<bool> _showNoAvancedNotesDialog(BuildContext context) async {
           Icon(Icons.auto_awesome, size: 40, color: Theme.of(context).primaryColor)
               .animate().fade().scale(begin: Offset(0, 0)),
           const SizedBox(height: 16),
-          const Text('SIN NOTAS AVANZADAS',
+          Text(context.l10n.gameSinNotasAvanzadas,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2)),
           const SizedBox(height: 8),
-          const Text('No te quedan notas avanzadas.\nCompra más en la tienda.',
+          Text(context.l10n.gameNoTeQuedanNotas,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: Colors.white54)),
           const SizedBox(height: 24),
@@ -354,7 +355,7 @@ Future<bool> _showNoAvancedNotesDialog(BuildContext context) async {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: const Text('COMPRAR', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+              child: Text(context.l10n.economyComprar, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
             ),
           ),
           const SizedBox(height: 10),
@@ -366,7 +367,7 @@ Future<bool> _showNoAvancedNotesDialog(BuildContext context) async {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
-              child: const Text('CANCELAR', style: TextStyle(fontSize: 13, color: Colors.white54)),
+              child: Text(context.l10n.challengeCancelar, style: TextStyle(fontSize: 13, color: Colors.white54)),
             ),
           ),
         ],

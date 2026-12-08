@@ -1,6 +1,7 @@
 import '../../economy/domain/consumable_type.dart';
 import '../../economy/domain/economy_config.dart';
 import 'wheel_reward.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// What actually happened when a wheel prize was claimed.
 ///
@@ -62,17 +63,17 @@ class WheelClaim {
   /// prize was given as shown.
   String? get notice {
     final parts = <String>[];
-    if (doubled) parts.add('¡Premio x2 aplicado!');
+    if (doubled) parts.add(tr('¡Premio x2 aplicado!'));
     final type = reward.consumable;
     if (type != null && compensationTokens > 0) {
       final name = type.pluralLabel.toLowerCase();
       parts.add(granted == 0
-          ? 'Tu inventario de $name está lleno.'
-          : 'Solo cupieron $granted de $desired $name.');
+          ? trf('Tu inventario de {name} está lleno.', {'name': name})
+          : trf('Solo cupieron {granted} de {desired} {name}.', {'granted': granted, 'desired': desired, 'name': name}));
       parts.add('Recibes +$compensationTokens tokens a cambio.');
     }
-    if (armedDouble) parts.add('¡Tu próximo premio se duplicará!');
-    if (keepsDouble) parts.add('Tu premio x2 sigue activo para el próximo giro.');
+    if (armedDouble) parts.add(tr('¡Tu próximo premio se duplicará!'));
+    if (keepsDouble) parts.add(tr('Tu premio x2 sigue activo para el próximo giro.'));
     return parts.isEmpty ? null : parts.join(' ');
   }
 }

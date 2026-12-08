@@ -11,6 +11,7 @@ import '../../economy/domain/economy_config.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
 import 'streak_rewards.dart';
 import 'streak_timeline.dart';
+import '../../../l10n/l10n.dart';
 
 void showStreakHub(BuildContext context) {
   showDialog(
@@ -153,10 +154,10 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
             child: Row(
               children: [
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: CandyBanner('RACHA DIARIA', color: CandyColors.orange, fontSize: 18),
+                    child: CandyBanner(context.l10n.challengeRachaDiaria, color: CandyColors.orange, fontSize: 18),
                   ),
                 ),
                 IconButton(
@@ -218,8 +219,7 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
             scale: 0.3 + delay * 0.7,
             child: Column(
               children: [
-                Text(
-                  'DÍA $streak',
+                Text(context.l10n.challengeDia(streak),
                   style: TextStyle(
                     fontSize: 40,
                     fontWeight: FontWeight.w900,
@@ -235,8 +235,7 @@ class _StreakPremiumModalState extends ConsumerState<_StreakPremiumModal>
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  '$streak día${streak == 1 ? '' : 's'} consecutivo${streak == 1 ? '' : 's'}',
+                Text(context.l10n.challengeDiaConsecutivo(streak),
                   style: TextStyle(
                     fontSize: 14,
                     color: Colors.white.withValues(alpha: 0.92),
@@ -533,7 +532,7 @@ class _StatsRow extends StatelessWidget {
               children: [
                 _StatChip(
                   icon: Icons.emoji_events,
-                  label: 'Mejor racha: $bestStreak',
+                  label: context.l10n.challengeMejorRacha(bestStreak),
                   color: Colors.amber,
                 ),
                 _StatChip(
@@ -544,7 +543,7 @@ class _StatsRow extends StatelessWidget {
                 if (nextTier != null)
                   _StatChip(
                     icon: Icons.arrow_upward,
-                    label: '${nextTier!.min - currentStreak} para ${nextTier!.label}',
+                    label: context.l10n.challengePara(nextTier!.min - currentStreak, nextTier!.label),
                     color: nextTier!.textColor,
                   ),
               ],
@@ -616,7 +615,7 @@ class _ShieldRow extends StatelessWidget {
         return Opacity(
           opacity: delay,
           child: Tooltip(
-            message: 'Cada protector cubre 1 día sin jugar y se usa solo',
+            message: context.l10n.challengeCadaProtectorCubre1,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
@@ -627,8 +626,7 @@ class _ShieldRow extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'PROTECTORES',
+                  Text(context.l10n.challengeProtectores,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w900,
@@ -681,20 +679,20 @@ class _StatusText {
     required bool hadRun,
     required int missedDays,
   }) {
-    if (completedToday) return const _StatusText('Hoy ya sumaste tu día', _Tone.good);
+    if (completedToday) return _StatusText( currentL10n.challengeHoyYaSumasteTu, _Tone.good);
     if (hasLife && missedDays > 0) {
       return _StatusText(
-        'Faltaste $missedDays ${missedDays == 1 ? 'día' : 'días'}: tus protectores los cubrirán al ganar hoy',
+        currentL10n.challengeMissedDaysCovered(missedDays),
         _Tone.info,
       );
     }
     if (hasLife) {
-      return const _StatusText('Gana hoy un desafío diario o un nivel de campaña para seguir con tu racha', _Tone.warn);
+      return _StatusText( currentL10n.challengeGanaHoyUnDesafio, _Tone.warn);
     }
     if (hadRun) {
-      return const _StatusText('Perdiste tu racha. ¡Gana hoy para empezar otra!', _Tone.bad);
+      return _StatusText( currentL10n.challengePerdisteTuRachaGana, _Tone.bad);
     }
-    return const _StatusText('Gana hoy un desafío diario o un nivel de campaña para empezar tu racha', _Tone.neutral);
+    return _StatusText( currentL10n.challengeGanaHoyUnDesafio2, _Tone.neutral);
   }
 }
 
@@ -758,9 +756,8 @@ class _ActiveBonuses extends StatelessWidget {
     if (gem <= 0 && xp <= 0) {
       final aim = progress.nextBonusMilestone;
       if (aim == null) return const SizedBox.shrink();
-      final what = aim.bonusItems.map((i) => i.text).join(' y ');
-      return Text(
-        'Sin bonus activos: llega a ${aim.days} días para ganar $what',
+      final what = aim.bonusItems.map((i) => i.text).join(context.l10n.commonAnd);
+      return Text(context.l10n.challengeSinBonusActivosLlega(aim.days, what),
         textAlign: TextAlign.center,
         style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.92)),
       );
@@ -768,8 +765,7 @@ class _ActiveBonuses extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          'BONUS ACTIVOS',
+        Text(context.l10n.challengeBonusActivos,
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.bold,
@@ -783,8 +779,8 @@ class _ActiveBonuses extends StatelessWidget {
           runSpacing: 6,
           alignment: WrapAlignment.center,
           children: [
-            if (gem > 0) _BonusChip(label: 'Gemas +${(gem * 100).round()} %', color: const Color(0xFFE91E63)),
-            if (xp > 0) _BonusChip(label: 'XP +${(xp * 100).round()} %', color: const Color(0xFF69F0AE)),
+            if (gem > 0) _BonusChip(label: context.l10n.challengeGemas((gem * 100).round()), color: const Color(0xFFE91E63)),
+            if (xp > 0) _BonusChip(label: context.l10n.challengeXp((xp * 100).round()), color: const Color(0xFF69F0AE)),
           ],
         ),
       ],

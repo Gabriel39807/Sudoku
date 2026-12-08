@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../economy/application/quest_granter.dart';
 import '../../progression/presentation/missions_screen.dart';
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/candy_kitty.dart';
 import '../../../shared/widgets/candy.dart';
 import '../../../shared/widgets/scaled_block.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -22,8 +23,11 @@ import '../../challenge/presentation/trophy_modal.dart';
 import '../../challenge/domain/trophy_collection.dart';
 import '../../cosmetics/application/avatar_inventory_provider.dart';
 import '../../cosmetics/presentation/widgets/player_profile_avatar.dart';
+import '../../notifications/application/notification_controller.dart';
+import '../../notifications/presentation/notification_prompt.dart';
 import 'widgets/sunburst.dart';
 import 'widgets/wheel_menu_button.dart';
+import '../../../l10n/l10n.dart';
 
 class MenuScreen extends ConsumerStatefulWidget {
   const MenuScreen({super.key});
@@ -44,6 +48,23 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     if (!mounted) return;
     if (onboarding.isFirstLaunch) {
       context.pushReplacement('/intro');
+      return;
+    }
+    _askAboutNotifications(onboarding.tutorialCompleted);
+  }
+
+  /// After the first win, once: would they like to be reminded?
+  Future<void> _askAboutNotifications(bool tutorialDone) async {
+    if (!tutorialDone) return;
+    final controller = ref.read(notificationControllerProvider.notifier);
+    await controller.ready;
+    await ref.read(streakProvider.notifier).ready;
+    // Let the screen arrive before something lands on it.
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    final hasWon = ref.read(streakProvider).bestStreak > 0;
+    if (controller.worthAsking(hasWon: hasWon)) {
+      await showNotificationPrompt(context);
     }
   }
 
@@ -54,22 +75,27 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
     final tutorialDone = onboarding.tutorialCompleted;
     final isNewUser = campaign.completedCount == 0 && !tutorialDone;
 
+    // Held upright, a tablet has height to spare: the buttons spread into it.
+    final screen = MediaQuery.sizeOf(context);
+    final airy = screen.height > screen.width && screen.shortestSide >= 600;
     final title = ScaledBlock(
       width: 340,
+      // Above the middle: spare room goes under the buttons.
+      alignment: const Alignment(0, -0.6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const _TitleSection(),
-          const SizedBox(height: 16),
+          SizedBox(height: airy ? 62 : 20),
           _HeroContinueButton(isNewUser: isNewUser),
           if (tutorialDone) ...[
-            const SizedBox(height: 14),
-            _BigButton('JUGAR', CandyColors.pink, Icons.play_arrow_rounded,
+            SizedBox(height: airy ? 36 : 14),
+            _BigButton( context.l10n.campaignJugar, CandyColors.pink, Icons.play_arrow_rounded,
                 () => context.push('/difficulty')),
-            const SizedBox(height: 10),
-            _BigButton('DESAFÍO DIARIO', CandyColors.blue, Icons.today_rounded,
+            SizedBox(height: airy ? 30 : 10),
+            _BigButton( context.l10n.challengeDesafioDiario, CandyColors.blue, Icons.today_rounded,
                 () => context.push('/daily')),
-            const SizedBox(height: 6),
+            SizedBox(height: airy ? 30 : 10),
             const _DailyTrophyCard(),
           ],
         ],
@@ -90,6 +116,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
             const SizedBox(height: 6),
             const _EconomyHeader(),
             if (tutorialDone) ...[
+              // Breathing room that grows with the screen.
+              SizedBox(height: (MediaQuery.sizeOf(context).height * 0.025).clamp(6.0, 32.0)),
               // An arc of shortcuts under the header: the ends hang higher.
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -103,7 +131,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       padding: EdgeInsets.only(
                         left: big ? 20 : 9,
                         right: big ? 20 : 9,
-                        top: (i == 0 || i == progress.length - 1) ? 0 : (big ? 16 : 8),
+                        top: (i == 0 || i == progress.length - 1) ? 0 : (big ? 10 : 6),
                       ),
                       child: _RailButton(shortcut: progress[i], size: side * 0.88),
                     ),
@@ -115,7 +143,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               child: !tutorialDone
                   ? title
                   : Padding(
-                      padding: EdgeInsets.symmetric(horizontal: big ? 18 : 6, vertical: 4),
+                      padding: EdgeInsets.fromLTRB(big ? 28 : 6, 4, big ? 28 : 6, big ? 18 : 4),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -195,7 +223,7 @@ class _ShopButton extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               shortcut.label.toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: CandyFonts.display,
                 fontSize: 13,
                 fontWeight: FontWeight.w900,
@@ -222,37 +250,37 @@ typedef _Shortcut = ({
 List<_Shortcut> _progressShortcuts(BuildContext context) => [
       (
         icon: Icons.assignment,
-        tooltip: 'Misiones',
-        label: 'Misiones',
+        tooltip: context.l10n.menuMisiones,
+        label: context.l10n.menuMisiones,
         color: CandyColors.orange,
         onTap: () => Navigator.of(context)
             .push(MaterialPageRoute<void>(builder: (_) => const MissionsScreen())),
       ),
       (
         icon: Icons.emoji_events,
-        tooltip: 'Logros',
-        label: 'Logros',
+        tooltip: context.l10n.menuLogros,
+        label: context.l10n.menuLogros,
         color: const Color(0xFFE0A100),
         onTap: () => context.push('/achievements'),
       ),
       (
         icon: Icons.map,
-        tooltip: 'Mundos',
-        label: 'Mundos',
+        tooltip: context.l10n.menuMundos,
+        label: context.l10n.menuMundos,
         color: CandyColors.pink,
         onTap: () => context.push('/campaign'),
       ),
       (
         icon: Icons.auto_stories,
-        tooltip: 'Academia',
-        label: 'Academia',
+        tooltip: context.l10n.menuAcademia,
+        label: context.l10n.menuAcademia,
         color: CandyColors.green,
         onTap: () => context.push('/academy'),
       ),
       (
         icon: Icons.bar_chart,
-        tooltip: 'Estadísticas',
-        label: 'Datos',
+        tooltip: context.l10n.menuEstadisticas,
+        label: context.l10n.menuDatos,
         color: const Color(0xFF14B8A6),
         onTap: () => context.push('/stats'),
       ),
@@ -262,22 +290,22 @@ List<_Shortcut> _progressShortcuts(BuildContext context) => [
 List<_Shortcut> _styleShortcuts(BuildContext context) => [
       (
         icon: Icons.store,
-        tooltip: 'Tienda',
-        label: 'Tienda',
+        tooltip: context.l10n.menuTienda,
+        label: context.l10n.menuTienda,
         color: CandyColors.pink,
         onTap: () => context.push('/shop'),
       ),
       (
         icon: Icons.palette,
-        tooltip: 'Personalizar',
-        label: 'Estilo',
+        tooltip: context.l10n.menuPersonalizar,
+        label: context.l10n.menuEstilo,
         color: CandyColors.purple,
         onTap: () => context.push('/customization'),
       ),
       (
         icon: Icons.person,
-        tooltip: 'Perfil',
-        label: 'Perfil',
+        tooltip: context.l10n.menuPerfil,
+        label: context.l10n.menuPerfil,
         color: CandyColors.blue,
         onTap: () => context.push('/profile'),
       ),
@@ -336,7 +364,7 @@ class _RailButton extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             shortcut.label,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: CandyFonts.display,
               fontSize: 13,
               fontWeight: FontWeight.w800,
@@ -365,8 +393,8 @@ class _HeroContinueButton extends ConsumerWidget {
 
     if (isNewUser) {
       return _HeroButton(
-        label: 'COMENZAR AVENTURA',
-        subtitle: 'Campaña · Nivel 1',
+        label: context.l10n.menuComenzarAventura,
+        subtitle: context.l10n.menuCampanaNivel1,
         color: const Color(0xFF6C3FB5),
         glowColor: const Color(0xFF9C4DFF),
         icon: Icons.flag,
@@ -381,8 +409,8 @@ class _HeroContinueButton extends ConsumerWidget {
     final hasAutosave = autosaveAsync.asData?.value ?? false;
     if (hasAutosave) {
       return _HeroButton(
-        label: 'REANUDAR',
-        subtitle: 'Nivel en progreso',
+        label: context.l10n.menuReanudar,
+        subtitle: context.l10n.menuNivelEnProgreso,
         color: Colors.amber.shade700,
         glowColor: Colors.amber,
         icon: Icons.play_circle_filled,
@@ -397,8 +425,8 @@ class _HeroContinueButton extends ConsumerWidget {
     if (campaign.hasActiveRun) {
       final stage = CampaignStage.fromLevel(campaign.activeRunLevel);
       return _HeroButton(
-        label: 'CONTINUAR',
-        subtitle: 'Nivel ${campaign.activeRunLevel}',
+        label: context.l10n.menuContinuar,
+        subtitle: context.l10n.menuNivel(campaign.activeRunLevel),
         color: Colors.amber.shade700,
         glowColor: Colors.amber,
         icon: Icons.play_circle_filled,
@@ -412,8 +440,8 @@ class _HeroContinueButton extends ConsumerWidget {
     // All available worlds finished: the next ones are coming soon
     if (campaign.reachedAvailableContent) {
       return _HeroButton(
-        label: '🏆  CAMPAÑA AL DÍA',
-        subtitle: 'Nuevos mundos · Próximamente',
+        label: context.l10n.menuCampanaAlDia,
+        subtitle: context.l10n.menuNuevosMundosProximamente,
         color: Colors.amber.shade700,
         glowColor: Colors.amber,
         icon: Icons.map,
@@ -427,8 +455,8 @@ class _HeroContinueButton extends ConsumerWidget {
     final count = campaign.completedCount;
     final total = campaign.totalCount;
     return _HeroButton(
-      label: 'CONTINUAR',
-      subtitle: 'Nivel $nextLevel  ·  $count / $total completados',
+      label: context.l10n.menuContinuar,
+      subtitle: context.l10n.menuNivelCompletados(nextLevel, count, total),
       color: Colors.amber.shade700,
       glowColor: Colors.amber,
       icon: Icons.play_circle_filled,
@@ -631,7 +659,7 @@ class _EconomyHeader extends ConsumerWidget {
             const SizedBox(width: 10),
             _CircleBtn(
               icon: Icons.settings,
-              tooltip: 'Ajustes',
+              tooltip: context.l10n.menuAjustes,
               color: CandyColors.blue,
               onTap: () => context.push('/settings'),
             ),
@@ -658,7 +686,7 @@ class _ProfileMedallion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Mi perfil',
+      message: context.l10n.menuMiPerfil,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -769,26 +797,42 @@ class _TitleSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: () => _knock(ref),
-      child: Column(
+      // Gomi peeks from behind the name: it adds no height, so the layout holds.
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Positioned(
+            right: -34,
+            bottom: -46,
+            child: IgnorePointer(child: CandyKitty(size: 100)),
+          ),
+          Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('SUDOKU',
-            style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 4,
-                  color: Colors.white,
-                  shadows: candyTextShadow,
-                ))
-            .animate().fade(duration: 500.ms).scale(curve: Curves.easeOutBack),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(context.l10n.menuSugardoku,
+              style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                    fontFamily: CandyFonts.display,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                    color: Colors.white,
+                    shadows: candyTextShadow,
+                  )),
+        ).animate().fade(duration: 500.ms).scale(curve: Curves.easeOutBack),
         const SizedBox(height: 4),
-        Text('Classic Journey',
+        Text(context.l10n.menuSudokuDulce,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
+                  fontFamily: CandyFonts.display,
+                  letterSpacing: 6,
+                  color: CandyColors.gold,
                   shadows: candyTextShadow,
                 ))
             .animate().fade(delay: 200.ms).slideY(begin: 0.5),
       ],
     ),
+        ],
+      ),
     );
   }
 }
@@ -830,7 +874,7 @@ class _DailyTrophyCard extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('TROFEOS',
+                      Text(context.l10n.menuTrofeos,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,

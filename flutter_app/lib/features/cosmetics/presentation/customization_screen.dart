@@ -25,6 +25,7 @@ import 'widgets/look_lock.dart';
 import 'widgets/board_backdrop.dart';
 import 'widgets/player_profile_avatar.dart';
 import 'widgets/specials_button.dart';
+import '../../../l10n/l10n.dart';
 
 class CustomizationScreen extends ConsumerStatefulWidget {
   final int initialTab;
@@ -41,7 +42,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
 
   /// Section and sub-section that [CustomizationScreen.initialTab] opens:
   /// avatars, avatar frames, board backgrounds or palettes.
-  (int, int) get _entry => const [(0, 0), (0, 1), (1, 1), (2, 1)][widget.initialTab.clamp(0, 3)];
+  (int, int) get _entry => [(0, 0), (0, 1), (1, 1), (2, 1)][widget.initialTab.clamp(0, 3)];
 
   @override
   void initState() {
@@ -67,9 +68,9 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
     final preview = AnimatedBuilder(
       animation: _tabController,
       builder: (context, _) => _tabController.index == 1
-          ? const _BoardPreview(key: ValueKey('board-preview'))
+          ? _BoardPreview(key: ValueKey('board-preview'))
           : _AvatarPreviewWidget(
-              key: const ValueKey('avatar-preview'),
+              key: ValueKey('avatar-preview'),
               avatarId: avatarInv.selectedAvatarId,
               frameId: avatarInv.selectedFrameId,
             ),
@@ -78,24 +79,24 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
     final catalogue = Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+          padding: EdgeInsets.fromLTRB(8, 8, 8, 4),
           child: _CandyTabs(controller: _tabController),
         ),
         Expanded(
           child: TabBarView(
             controller: _tabController,
             children: [
-              _Section(initial: opening(0), slots: const [SpecialSlot.avatar, SpecialSlot.avatarFrame], parts: const [
-                ('Avatares', _AvatarsTab()),
-                ('Marcos', _AvatarFramesTab()),
+              _Section(initial: opening(0), slots: [SpecialSlot.avatar, SpecialSlot.avatarFrame], parts: [
+                ( context.l10n.cosmeticsAvatares, _AvatarsTab()),
+                ( context.l10n.cosmeticsMarcos, _AvatarFramesTab()),
               ]),
-              _Section(initial: opening(1), slots: const [SpecialSlot.boardFrame, SpecialSlot.background], parts: const [
-                ('Marcos', _BoardFrames()),
-                ('Fondos', _FondosTab()),
+              _Section(initial: opening(1), slots: [SpecialSlot.boardFrame, SpecialSlot.background], parts: [
+                ( context.l10n.cosmeticsMarcos, _BoardFrames()),
+                ( context.l10n.cosmeticsFondos, _FondosTab()),
               ]),
-              _Section(initial: opening(2), slots: const [SpecialSlot.sky, SpecialSlot.palette], parts: const [
-                ('Pantalla', _PantallaTab()),
-                ('Paletas', _TemasTab()),
+              _Section(initial: opening(2), slots: [SpecialSlot.sky, SpecialSlot.palette], parts: [
+                ( context.l10n.cosmeticsPantalla, _PantallaTab()),
+                ( context.l10n.cosmeticsPaletas, _TemasTab()),
               ]),
             ],
           ),
@@ -106,23 +107,24 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
+          icon: Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
-        title: const Text('PERSONALIZAR'),
+        title: Text(context.l10n.cosmeticsPersonalizar),
         centerTitle: true,
       ),
       body: CandySheet(
-        colors: const [Color(0xFF12849B), Color(0xFF4F46B5), Color(0xFFB53C7C)],
+        colors: [Color(0xFF12849B), Color(0xFF4F46B5), Color(0xFFB53C7C)],
         child: SafeArea(
           child: LayoutBuilder(
-            builder: (context, box) => box.maxWidth >= 640
+            // Side by side only when wide; upright the pieces need the whole width.
+            builder: (context, box) => box.maxWidth >= 640 && box.maxWidth > box.maxHeight
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
                         width: 260,
-                        child: Padding(padding: const EdgeInsets.all(10), child: preview),
+                        child: Padding(padding: EdgeInsets.all(10), child: preview),
                       ),
                       Expanded(child: catalogue),
                     ],
@@ -130,7 +132,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
                 : Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+                        padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
                         child: preview,
                       ),
                       Expanded(child: catalogue),
@@ -146,12 +148,12 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
 /// The three sections as big pills, each with its own color.
 class _CandyTabs extends StatelessWidget {
   final TabController controller;
-  const _CandyTabs({required this.controller});
+  _CandyTabs({required this.controller});
 
-  static const _tabs = [
-    ('Perfil', Icons.face, CandyColors.pink),
-    ('Tablero', Icons.grid_on, CandyColors.orange),
-    ('Estilo', Icons.palette, CandyColors.blue),
+  static List<(String, IconData, Color)> get _tabs => [
+    ( currentL10n.menuPerfil, Icons.face, CandyColors.pink),
+    ( currentL10n.cosmeticsTablero, Icons.grid_on, CandyColors.orange),
+    ( currentL10n.menuEstilo, Icons.palette, CandyColors.blue),
   ];
 
   @override
@@ -163,7 +165,7 @@ class _CandyTabs extends StatelessWidget {
           for (var i = 0; i < _tabs.length; i++)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 3),
+                padding: EdgeInsets.symmetric(horizontal: 3),
                 child: _tab(i),
               ),
             ),
@@ -179,8 +181,8 @@ class _CandyTabs extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => controller.animateTo(i),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        duration: Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(vertical: 6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           gradient: LinearGradient(
@@ -202,7 +204,7 @@ class _CandyTabs extends StatelessWidget {
               fit: BoxFit.scaleDown,
               child: Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: CandyFonts.display,
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -226,7 +228,7 @@ class _Section extends StatefulWidget {
   final int initial;
   final List<SpecialSlot> slots;
 
-  const _Section({required this.parts, required this.slots, required this.initial});
+  _Section({required this.parts, required this.slots, required this.initial});
 
   @override
   State<_Section> createState() => _SectionState();
@@ -239,9 +241,9 @@ class _SectionState extends State<_Section> {
   Widget build(BuildContext context) => Column(
         children: [
           Container(
-            margin: const EdgeInsets.fromLTRB(16, 6, 16, 2),
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(color: const Color(0x55000000), borderRadius: BorderRadius.circular(99)),
+            margin: EdgeInsets.fromLTRB(16, 6, 16, 2),
+            padding: EdgeInsets.all(3),
+            decoration: BoxDecoration(color: Color(0x55000000), borderRadius: BorderRadius.circular(99)),
             child: Row(
               children: [
                 for (var i = 0; i < widget.parts.length; i++)
@@ -250,7 +252,7 @@ class _SectionState extends State<_Section> {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => setState(() => _index = i),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        padding: EdgeInsets.symmetric(vertical: 7),
                         decoration: BoxDecoration(
                           color: _index == i ? Colors.white : null,
                           borderRadius: BorderRadius.circular(99),
@@ -262,7 +264,7 @@ class _SectionState extends State<_Section> {
                             fontFamily: CandyFonts.display,
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
-                            color: _index == i ? const Color(0xFF3A1078) : Colors.white,
+                            color: _index == i ? Color(0xFF3A1078) : Colors.white,
                           ),
                         ),
                       ),
@@ -281,7 +283,7 @@ class _SectionState extends State<_Section> {
 
 /// A small board wearing the chosen frame and background.
 class _BoardPreview extends ConsumerWidget {
-  const _BoardPreview({super.key});
+  _BoardPreview({super.key});
 
   static const _digits = {0: '5', 4: '7', 11: '9', 20: '8', 24: '6', 31: '2', 40: '3', 49: '1', 60: '4', 70: '5', 80: '9'};
 
@@ -293,7 +295,7 @@ class _BoardPreview extends ConsumerWidget {
 
     return CandyPanel(
       accent: style.rarity.color,
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       child: LayoutBuilder(
         builder: (context, box) {
           final stacked = box.maxWidth < 300;
@@ -314,7 +316,7 @@ class _BoardPreview extends ConsumerWidget {
                       GridView.count(
                         crossAxisCount: 9,
                         padding: EdgeInsets.zero,
-                        physics: const NeverScrollableScrollPhysics(),
+                        physics: NeverScrollableScrollPhysics(),
                         children: [
                           for (var i = 0; i < 81; i++)
                             DecoratedBox(
@@ -322,7 +324,7 @@ class _BoardPreview extends ConsumerWidget {
                               child: _digits.containsKey(i)
                                   ? FittedBox(
                                       child: Text(_digits[i]!,
-                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                                     )
                                   : null,
                             ),
@@ -340,9 +342,9 @@ class _BoardPreview extends ConsumerWidget {
             children: [
               Text(style.name,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: CandyFonts.display, fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               _Pill(text: style.rarity.label, color: style.rarity.color),
             ],
           );
@@ -352,15 +354,15 @@ class _BoardPreview extends ConsumerWidget {
                   child: SizedBox(
                     width: box.maxWidth,
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Padding(padding: const EdgeInsets.all(8), child: board),
-                      const SizedBox(height: 8),
+                      Padding(padding: EdgeInsets.all(8), child: board),
+                      SizedBox(height: 8),
                       names,
                     ]),
                   ),
                 )
               : Row(children: [
-                  Padding(padding: const EdgeInsets.all(4), child: board),
-                  const SizedBox(width: 18),
+                  Padding(padding: EdgeInsets.all(4), child: board),
+                  SizedBox(width: 18),
                   Expanded(child: names),
                 ]);
         },
@@ -375,7 +377,7 @@ class _AvatarPreviewWidget extends StatelessWidget {
   final String? avatarId;
   final String? frameId;
 
-  const _AvatarPreviewWidget({
+  _AvatarPreviewWidget({
     super.key,
     required this.avatarId,
     required this.frameId,
@@ -388,7 +390,7 @@ class _AvatarPreviewWidget extends StatelessWidget {
 
     return CandyPanel(
       accent: avatar?.rarity.color ?? CandyColors.gold,
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       child: LayoutBuilder(
         builder: (context, box) {
           // Narrow side column: stacked; full width: side by side.
@@ -410,7 +412,7 @@ class _AvatarPreviewWidget extends StatelessWidget {
                 Text(
                   avatar.name,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: CandyFonts.display,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -421,7 +423,7 @@ class _AvatarPreviewWidget extends StatelessWidget {
                 _Pill(text: avatar.rarity.label, color: avatar.rarity.color),
               if (frame != null && frame.id != 'none')
                 Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: EdgeInsets.only(top: 6),
                   child: _Pill(text: frame.name, color: frame.rarity.color),
                 ),
             ],
@@ -434,14 +436,14 @@ class _AvatarPreviewWidget extends StatelessWidget {
                     width: box.maxWidth,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      children: [framed, const SizedBox(height: 10), names],
+                      children: [framed, SizedBox(height: 10), names],
                     ),
                   ),
                 )
               : Row(
                   children: [
                     framed,
-                    const SizedBox(width: 18),
+                    SizedBox(width: 18),
                     Expanded(child: names),
                   ],
                 );
@@ -454,12 +456,12 @@ class _AvatarPreviewWidget extends StatelessWidget {
 class _Pill extends StatelessWidget {
   final String text;
   final Color color;
-  const _Pill({required this.text, required this.color});
+  _Pill({required this.text, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
         color: CandyColors.darken(color, 0.25),
         borderRadius: BorderRadius.circular(99),
@@ -467,7 +469,7 @@ class _Pill extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Colors.white),
       ),
     );
   }
@@ -476,19 +478,19 @@ class _Pill extends StatelessWidget {
 // ── Avatars Tab ─────────────────────────────────────────────────────────────
 
 class _AvatarsTab extends ConsumerStatefulWidget {
-  const _AvatarsTab();
+  _AvatarsTab();
 
   @override
   ConsumerState<_AvatarsTab> createState() => _AvatarsTabState();
 }
 
 class _AvatarsTabState extends ConsumerState<_AvatarsTab> {
-  static const _filters = <(String, AvatarKind?)>[
-    ('Todos', null),
-    ('Personajes', AvatarKind.character),
-    ('Paisajes', AvatarKind.landscape),
-    ('Comida', AvatarKind.food),
-    ('Objetos', AvatarKind.thing),
+  static List<(String, AvatarKind?)> get _filters => <(String, AvatarKind?)>[
+    ( currentL10n.cosmeticsTodos, null),
+    ( currentL10n.cosmeticsPersonajes, AvatarKind.character),
+    ( currentL10n.cosmeticsPaisajes, AvatarKind.landscape),
+    ( currentL10n.cosmeticsComida, AvatarKind.food),
+    ( currentL10n.cosmeticsObjetos, AvatarKind.thing),
   ];
 
   /// Kind on show, or null for the whole collection.
@@ -512,11 +514,11 @@ class _AvatarsTabState extends ConsumerState<_AvatarsTab> {
         catalog.where((a) => a.rarity == Rarity.mythic).toList();
 
     return CustomScrollView(
-      physics: const ClampingScrollPhysics(),
+      physics: ClampingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            padding: EdgeInsets.fromLTRB(12, 10, 12, 0),
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
@@ -529,36 +531,36 @@ class _AvatarsTabState extends ConsumerState<_AvatarsTab> {
           ),
         ),
         _AvatarSection(
-          title: 'COMUNES',
+          title: context.l10n.cosmeticsComunes,
           avatars: common,
           inv: inv,
           notifier: notifier,
         ),
         _AvatarSection(
-          title: 'RAROS',
+          title: context.l10n.cosmeticsRaros,
           avatars: rare,
           inv: inv,
           notifier: notifier,
         ),
         _AvatarSection(
-          title: 'ÉPICOS',
+          title: context.l10n.cosmeticsEpicos,
           avatars: epic,
           inv: inv,
           notifier: notifier,
         ),
         _AvatarSection(
-          title: 'LEGENDARIOS',
+          title: context.l10n.cosmeticsLegendarios,
           avatars: legendary,
           inv: inv,
           notifier: notifier,
         ),
         _AvatarSection(
-          title: 'MÍTICOS',
+          title: context.l10n.cosmeticsMiticos,
           avatars: mythic,
           inv: inv,
           notifier: notifier,
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );
   }
@@ -570,19 +572,19 @@ class _FilterChip extends StatelessWidget {
   final bool active;
   final VoidCallback onTap;
 
-  const _FilterChip({required this.label, required this.active, required this.onTap});
+  _FilterChip({required this.label, required this.active, required this.onTap});
 
   @override
   Widget build(BuildContext context) => GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: active ? CandyColors.pink : const Color(0x66000000),
+            color: active ? CandyColors.pink : Color(0x66000000),
             borderRadius: BorderRadius.circular(99),
             border: Border.all(color: active ? Colors.white : Colors.white30, width: active ? 2 : 1),
           ),
-          child: Text(label, style: const TextStyle(fontFamily: CandyFonts.display, fontSize: 13, color: Colors.white)),
+          child: Text(label, style: TextStyle(fontFamily: CandyFonts.display, fontSize: 13, color: Colors.white)),
         ),
       );
 }
@@ -593,7 +595,7 @@ class _AvatarSection extends StatelessWidget {
   final AvatarInventory inv;
   final AvatarInventoryNotifier notifier;
 
-  const _AvatarSection({
+  _AvatarSection({
     required this.title,
     required this.avatars,
     required this.inv,
@@ -603,16 +605,16 @@ class _AvatarSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (avatars.isEmpty) {
-      return const SliverToBoxAdapter(child: SizedBox.shrink());
+      return SliverToBoxAdapter(child: SizedBox.shrink());
     }
 
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(child: _SectionHeader(title: title)),
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.symmetric(horizontal: 12),
           sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 132,
               mainAxisExtent: 132,
               crossAxisSpacing: 10,
@@ -663,7 +665,7 @@ class _CollectibleTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget picture;
 
-  const _CollectibleTile({
+  _CollectibleTile({
     required this.name,
     required this.color,
     required this.owned,
@@ -678,7 +680,7 @@ class _CollectibleTile extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: 200.ms,
-        padding: const EdgeInsets.all(6),
+        padding: EdgeInsets.all(6),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
@@ -701,9 +703,9 @@ class _CollectibleTile extends StatelessWidget {
                 alignment: Alignment.center,
                 children: [
                   Opacity(opacity: owned ? 1 : 0.5, child: FittedBox(child: picture)),
-                  if (!owned) const Icon(Icons.lock, size: 28, color: Colors.white),
+                  if (!owned) Icon(Icons.lock, size: 28, color: Colors.white),
                   if (selected)
-                    const Align(
+                    Align(
                       alignment: Alignment.topRight,
                       child: Icon(Icons.check_circle, size: 22, color: CandyColors.gold),
                     ),
@@ -714,7 +716,7 @@ class _CollectibleTile extends StatelessWidget {
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
@@ -730,7 +732,7 @@ class _CollectibleTile extends StatelessWidget {
 // ── Avatar Frames Tab ──────────────────────────────────────────────────────
 
 class _AvatarFramesTab extends ConsumerStatefulWidget {
-  const _AvatarFramesTab();
+  _AvatarFramesTab();
 
   @override
   ConsumerState<_AvatarFramesTab> createState() => _AvatarFramesTabState();
@@ -738,13 +740,13 @@ class _AvatarFramesTab extends ConsumerStatefulWidget {
 
 class _AvatarFramesTabState extends ConsumerState<_AvatarFramesTab> {
   static final _filters = <(String, bool Function(AvatarFrameDef))>[
-    ('Todos', (_) => true),
-    ('Animados', (f) => f.isAnimated),
-    ('Colores', (f) => f.style.group == FrameGroup.colors),
-    ('Naturaleza', (f) => f.style.group == FrameGroup.nature),
-    ('Elementos', (f) => f.style.group == FrameGroup.elements),
-    ('Fantasía', (f) => f.style.group == FrameGroup.fantasy),
-    ('Diversión', (f) => f.style.group == FrameGroup.fun),
+    ( currentL10n.cosmeticsTodos, (_) => true),
+    ( currentL10n.cosmeticsAnimados, (f) => f.isAnimated),
+    ( currentL10n.cosmeticsColores, (f) => f.style.group == FrameGroup.colors),
+    ( currentL10n.cosmeticsNaturaleza, (f) => f.style.group == FrameGroup.nature),
+    ( currentL10n.cosmeticsElementos, (f) => f.style.group == FrameGroup.elements),
+    ( currentL10n.cosmeticsFantasia, (f) => f.style.group == FrameGroup.fantasy),
+    ( currentL10n.cosmeticsDiversion, (f) => f.style.group == FrameGroup.fun),
   ];
 
   int _filter = 0;
@@ -769,11 +771,11 @@ class _AvatarFramesTabState extends ConsumerState<_AvatarFramesTab> {
         frames.where((f) => f.rarity == Rarity.mythic).toList();
 
     return CustomScrollView(
-      physics: const ClampingScrollPhysics(),
+      physics: ClampingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            padding: EdgeInsets.fromLTRB(12, 10, 12, 0),
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
@@ -786,36 +788,36 @@ class _AvatarFramesTabState extends ConsumerState<_AvatarFramesTab> {
           ),
         ),
         _FrameSection(
-          title: 'COMUNES',
+          title: context.l10n.cosmeticsComunes,
           frames: common,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'RAROS',
+          title: context.l10n.cosmeticsRaros,
           frames: rare,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'ÉPICOS',
+          title: context.l10n.cosmeticsEpicos,
           frames: epic,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'LEGENDARIOS',
+          title: context.l10n.cosmeticsLegendarios,
           frames: legendary,
           inv: inv,
           notifier: notifier,
         ),
         _FrameSection(
-          title: 'MÍTICOS',
+          title: context.l10n.cosmeticsMiticos,
           frames: mythic,
           inv: inv,
           notifier: notifier,
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );
   }
@@ -823,7 +825,7 @@ class _AvatarFramesTabState extends ConsumerState<_AvatarFramesTab> {
 
 /// The collection of board frames, filtered by theme.
 class _BoardFrames extends ConsumerStatefulWidget {
-  const _BoardFrames();
+  _BoardFrames();
 
   @override
   ConsumerState<_BoardFrames> createState() => _BoardFramesState();
@@ -831,14 +833,14 @@ class _BoardFrames extends ConsumerStatefulWidget {
 
 class _BoardFramesState extends ConsumerState<_BoardFrames> {
   static final _filters = <(String, bool Function(GemFrameStyle))>[
-    ('Todos', (_) => true),
-    ('Cristal', (f) => f.group == BoardFrameGroup.crystal),
-    ('Animados', (f) => f.moving),
-    ('Colores', (f) => f.group == BoardFrameGroup.colors),
-    ('Naturaleza', (f) => f.group == BoardFrameGroup.nature),
-    ('Elementos', (f) => f.group == BoardFrameGroup.elements),
-    ('Fantasía', (f) => f.group == BoardFrameGroup.fantasy),
-    ('Diversión', (f) => f.group == BoardFrameGroup.fun),
+    ( currentL10n.cosmeticsTodos, (_) => true),
+    ( currentL10n.cosmeticsCristal, (f) => f.group == BoardFrameGroup.crystal),
+    ( currentL10n.cosmeticsAnimados, (f) => f.moving),
+    ( currentL10n.cosmeticsColores, (f) => f.group == BoardFrameGroup.colors),
+    ( currentL10n.cosmeticsNaturaleza, (f) => f.group == BoardFrameGroup.nature),
+    ( currentL10n.cosmeticsElementos, (f) => f.group == BoardFrameGroup.elements),
+    ( currentL10n.cosmeticsFantasia, (f) => f.group == BoardFrameGroup.fantasy),
+    ( currentL10n.cosmeticsDiversion, (f) => f.group == BoardFrameGroup.fun),
   ];
 
   int _filter = 0;
@@ -855,11 +857,11 @@ class _BoardFramesState extends ConsumerState<_BoardFrames> {
     }).toList();
 
     return CustomScrollView(
-      physics: const ClampingScrollPhysics(),
+      physics: ClampingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: EdgeInsets.all(12),
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 8,
@@ -871,15 +873,15 @@ class _BoardFramesState extends ConsumerState<_BoardFrames> {
             ),
           ),
         ),
-        for (final (title, rarity) in const [
-          ('COMUNES', Rarity.common),
-          ('RAROS', Rarity.rare),
-          ('ÉPICOS', Rarity.epic),
-          ('LEGENDARIOS', Rarity.legendary),
-          ('MÍTICOS', Rarity.mythic),
+        for (final (title, rarity) in [
+          ( context.l10n.cosmeticsComunes, Rarity.common),
+          ( context.l10n.cosmeticsRaros, Rarity.rare),
+          ( context.l10n.cosmeticsEpicos, Rarity.epic),
+          ( context.l10n.cosmeticsLegendarios, Rarity.legendary),
+          ( context.l10n.cosmeticsMiticos, Rarity.mythic),
         ])
           ..._group(title, [for (final f in frames) if (f.rarity == rarity.name) f], cosmetics.selectedFrame.id),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );
   }
@@ -888,9 +890,9 @@ class _BoardFramesState extends ConsumerState<_BoardFrames> {
         if (frames.isNotEmpty) ...[
           SliverToBoxAdapter(child: _SectionHeader(title: title)),
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 200,
                 childAspectRatio: 0.9,
                 crossAxisSpacing: 12,
@@ -921,7 +923,7 @@ class _FrameSection extends StatelessWidget {
   final AvatarInventory inv;
   final AvatarInventoryNotifier notifier;
 
-  const _FrameSection({
+  _FrameSection({
     required this.title,
     required this.frames,
     required this.inv,
@@ -931,16 +933,16 @@ class _FrameSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (frames.isEmpty) {
-      return const SliverToBoxAdapter(child: SizedBox.shrink());
+      return SliverToBoxAdapter(child: SizedBox.shrink());
     }
 
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(child: _SectionHeader(title: title)),
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.symmetric(horizontal: 12),
           sliver: SliverGrid(
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 132,
               mainAxisExtent: 132,
               crossAxisSpacing: 10,
@@ -966,7 +968,7 @@ class _FrameSection extends StatelessWidget {
                   onTap: owned ? () => notifier.selectFrame(frame.id) : null,
                   // Room around it for flames, wings and the like.
                   picture: Padding(
-                    padding: const EdgeInsets.all(10),
+                    padding: EdgeInsets.all(10),
                     child: PlayerProfileAvatar(
                       avatarId: null,
                       frameId: frame.id,
@@ -989,14 +991,14 @@ class _FrameSection extends StatelessWidget {
 // ── Fondos Tab ──────────────────────────────────────────────────────────────
 
 class _FondosTab extends ConsumerStatefulWidget {
-  const _FondosTab();
+  _FondosTab();
 
   @override
   ConsumerState<_FondosTab> createState() => _FondosTabState();
 }
 
 class _FondosTabState extends ConsumerState<_FondosTab> {
-  static const _filters = ['Todos', 'Animados', 'Míos'];
+  static List<String> get _filters => [ currentL10n.cosmeticsTodos,  currentL10n.cosmeticsAnimados,  currentL10n.cosmeticsMios];
 
   int _filter = 0;
 
@@ -1014,7 +1016,7 @@ class _FondosTabState extends ConsumerState<_FondosTab> {
     void tap(BackgroundCosmetic bg) {
       if (!inventory.isUnlocked(bg.id)) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Se desbloquea en nivel ${bg.unlockLevel}', textAlign: TextAlign.center),
+          content: Text(context.l10n.cosmeticsSeDesbloqueaEnNivel(bg.unlockLevel!), textAlign: TextAlign.center),
           behavior: SnackBarBehavior.floating,
           duration: 2.seconds,
         ));
@@ -1043,13 +1045,13 @@ class _FondosTabState extends ConsumerState<_FondosTab> {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
             child: GestureDetector(
               onTap: notifier.unequipBackground,
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: EdgeInsets.symmetric(vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0x66000000),
+                  color: Color(0x66000000),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: off ? CandyColors.gold : Colors.white30, width: off ? 3 : 1),
                 ),
@@ -1058,8 +1060,8 @@ class _FondosTabState extends ConsumerState<_FondosTab> {
                   children: [
                     Icon(off ? Icons.check_circle : Icons.hide_image_outlined,
                         size: 20, color: off ? CandyColors.gold : Colors.white),
-                    const SizedBox(width: 8),
-                    const Text('Sin fondo',
+                    SizedBox(width: 8),
+                    Text(context.l10n.cosmeticsSinFondo,
                         style: TextStyle(fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white)),
                   ],
                 ),
@@ -1067,12 +1069,12 @@ class _FondosTabState extends ConsumerState<_FondosTab> {
             ),
           ),
         ),
-        for (final (title, rarity) in const [
-          ('COMUNES', Rarity.common),
-          ('RAROS', Rarity.rare),
-          ('ÉPICOS', Rarity.epic),
-          ('LEGENDARIOS', Rarity.legendary),
-          ('MÍTICOS', Rarity.mythic),
+        for (final (title, rarity) in [
+          ( context.l10n.cosmeticsComunes, Rarity.common),
+          ( context.l10n.cosmeticsRaros, Rarity.rare),
+          ( context.l10n.cosmeticsEpicos, Rarity.epic),
+          ( context.l10n.cosmeticsLegendarios, Rarity.legendary),
+          ( context.l10n.cosmeticsMiticos, Rarity.mythic),
         ])
           if (shown.any((b) => b.rarity == rarity)) ...[
             SliverToBoxAdapter(child: _SectionHeader(title: title)),
@@ -1128,7 +1130,7 @@ class _PantallaTab extends ConsumerWidget {
       physics: const ClampingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
-          child: _SectionHeader(title: 'FONDOS DE PANTALLA'),
+          child: _SectionHeader(title: context.l10n.cosmeticsFondosDePantalla),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -1294,8 +1296,7 @@ class _BackgroundCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: const Text(
-                          'ACTIVO',
+                        child: Text(context.l10n.cosmeticsActivo,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -1335,8 +1336,7 @@ class _BackgroundCard extends StatelessWidget {
                       ),
                       if (isLocked) ...[
                         const SizedBox(width: 6),
-                        Text(
-                          'TOCA PARA MÁS INFO',
+                        Text(context.l10n.cosmeticsTocaParaMasInfo,
                           style: TextStyle(
                             fontSize: 9,
                             color: Colors.white,
@@ -1408,7 +1408,7 @@ class _TemasTab extends ConsumerWidget {
       physics: const ClampingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
-          child: _SectionHeader(title: 'PALETAS DE COLOR'),
+          child: _SectionHeader(title: context.l10n.cosmeticsPaletasDeColor),
         ),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -1574,7 +1574,7 @@ class _PaletteCard extends ConsumerWidget {
                   border: Border.all(
                       color: palette.accent.withValues(alpha: 0.3)),
                 ),
-                child: Text('ACTIVA',
+                child: Text(context.l10n.cosmeticsActiva,
                     style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,

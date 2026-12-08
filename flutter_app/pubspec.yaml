@@ -16,10 +16,14 @@ dependencies:
   flutter_ntp: ^0.0.2
   flutter_riverpod: ^3.3.1
   go_router: ^17.2.3
-  google_fonts: ^8.1.0
   shared_preferences: ^2.5.5
   video_player: ^2.9.2
   vibration: ^3.1.8
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:
@@ -27,6 +31,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  generate: true
   uses-material-design: true
   fonts:
     - family: Fredoka
@@ -36,6 +41,7 @@ flutter:
       fonts:
         - asset: assets/fonts/Baloo2.ttf
   assets:
+    - assets/licenses/
     - assets/audio/
     - assets/audio/music/
     - assets/ui/difficulties/
@@ -56,3 +62,4 @@ flutter:
     - assets/boards/campaign/stage_04/
     - assets/worlds/
     - assets/chests/
+    - assets/gomi/

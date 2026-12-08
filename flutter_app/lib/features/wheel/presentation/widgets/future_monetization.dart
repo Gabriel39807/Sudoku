@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/theme_palette.dart';
 import '../../../../shared/widgets/candy.dart';
 import '../../domain/wheel_reward.dart';
+import '../../../../l10n/l10n.dart';
 
 // ── Future monetization ─────────────────────────────────────────────────
 
@@ -17,12 +18,12 @@ class FutureMonetization extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             MonetButton(
-              icon: Icons.play_circle_outline, title: 'Ver anuncio', subtitle: '+1 giro', palette: palette,
+              icon: Icons.play_circle_outline, title: context.l10n.wheelVerAnuncio, subtitle: context.l10n.wheelT1Giro, palette: palette,
               spinType: SpinType.ad,
             ),
             const SizedBox(width: 10),
             MonetButton(
-              icon: Icons.shopping_cart_outlined, title: 'Comprar giros', subtitle: '3 / 10 / 25', palette: palette,
+              icon: Icons.shopping_cart_outlined, title: context.l10n.wheelComprarGiros, subtitle: '3 / 10 / 25', palette: palette,
               spinType: SpinType.premium,
             ),
           ],
@@ -78,7 +79,7 @@ class MonetButton extends StatelessWidget {
               color: const Color(0x80200A52),
               borderRadius: BorderRadius.circular(4),
             ),
-            child: Text('PRÓXIMAMENTE',
+            child: Text(context.l10n.campaignProximamente,
                 style: TextStyle(fontSize: 7, fontWeight: FontWeight.bold, letterSpacing: 1, color: CandyColors.gold)),
           ),
         ],

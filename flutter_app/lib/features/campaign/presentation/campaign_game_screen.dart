@@ -28,6 +28,7 @@ import '../../onboarding/application/onboarding_provider.dart';
 import '../../onboarding/presentation/tutorial_overlay.dart';
 import '../../../shared/widgets/game_modal_card.dart';
 import 'campaign_level_complete_card.dart';
+import '../../../l10n/l10n.dart';
 
 class CampaignGameScreen extends ConsumerStatefulWidget {
   final int level;
@@ -36,6 +37,8 @@ class CampaignGameScreen extends ConsumerStatefulWidget {
   final VoidCallback? onContinue;
   final VoidCallback? onRepeat;
   final VoidCallback? onHome;
+  /// The level card's MAPA button.
+  final VoidCallback? onMap;
 
   const CampaignGameScreen({
     super.key,
@@ -45,6 +48,7 @@ class CampaignGameScreen extends ConsumerStatefulWidget {
     this.onContinue,
     this.onRepeat,
     this.onHome,
+    this.onMap,
   });
 
   @override
@@ -166,7 +170,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                                     const SizedBox(height: 24),
                                     ElevatedButton(
                                       onPressed: () => widget.onHome?.call(),
-                                      child: const Text('VOLVER AL INICIO'),
+                                      child: Text(context.l10n.campaignVolverAlInicio),
                                     ),
                                   ],
                                 ),
@@ -233,7 +237,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
                               result: _isDefeat ? null : _result,
                               onContinue: _onContinue,
                               onRepeat: _onRepeat,
-                              onHome: _onHome,
+                              onHome: _onMap,
                             ),
                         if ((_showTutorial || _dismissingTutorial) && TutorialOverlay.lessons.containsKey(widget.level))
                           AnimatedOpacity(
@@ -304,7 +308,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
     });
   }
 
-  Future<void> _onHome() async {
+  Future<void> _onMap() async {
     if (!mounted) return;
     await showHeldRewards(context, ref);
     if (!mounted || !_levelComplete) return;
@@ -315,7 +319,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(gameProvider.notifier).finishSession();
-      widget.onHome?.call();
+      widget.onMap?.call();
     });
   }
 
@@ -331,22 +335,22 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
             children: [
               const Icon(Icons.exit_to_app, size: 48, color: CandyColors.gold),
               const SizedBox(height: 16),
-              const Text('SALIR DEL NIVEL',
+              Text(context.l10n.campaignSalirDelNivel,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2)),
               const SizedBox(height: 8),
-              const Text('Guardá para seguir después donde lo dejaste.\nSi abandonás, perdés el progreso del nivel.',
+              Text(context.l10n.campaignGuardaParaSeguirDespues,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, color: Colors.white)),
               const SizedBox(height: 24),
               CandyButton(
-                label: 'GUARDAR Y SALIR',
+                label: context.l10n.campaignGuardarYSalir,
                 icon: Icons.save,
                 expand: true,
                 onPressed: () => Navigator.pop(ctx, GameExitAction.save),
               ),
               const SizedBox(height: 12),
               CandyButton(
-                label: 'ABANDONAR',
+                label: context.l10n.campaignAbandonar,
                 icon: Icons.delete_outline,
                 color: CandyColors.red,
                 expand: true,
@@ -354,7 +358,7 @@ class _CampaignGameScreenState extends ConsumerState<CampaignGameScreen> {
               ),
               const SizedBox(height: 12),
               CandyButton(
-                label: 'SEGUIR JUGANDO',
+                label: context.l10n.campaignSeguirJugando,
                 icon: Icons.play_arrow_rounded,
                 color: CandyColors.blue,
                 expand: true,
@@ -396,11 +400,11 @@ class _CampaignPauseOverlay extends ConsumerWidget {
               children: [
                 const Icon(Icons.pause_circle_filled, size: 64, color: CandyColors.gold),
                 const SizedBox(height: 16),
-                Text('NIVEL $level PAUSADO',
+                Text(context.l10n.campaignNivelPausado(level),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 2)),
                 const SizedBox(height: 24),
                 CandyButton(
-                  label: 'CONTINUAR',
+                  label: context.l10n.menuContinuar,
                   icon: Icons.play_arrow_rounded,
                   expand: true,
                   height: 58,

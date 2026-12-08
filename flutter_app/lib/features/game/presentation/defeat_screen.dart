@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../shared/widgets/candy.dart';
+import '../../../shared/widgets/candy_kitty.dart';
 import '../application/game_provider.dart';
 import 'widgets/game_hud.dart';
+import '../../../l10n/l10n.dart';
 
 class DefeatScreen extends ConsumerWidget {
   final String difficulty;
@@ -41,26 +43,25 @@ class DefeatScreen extends ConsumerWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.heart_broken_rounded, size: 96, color: Color(0xFFFF4D6D))
+                    const CandyKitty(mood: KittyMood.sad, size: 170)
                         .animate()
                         .scale(begin: const Offset(0.3, 0.3), duration: 600.ms, curve: Curves.elasticOut)
                         .then()
                         .shake(duration: 500.ms),
                     const SizedBox(height: 12),
-                    const CandyBanner('DERROTA', color: CandyColors.red, fontSize: 30),
+                    CandyBanner(context.l10n.gameDerrota, color: CandyColors.red, fontSize: 30),
                     const SizedBox(height: 8),
                     Text(difficultyLabel(difficulty),
                         style: const TextStyle(
                             fontWeight: FontWeight.w900, letterSpacing: 3, color: CandyColors.gold)),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Llegaste al máximo de errores.\n¡La próxima sale!',
+                    Text(context.l10n.gameLlegasteAlMaximoDe,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 16, color: Colors.white),
                     ),
                     const SizedBox(height: 22),
                     CandyButton(
-                      label: 'REINTENTAR',
+                      label: context.l10n.campaignReintentar,
                       icon: Icons.replay_rounded,
                       color: CandyColors.green,
                       height: 60,
@@ -70,7 +71,7 @@ class DefeatScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     CandyButton(
-                      label: 'MENÚ',
+                      label: context.l10n.gameMenu,
                       icon: Icons.home_rounded,
                       color: CandyColors.blue,
                       expand: true,

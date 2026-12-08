@@ -62,9 +62,14 @@ final playerLevelProvider = NotifierProvider<PlayerLevelNotifier, PlayerLevel>(
 // ── Achievements ────────────────────────────────────────────────────────────
 
 class AchievementNotifier extends Notifier<Map<String, Achievement>> {
+  /// Completes when the save has been read. Updates wait for it: they are the
+  /// first thing to touch this provider when a game ends, and evaluating an
+  /// empty map repeated old achievements and overwrote the stored ones.
+  late Future<void> _ready;
+
   @override
   Map<String, Achievement> build() {
-    _load();
+    _ready = _load();
     return {};
   }
 
@@ -73,6 +78,7 @@ class AchievementNotifier extends Notifier<Map<String, Achievement>> {
   }
 
   Future<void> checkAndUpdate(String id, int newProgress) async {
+    await _ready;
     final registry = AchievementRegistry.byId(id);
     if (registry == null) return;
     final current = state[id] ?? registry;
@@ -97,6 +103,7 @@ class AchievementNotifier extends Notifier<Map<String, Achievement>> {
 
   // Batch update multiple achievements at once
   Future<List<String>> checkBatch(Map<String, int> updates) async {
+    await _ready;
     final newlyUnlocked = <String>[];
     var changed = false;
 

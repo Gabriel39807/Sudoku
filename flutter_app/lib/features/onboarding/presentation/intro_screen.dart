@@ -7,6 +7,7 @@ import '../../campaign/domain/campaign_level.dart';
 import '../application/onboarding_provider.dart';
 import '../../../shared/widgets/candy.dart';
 import '../../campaign/presentation/widgets/level_complete/stars_row.dart';
+import '../../../l10n/l10n.dart';
 
 class IntroScreen extends ConsumerStatefulWidget {
   const IntroScreen({super.key});
@@ -17,13 +18,13 @@ class IntroScreen extends ConsumerStatefulWidget {
 
 class _IntroScreenState extends ConsumerState<IntroScreen> {
   /// What the journey promises, one idea per card.
-  static const _steps = [
-    ('SUDOKU no es solo números.', Icons.grid_on_rounded, CandyColors.purple),
-    ('Es concentración.', Icons.psychology_rounded, CandyColors.blue),
-    ('Patrones.', Icons.extension_rounded, CandyColors.green),
-    ('Velocidad.', Icons.bolt_rounded, CandyColors.orange),
-    ('Dominio.', Icons.emoji_events_rounded, CandyColors.pink),
-    ('Aquí comienza tu viaje.', Icons.map_rounded, CandyColors.purple),
+  static List<(String, IconData, Color)> get _steps => [
+    ( currentL10n.onboardingSudokuNoEsSolo, Icons.grid_on_rounded, CandyColors.purple),
+    ( currentL10n.onboardingEsConcentracion, Icons.psychology_rounded, CandyColors.blue),
+    ( currentL10n.onboardingPatrones, Icons.extension_rounded, CandyColors.green),
+    ( currentL10n.onboardingVelocidad, Icons.bolt_rounded, CandyColors.orange),
+    ( currentL10n.onboardingDominio, Icons.emoji_events_rounded, CandyColors.pink),
+    ( currentL10n.onboardingAquiComienzaTuViaje, Icons.map_rounded, CandyColors.purple),
   ];
 
   int _index = 0;
@@ -93,7 +94,7 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      const FittedBox(child: CandyBanner('¡BIENVENIDO!', fontSize: 30)),
+                      FittedBox(child: CandyBanner(context.l10n.onboardingBienvenido, fontSize: 30)),
                       const SizedBox(height: 24),
                       AnimatedSwitcher(
                         duration: 450.ms,
@@ -112,7 +113,7 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
                                 Text(
                                   text,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontFamily: CandyFonts.display,
                                     fontSize: 26,
                                     color: Colors.white,
@@ -146,14 +147,14 @@ class _IntroScreenState extends ConsumerState<IntroScreen> {
                         height: 70,
                         child: _showButton
                             ? CandyButton(
-                                label: 'COMENZAR',
+                                label: context.l10n.campaignComenzar,
                                 color: CandyColors.green,
                                 height: 62,
                                 fontSize: 22,
                                 onPressed: _onStart,
                               ).animate().scale(duration: 500.ms, curve: Curves.elasticOut)
-                            : const Center(
-                                child: Text('Toca para seguir', style: TextStyle(color: Colors.white70)),
+                            : Center(
+                                child: Text(context.l10n.onboardingTocaParaSeguir, style: TextStyle(color: Colors.white70)),
                               ),
                       ),
                     ],

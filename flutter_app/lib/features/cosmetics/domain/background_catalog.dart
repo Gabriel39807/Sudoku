@@ -1,6 +1,7 @@
 import '../../../shared/rarity.dart';
 import 'background_cosmetic.dart';
 import 'collection_backgrounds.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 class BackgroundCatalog {
   BackgroundCatalog._();
@@ -168,10 +169,11 @@ class BackgroundCatalog {
 
 class _BackgroundEntry {
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final int? unlockLevel;
   final Rarity rarity;
   final BackgroundMotion? motion;
 
-  const _BackgroundEntry(this.id, this.name, this.unlockLevel, this.rarity, [this.motion]);
+  const _BackgroundEntry(this.id, String name, this.unlockLevel, this.rarity, [this.motion]) : _name = name;
 }

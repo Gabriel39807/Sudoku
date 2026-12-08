@@ -1,3 +1,4 @@
+import '../../../l10n/catalog/catalog.dart';
 enum LessonCategory {
   beginner,
   intermediate,
@@ -8,15 +9,15 @@ enum LessonCategory {
   String get label {
     switch (this) {
       case LessonCategory.beginner:
-        return 'Principiante';
+        return tr('Principiante');
       case LessonCategory.intermediate:
-        return 'Intermedio';
+        return tr('Intermedio');
       case LessonCategory.advanced:
-        return 'Avanzado';
+        return tr('Avanzado');
       case LessonCategory.expert:
-        return 'Experto';
+        return tr('Experto');
       case LessonCategory.master:
-        return 'Maestro';
+        return tr('Maestro');
     }
   }
 

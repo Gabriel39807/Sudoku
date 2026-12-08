@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../../../../l10n/l10n.dart';
 
 class ObjectiveFeedback extends StatelessWidget {
   final int stars;
@@ -46,27 +47,27 @@ class ObjectiveFeedback extends StatelessWidget {
             children: [
               Icon(Icons.star_border, size: 16, color: Colors.amber.shade300),
               const SizedBox(width: 6),
-              Text('OBJETIVO PERDIDO',
+              Text(context.l10n.campaignObjetivoPerdido,
                   style: TextStyle(
                     fontSize: 10, fontWeight: FontWeight.w900,                    color: Colors.amber.shade300,
                   )),
             ],
           ),
           const SizedBox(height: 10),
-          ObjectiveRow(icon: Icons.timer_outlined, label: 'Tiempo', ok: timeOk, detail: '$elapsedSeconds s / $maxTime s'),
+          ObjectiveRow(icon: Icons.timer_outlined, label: context.l10n.campaignTiempo, ok: timeOk, detail: '$elapsedSeconds s / $maxTime s'),
           const SizedBox(height: 4),
-          ObjectiveRow(icon: Icons.block, label: 'Sin errores', ok: noErrors, detail: mistakes > 0 ? '$mistakes error${mistakes > 1 ? 'es' : ''}' : '0'),
+          ObjectiveRow(icon: Icons.block, label: context.l10n.campaignSinErrores, ok: noErrors, detail: mistakes > 0 ? context.l10n.campaignErroresN(mistakes) : '0'),
           if (hints > 0) ...[
             const SizedBox(height: 4),
-            ObjectiveRow(icon: Icons.lightbulb_outline, label: 'Sin ayudas', ok: noHints, detail: '$hints ayuda${hints > 1 ? 's' : ''}'),
+            ObjectiveRow(icon: Icons.lightbulb_outline, label: context.l10n.campaignSinAyudas, ok: noHints, detail: context.l10n.campaignAyudasN(hints)),
           ],
           if (retries > 0) ...[
             const SizedBox(height: 4),
-            ObjectiveRow(icon: Icons.replay, label: 'Sin reinicios', ok: noRetries, detail: '$retries reinicio${retries > 1 ? 's' : ''}'),
+            ObjectiveRow(icon: Icons.replay, label: context.l10n.campaignSinReinicios, ok: noRetries, detail: context.l10n.campaignReiniciosN(retries)),
           ],
           if (continueCount > 0) ...[
             const SizedBox(height: 4),
-            ObjectiveRow(icon: Icons.autorenew, label: 'Sin continuar', ok: noContinues, detail: '$continueCount continuacione${continueCount > 1 ? 's' : ''}'),
+            ObjectiveRow(icon: Icons.autorenew, label: context.l10n.campaignSinContinuar, ok: noContinues, detail: context.l10n.campaignContinuacionesN(continueCount)),
           ],
           if (noErrors && noHints && noRetries && noContinues && !timeOk) ...[],
           const SizedBox(height: 10),
@@ -75,7 +76,7 @@ class ObjectiveFeedback extends StatelessWidget {
             children: [
               Icon(Icons.auto_awesome, size: 12, color: Colors.amber.shade300),
               const SizedBox(width: 6),
-              Text('Reintentá para conseguir PLATINO',
+              Text(context.l10n.campaignReintentaParaConseguirPlatino,
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.amber.shade300)),
             ],
           ),
@@ -152,11 +153,11 @@ class OneStarFeedback extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FeedbackRow(icon: Icons.block, label: 'Errores', value: mistakes.toString()),
+          FeedbackRow(icon: Icons.block, label: context.l10n.campaignErrores, value: mistakes.toString()),
           const SizedBox(height: 4),
-          FeedbackRow(icon: Icons.lightbulb_outline, label: 'Ayudas', value: hints.toString()),
+          FeedbackRow(icon: Icons.lightbulb_outline, label: context.l10n.campaignAyudas, value: hints.toString()),
           const SizedBox(height: 4),
-          FeedbackRow(icon: Icons.timer_outlined, label: 'Tiempo', value: '$elapsedSeconds s'),
+          FeedbackRow(icon: Icons.timer_outlined, label: context.l10n.campaignTiempo, value: '$elapsedSeconds s'),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

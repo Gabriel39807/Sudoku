@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../domain/campaign_level.dart';
 import '../../../domain/defeat_message.dart';
+import '../../../../../l10n/l10n.dart';
 
 class HeaderSection extends StatelessWidget {
   final bool isBoss;
@@ -34,9 +35,9 @@ class HeaderSection extends StatelessWidget {
           const Icon(Icons.sentiment_dissatisfied, size: 34, color: Colors.redAccent)
               .animate().fade().scale(begin: Offset(0, 0), curve: Curves.easeOutBack),
           const SizedBox(height: 4),
-          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(defeat?.title ?? 'INTÉNTALO DE NUEVO', color: CandyColors.red, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
+          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(defeat?.title ??  context.l10n.campaignIntentaloDeNuevo, color: CandyColors.red, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
-          Text(defeat?.subtitle ?? 'Nivel $level · Reintenta para avanzar',
+          Text(defeat?.subtitle ??  context.l10n.campaignNivelReintentaParaAvanzar(level),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
@@ -44,31 +45,31 @@ class HeaderSection extends StatelessWidget {
           Icon(Icons.whatshot, size: 34, color: Colors.orange.shade400)
               .animate().shake(duration: 600.ms),
           const SizedBox(height: 4),
-          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner('JEFE DERROTADO', color: CandyColors.orange, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
+          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(context.l10n.campaignJefeDerrotado, color: CandyColors.orange, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
           Text('${bossType?.label ?? ''} · ${bossType?.description ?? ''}',
               style: const TextStyle(fontSize: 11, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
         ] else if (stars == 3) ...[
-          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner('PERFECTO', color: CandyColors.orange, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
+          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(context.l10n.campaignPerfecto, color: CandyColors.orange, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
-          Text('Nivel $level · $stageName',
+          Text(context.l10n.campaignNivel2(level, stageName),
               style: const TextStyle(fontSize: 13, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
         ] else if (stars == 2) ...[
-          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner('NIVEL SUPERADO', color: CandyColors.green, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
+          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(context.l10n.campaignNivelSuperado, color: CandyColors.green, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
-          Text('Nivel $level · $stageName',
+          Text(context.l10n.campaignNivel2(level, stageName),
               style: const TextStyle(fontSize: 13, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
         ] else ...[
-          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner('NIVEL SUPERADO', color: CandyColors.pink, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
+          FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(context.l10n.campaignNivelSuperado, color: CandyColors.pink, fontSize: 22)).animate().fade(delay: 300.ms, duration: 400.ms),
           const SizedBox(height: 4),
-          Text('Todavía podés mejorar este nivel',
+          Text(context.l10n.campaignTodaviaPodesMejorarEste,
               style: const TextStyle(fontSize: 12, color: Colors.white),
           ).animate().fade(delay: 400.ms, duration: 400.ms),
           const SizedBox(height: 2),
-          Text('Nivel $level · $stageName',
+          Text(context.l10n.campaignNivel2(level, stageName),
               style: const TextStyle(fontSize: 12, color: Colors.white),
           ).animate().fade(delay: 450.ms, duration: 400.ms),
         ],

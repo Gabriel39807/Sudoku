@@ -14,7 +14,8 @@ import '../../economy/domain/economy_config.dart';
 import '../../economy/domain/wallet.dart';
 import 'widgets/double_badge.dart';
 import 'widgets/future_monetization.dart';
-import 'widgets/insufficient_tokens_dialog.dart';
+import '../../../ui/currency/currency_type.dart';
+import '../../economy/presentation/not_enough_dialog.dart';
 import 'widgets/purchase_feedback.dart';
 import 'widgets/result_overlay.dart';
 import 'widgets/spin_button.dart';
@@ -23,13 +24,14 @@ import 'widgets/wheel_close_button.dart';
 import 'widgets/wheel_particles.dart';
 import 'widgets/wheel_section.dart';
 import 'widgets/wheel_status_header.dart';
+import '../../../l10n/l10n.dart';
 
 void showRouletteModal(BuildContext context) {
   try {
     showGeneralDialog(
       context: context,
       barrierDismissible: false,
-      barrierLabel: 'Ruleta',
+      barrierLabel:  context.l10n.menuRuleta,
       barrierColor: const Color(0xCC1B0B4B),
       transitionDuration: const Duration(milliseconds: 300),
       pageBuilder: (ctx, anim, _) => _RouletteBody(),
@@ -203,7 +205,7 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
   Future<void> _buyWithTokens(int cost, int spins) async {
     if (_purchaseAnimCtrl.isAnimating) return;
     if (ref.read(walletProvider).tokens < cost) {
-      showInsufficientTokensDialog(context, ref.palette);
+      _notEnoughTokens(cost);
       return;
     }
     final outcome = await ref.read(wheelProvider.notifier).buyWithTokens(cost, spins);
@@ -218,9 +220,13 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
       case SpinPurchaseOutcome.spinLimit:
         _flashLimit();
       case SpinPurchaseOutcome.insufficientTokens:
-        showInsufficientTokensDialog(context, ref.palette);
+        _notEnoughTokens(cost);
     }
   }
+
+  void _notEnoughTokens(int cost) =>
+      showNotEnough(context,
+          currency: CurrencyType.tokens, missing: cost - ref.read(walletProvider).tokens, fromWheel: true);
 
   void _flashLimit() {
     setState(() => _showingLimit = true);
@@ -344,7 +350,7 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
   }
 
   List<Widget> _header(WheelState state) => [
-        const CandyBanner('RULETA', color: CandyColors.pink, fontSize: 24),
+        CandyBanner(context.l10n.wheelRuleta, color: CandyColors.pink, fontSize: 24),
         const SizedBox(height: 12),
         AnimatedBuilder(
           animation: _purchaseAnimCtrl,
@@ -373,10 +379,10 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
 
   List<Widget> _actions(WheelState state, Wallet wallet, AppPalette p) => [
         if (state.status == WheelStatus.offline)
-          const StatusMessage(
+          StatusMessage(
             icon: Icons.wifi_off,
-            message: 'Sin conexión',
-            submessage: 'Conéctate para sincronizar recompensas',
+            message: context.l10n.wheelSinConexion,
+            submessage:  context.l10n.wheelConectateParaSincronizarRecompensas,
             color: Colors.white,
           )
         else if (state.status == WheelStatus.ready)
@@ -391,10 +397,9 @@ class _RouletteBodyState extends ConsumerState<_RouletteBody>
           palette: p,
         ),
         if (_showingLimit)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 4),
-            child: Text(
-              'Límite: ${EconomyConfig.wheelMaxStoredSpins} giros almacenados. Usa algunos antes de comprar más.',
+            child: Text(context.l10n.wheelLimiteGirosAlmacenadosUsa(EconomyConfig.wheelMaxStoredSpins),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: CandyColors.gold),
             ),

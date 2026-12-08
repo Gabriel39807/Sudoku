@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../application/onboarding_provider.dart';
 import '../../economy/application/wallet_provider.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
+import '../../../l10n/l10n.dart';
 
 class GradualUnlockScreen extends ConsumerStatefulWidget {
   const GradualUnlockScreen({super.key});
@@ -18,26 +19,26 @@ class _GradualUnlockScreenState extends ConsumerState<GradualUnlockScreen>
   late final AnimationController _ctrl;
   int _step = 0;
 
-  final _steps = [
+  List<_UnlockItem> get _steps => [
     _UnlockItem(
       icon: Icons.star,
-      label: 'Nuevos desafíos desbloqueados',
-      desc: 'Has completado el tutorial.\nNuevos modos te esperan.',
+      label: currentL10n.onboardingNuevosDesafiosDesbloqueados,
+      desc:  currentL10n.onboardingHasCompletadoElTutorial,
     ),
     _UnlockItem(
       icon: Icons.calendar_today,
-      label: 'Desafío Diario',
-      desc: 'Un reto nuevo cada día.\nCompleta todos los días del mes.',
+      label: currentL10n.onboardingDesafioDiario,
+      desc:  currentL10n.onboardingUnRetoNuevoCada,
     ),
     _UnlockItem(
       icon: Icons.store,
-      label: 'Tienda',
-      desc: 'Consigue cosméticos y ventajas\njugando.',
+      label: currentL10n.menuTienda,
+      desc:  currentL10n.onboardingConsigueCosmeticosYVentajas,
     ),
     _UnlockItem(
       icon: Icons.palette,
-      label: 'Personalización',
-      desc: 'Haz el juego tuyo.\nFondos, colores y más.',
+      label: currentL10n.onboardingPersonalizacion,
+      desc:  currentL10n.onboardingHazElJuegoTuyo,
     ),
   ];
 
@@ -164,7 +165,7 @@ class _GradualUnlockScreenState extends ConsumerState<GradualUnlockScreen>
         const Icon(Icons.celebration, size: 56, color: Colors.amber)
             .animate().scale(curve: Curves.easeOutBack),
         const SizedBox(height: 16),
-        const Text('¡TUTORIAL COMPLETADO!',
+        Text(context.l10n.onboardingTutorialCompletado,
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w900,
@@ -172,16 +173,16 @@ class _GradualUnlockScreenState extends ConsumerState<GradualUnlockScreen>
               color: Colors.white,
             )),
         const SizedBox(height: 8),
-        const Text('Has ganado:',
+        Text(context.l10n.onboardingHasGanado,
             style: TextStyle(fontSize: 14, color: Colors.white54)),
         const SizedBox(height: 16),
-        _RewardRow(icon: Icons.stars, label: '100 GEMAS', color: const Color(0xFFE91E63)),
+        _RewardRow(icon: Icons.stars, label: context.l10n.onboardingT100Gemas, color: const Color(0xFFE91E63)),
         const SizedBox(height: 6),
-        _RewardRow(icon: Icons.token, label: '25 Fichas', color: Colors.cyan),
+        _RewardRow(icon: Icons.token, label: context.l10n.onboardingT25Fichas, color: Colors.cyan),
         const SizedBox(height: 6),
-        _RewardRow(icon: Icons.wallpaper, label: 'Fondo: Horizonte Celestial', color: Colors.purple.shade200),
+        _RewardRow(icon: Icons.wallpaper, label: context.l10n.onboardingFondoHorizonteCelestial, color: Colors.purple.shade200),
         const SizedBox(height: 6),
-        _RewardRow(icon: Icons.emoji_events, label: 'Insignia: Iniciado', color: Colors.greenAccent),
+        _RewardRow(icon: Icons.emoji_events, label: context.l10n.onboardingInsigniaIniciado, color: Colors.greenAccent),
       ],
     ).animate().fade(duration: 600.ms);
   }
@@ -245,9 +246,8 @@ class _FinishButton extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(27),
-            child: const Center(
-              child: Text(
-                'IR AL INICIO',
+            child: Center(
+              child: Text(context.l10n.onboardingIrAlInicio,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w900,

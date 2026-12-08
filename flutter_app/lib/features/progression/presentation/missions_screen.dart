@@ -5,6 +5,7 @@ import '../../../shared/widgets/candy.dart';
 import '../application/progression_provider.dart';
 import '../domain/daily_mission.dart';
 import 'reward_chips.dart';
+import '../../../l10n/l10n.dart';
 
 /// Today's missions: what to do, how far along they are and what they pay.
 class MissionsScreen extends ConsumerStatefulWidget {
@@ -30,7 +31,7 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
     final done = missions.where((m) => m.completed).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('MISIONES'), centerTitle: true),
+      appBar: AppBar(title: Text(context.l10n.progressionMisiones), centerTitle: true),
       body: CandySheet(
         colors: const [Color(0xFFE8663D), Color(0xFFB03A8C), Color(0xFF4A3FB8)],
         child: missions.isEmpty
@@ -65,7 +66,7 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.all(24),
         child: Column(
@@ -73,9 +74,9 @@ class _Empty extends StatelessWidget {
           children: [
             Icon(Icons.hourglass_empty, size: 56, color: Colors.white),
             SizedBox(height: 12),
-            CandyBanner('No hay misiones hoy'),
+            CandyBanner(context.l10n.progressionNoHayMisionesHoy),
             SizedBox(height: 12),
-            Text('Vuelve mañana para nuevos desafíos.', textAlign: TextAlign.center),
+            Text(context.l10n.progressionVuelveMananaParaNuevos, textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -92,10 +93,9 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const CandyBanner('MISIONES DIARIAS', color: CandyColors.orange),
+        CandyBanner(context.l10n.progressionMisionesDiarias, color: CandyColors.orange),
         const SizedBox(height: 10),
-        const Text(
-          'Completa desafíos para ganar XP, gemas y fichas',
+        Text(context.l10n.progressionCompletaDesafiosParaGanar,
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, color: Colors.white, shadows: candyTextShadow),
         ),
@@ -112,9 +112,8 @@ class _Summary extends StatelessWidget {
               ),
           ],
         ),
-        Text(
-          '$done de $total completadas',
-          style: const TextStyle(
+        Text(context.l10n.progressionDeCompletadas(done, total),
+          style: TextStyle(
             fontFamily: CandyFonts.display,
             fontSize: 20,
             fontWeight: FontWeight.w800,
@@ -135,10 +134,10 @@ class _MissionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final done = mission.completed;
     final (color, label) = switch (mission.difficulty) {
-      MissionDifficulty.easy => (CandyColors.green, 'FÁCIL'),
-      MissionDifficulty.medium => (CandyColors.blue, 'MEDIO'),
-      MissionDifficulty.hard => (CandyColors.purple, 'DIFÍCIL'),
-      MissionDifficulty.elite => (CandyColors.orange, 'ÉLITE'),
+      MissionDifficulty.easy => (CandyColors.green,  context.l10n.gameFacil),
+      MissionDifficulty.medium => (CandyColors.blue,  context.l10n.gameMedio),
+      MissionDifficulty.hard => (CandyColors.purple,  context.l10n.gameDificil),
+      MissionDifficulty.elite => (CandyColors.orange,  context.l10n.progressionElite),
     };
     final icon = switch (mission.id) {
       'play_three' => Icons.sports_esports,
@@ -176,7 +175,7 @@ class _MissionCard extends StatelessWidget {
                   children: [
                     Text(
                       mission.title,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: CandyFonts.display,
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
@@ -236,9 +235,9 @@ class _MissionCard extends StatelessWidget {
             ],
           ),
           if (done)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 6),
-              child: Text('¡COMPLETADA!',
+              child: Text(context.l10n.progressionCompletada,
                   style: TextStyle(
                       fontFamily: CandyFonts.display,
                       fontWeight: FontWeight.w800,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../domain/campaign_level.dart';
+import '../../../../../l10n/l10n.dart';
 
 class NextLevelPreview extends StatelessWidget {
   final int currentLevel;
@@ -20,10 +21,10 @@ class NextLevelPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final variantName = switch (nextStage.variant.boardSize) {
-      4 => 'Mini Sudoku',
-      6 => 'Sudoku 6×6',
-      8 => 'Sudoku 8×8',
-      _ => 'Sudoku Clásico',
+      4 => context.l10n.campaignMiniSudoku,
+      6 => context.l10n.campaignSudoku66,
+      8 => context.l10n.campaignSudoku88,
+      _ => context.l10n.campaignSudokuClasico,
     };
     return Container(
       padding: const EdgeInsets.all(14),
@@ -48,7 +49,7 @@ class NextLevelPreview extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('PRÓXIMO',
+              Text(context.l10n.campaignProximo,
                   style: TextStyle(
                     fontSize: 9, fontWeight: FontWeight.bold,                    color: isBossNext ? Colors.orange.shade300 : const Color(0xFFFFD700).withValues(alpha: 0.6),
                   )),
@@ -58,7 +59,7 @@ class NextLevelPreview extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('Nivel $nextLevel',
+              Text(context.l10n.campaignNivel3(nextLevel),
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white)),
               const SizedBox(width: 8),
               Container(
@@ -76,7 +77,7 @@ class NextLevelPreview extends StatelessWidget {
               ],
             ],
           ),
-          if (nextChapterName != 'Nuevo nivel') ...[
+          if (nextChapterName != context.l10n.campaignNuevoNivel) ...[
             const SizedBox(height: 4),
             Text(nextChapterName,
                 style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.35))),
@@ -122,7 +123,7 @@ class StageCompleteNotice extends StatelessWidget {
         children: [
           const Icon(Icons.check_circle, size: 20, color: Colors.greenAccent),
           const SizedBox(width: 10),
-          Text('${stageName} completado',
+          Text(context.l10n.campaignCompletado(stageName),
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.greenAccent)),
         ],
       ),
@@ -158,7 +159,7 @@ class ChapterCompletionBadge extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('CAPÍTULO $chapterNumber COMPLETADO',
+              Text(context.l10n.campaignCapituloCompletado(chapterNumber),
                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold,                      color: Colors.amber.withValues(alpha: 0.7))),
               Text(chapterName,
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white)),

@@ -1,5 +1,7 @@
 import 'package:go_router/go_router.dart';
 import '../navigator_key.dart';
+import '../../features/legal/domain/legal_documents.dart';
+import '../../features/legal/presentation/legal_screens.dart';
 import '../../features/menu/presentation/menu_screen.dart';
 import '../../features/difficulty/presentation/difficulty_screen.dart';
 import '../../features/game/presentation/game_screen.dart';
@@ -22,6 +24,7 @@ import '../../features/learning/presentation/academy_screen.dart';
 import '../../features/learning/presentation/lesson_screen.dart';
 import '../../features/onboarding/presentation/intro_screen.dart';
 import '../../features/onboarding/presentation/gradual_unlock_screen.dart';
+import '../../l10n/l10n.dart';
 
 final goRouter = GoRouter(
   navigatorKey: appNavigatorKey,
@@ -59,6 +62,30 @@ final goRouter = GoRouter(
           builder: (context, state) => const SettingsScreen(),
         ),
         GoRoute(
+          path: '/legal/privacy',
+          builder: (context, state) => LegalDocumentScreen(banner:  context.l10n.appPrivacidad, document: privacyPolicy),
+        ),
+        GoRoute(
+          path: '/legal/terms',
+          builder: (context, state) => LegalDocumentScreen(banner:  context.l10n.appTerminos, document: termsOfUse),
+        ),
+        GoRoute(
+          path: '/legal/odds',
+          builder: (context, state) => const OddsScreen(),
+        ),
+        GoRoute(
+          path: '/legal/purchases',
+          builder: (context, state) => LegalDocumentScreen(banner:  context.l10n.appCompras, document: purchasesPolicy),
+        ),
+        GoRoute(
+          path: '/legal/ads',
+          builder: (context, state) => LegalDocumentScreen(banner:  context.l10n.appAnuncios, document: adsPolicy),
+        ),
+        GoRoute(
+          path: '/legal/licenses',
+          builder: (context, state) => const LicensesScreen(),
+        ),
+        GoRoute(
           path: '/profile',
           builder: (context, state) => const ProfileScreen(),
         ),
@@ -66,7 +93,7 @@ final goRouter = GoRouter(
           path: '/customization',
           builder: (context, state) {
             final extra = state.extra as Map<String, dynamic>?;
-            final initialTab = extra?['initialTab'] as int? ?? 0;
+            final initialTab = extra?[ 'initialTab'] as int? ?? 0;
             return CustomizationScreen(initialTab: initialTab);
           },
         ),
@@ -106,7 +133,7 @@ final goRouter = GoRouter(
       path: '/game',
       builder: (context, state) {
         final extra = state.extra;
-        assert(extra != null && extra is String, '/game requires difficulty as String');
+        assert(extra != null && extra is String,  '/game requires difficulty as String');
         return GameScreen(difficulty: extra as String);
       },
     ),
@@ -114,7 +141,7 @@ final goRouter = GoRouter(
       path: '/campaign-game',
       builder: (context, state) {
         final extra = state.extra;
-        assert(extra != null && extra is Map, '/campaign-game requires extra as Map');
+        assert(extra != null && extra is Map,  '/campaign-game requires extra as Map');
         final data = extra as Map<String, dynamic>;
         if (data['restore'] == true) {
           return const CampaignShellScreen(level: 1, variant: SudokuVariant.mini4, restore: true);
@@ -129,7 +156,7 @@ final goRouter = GoRouter(
       path: '/victory',
       builder: (context, state) {
         final extra = state.extra;
-        assert(extra != null && extra is String, '/victory requires difficulty as extra');
+        assert(extra != null && extra is String,  '/victory requires difficulty as extra');
         return VictoryScreen(difficulty: extra as String);
       },
     ),
@@ -137,7 +164,7 @@ final goRouter = GoRouter(
       path: '/defeat',
       builder: (context, state) {
         final extra = state.extra;
-        assert(extra != null && extra is String, '/defeat requires difficulty as extra');
+        assert(extra != null && extra is String,  '/defeat requires difficulty as extra');
         return DefeatScreen(difficulty: extra as String);
       },
     ),

@@ -1,14 +1,18 @@
 import '../../game/domain/defeat_reason.dart';
 import 'boss_rules.dart';
 import 'campaign_level.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// The text of the defeat card of a campaign level: a title and a line that
 /// says why the level was lost.
 class DefeatMessage {
-  final String title;
-  final String subtitle;
+  final String _title;
 
-  const DefeatMessage(this.title, this.subtitle);
+  String get title => tr(_title);
+  final String _subtitle;
+  String get subtitle => tr(_subtitle);
+
+  const DefeatMessage(String title, String subtitle) : _title = title, _subtitle = subtitle;
 
   static DefeatMessage forLevel(int level, DefeatReason? reason) {
     final stage = CampaignStage.fromLevel(level);

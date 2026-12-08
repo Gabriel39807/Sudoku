@@ -4,6 +4,7 @@ import '../domain/streak_milestone_grant.dart';
 import '../domain/streak_progress.dart';
 import '../domain/streak_tier.dart';
 import 'streak_reward_pill.dart';
+import '../../../l10n/l10n.dart';
 
 /// The six milestones of the daily streak, exactly as they are paid
 /// ([EconomyConfig.dailyStreakMilestones]): reached ones are marked as claimed,
@@ -28,8 +29,7 @@ class StreakRewards extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 2, bottom: 6),
-          child: Text(
-            'RECOMPENSAS DE LA RACHA DIARIA',
+          child: Text(context.l10n.challengeRecompensasDeLaRacha,
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -143,8 +143,7 @@ class _MilestoneCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${milestone.days} días',
+                Text(context.l10n.challengeDias(milestone.days),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
@@ -230,23 +229,22 @@ class _StatusTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (claimed) {
-      return _tag('RECLAMADO', accent, filled: true);
+      return _tag( context.l10n.challengeReclamado, accent, filled: true);
     }
     if (next) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          _tag('PRÓXIMO', accent, filled: false),
+          _tag( context.l10n.campaignProximo, accent, filled: false),
           const SizedBox(height: 3),
           Text(
-            daysLeft == 1 ? 'Falta 1 día' : 'Faltan $daysLeft días',
+            daysLeft == 1 ? context.l10n.challengeFalta1Dia : context.l10n.challengeFaltanDias(daysLeft),
             style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.92)),
           ),
         ],
       );
     }
-    return Text(
-      'En $daysLeft d',
+    return Text(context.l10n.challengeEnD(daysLeft),
       style: const TextStyle(fontSize: 12, color: Colors.white70),
     );
   }

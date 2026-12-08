@@ -1,4 +1,5 @@
 import 'dart:ui' show Color;
+import '../l10n/catalog/catalog.dart';
 
 /// Single rarity scale shared by avatars, avatar frames and backgrounds.
 ///
@@ -13,11 +14,11 @@ enum Rarity {
 
   /// Player-visible name (Spanish).
   String get label => switch (this) {
-        Rarity.common => 'COMÚN',
-        Rarity.rare => 'RARO',
-        Rarity.epic => 'ÉPICO',
-        Rarity.legendary => 'LEGENDARIO',
-        Rarity.mythic => 'MÍTICO',
+        Rarity.common => tr('COMÚN'),
+        Rarity.rare => tr('RARO'),
+        Rarity.epic => tr('ÉPICO'),
+        Rarity.legendary => tr('LEGENDARIO'),
+        Rarity.mythic => tr('MÍTICO'),
       };
 
   String get labelShort => switch (this) {

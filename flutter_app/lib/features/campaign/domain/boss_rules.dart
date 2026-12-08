@@ -1,6 +1,7 @@
 import '../../economy/domain/economy_config.dart';
 import 'campaign_level.dart';
 import 'campaign_star_rules.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// The mechanics a boss level adds on top of the rules every campaign level
 /// has (see `CampaignLevelRules`). Pure data derived from the boss type and the
@@ -74,13 +75,13 @@ class BossRules {
   /// The mechanics in player-visible Spanish, one line each (boss intro).
   List<String> get summaryLines => [
         if (maxMistakes == 1)
-          '1 error = derrota'
+          tr('1 error = derrota')
         else if (maxMistakes != null)
-          'Máximo ${maxMistakes! - 1} ${maxMistakes! - 1 == 1 ? 'error' : 'errores'}: el siguiente es la derrota',
-        if (timeLimitSeconds != null) 'Tiempo límite: ${_clock(timeLimitSeconds!)}',
-        if (!allowHints) 'Sin pistas',
-        if (!allowNotes) 'Sin notas ni notas avanzadas',
-        if (fog) 'Niebla: solo ves tus números en la fila, columna y bloque de la celda elegida',
+          trf('Máximo {count} {unit}: el siguiente es la derrota', {'count': maxMistakes! - 1, 'unit': tr(maxMistakes! - 1 == 1 ? 'error' : 'errores')}),
+        if (timeLimitSeconds != null) trf('Tiempo límite: {time}', {'time': _clock(timeLimitSeconds!)}),
+        if (!allowHints) tr('Sin pistas'),
+        if (!allowNotes) tr('Sin notas ni notas avanzadas'),
+        if (fog) tr('Niebla: solo ves tus números en la fila, columna y bloque de la celda elegida'),
       ];
 
   static String _clock(int seconds) {

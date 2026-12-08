@@ -17,6 +17,7 @@ import '../../domain/background_catalog.dart';
 import '../../domain/special_rewards.dart';
 import 'board_backdrop.dart';
 import 'player_profile_avatar.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The section whose special pieces are on show.
 enum SpecialSlot { avatar, avatarFrame, boardFrame, background, sky, palette }
@@ -73,8 +74,8 @@ class SpecialsButton extends ConsumerWidget {
               Flexible(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text('ESPECIALES  $earned / ${goals.length}',
-                      style: const TextStyle(fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white)),
+                  child: Text(context.l10n.cosmeticsEspeciales(earned, goals.length),
+                      style: TextStyle(fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white)),
                 ),
               ),
             ],
@@ -211,14 +212,14 @@ class _SpecialsSheet extends ConsumerWidget {
                 Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: CandyFonts.display, fontSize: 14, color: Colors.white)),
+                    style: TextStyle(fontFamily: CandyFonts.display, fontSize: 14, color: Colors.white)),
                 Text(goal.requirement,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 11, color: Colors.white70)),
                 const SizedBox(height: 4),
                 LinearProgressIndicator(value: value / goal.target, minHeight: 5, color: CandyColors.gold),
-                Text(unlocked ? '¡Conseguido!' : '$value / ${goal.target}',
+                Text(unlocked ? context.l10n.cosmeticsConseguido : '$value / ${goal.target}',
                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
               ],
             ),

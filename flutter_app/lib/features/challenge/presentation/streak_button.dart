@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../shared/widgets/candy.dart';
 import '../domain/streak_tier.dart';
+import '../../../l10n/l10n.dart';
 
 class StreakButton extends StatefulWidget {
   /// The streak the player really has (the effective one, not the stored number
@@ -48,11 +49,11 @@ class _StreakButtonState extends State<StreakButton> with SingleTickerProviderSt
   bool get _hasLife => widget.streak > 0 || widget.completedToday;
 
   String get _tooltip {
-    if (!_hasLife) return 'Racha diaria: gana hoy para empezar';
-    final days = '${widget.streak} día${widget.streak == 1 ? '' : 's'}';
+    if (!_hasLife) return  context.l10n.challengeRachaDiariaGanaHoy;
+    final days = context.l10n.challengeDiasN(widget.streak);
     return widget.completedToday
-        ? 'Racha diaria: $days. Hoy ya sumaste'
-        : 'Racha diaria: $days. Gana hoy para mantenerla';
+        ? context.l10n.challengeRachaDiariaHoyYa(days)
+        :  context.l10n.challengeRachaDiariaGanaHoy2(days);
   }
 
   @override
@@ -143,7 +144,7 @@ class _StreakButtonState extends State<StreakButton> with SingleTickerProviderSt
               color: _hasLife ? null : Colors.white54,
             )),
         Text(
-          _hasLife ? '${widget.streak}' : 'RACHA',
+          _hasLife ? '${widget.streak}' : context.l10n.challengeRacha,
           style: TextStyle(
             fontFamily: CandyFonts.display,
             fontSize: _hasLife ? 20 : 11,

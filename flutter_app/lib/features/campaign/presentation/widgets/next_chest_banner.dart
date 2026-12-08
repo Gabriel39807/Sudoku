@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../shared/widgets/candy.dart';
 import '../../domain/chest.dart';
 import 'chest_art.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The bait at the top of a world: how close the next chest is.
 class NextChestBanner extends StatelessWidget {
@@ -25,7 +26,7 @@ class NextChestBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = ready ? '¡Abrí tu cofre!' : (left == 1 ? '¡Falta 1 nivel!' : '¡Faltan $left niveles!');
+    final text = ready ? context.l10n.campaignAbriTuCofre : (left == 1 ? context.l10n.campaignFalta1Nivel : context.l10n.campaignFaltanNiveles(left));
     return Container(
       constraints: const BoxConstraints(maxWidth: 360),
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),

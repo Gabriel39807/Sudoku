@@ -6,6 +6,7 @@ import '../domain/chest.dart';
 import 'widgets/chest_reward_lines.dart';
 import 'widgets/chest_show.dart';
 import 'world_background.dart';
+import '../../../l10n/l10n.dart';
 
 class WorldCompletionScreen extends StatefulWidget {
   final BiomeConfig biome;
@@ -61,7 +62,7 @@ class _WorldCompletionScreenState extends State<WorldCompletionScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const FittedBox(child: CandyBanner('MUNDO COMPLETADO', fontSize: 24)),
+                        FittedBox(child: CandyBanner(context.l10n.campaignMundoCompletado, fontSize: 24)),
                         const SizedBox(height: 8),
                         Text('${widget.biome.icon} ${widget.biome.name}',
                             textAlign: TextAlign.center,
@@ -73,7 +74,7 @@ class _WorldCompletionScreenState extends State<WorldCompletionScreen> {
                         ChestShow(
                           type: ChestType.completion,
                           lines: chestRewardLines(widget.result),
-                          buttonLabel: 'CONTINUAR',
+                          buttonLabel: context.l10n.menuContinuar,
                           onDone: () => Navigator.pop(context),
                         ),
                       ],

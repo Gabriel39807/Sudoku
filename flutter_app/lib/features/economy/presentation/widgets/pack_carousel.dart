@@ -7,6 +7,7 @@ import '../../domain/shop_catalog.dart';
 import '../../domain/wallet.dart';
 import 'consumable_visuals.dart';
 import 'pack_cover.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The packs of the shop. It turns on its own, endlessly, and waits while the
 /// player is touching it.
@@ -162,7 +163,7 @@ class _PackCard extends StatelessWidget {
                   pack.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: CandyFonts.display,
                     fontSize: 21,
                     fontWeight: FontWeight.w800,
@@ -177,8 +178,7 @@ class _PackCard extends StatelessWidget {
                   color: CandyColors.gold,
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: Text(
-                  'AHORRAS $saved %',
+                child: Text(context.l10n.economyAhorras(saved),
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
@@ -241,7 +241,7 @@ class _PackCard extends StatelessWidget {
           ),
           Text(
             'x$amount',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: CandyFonts.display,
               fontSize: 18,
               fontWeight: FontWeight.w800,

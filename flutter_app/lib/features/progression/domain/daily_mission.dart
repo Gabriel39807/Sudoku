@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import '../../economy/domain/economy_config.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 enum MissionDifficulty {
   easy,
@@ -158,28 +159,28 @@ class DailyMission {
 
   static String _titleFor(String id) {
     switch (id) {
-      case 'complete_easy': return 'Easy Clear';
-      case 'play_three': return 'Jugador Frecuente';
-      case 'perfect_win': return 'Día Perfecto';
-      case 'no_hints': return 'Sin Ayuda';
-      case 'solve_50': return 'Resolvedor';
-      case 'complete_expert': return 'Expert Clear';
-      case 'zero_errors': return 'Impecable';
-      case 'three_combos': return 'Racha';
+      case 'complete_easy': return tr('Easy Clear');
+      case 'play_three': return tr('Jugador Frecuente');
+      case 'perfect_win': return tr('Día Perfecto');
+      case 'no_hints': return tr('Sin Ayuda');
+      case 'solve_50': return tr('Resolvedor');
+      case 'complete_expert': return tr('Expert Clear');
+      case 'zero_errors': return tr('Impecable');
+      case 'three_combos': return tr('Racha');
       default: return id;
     }
   }
 
   static String _descFor(String id) {
     switch (id) {
-      case 'complete_easy': return 'Completa una partida en Easy';
-      case 'play_three': return 'Juega 3 partidas';
-      case 'perfect_win': return 'Victoria perfecta (sin errores ni pistas)';
-      case 'no_hints': return 'Completa una partida sin usar pistas';
-      case 'solve_50': return 'Resuelve 50 celdas';
-      case 'complete_expert': return 'Completa una partida en Expert';
-      case 'zero_errors': return 'Completa una partida con 0 errores';
-      case 'three_combos': return 'Alcanza 3 combos en una partida';
+      case 'complete_easy': return tr('Completa una partida en Easy');
+      case 'play_three': return tr('Juega 3 partidas');
+      case 'perfect_win': return tr('Victoria perfecta (sin errores ni pistas)');
+      case 'no_hints': return tr('Completa una partida sin usar pistas');
+      case 'solve_50': return tr('Resuelve 50 celdas');
+      case 'complete_expert': return tr('Completa una partida en Expert');
+      case 'zero_errors': return tr('Completa una partida con 0 errores');
+      case 'three_combos': return tr('Alcanza 3 combos en una partida');
       default: return id;
     }
   }

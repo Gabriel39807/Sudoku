@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 enum GameBackgroundTheme {
   darkSpace(
@@ -302,7 +303,8 @@ enum GameBackgroundTheme {
   );
 
   final String id;
-  final String label;
+  final String _label;
+  String get label => tr(_label);
   /// Sky of the landscape: top, then horizon.
   final List<Color> gradientColors;
   final String? assetPath;
@@ -311,12 +313,12 @@ enum GameBackgroundTheme {
 
   const GameBackgroundTheme({
     required this.id,
-    required this.label,
+    required String label,
     required this.gradientColors,
     this.assetPath,
     this.lockedByDefault = false,
     this.unlockCost = 0,
-  });
+  }) : _label = label;
 
   static const defaultBackground = GameBackgroundTheme.darkSpace;
 }

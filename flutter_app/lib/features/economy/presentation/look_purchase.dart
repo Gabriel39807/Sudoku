@@ -15,7 +15,10 @@ import '../../customization/domain/game_background_theme.dart';
 import '../../menu/presentation/widgets/sunburst.dart';
 import '../application/look_ownership_provider.dart';
 import '../application/wallet_provider.dart';
+import '../../../ui/currency/currency_type.dart';
+import 'not_enough_dialog.dart';
 import '../domain/look_unlocks.dart';
+import '../../../l10n/l10n.dart';
 
 /// The picture of any wearable piece.
 class LookPreview extends StatelessWidget {
@@ -85,7 +88,6 @@ bool ownsLook(WidgetRef ref, LookKind kind, String id) => switch (kind) {
 /// was bought.
 Future<bool> confirmAndBuyLook(BuildContext context, WidgetRef ref,
     {required LookKind kind, required String id, required int price, int? fullPrice}) async {
-  final messenger = ScaffoldMessenger.of(context);
   // The tile that asked may be rebuilt once owned; the navigator stays.
   final root = Navigator.of(context, rootNavigator: true).context;
   final wallet = ref.read(walletProvider.notifier);
@@ -101,9 +103,9 @@ Future<bool> confirmAndBuyLook(BuildContext context, WidgetRef ref,
   if (yes != true) return false;
   if (!await wallet.buyPremiumCosmetic(LookUnlocks.key(kind, id), price)) {
     Sfx.play(AudioEvent.purchaseFail);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('No te alcanzan las gemas')));
+    if (root.mounted) {
+      await showNotEnough(root, currency: CurrencyType.gems, missing: price - ref.read(walletProvider).gems);
+    }
     return false;
   }
   Sfx.play(AudioEvent.purchaseSuccess);
@@ -171,19 +173,19 @@ class LookBuyDialog extends StatelessWidget {
                       const SizedBox(width: 8),
                     ],
                     Text('$price',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: CandyFonts.display, fontSize: 30, color: Colors.white)),
                   ],
                 ),
                 Text(
-                  missing > 0 ? 'Te faltan $missing gemas' : 'Te quedarán ${gems - price} gemas',
+                  missing > 0 ? context.l10n.economyTeFaltanGemas(missing) : context.l10n.economyTeQuedaranGemas(gems - price),
                   style: TextStyle(color: missing > 0 ? CandyColors.gold : Colors.white70),
                 ),
                 const SizedBox(height: 14),
                 SizedBox(
                   width: double.infinity,
                   child: CandyButton(
-                    label: 'COMPRAR',
+                    label: context.l10n.economyComprar,
                     color: CandyColors.green,
                     height: 54,
                     expand: true,
@@ -192,7 +194,7 @@ class LookBuyDialog extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Ahora no', style: TextStyle(color: Colors.white)),
+                  child: Text(context.l10n.economyAhoraNo, style: TextStyle(color: Colors.white)),
                 ),
               ],
             ),

@@ -11,6 +11,8 @@ android {
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Needed by the reminders plugin to schedule on older Android.
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -37,6 +39,18 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+}
+
+// A plugin pulls a newer androidx.core than the Android plugin in use can build
+// against (1.19 needs compileSdk 37 and AGP 9.1): hold it at the last one that fits.
+configurations.all {
+    resolutionStrategy {
+        force("androidx.core:core:1.17.0", "androidx.core:core-ktx:1.17.0")
+    }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 flutter {

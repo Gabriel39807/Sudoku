@@ -85,10 +85,7 @@ class _CampaignShellScreenState extends ConsumerState<CampaignShellScreen> {
     // The last level of a world leads to its celebration and crown chest.
     final finished = worldFinishedBy(currentLevel);
     if (finished != null) {
-      final router = GoRouter.of(context);
-      router.go('/');
-      router.push('/campaign');
-      router.push('/campaign/world', extra: finished.datasetStage);
+      _openWorld(finished);
       return;
     }
 
@@ -119,6 +116,14 @@ class _CampaignShellScreenState extends ConsumerState<CampaignShellScreen> {
     context.go('/');
   }
 
+  /// The world's map, with the campaign and the menu behind it.
+  void _openWorld(CampaignStage stage) {
+    final router = GoRouter.of(context);
+    router.go('/');
+    router.push('/campaign');
+    router.push('/campaign/world', extra: stage.datasetStage);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loadingSave) {
@@ -147,6 +152,7 @@ class _CampaignShellScreenState extends ConsumerState<CampaignShellScreen> {
         onContinue: _onContinue,
         onRepeat: _onRepeat,
         onHome: _onHome,
+        onMap: () => _openWorld(CampaignStage.fromLevel(_currentLevel)),
       ),
     );
   }

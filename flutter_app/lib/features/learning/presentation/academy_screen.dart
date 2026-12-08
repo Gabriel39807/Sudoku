@@ -8,6 +8,7 @@ import '../domain/lesson_category.dart';
 import '../domain/learning_progress.dart';
 import '../data/lesson_catalog.dart';
 import '../application/learning_provider.dart';
+import '../../../l10n/l10n.dart';
 
 class AcademyScreen extends ConsumerWidget {
   const AcademyScreen({super.key});
@@ -35,7 +36,7 @@ class AcademyScreen extends ConsumerWidget {
                         .slideY(begin: -0.1),
                     // The only way out was the system back gesture.
                     IconButton(
-                      tooltip: 'Volver',
+                      tooltip: context.l10n.learningVolver,
                       onPressed: () => Navigator.of(context).maybePop(),
                       icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
                     ),
@@ -103,8 +104,8 @@ class _AcademyHeader extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _word('ACADEMIA', 46, Colors.white),
-                  _word('SUDOKU', 30, CandyColors.gold),
+                  _word( context.l10n.learningAcademia, 46, Colors.white),
+                  _word( context.l10n.learningSudoku, 30, CandyColors.gold),
                 ],
               ),
             ],
@@ -142,8 +143,7 @@ class _AcademyHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(
-          '$completed / $total técnicas dominadas',
+        Text(context.l10n.learningTecnicasDominadas(completed, total),
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontSize: 15,
@@ -209,7 +209,7 @@ class _CategorySection extends ConsumerWidget {
                     category.label.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: CandyFonts.display,
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
@@ -222,7 +222,7 @@ class _CategorySection extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Text(
                   '$catCompleted/${techniques.length}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: CandyFonts.display,
                     fontSize: 18,
                     fontWeight: FontWeight.w800,

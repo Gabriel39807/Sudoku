@@ -3,6 +3,7 @@ import '../../../../shared/widgets/candy.dart';
 import '../../../game/presentation/widgets/game_hud.dart';
 
 import '../../domain/sudoku_variant.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Header of a campaign level: level, board size or boss, and the clock. A time
 /// attack boss shows its countdown (red in the last 30 seconds, pulsing in the
@@ -39,10 +40,10 @@ class CampaignHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final left = countdown;
     return GameHud(
-      eyebrow: 'CAMPAÑA',
-      title: 'NIVEL $level',
+      eyebrow:  context.l10n.statsCampana,
+      title: context.l10n.campaignNivel(level),
       color: bossLabel == null ? CandyColors.pink : CandyColors.orange,
-      caption: bossLabel == null ? '${variant.boardSize}x${variant.boardSize}' : 'JEFE · $bossLabel',
+      caption: bossLabel == null ? '${variant.boardSize}x${variant.boardSize}' : context.l10n.campaignJefe2(bossLabel!),
       highlightCaption: bossLabel != null,
       clock: left != null
           ? GameClock(

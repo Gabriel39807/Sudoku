@@ -1,4 +1,5 @@
 import '../../../shared/rarity.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// What a special goal counts. All of them only ever grow.
 enum SpecialMetric {
@@ -18,24 +19,25 @@ enum SpecialMetric {
 /// dropped by chests or given by level.
 class SpecialGoal {
   final String id;
-  final String title;
+  final String _title;
+  String get title => tr(_title);
   final SpecialMetric metric;
   final int target;
   final Rarity rarity;
 
-  const SpecialGoal(this.id, this.title, this.metric, this.target, this.rarity);
+  const SpecialGoal(this.id, String title, this.metric, this.target, this.rarity) : _title = title;
 
   String get requirement => switch (metric) {
-        SpecialMetric.streakDays => 'Racha de $target días',
-        SpecialMetric.wins => 'Gana $target partidas',
-        SpecialMetric.perfectWins => '$target victorias perfectas',
-        SpecialMetric.easyWins => 'Gana $target en Easy',
-        SpecialMetric.intermediateWins => 'Gana $target en Intermediate',
-        SpecialMetric.hardWins => 'Gana $target en Hard',
-        SpecialMetric.expertWins => 'Gana $target en Expert',
-        SpecialMetric.evilWins => 'Gana $target en Evil',
-        SpecialMetric.mythicWins => 'Gana $target en Mythic',
-        SpecialMetric.level => 'Llega al nivel $target',
+        SpecialMetric.streakDays => trf('Racha de {target} días', {'target': target}),
+        SpecialMetric.wins => trf('Gana {target} partidas', {'target': target}),
+        SpecialMetric.perfectWins => trf('{target} victorias perfectas', {'target': target}),
+        SpecialMetric.easyWins => trf('Gana {target} en Easy', {'target': target}),
+        SpecialMetric.intermediateWins => trf('Gana {target} en Intermediate', {'target': target}),
+        SpecialMetric.hardWins => trf('Gana {target} en Hard', {'target': target}),
+        SpecialMetric.expertWins => trf('Gana {target} en Expert', {'target': target}),
+        SpecialMetric.evilWins => trf('Gana {target} en Evil', {'target': target}),
+        SpecialMetric.mythicWins => trf('Gana {target} en Mythic', {'target': target}),
+        SpecialMetric.level => trf('Llega al nivel {target}', {'target': target}),
       };
 }
 

@@ -3,6 +3,7 @@ import '../../game/data/board_repository.dart';
 import '../../stats/application/stats_provider.dart';
 import '../../unlock/application/unlock_service.dart';
 import '../domain/difficulty_model.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 const _subtitleMap = {
   'easy': 'Aprendiz',
@@ -18,7 +19,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
   return [
     DifficultyModel(
       id: 'easy',
-      name: 'FÁCIL',
+      name: tr('FÁCIL'),
       subtitle: _subtitleMap['easy']!,
       description: 'Learn the basics',
       state: DifficultyState.unlocked,
@@ -27,7 +28,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'intermediate',
-      name: 'INTERMEDIO',
+      name: tr('INTERMEDIO'),
       subtitle: _subtitleMap['intermediate']!,
       description: 'Think ahead',
       state: DifficultyState.unlocked,
@@ -36,7 +37,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'hard',
-      name: 'DIFÍCIL',
+      name: tr('DIFÍCIL'),
       subtitle: _subtitleMap['hard']!,
       description: 'Advanced logic',
       state: DifficultyState.unlocked,
@@ -45,7 +46,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'expert',
-      name: 'EXPERTO',
+      name: tr('EXPERTO'),
       subtitle: _subtitleMap['expert']!,
       description: 'Master challenge',
       state: UnlockService.isUnlocked('expert', stats)
@@ -57,7 +58,7 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'evil',
-      name: 'MALVADO',
+      name: tr('MALVADO'),
       subtitle: _subtitleMap['evil']!,
       description: 'Pure pain',
       state: UnlockService.isUnlocked('evil', stats)
@@ -69,8 +70,8 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
     ),
     DifficultyModel(
       id: 'mythic',
-      name: 'MÍTICO',
-      subtitle: UnlockService.isUnlocked('mythic', stats) ? 'Legendario' : '?????',
+      name: tr('MÍTICO'),
+      subtitle: UnlockService.isUnlocked('mythic', stats) ? 'Legendario' : tr('?????'),
       description: 'Legendary challenge',
       state: UnlockService.isUnlocked('mythic', stats)
           ? DifficultyState.unlocked
@@ -84,6 +85,6 @@ final difficultyProvider = FutureProvider<List<DifficultyModel>>((ref) async {
 
 String _progressText(dynamic stats, String difficulty) {
   final progress = stats.unlockProgress[difficulty];
-  if (progress == null) return 'Bloqueado';
-  return '${progress.current} / ${progress.required} — ${_subtitleMap[progress.sourceDifficulty] ?? progress.sourceDifficulty}';
+  if (progress == null) return tr('Bloqueado');
+  return '${progress.current} / ${progress.required} — ${tr(_subtitleMap[progress.sourceDifficulty] ?? progress.sourceDifficulty)}';
 }

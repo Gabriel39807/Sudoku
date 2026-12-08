@@ -66,7 +66,7 @@ void main() {
       expect(find.text('+2 fichas'), findsOneWidget);
       expect(find.text('+30 gemas'), findsOneWidget);
       expect(find.text('+2 pistas'), findsOneWidget);
-      expect(find.text('+1 notas avanzadas'), findsOneWidget);
+      expect(find.text('+1 nota avanzada'), findsOneWidget);
       expect(find.text('+2 giros de ruleta'), findsOneWidget);
       expect(find.textContaining('Fénix'), findsOneWidget);
       expect(find.textContaining('ÉPICO'), findsOneWidget);

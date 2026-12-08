@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Reminder that the next prize will be doubled (a x2 prize is pending).
 class DoubleBadge extends StatelessWidget {
@@ -18,8 +19,7 @@ class DoubleBadge extends StatelessWidget {
         border: Border.all(color: Colors.amber.withValues(alpha: 0.7)),
         boxShadow: [BoxShadow(color: Colors.amber.withValues(alpha: 0.25), blurRadius: 12)],
       ),
-      child: const Text(
-        '✨ x2 ACTIVO · tu próximo premio se duplica',
+      child: Text(context.l10n.wheelX2ActivoTuProximo2,
         style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1, color: Colors.amberAccent),
       ),
     );

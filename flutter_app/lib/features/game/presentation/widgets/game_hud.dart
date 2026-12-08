@@ -2,20 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../shared/widgets/candy.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Spanish name of a difficulty id.
 String difficultyLabel(String id) =>
-    const {
-      'easy': 'FÁCIL',
-      'intermediate': 'INTERMEDIO',
-      'evil': 'MALVADO',
-      'daily': 'DIARIO',
-      'medium': 'MEDIO',
-      'hard': 'DIFÍCIL',
-      'expert': 'EXPERTO',
-      'extreme': 'EXTREMO',
-      'master': 'MAESTRO',
-      'mythic': 'MÍTICO',
+    {
+      'easy':  currentL10n.gameFacil,
+      'intermediate':  currentL10n.gameIntermedio,
+      'evil':  currentL10n.gameMalvado,
+      'daily':  currentL10n.gameDiario,
+      'medium':  currentL10n.gameMedio,
+      'hard':  currentL10n.gameDificil,
+      'expert':  currentL10n.gameExperto,
+      'extreme':  currentL10n.gameExtremo,
+      'master':  currentL10n.gameMaestro,
+      'mythic':  currentL10n.statsMitico,
     }[id.toLowerCase()] ??
     id.toUpperCase();
 
@@ -49,7 +50,7 @@ class GameHud extends StatelessWidget {
         child: Row(
           children: [
             Tooltip(
-              message: 'Salir',
+              message: context.l10n.gameSalir,
               child: GestureDetector(
                 onTap: onExit,
                 child: Container(
@@ -73,7 +74,7 @@ class GameHud extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(eyebrow,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontFamily: CandyFonts.display,
                             fontSize: 11,
                             letterSpacing: 3,
@@ -225,7 +226,7 @@ class GameStatsRow extends StatelessWidget {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(stat.value,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontFamily: CandyFonts.display,
                               fontSize: 17,
                               height: 1.2,

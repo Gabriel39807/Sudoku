@@ -8,6 +8,7 @@ import '../../../../shared/widgets/candy.dart';
 import '../../domain/daily_deals.dart';
 import '../../domain/look_unlocks.dart';
 import '../look_purchase.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Today's discounts, with the time left until they change.
 class DealsPanel extends ConsumerStatefulWidget {
@@ -42,9 +43,9 @@ class _DealsPanelState extends ConsumerState<DealsPanel> {
       padding: const EdgeInsets.all(12),
       child: Column(
         children: [
-          const FittedBox(child: CandyBanner('OFERTAS DEL DÍA', color: CandyColors.red, fontSize: 20)),
+          FittedBox(child: CandyBanner(context.l10n.economyOfertasDelDia, color: CandyColors.red, fontSize: 20)),
           const SizedBox(height: 6),
-          Text('Cambian en ${left.inHours} h ${left.inMinutes % 60} min',
+          Text(context.l10n.economyCambianEnHMin(left.inHours, left.inMinutes % 60),
               style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           LayoutBuilder(
@@ -96,13 +97,13 @@ class _DealsPanelState extends ConsumerState<DealsPanel> {
             Text(LookUnlocks.nameOf(deal.kind, deal.id),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontFamily: CandyFonts.display, fontSize: 14, color: Colors.white)),
+                style: TextStyle(fontFamily: CandyFonts.display, fontSize: 14, color: Colors.white)),
             Text(LookUnlocks.kindLabel(deal.kind),
                 maxLines: 1, style: const TextStyle(fontSize: 11, color: Colors.white70)),
             const SizedBox(height: 4),
             FittedBox(
               child: owned
-                  ? const Text('¡TUYO!', style: TextStyle(color: CandyColors.gold, fontWeight: FontWeight.w900))
+                  ? Text(context.l10n.economyTuyo, style: TextStyle(color: CandyColors.gold, fontWeight: FontWeight.w900))
                   : Row(
                       children: [
                         const Icon(Icons.diamond, size: 16, color: CandyColors.pink),

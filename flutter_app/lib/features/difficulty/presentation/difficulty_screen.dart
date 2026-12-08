@@ -8,6 +8,7 @@ import '../../game/data/save/global_saved_game.dart';
 import '../../../shared/widgets/saved_game_conflict_dialog.dart';
 import '../application/difficulty_provider.dart';
 import 'widgets/difficulty_card.dart';
+import '../../../l10n/l10n.dart';
 
 class DifficultyScreen extends ConsumerWidget {
   const DifficultyScreen({super.key});
@@ -45,7 +46,7 @@ class DifficultyScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
         ),
         centerTitle: true,
-        title: const CandyBanner('ELIGE TU RETO', color: CandyColors.pink, fontSize: 18),
+        title: CandyBanner(context.l10n.difficultyEligeTuReto, color: CandyColors.pink, fontSize: 18),
       ),
       body: difficultiesAsync.when(
         data: (difficulties) {
@@ -93,7 +94,7 @@ class DifficultyScreen extends ConsumerWidget {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('Error: $err')),
+        error: (err, stack) => Center(child: Text(context.l10n.difficultyError(err))),
       ),
     );
   }
@@ -144,8 +145,7 @@ class _ContinueCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'CONTINUAR PARTIDA',
+                    Text(context.l10n.difficultyContinuarPartida,
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -154,8 +154,7 @@ class _ContinueCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      '${difficultyLabel(savedGame.difficulty)} · ${savedGame.completionPercent}% · $timeStr · ${savedGame.mistakes} errores',
+                    Text(context.l10n.difficultyErrores(difficultyLabel(savedGame.difficulty), savedGame.completionPercent, timeStr, savedGame.mistakes),
                       style: TextStyle(fontSize: 12, color: Colors.grey.shade400),
                     ),
                   ],

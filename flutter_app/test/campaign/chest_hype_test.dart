@@ -45,7 +45,7 @@ void main() {
 
   testWidgets('a ready chest shines and the banner says to open it', (tester) async {
     await show(tester, const WorldScreen(stage: CampaignStage.miniSudoku), done: 10);
-    expect(find.text('¡Abrí tu cofre!'), findsOneWidget);
+    expect(find.text('¡Abre tu cofre!'), findsOneWidget);
     await tester.scrollUntilVisible(find.byKey(const Key('chest-s1_mini')), 100);
     expect(
       find.descendant(of: find.byKey(const Key('chest-s1_mini')), matching: find.byType(ChestAura)),

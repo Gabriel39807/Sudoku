@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../../shared/widgets/candy.dart';
+import '../../../l10n/l10n.dart';
 
 class TutorialOverlay extends StatelessWidget {
   final int level;
@@ -8,31 +9,31 @@ class TutorialOverlay extends StatelessWidget {
 
   const TutorialOverlay({super.key, required this.level, this.onDismiss});
 
-  static const lessons = {
+  static Map<int, _TutorialLesson> get lessons => {
     1: _TutorialLesson(
-      title: 'Coloca un número',
-      text: 'Toca una celda vacía,\nluego el número en el teclado.',
-      mentorTip: 'Bien.',
+      title: currentL10n.onboardingColocaUnNumero,
+      text: currentL10n.onboardingTocaUnaCeldaVacia,
+      mentorTip:  currentL10n.onboardingBien,
     ),
     2: _TutorialLesson(
-      title: 'Filas y columnas',
-      text: 'Cada número aparece\nuna vez por fila y columna.',
-      mentorTip: 'Las líneas guían el camino.',
+      title: currentL10n.onboardingFilasYColumnas,
+      text: currentL10n.onboardingCadaNumeroApareceUna,
+      mentorTip:  currentL10n.onboardingLasLineasGuianEl,
     ),
     3: _TutorialLesson(
-      title: 'Bloques',
-      text: 'También una vez por\ncada bloque 2×2.',
-      mentorTip: 'El bloque completa la regla.',
+      title: currentL10n.onboardingBloques,
+      text: currentL10n.onboardingTambienUnaVezPor,
+      mentorTip:  currentL10n.onboardingElBloqueCompletaLa,
     ),
     4: _TutorialLesson(
-      title: 'Notas',
-      text: 'Usa notas para marcar\nposibles candidatos.',
-      mentorTip: 'Anotar es pensar.',
+      title: currentL10n.onboardingNotas,
+      text: currentL10n.onboardingUsaNotasParaMarcar,
+      mentorTip:  currentL10n.onboardingAnotarEsPensar,
     ),
     5: _TutorialLesson(
-      title: 'Flujo completo',
-      text: 'Combina todo:\nnotas, filas, bloques.',
-      mentorTip: 'Ahora entiendes el patrón.',
+      title: currentL10n.onboardingFlujoCompleto,
+      text: currentL10n.onboardingCombinaTodoNotasFilas,
+      mentorTip:  currentL10n.onboardingAhoraEntiendesElPatron,
     ),
   };
 

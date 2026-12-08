@@ -2,6 +2,7 @@ import '../../rewards/presentation/reward_overlay_widget.dart';
 import '../../rewards/application/reward_queue_provider.dart';
 import '../../menu/presentation/widgets/sunburst.dart';
 import '../../../shared/widgets/candy.dart';
+import '../../../shared/widgets/candy_kitty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import '../../progression/domain/xp_calculator.dart';
 import '../../campaign/domain/campaign_level.dart';
 import 'widgets/game_hud.dart';
 import 'widgets/reward_summary_card.dart';
+import '../../../l10n/l10n.dart';
 
 class VictoryScreen extends ConsumerWidget {
   final String difficulty;
@@ -142,28 +144,20 @@ class _HeaderHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icon = switch (victoryType) {
-      'perfect' => Icons.auto_awesome,
-      'hint' => Icons.lightbulb,
-      'fails' => Icons.warning_amber,
-      'autocomplete' => Icons.auto_fix_high,
-      _ => Icons.celebration,
-    };
-
     final title = switch (victoryType) {
-      'perfect' => '¡VICTORIA PERFECTA!',
-      'hint' => 'VICTORIA',
-      'fails' => '¡SUPERADO!',
-      'autocomplete' => 'COMPLETADO',
-      _ => 'VICTORIA',
+      'perfect' => context.l10n.gameVictoriaPerfecta,
+      'hint' => context.l10n.gameVictoria,
+      'fails' => context.l10n.gameSuperado,
+      'autocomplete' => context.l10n.gameCompletado,
+      _ => context.l10n.gameVictoria,
     };
 
     final subtitle = switch (victoryType) {
-      'perfect' => 'Sin errores, sin pistas',
-      'hint' => 'Completado con pistas',
-      'fails' => '¡Lo lograste a pesar de los errores!',
-      'autocomplete' => 'Completado con auto complete',
-      _ => 'Sudoku resuelto',
+      'perfect' => context.l10n.gameSinErroresSinPistas,
+      'hint' => context.l10n.gameCompletadoConPistas,
+      'fails' => context.l10n.gameLoLograsteAPesar,
+      'autocomplete' => context.l10n.gameCompletadoConAutoComplete,
+      _ => context.l10n.gameSudokuResuelto,
     };
 
     return SizedBox(
@@ -179,16 +173,9 @@ class _HeaderHero extends StatelessWidget {
             child: Sunburst(
               size: 110,
               color: accentColor.withValues(alpha: 0.55),
-              child: Container(
-                width: 104,
-                height: 104,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color.alphaBlend(accentColor.withValues(alpha: 0.8), const Color(0xFF200A52)),
-                  border: Border.all(color: Colors.white, width: 4),
-                ),
-                child: Icon(icon, size: 60, color: Colors.white),
-              ).animate().scale(begin: const Offset(0.2, 0.2), duration: 700.ms, curve: Curves.elasticOut),
+              child: const CandyKitty(mood: KittyMood.cheer, size: 104)
+                  .animate()
+                  .scale(begin: const Offset(0.2, 0.2), duration: 700.ms, curve: Curves.elasticOut),
             ),
           ),
           const SizedBox(height: 12),
@@ -222,7 +209,7 @@ class _XpBreakdown extends StatelessWidget {
     final hasBonus = bonusDiff != 0;
 
     final items = <_BreakdownLine>[
-      _BreakdownLine('${difficultyLabel(xpResult.difficulty).toUpperCase()} — Base', '', xpResult.base),
+      _BreakdownLine( context.l10n.gameBase(difficultyLabel(xpResult.difficulty).toUpperCase()), '', xpResult.base),
     ];
 
     for (final modifier in xpResult.modifiers) {
@@ -235,18 +222,18 @@ class _XpBreakdown extends StatelessWidget {
     }
 
     if (isDaily && hasBonus) {
-      items.add(_BreakdownLine('Bonus Diario', '+20%', bonusDiff));
+      items.add(_BreakdownLine( context.l10n.gameBonusDiario, '+20%', bonusDiff));
     } else if (hasBonus) {
-      items.add(_BreakdownLine('1er Victoria del Día', '+30%', bonusDiff));
+      items.add(_BreakdownLine( context.l10n.gameT1erVictoriaDelDia, '+30%', bonusDiff));
     }
 
     if (assistXp > 0) {
-      items.add(_BreakdownLine('Bonus por modo', '', assistXp));
+      items.add(_BreakdownLine( context.l10n.gameBonusPorModo, '', assistXp));
     }
 
     items.add(_BreakdownLine('', '', 0, isDivider: true));
     items.add(_BreakdownLine(
-      'TOTAL XP',
+       context.l10n.gameTotalXp,
       '',
       earnedXp,
       isTotal: true,
@@ -260,13 +247,13 @@ class _XpBreakdown extends StatelessWidget {
   }
 
   String _modifierLabel(XpModifierKind kind) => switch (kind) {
-        XpModifierKind.clean => 'Sin errores ni pistas',
-        XpModifierKind.underTarget => 'Dentro del tiempo objetivo',
-        XpModifierKind.fastFinish => 'Velocidad',
-        XpModifierKind.combo => 'Combo',
-        XpModifierKind.hints => 'Pistas',
-        XpModifierKind.errors => 'Errores',
-        XpModifierKind.autoComplete => 'Auto Complete',
+        XpModifierKind.clean => currentL10n.gameSinErroresNiPistas,
+        XpModifierKind.underTarget => currentL10n.gameDentroDelTiempoObjetivo,
+        XpModifierKind.fastFinish => currentL10n.gameVelocidad,
+        XpModifierKind.combo => currentL10n.gameCombo,
+        XpModifierKind.hints => currentL10n.sharedPistas,
+        XpModifierKind.errors => currentL10n.campaignErrores,
+        XpModifierKind.autoComplete => currentL10n.gameAutoComplete,
       };
 
   Widget _buildLine(_BreakdownLine line) {
@@ -337,13 +324,13 @@ class _XpBar extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('NIVEL ${playerLevel.level}',
+                  Text(context.l10n.gameNivel(playerLevel.level),
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, letterSpacing: 2)),
                   Text(playerLevel.title,
                       style: TextStyle(fontSize: 11, color: accentColor.withValues(alpha: 0.7))),
                 ],
               ),
-              Text('+$earnedXp XP',
+              Text(context.l10n.gameXp(earnedXp),
                   style: TextStyle(color: accentColor, fontWeight: FontWeight.bold, fontSize: 16)),
             ],
           ),
@@ -362,7 +349,7 @@ class _XpBar extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text('${playerLevel.currentXp} / ${playerLevel.xpForNext} XP',
+          Text(context.l10n.gameXp2(playerLevel.currentXp, playerLevel.xpForNext),
               style: const TextStyle(fontSize: 12, color: Colors.white54)),
         ],
       ),
@@ -391,17 +378,17 @@ class _StatsGrid extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('RESULTADO',
+          Text(context.l10n.gameResultado,
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Colors.white)),
           const SizedBox(height: 12),
-          _statRow('Tiempo total', _fmtTime(state.elapsedSeconds)),
-          _statRow('Precisión', '${(accuracy * 100).toStringAsFixed(1)}%'),
-          _statRow('Errores', '${state.errors}'),
-          _statRow('Pistas usadas', '${state.usedHints}'),
-          _statRow('Racha máxima', '${state.maxCombo}'),
-          _statRow('Auto Complete', state.completedWithAutocomplete ? 'Sí' : 'No'),
-          _statRow('Celdas completadas', '${filled - givens}'),
-          _statRow('Velocidad promedio', '${avgSpeed.toStringAsFixed(2)} celdas/s'),
+          _statRow( context.l10n.statsTiempoTotal, _fmtTime(state.elapsedSeconds)),
+          _statRow( context.l10n.gamePrecision, '${(accuracy * 100).toStringAsFixed(1)}%'),
+          _statRow( context.l10n.campaignErrores, '${state.errors}'),
+          _statRow( context.l10n.statsPistasUsadas, '${state.usedHints}'),
+          _statRow( context.l10n.gameRachaMaxima, '${state.maxCombo}'),
+          _statRow( context.l10n.gameAutoComplete, state.completedWithAutocomplete ? context.l10n.gameSi : context.l10n.gameNo),
+          _statRow( context.l10n.gameCeldasCompletadas, '${filled - givens}'),
+          _statRow( context.l10n.gameVelocidadPromedio,  context.l10n.gameCeldasS(avgSpeed.toStringAsFixed(2))),
         ],
       ),
     );
@@ -474,15 +461,15 @@ class BoardDimensionAwareHeatmap extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('HEATMAP',
+              Text(context.l10n.gameHeatmap,
                   style:
                       TextStyle(fontSize: 12, letterSpacing: 2, color: accentColor)),
               const Spacer(),
-              _legendDot(Colors.greenAccent, 'Rápido'),
+              _legendDot(Colors.greenAccent,  context.l10n.gameRapido),
               const SizedBox(width: 8),
-              _legendDot(Colors.orangeAccent, 'Lento'),
+              _legendDot(Colors.orangeAccent,  context.l10n.gameLento),
               const SizedBox(width: 8),
-              _legendDot(Colors.redAccent, 'Error'),
+              _legendDot(Colors.redAccent,  context.l10n.gameError),
             ],
           ),
           const SizedBox(height: 12),
@@ -585,7 +572,7 @@ class _ActionButtons extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 48),
         child: CandyButton(
-          label: 'CONTINUAR',
+          label: context.l10n.menuContinuar,
           icon: Icons.emoji_events,
           color: CandyColors.green,
           height: 60,
@@ -643,13 +630,13 @@ class _ActionButtons extends ConsumerWidget {
 
     return Row(
       children: [
-        button('REPLAY', Icons.replay, CandyColors.blue, replay),
+        button( context.l10n.gameReplay, Icons.replay, CandyColors.blue, replay),
         if (!isCampaignOrDaily) ...[
           const SizedBox(width: 10),
-          button('SIGUIENTE', Icons.skip_next, CandyColors.green, next),
+          button( context.l10n.campaignSiguiente, Icons.skip_next, CandyColors.green, next),
         ],
         const SizedBox(width: 10),
-        button(isCampaign ? 'CAMPAÑA' : 'MENÚ', Icons.menu, CandyColors.purple, home),
+        button(isCampaign ? context.l10n.statsCampana : context.l10n.gameMenu, Icons.menu, CandyColors.purple, home),
       ],
     );
   }

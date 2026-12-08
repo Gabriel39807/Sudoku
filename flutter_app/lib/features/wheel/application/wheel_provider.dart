@@ -302,6 +302,16 @@ class WheelNotifier extends Notifier<WheelState> {
     state = state.copyWith(extraSpins: extras, adSpins: adSpins, doubleNext: doubleNext);
   }
 
+  /// The spin a rewarded ad pays for.
+  Future<void> addAdSpin() async {
+    await WheelStorage.addAdSpin();
+    final adSpins = await WheelStorage.getAdSpins();
+    state = state.copyWith(
+      adSpins: adSpins,
+      status: state.status == WheelStatus.spinning ? state.status : WheelStatus.ready,
+    );
+  }
+
   /// Buys [spins] spins for [cost] tokens. Nothing is charged unless the
   /// outcome is [SpinPurchaseOutcome.success].
   Future<SpinPurchaseOutcome> buyWithTokens(int cost, int spins) async {

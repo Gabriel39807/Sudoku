@@ -14,6 +14,7 @@ import 'widgets/chest_aura.dart';
 import 'widgets/chest_show.dart' show CandyBurst;
 import 'widgets/kawaii_chest.dart';
 import 'widgets/wiggle.dart';
+import '../../../l10n/l10n.dart';
 
 /// Celebrates the chests reached by leaving [level] and offers to open them.
 /// The crown chest is left to the celebration of the world.
@@ -115,8 +116,8 @@ class _ChestUnlockScreenState extends State<ChestUnlockScreen> with SingleTicker
                           height: 62,
                           child: Transform.scale(
                             scale: broken ? title : 0,
-                            child: const FittedBox(
-                              child: CandyBanner('¡COFRE DESBLOQUEADO!', color: CandyColors.orange),
+                            child: FittedBox(
+                              child: CandyBanner(context.l10n.campaignCofreDesbloqueado, color: CandyColors.orange),
                             ),
                           ),
                         ),
@@ -165,14 +166,14 @@ class _ChestUnlockScreenState extends State<ChestUnlockScreen> with SingleTicker
                           child: Column(
                             children: [
                               CandyButton(
-                                label: 'ABRIR AHORA',
+                                label: context.l10n.campaignAbrirAhora,
                                 height: 60,
                                 expand: true,
                                 onPressed: () => Navigator.pop(context, true),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(context, false),
-                                child: Text('Más tarde',
+                                child: Text(context.l10n.campaignMasTarde,
                                     style: TextStyle(
                                         fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white70)),
                               ),

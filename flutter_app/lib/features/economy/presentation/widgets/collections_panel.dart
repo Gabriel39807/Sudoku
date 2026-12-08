@@ -5,6 +5,7 @@ import '../../../../shared/widgets/candy.dart';
 import '../../../cosmetics/domain/collections.dart';
 import '../../domain/look_unlocks.dart';
 import '../look_purchase.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The themed sets, each with how much of it the player already has.
 class CollectionsPanel extends ConsumerWidget {
@@ -64,7 +65,7 @@ class CollectionsPanel extends ConsumerWidget {
             Text(collection.name,
                 textAlign: TextAlign.center,
                 maxLines: 2,
-                style: const TextStyle(
+                style: TextStyle(
                     fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white, shadows: candyTextShadow)),
             const SizedBox(height: 8),
             ClipRRect(
@@ -143,11 +144,11 @@ class CollectionScreen extends ConsumerWidget {
           Text(LookUnlocks.kindLabel(piece.kind), style: const TextStyle(fontSize: 10, color: Colors.white60)),
           const SizedBox(height: 6),
           if (owned)
-            CandyButton(label: 'USAR', height: 36, fontSize: 13, onPressed: () {
+            CandyButton(label: context.l10n.economyUsar, height: 36, fontSize: 13, onPressed: () {
               wearLook(ref, piece.kind, piece.id);
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
-                ..showSnackBar(const SnackBar(content: Text('¡Equipado!')));
+                ..showSnackBar(SnackBar(content: Text(context.l10n.economyEquipado)));
             })
           else if (rule.gems != null)
             CandyButton(

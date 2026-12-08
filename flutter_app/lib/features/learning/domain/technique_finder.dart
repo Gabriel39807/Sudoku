@@ -1,6 +1,8 @@
 /// Pure Dart: finds solving techniques on a pencil-marked Sudoku grid.
 library;
 
+import '../../../l10n/catalog/catalog.dart';
+
 part 'advanced_finders.dart';
 part 'master_finders.dart';
 
@@ -92,12 +94,12 @@ class CandidateGrid {
   ];
 
   static String unitName(int unit) => unit < 9
-      ? 'la fila ${unit + 1}'
+      ? trf('la fila {n}', {'n': unit + 1})
       : unit < 18
-          ? 'la columna ${unit - 8}'
-          : 'la caja ${unit - 17}';
+          ? trf('la columna {n}', {'n': unit - 8})
+          : trf('la caja {n}', {'n': unit - 17});
 
-  static String cellName(int i) => 'fila ${i ~/ 9 + 1}, columna ${i % 9 + 1}';
+  static String cellName(int i) => trf('fila {row}, columna {col}', {'row': i ~/ 9 + 1, 'col': i % 9 + 1});
 }
 
 /// One occurrence of a technique.

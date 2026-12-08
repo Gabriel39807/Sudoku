@@ -69,7 +69,7 @@ class WheelStorage {
     return true;
   }
 
-  // ── Ad spins (future) ───────────────────────────────────────────────────
+  // ── Ad spins ────────────────────────────────────────────────────────────
 
   static Future<int> getAdSpins() async {
     final prefs = await SharedPreferences.getInstance();

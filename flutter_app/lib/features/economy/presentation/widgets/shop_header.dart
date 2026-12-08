@@ -4,6 +4,7 @@ import '../../../../shared/widgets/candy.dart';
 import '../../../../ui/currency/currency_assets.dart';
 import '../../../../ui/currency/currency_type.dart';
 import '../../domain/wallet.dart';
+import '../../../../l10n/l10n.dart';
 
 class ShopHeader extends StatelessWidget {
   final Wallet wallet;
@@ -20,7 +21,7 @@ class ShopHeader extends StatelessWidget {
       icon: const Icon(Icons.arrow_back),
       onPressed: () => context.pop(),
     );
-    const title = CandyBanner('TIENDA', color: CandyColors.orange, fontSize: 24);
+    final title = CandyBanner(context.l10n.economyTienda, color: CandyColors.orange, fontSize: 24);
     final balances = Wrap(
       spacing: 12,
       runSpacing: 8,

@@ -7,6 +7,7 @@ import '../../domain/consumable_type.dart';
 import '../../domain/shop_catalog.dart';
 import '../../domain/wallet.dart';
 import 'consumable_visuals.dart';
+import '../../../../l10n/l10n.dart';
 
 /// One card per consumable type: name, what it does, how many the player holds
 /// out of the cap, and one buy chip per offer (single unit and packs).
@@ -150,7 +151,7 @@ class _StockLabel extends StatelessWidget {
                 fontSize: 16,
                 color: Colors.white)),
         if (full)
-          const Text('LLENO',
+          Text(context.l10n.economyLleno,
               style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,

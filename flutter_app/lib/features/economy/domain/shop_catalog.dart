@@ -1,21 +1,23 @@
 import '../../../ui/currency/currency_type.dart';
 import 'consumable_type.dart';
 import 'economy_config.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 class ShopCosmetic {
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final int gemCost;
   final String rarity;
   final String type; // 'background' | 'frame' | 'avatar'
 
   const ShopCosmetic({
     required this.id,
-    required this.name,
+    required String name,
     required this.gemCost,
     this.rarity = 'common',
     required this.type,
-  });
+  }) : _name = name;
 }
 
 /// One purchasable offer of a consumable (a single unit or a pack).
@@ -24,8 +26,10 @@ class ShopCosmetic {
 /// is set.
 class ShopConsumable {
   final String id;
-  final String name;
-  final String description;
+  final String _name;
+  String get name => tr(_name);
+  final String _description;
+  String get description => tr(_description);
   final ConsumableType type;
   final int? tokenCost;
   final int? gemCost;
@@ -33,13 +37,13 @@ class ShopConsumable {
 
   const ShopConsumable({
     required this.id,
-    required this.name,
-    required this.description,
+    required String name,
+    required String description,
     required this.type,
     this.tokenCost,
     this.gemCost,
     required this.quantity,
-  }) : assert((tokenCost == null) != (gemCost == null),
+  }) : _name = name, _description = description, assert((tokenCost == null) != (gemCost == null),
             'a consumable is paid with tokens or gems, not both');
 
   CurrencyType get currency => gemCost != null ? CurrencyType.gems : CurrencyType.tokens;
@@ -51,18 +55,19 @@ class ShopConsumable {
 /// Several consumables sold together, cheaper than one by one.
 class ShopPack {
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final Map<ConsumableType, int> contents;
   final int? tokenCost;
   final int? gemCost;
 
   const ShopPack({
     required this.id,
-    required this.name,
+    required String name,
     required this.contents,
     this.tokenCost,
     this.gemCost,
-  }) : assert((tokenCost == null) != (gemCost == null),
+  }) : _name = name, assert((tokenCost == null) != (gemCost == null),
             'a pack is paid with tokens or gems, not both');
 
   CurrencyType get currency => gemCost != null ? CurrencyType.gems : CurrencyType.tokens;
@@ -90,16 +95,17 @@ class ShopPack {
 
 class ShopAvatar {
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final int gemCost;
   final String rarity;
 
   const ShopAvatar({
     required this.id,
-    required this.name,
+    required String name,
     required this.gemCost,
     this.rarity = 'common',
-  });
+  }) : _name = name;
 }
 
 class ShopCatalog {

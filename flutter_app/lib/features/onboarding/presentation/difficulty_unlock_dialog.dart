@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../ui/currency/currency_assets.dart';
 import '../../../ui/currency/currency_type.dart';
+import '../../../l10n/l10n.dart';
 
 class DifficultyUnlockDialog extends StatefulWidget {
   final String difficulty;
   final VoidCallback onPlay;
   final VoidCallback onBack;
 
-  const DifficultyUnlockDialog({
+  DifficultyUnlockDialog({
     super.key,
     required this.difficulty,
     required this.onPlay,
@@ -32,22 +32,22 @@ class _DifficultyUnlockDialogState extends State<DifficultyUnlockDialog>
     'mythic': Color(0xFFFFD700),
   };
 
-  static const _subtitles = {
-    'easy': 'Aprendiz',
-    'intermediate': 'Intermedio',
-    'hard': 'Avanzado',
-    'expert': 'Experto',
-    'evil': 'Caos',
-    'mythic': 'Legendario',
+  static Map<String, String> get _subtitles => {
+    'easy':  currentL10n.onboardingAprendiz,
+    'intermediate':  currentL10n.onboardingIntermedio,
+    'hard':  currentL10n.onboardingAvanzado,
+    'expert':  currentL10n.settingsExperto,
+    'evil':  currentL10n.onboardingCaos,
+    'mythic':  currentL10n.onboardingLegendario,
   };
 
-  static const _descriptions = {
-    'easy': 'Perfecto para empezar. Resuelve tableros con celdas predefinidas, solo necesitas lógica básica.',
-    'intermediate': 'Nuevas técnicas aparecen. Pares descubiertos y ocultos te harán pensar antes de colocar.',
-    'hard': 'Pares señaladores y reducción de caja-línea. El tablero exige más de tu concentración.',
-    'expert': 'XWing y Swordfish. Patrones avanzados que pocos dominan. Bienvenido al siguiente nivel.',
-    'evil': 'XYWing. Cada movimiento cuenta. Un error y el tablero se vuelve contra vos.',
-    'mythic': 'Cadenas forzadas. Solo los mejores leyendarios superan este desafío.',
+  static Map<String, String> get _descriptions => {
+    'easy':  currentL10n.onboardingPerfectoParaEmpezarResuelve,
+    'intermediate':  currentL10n.onboardingNuevasTecnicasAparecenPares,
+    'hard':  currentL10n.onboardingParesSenaladoresYReduccion,
+    'expert':  currentL10n.onboardingXwingYSwordfishPatrones,
+    'evil':  currentL10n.onboardingXywingCadaMovimientoCuenta,
+    'mythic':  currentL10n.onboardingCadenasForzadasSoloLos,
   };
 
   static const _gemRewards = {
@@ -178,9 +178,9 @@ class _DifficultyUnlockDialogState extends State<DifficultyUnlockDialog>
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _accent.withValues(alpha: 0.4)),
       ),
-      child: Text(
-        'DESBLOQUEADO',
-        style: GoogleFonts.exo2(
+      child: Text(context.l10n.onboardingDesbloqueado,
+        style: TextStyle(
+          fontFamily: 'Baloo2',
           fontSize: 13,
           fontWeight: FontWeight.bold,
           letterSpacing: 3,
@@ -193,7 +193,8 @@ class _DifficultyUnlockDialogState extends State<DifficultyUnlockDialog>
   Widget _buildTitle() {
     return Text(
       _displayName,
-      style: GoogleFonts.orbitron(
+      style: TextStyle(
+        fontFamily: 'Baloo2',
         fontSize: 32,
         fontWeight: FontWeight.bold,
         letterSpacing: 6,
@@ -206,7 +207,8 @@ class _DifficultyUnlockDialogState extends State<DifficultyUnlockDialog>
   Widget _buildSubtitle() {
     return Text(
       _subtitle,
-      style: GoogleFonts.rajdhani(
+      style: TextStyle(
+        fontFamily: 'Baloo2',
         fontSize: 18,
         fontWeight: FontWeight.w600,
         letterSpacing: 2,
@@ -221,7 +223,8 @@ class _DifficultyUnlockDialogState extends State<DifficultyUnlockDialog>
       child: Text(
         _description,
         textAlign: TextAlign.center,
-        style: GoogleFonts.rajdhani(
+        style: TextStyle(
+          fontFamily: 'Baloo2',
           fontSize: 14,
           fontWeight: FontWeight.w500,
           color: Colors.white70,
@@ -255,7 +258,8 @@ class _DifficultyUnlockDialogState extends State<DifficultyUnlockDialog>
       ),
       child: Text(
         text,
-        style: GoogleFonts.exo2(
+        style: TextStyle(
+          fontFamily: 'Baloo2',
           fontSize: 13,
           fontWeight: FontWeight.bold,
           color: color,
@@ -287,9 +291,9 @@ class _DifficultyUnlockDialogState extends State<DifficultyUnlockDialog>
                 elevation: 8,
                 shadowColor: _accent.withValues(alpha: 0.5),
               ),
-              child: Text(
-                'JUGAR',
-                style: GoogleFonts.exo2(
+              child: Text(context.l10n.campaignJugar,
+                style: TextStyle(
+                  fontFamily: 'Baloo2',
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 3,
@@ -313,9 +317,9 @@ class _DifficultyUnlockDialogState extends State<DifficultyUnlockDialog>
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              child: Text(
-                'VOLVER',
-                style: GoogleFonts.exo2(
+              child: Text(context.l10n.onboardingVolver,
+                style: TextStyle(
+                  fontFamily: 'Baloo2',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,

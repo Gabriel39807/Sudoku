@@ -1,8 +1,8 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../shared/widgets/candy.dart';
 import '../../domain/difficulty_model.dart';
+import '../../../../l10n/l10n.dart';
 
 class DifficultyCard extends StatefulWidget {
   final DifficultyModel model;
@@ -179,9 +179,10 @@ class _DifficultyCardState extends State<DifficultyCard>
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Text(
-                    widget.model.unlockRequirement ?? 'Locked',
+                    widget.model.unlockRequirement ??  context.l10n.difficultyLocked,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.rajdhani(
+                    style: TextStyle(
+                      fontFamily: 'Baloo2',
                       color: Colors.white,
                       shadows: candyTextShadow,
                       fontSize: 14,
@@ -208,7 +209,8 @@ class _DifficultyCardState extends State<DifficultyCard>
               ),
               child: Text(
                 widget.model.name,
-                style: GoogleFonts.exo2(
+                style: TextStyle(
+                  fontFamily: 'Baloo2',
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,
@@ -241,7 +243,8 @@ class _DifficultyCardState extends State<DifficultyCard>
         children: [
           Text(
             _isHidden ? '?????' : widget.model.name,
-            style: GoogleFonts.orbitron(
+            style: TextStyle(
+              fontFamily: 'Baloo2',
               fontSize: 14,
               fontWeight: FontWeight.bold,
               letterSpacing: 2.5,
@@ -251,11 +254,12 @@ class _DifficultyCardState extends State<DifficultyCard>
           const SizedBox(height: 1),
           Text(
             _isHidden
-                ? 'Locked'
+                ? context.l10n.difficultyLocked
                 : (_isLocked
                     ? widget.model.unlockRequirement ?? ''
                     : _subtitle),
-            style: GoogleFonts.rajdhani(
+            style: TextStyle(
+              fontFamily: 'Baloo2',
               fontSize: 12,
               fontWeight: FontWeight.w600,
               letterSpacing: 1,
@@ -276,7 +280,8 @@ class _DifficultyCardState extends State<DifficultyCard>
             const SizedBox(height: 2),
             Text(
               '${widget.model.completedCount} / ${widget.model.totalCount}',
-              style: GoogleFonts.exo2(
+              style: TextStyle(
+                fontFamily: 'Baloo2',
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
                 color: Colors.white70,

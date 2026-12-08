@@ -9,7 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   const routes = [
     '/', '/difficulty', '/stats', '/achievements', '/settings', '/profile', '/customization', '/shop', //
-    '/daily', '/campaign', '/academy', '/lucky-wheel', '/intro', '/gradual-unlock',
+    '/daily', '/campaign', '/academy', '/lucky-wheel', '/intro', '/gradual-unlock', //
+    '/legal/privacy', '/legal/terms', '/legal/odds', '/legal/licenses', '/legal/purchases', '/legal/ads',
   ];
   const sizes = {
     'tablet': Size(1138, 711),

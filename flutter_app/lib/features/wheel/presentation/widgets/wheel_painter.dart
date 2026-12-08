@@ -93,22 +93,41 @@ class WheelPainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _paintLabel(Canvas canvas, WheelReward reward, double r, double scale) {
-    final center = Offset(r * 0.58, 0);
+  /// What is written on a segment: the prize icon and, except on the empty
+  /// one, how much it gives.
+  @visibleForTesting
+  static List<TextSpan> labelSpans(WheelReward reward, double scale) {
     final iconSize = 14 * scale;
     final textSize = 13 * scale;
-    switch (reward.kind) {
-      case WheelPrizeKind.tryAgain:
-        _paintText(canvas, reward.icon, iconSize + 2, Colors.white, center);
-      case WheelPrizeKind.doubleNext:
-        final icon = _layout(reward.icon, iconSize, Colors.white);
-        final x2 = _layout('x${reward.amount}', textSize + 2, Colors.white, bold: true);
-        _drawPair(canvas, icon, x2, center);
-      default:
-        final icon = _layout(reward.icon, iconSize, Colors.white);
-        final prefix = reward.kind == WheelPrizeKind.freeSpin ? '+' : '';
-        final amount = _layout('$prefix${reward.amount}', textSize, Colors.white, bold: true);
-        _drawPair(canvas, icon, amount, center);
+    if (reward.kind == WheelPrizeKind.tryAgain) return [_icon(reward.icon, iconSize + 2)];
+    final isDouble = reward.kind == WheelPrizeKind.doubleNext;
+    final prefix = isDouble ? 'x' : (reward.kind == WheelPrizeKind.freeSpin ? '+' : '');
+    return [
+      _icon(reward.icon, iconSize),
+      _words('$prefix${reward.amount}', isDouble ? textSize + 2 : textSize, Colors.white, bold: true),
+    ];
+  }
+
+  /// No shadow: on a colour emoji it is drawn as a black silhouette.
+  static TextSpan _icon(String emoji, double size) => TextSpan(text: emoji, style: TextStyle(fontSize: size));
+
+  static TextSpan _words(String text, double size, Color color, {bool bold = false}) => TextSpan(
+        text: text,
+        style: TextStyle(
+          color: color,
+          fontSize: size,
+          fontWeight: bold ? FontWeight.w900 : FontWeight.normal,
+          shadows: const [Shadow(color: Colors.black87, blurRadius: 3), Shadow(color: Colors.black54, blurRadius: 1)],
+        ),
+      );
+
+  void _paintLabel(Canvas canvas, WheelReward reward, double r, double scale) {
+    final center = Offset(r * 0.58, 0);
+    final parts = labelSpans(reward, scale).map(_layout).toList();
+    if (parts.length == 1) {
+      _paintCentered(canvas, parts.single, center);
+    } else {
+      _drawPair(canvas, parts.first, parts.last, center);
     }
   }
 
@@ -121,25 +140,13 @@ class WheelPainter extends CustomPainter {
     b.paint(canvas, Offset(x + a.width + gap, center.dy - b.height / 2));
   }
 
-  void _paintText(Canvas canvas, String text, double size, Color color, Offset center, {bool bold = false}) {
-    final tp = _layout(text, size, color, bold: bold);
-    tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy - tp.height / 2));
-  }
+  void _paintText(Canvas canvas, String text, double size, Color color, Offset center) =>
+      _paintCentered(canvas, _layout(_words(text, size, color)), center);
 
-  TextPainter _layout(String text, double size, Color color, {bool bold = false}) {
-    return TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(
-          color: color,
-          fontSize: size,
-          fontWeight: bold ? FontWeight.w900 : FontWeight.normal,
-          shadows: const [Shadow(color: Colors.black87, blurRadius: 3), Shadow(color: Colors.black54, blurRadius: 1)],
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-  }
+  void _paintCentered(Canvas canvas, TextPainter tp, Offset center) =>
+      tp.paint(canvas, Offset(center.dx - tp.width / 2, center.dy - tp.height / 2));
+
+  TextPainter _layout(TextSpan span) => TextPainter(text: span, textDirection: TextDirection.ltr)..layout();
 
   @override
   bool shouldRepaint(WheelPainter o) => o.angle != angle;

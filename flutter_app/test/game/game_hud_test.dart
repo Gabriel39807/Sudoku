@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app/features/game/presentation/defeat_screen.dart';
 import 'package:flutter_app/features/game/presentation/widgets/game_hud.dart';
 import 'package:flutter_app/shared/widgets/candy.dart';
+import 'package:flutter_app/shared/widgets/candy_kitty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -44,6 +45,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(find.widgetWithText(CandyButton, 'REINTENTAR'), findsOneWidget);
     expect(find.widgetWithText(CandyButton, 'MENÚ'), findsOneWidget);
+    expect(tester.widget<CandyKitty>(find.byType(CandyKitty)).mood, KittyMood.sad);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 3));

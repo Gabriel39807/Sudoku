@@ -107,9 +107,9 @@ void main() {
     await tester.drag(find.byType(CustomScrollView).last, const Offset(0, -900));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byIcon(Icons.lock), findsWidgets);
-    await tester.tap(find.byIcon(Icons.lock).first);
+    await tester.tap(find.byIcon(Icons.lock).hitTestable().first);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.textContaining(RegExp('se desbloquea en el nivel|Comprar por')), findsOneWidget);
+    expect(find.textContaining(RegExp('se desbloquea en el nivel|Comprar por|Te faltan|Te quedarán')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));

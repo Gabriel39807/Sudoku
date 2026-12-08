@@ -3,6 +3,7 @@ import '../../../../shared/widgets/candy.dart';
 import '../../../game/presentation/widgets/game_hud.dart';
 
 import '../../../game/domain/session_stats.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Pills under the header of a campaign level: cells left, mistakes against the
 /// limit of the level, combo and accuracy.
@@ -21,11 +22,11 @@ class CampaignStatsBar extends StatelessWidget {
     // The last mistake is the defeat: warn when only that one is left.
     final lastChance = limit != null && stats.errors >= limit - 1;
     return GameStatsRow([
-      GameStat('CELDAS', '${stats.remainingCells}', color: CandyColors.purple),
-      GameStat('ERRORES', mistakes, color: lastChance ? CandyColors.red : CandyColors.blue),
+      GameStat( context.l10n.campaignCeldas, '${stats.remainingCells}', color: CandyColors.purple),
+      GameStat( context.l10n.campaignErrores2, mistakes, color: lastChance ? CandyColors.red : CandyColors.blue),
       if (stats.currentCombo > 1)
-        GameStat('COMBO', 'x${stats.currentCombo}', color: CandyColors.orange),
-      GameStat('PRECISIÓN', '${(stats.accuracy * 100).toStringAsFixed(0)}%', color: CandyColors.green),
+        GameStat( context.l10n.campaignCombo, 'x${stats.currentCombo}', color: CandyColors.orange),
+      GameStat( context.l10n.campaignPrecision, '${(stats.accuracy * 100).toStringAsFixed(0)}%', color: CandyColors.green),
     ]);
   }
 }

@@ -5,6 +5,7 @@ import '../../../../shared/widgets/candy.dart';
 import '../../../economy/application/look_ownership_provider.dart';
 import '../../../economy/domain/look_unlocks.dart';
 import '../../../economy/presentation/look_purchase.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Covers a piece the player does not have yet: it shows how to get it, and a
 /// tap explains it or sells it. Owned pieces pass through untouched.
@@ -79,9 +80,9 @@ class LookLock extends ConsumerWidget {
     final name = LookUnlocks.nameOf(kind, id);
     if (rule.gems == null) {
       say(switch (rule) {
-        LookUnlock(:final level?) => '$name se desbloquea en el nivel $level',
-        LookUnlock(chest: true) => '$name se encuentra en los cofres',
-        LookUnlock(quest: final quest?) when quest.hidden => 'Es un secreto… ${quest.label}',
+        LookUnlock(:final level?) => context.l10n.cosmeticsSeDesbloqueaEnEl(name, level),
+        LookUnlock(chest: true) => context.l10n.cosmeticsSeEncuentraEnLos(name),
+        LookUnlock(quest: final quest?) when quest.hidden => context.l10n.cosmeticsEsUnSecreto(quest.label),
         _ => '$name: ${rule.label}',
       });
       return;

@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../domain/wheel_claim.dart';
 import '../domain/wheel_reward.dart';
 import '../application/wheel_provider.dart';
 import 'widgets/result_overlay.dart';
 import 'widgets/wheel_painter.dart';
+import '../../../l10n/l10n.dart';
 
 class LuckyWheelScreen extends ConsumerStatefulWidget {
   const LuckyWheelScreen({super.key});
@@ -79,7 +79,7 @@ class _LuckyWheelScreenState extends ConsumerState<LuckyWheelScreen>
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No tienes giros disponibles. Vuelve mañana.')),
+          SnackBar(content: Text(context.l10n.wheelNoTienesGirosDisponibles)),
         );
       }
     }
@@ -104,21 +104,21 @@ class _LuckyWheelScreenState extends ConsumerState<LuckyWheelScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
-        title: Text('RULETA DE LA SUERTE', style: GoogleFonts.orbitron(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 3)),
+        title: Text(context.l10n.wheelRuletaDeLaSuerte, style: TextStyle(fontFamily: 'Baloo2', fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 3)),
       ),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              state.canSpin ? '¡Gira para ganar!' : 'Ya giraste hoy',
-              style: GoogleFonts.rajdhani(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white70, letterSpacing: 1),
+              state.canSpin ? context.l10n.wheelGiraParaGanar : context.l10n.wheelYaGirasteHoy,
+              style: TextStyle(fontFamily: 'Baloo2', fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white70, letterSpacing: 1),
             ).animate().fade().slideY(begin: -0.3),
             if (state.doubleNext)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text('✨ x2 ACTIVO: tu próximo premio se duplica',
-                    style: GoogleFonts.exo2(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amberAccent)),
+                child: Text(context.l10n.wheelX2ActivoTuProximo,
+                    style: TextStyle(fontFamily: 'Baloo2', fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amberAccent)),
               ),
             const SizedBox(height: 16),
             // The wheel takes what is left, so the button never leaves the screen.
@@ -138,8 +138,8 @@ class _LuckyWheelScreenState extends ConsumerState<LuckyWheelScreen>
                   shadowColor: Colors.amber.withValues(alpha: 0.4),
                 ),
                 child: Text(
-                  _spinning ? 'GIRANDO...' : (state.canSpin ? '🎡 GIRAR' : '✅ LISTO'),
-                  style: GoogleFonts.exo2(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 2),
+                  _spinning ? context.l10n.wheelGirando : (state.canSpin ? context.l10n.wheelGirar : context.l10n.wheelListo),
+                  style: TextStyle(fontFamily: 'Baloo2', fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 2),
                 ),
               ),
             ),
@@ -289,7 +289,7 @@ class _WheelResultDialogState extends State<_WheelResultDialog>
                           ),
                           child: Text(
                             rewardTierLabel(reward.rarity),
-                            style: GoogleFonts.exo2(fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2, color: rc),
+                            style: TextStyle(fontFamily: 'Baloo2', fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2, color: rc),
                           ),
                         ),
                       const SizedBox(height: 20),
@@ -298,12 +298,12 @@ class _WheelResultDialogState extends State<_WheelResultDialog>
                       if (amountText.isNotEmpty)
                         Text(
                           amountText,
-                          style: GoogleFonts.orbitron(fontSize: 40, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: TextStyle(fontFamily: 'Baloo2', fontSize: 40, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                       const SizedBox(height: 4),
                       Text(
                         reward.label,
-                        style: GoogleFonts.rajdhani(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white54),
+                        style: TextStyle(fontFamily: 'Baloo2', fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white54),
                       ),
                       if (notice != null) ...[
                         const SizedBox(height: 14),
@@ -324,8 +324,8 @@ class _WheelResultDialogState extends State<_WheelResultDialog>
                             elevation: 8,
                             shadowColor: rc.withValues(alpha: 0.5),
                           ),
-                          child: Text(reward.isEmpty ? 'CONTINUAR' : 'ACEPTAR',
-                              style: GoogleFonts.exo2(fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 3)),
+                          child: Text(reward.isEmpty ? context.l10n.menuContinuar : context.l10n.wheelAceptar,
+                              style: TextStyle(fontFamily: 'Baloo2', fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 3)),
                         ),
                       ),
                     ],

@@ -5,6 +5,7 @@ import '../../domain/adventure_content.dart';
 import '../../domain/boss_rules.dart';
 import '../../domain/campaign_level.dart';
 import '../../domain/campaign_reward_calculator.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Full-screen introduction shown before a boss level: who the boss is, what
 /// its mechanic changes and what winning pays. The clock does not run until the
@@ -62,7 +63,7 @@ class BossIntro extends StatelessWidget {
                         .shake(duration: 700.ms)
                         .scale(begin: const Offset(0.4, 0.4), curve: Curves.easeOutBack),
                     const SizedBox(height: 8),
-                    Text('JEFE · NIVEL $level',
+                    Text(context.l10n.campaignJefeNivel(level),
                         style: const TextStyle(fontSize: 11, letterSpacing: 3, color: Colors.white54)),
                     const SizedBox(height: 6),
                     Text(identity.title,
@@ -80,7 +81,7 @@ class BossIntro extends StatelessWidget {
                         .animate()
                         .fade(delay: 400.ms, duration: 500.ms),
                     const SizedBox(height: 18),
-                    const Text('REGLAS DEL COMBATE',
+                    Text(context.l10n.campaignReglasDelCombate,
                         style: TextStyle(
                             fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.bold, color: Colors.white38)),
                     const SizedBox(height: 8),
@@ -98,7 +99,7 @@ class BossIntro extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
-                        child: const Text('COMENZAR',
+                        child: Text(context.l10n.campaignComenzar,
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 2)),
                       ),
                     ).animate().fade(delay: 600.ms, duration: 400.ms),
@@ -172,11 +173,11 @@ class _RewardRow extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text('RECOMPENSA ${BossIntro.multiplierLabel(multiplier)}',
+          Text(context.l10n.campaignRecompensa(BossIntro.multiplierLabel(multiplier)),
               style: const TextStyle(
                   fontSize: 12, fontWeight: FontWeight.w900, letterSpacing: 2, color: Colors.amber)),
           const SizedBox(height: 4),
-          Text('Hasta +$xp XP · +$tokens fichas · +$gems gemas',
+          Text(context.l10n.campaignHastaXpFichasGemas(xp, tokens, gems),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, color: Colors.white70)),
         ],

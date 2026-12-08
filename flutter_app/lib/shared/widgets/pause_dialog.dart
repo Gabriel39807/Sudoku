@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/game/application/game_provider.dart';
 import '../../features/game/domain/session_stats.dart';
 import 'candy.dart';
+import '../../l10n/l10n.dart';
 
 class PauseOverlayWidget extends ConsumerWidget {
   final String difficulty;
@@ -28,7 +29,7 @@ class PauseOverlayWidget extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CandyBanner('PAUSA', color: CandyColors.orange, fontSize: 30)
+                  CandyBanner(context.l10n.gamePausa, color: CandyColors.orange, fontSize: 30)
                       .animate().fade(duration: 300.ms).scale(curve: Curves.easeOutBack),
                   const SizedBox(height: 16),
                   CandyPanel(
@@ -40,7 +41,7 @@ class PauseOverlayWidget extends ConsumerWidget {
                         _PauseStats(stats: stats),
                         const SizedBox(height: 20),
                         CandyButton(
-                          label: 'CONTINUAR',
+                          label: context.l10n.menuContinuar,
                           icon: Icons.play_arrow_rounded,
                           expand: true,
                           height: 58,
@@ -48,7 +49,7 @@ class PauseOverlayWidget extends ConsumerWidget {
                         ),
                         const SizedBox(height: 12),
                         CandyButton(
-                          label: 'REINICIAR',
+                          label: context.l10n.sharedReiniciar,
                           icon: Icons.refresh,
                           color: CandyColors.orange,
                           expand: true,
@@ -57,7 +58,7 @@ class PauseOverlayWidget extends ConsumerWidget {
                         ),
                         const SizedBox(height: 12),
                         CandyButton(
-                          label: 'SALIR',
+                          label: context.l10n.sharedSalir,
                           icon: Icons.exit_to_app,
                           color: CandyColors.red,
                           expand: true,
@@ -105,11 +106,11 @@ class _PauseStats extends StatelessWidget {
       runSpacing: 8,
       alignment: WrapAlignment.center,
       children: [
-        stat('Tiempo', timeStr, CandyColors.blue),
-        stat('Errores', '${stats.errors}', CandyColors.red),
-        stat('Pistas', '${stats.remainingHints}', CandyColors.orange),
-        stat('Completado', '${stats.completionPercent.toStringAsFixed(0)}%', CandyColors.green),
-        stat('Racha', 'x${stats.currentCombo}', CandyColors.purple),
+        stat( context.l10n.campaignTiempo, timeStr, CandyColors.blue),
+        stat( context.l10n.campaignErrores, '${stats.errors}', CandyColors.red),
+        stat( context.l10n.sharedPistas, '${stats.remainingHints}', CandyColors.orange),
+        stat( context.l10n.challengeCompletado, '${stats.completionPercent.toStringAsFixed(0)}%', CandyColors.green),
+        stat( context.l10n.sharedRacha, 'x${stats.currentCombo}', CandyColors.purple),
       ],
     );
   }

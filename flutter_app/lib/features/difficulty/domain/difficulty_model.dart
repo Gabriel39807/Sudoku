@@ -1,25 +1,29 @@
+import '../../../l10n/catalog/catalog.dart';
 enum DifficultyState { unlocked, locked, hidden }
 
 class DifficultyModel {
   final String id;
-  final String name;
-  final String description;
+  final String _name;
+  String get name => tr(_name);
+  final String _description;
+  String get description => tr(_description);
   final DifficultyState state;
   final String? unlockRequirement;
-  final String subtitle;
+  final String _subtitle;
+  String get subtitle => tr(_subtitle);
   final int completedCount;
   final int totalCount;
 
   const DifficultyModel({
     required this.id,
-    required this.name,
-    required this.description,
+    required String name,
+    required String description,
     required this.state,
     this.unlockRequirement,
-    this.subtitle = '',
+    String subtitle = '',
     this.completedCount = 0,
     this.totalCount = 0,
-  });
+  }) : _name = name, _description = description, _subtitle = subtitle;
 
   factory DifficultyModel.fromJson(Map<String, dynamic> json) {
     return DifficultyModel(
@@ -37,11 +41,11 @@ class DifficultyModel {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'name': name,
-      'description': description,
+      'name': _name,
+      'description': _description,
       'state': state.name,
       'unlockRequirement': unlockRequirement,
-      'subtitle': subtitle,
+      'subtitle': _subtitle,
       'completedCount': completedCount,
       'totalCount': totalCount,
     };
@@ -59,11 +63,11 @@ class DifficultyModel {
   }) {
     return DifficultyModel(
       id: id ?? this.id,
-      name: name ?? this.name,
-      description: description ?? this.description,
+      name: name ?? _name,
+      description: description ?? _description,
       state: state ?? this.state,
       unlockRequirement: unlockRequirement ?? this.unlockRequirement,
-      subtitle: subtitle ?? this.subtitle,
+      subtitle: subtitle ?? _subtitle,
       completedCount: completedCount ?? this.completedCount,
       totalCount: totalCount ?? this.totalCount,
     );

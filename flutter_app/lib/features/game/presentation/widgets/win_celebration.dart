@@ -7,8 +7,9 @@ import 'package:flutter/services.dart';
 import '../../../../shared/widgets/candy.dart';
 import '../../../campaign/presentation/widgets/chest_show.dart' show CandyBurst;
 import '../../../menu/presentation/widgets/sunburst.dart';
+import '../../../../l10n/l10n.dart';
 
-const _word = '¡FELICIDADES!';
+String get _word => currentL10n.gameFelicidades;
 
 /// Shows the party of a completed board; it ends on its own or with a tap.
 Future<void> celebrateWin(BuildContext context) => showGeneralDialog<void>(
@@ -121,7 +122,7 @@ class _WinCelebrationState extends State<WinCelebration> with SingleTickerProvid
                         ),
                         Opacity(
                           opacity: _part(0.45, 0.6),
-                          child: Text('¡Tablero completado!',
+                          child: Text(context.l10n.gameTableroCompletado,
                               style: TextStyle(
                                   fontFamily: CandyFonts.display,
                                   fontSize: 30,

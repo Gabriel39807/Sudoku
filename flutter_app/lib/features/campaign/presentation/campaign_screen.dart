@@ -10,6 +10,7 @@ import '../domain/campaign_level.dart';
 import '../domain/campaign_progress.dart';
 import '../domain/chest.dart';
 import 'world_background.dart';
+import '../../../l10n/l10n.dart';
 
 /// The world map: one card per world with its progress and chests.
 class CampaignScreen extends ConsumerWidget {
@@ -33,15 +34,14 @@ class CampaignScreen extends ConsumerWidget {
                       icon: const Icon(Icons.arrow_back, color: Colors.white),
                       onPressed: () => Navigator.maybePop(context),
                     ),
-                    const Expanded(
-                      child: Center(child: FittedBox(child: CandyBanner('MUNDOS', fontSize: 24))),
+                    Expanded(
+                      child: Center(child: FittedBox(child: CandyBanner(context.l10n.campaignMundos, fontSize: 24))),
                     ),
                     const SizedBox(width: 40),
                   ],
                 ),
               ),
-              Text(
-                '${progress.completedCount}/${progress.totalCount} niveles completados',
+              Text(context.l10n.campaignNivelesCompletados(progress.completedCount, progress.totalCount),
                 style: TextStyle(fontFamily: CandyFonts.body, fontWeight: FontWeight.w800, color: Colors.white),
               ),
               const SizedBox(height: 6),
@@ -99,10 +99,10 @@ class _WorldCard extends StatelessWidget {
     final opened = worldChests.where(isOpened).length;
     final waiting = worldChests.any((c) => !isOpened(c) && chestReady(c, progress));
     final status = stage.comingSoon
-        ? 'Próximamente'
+        ? context.l10n.campaignProximamente2
         : !open
-            ? 'Completá el mundo anterior'
-            : '$done/${stage.levelCount} niveles · $stars ⭐';
+            ? context.l10n.campaignCompletaElMundoAnterior
+            :  context.l10n.campaignNiveles2(done, stage.levelCount, stars);
     final accent = open ? Color(biome.accentColor) : CandyColors.disabled;
 
     return GestureDetector(
@@ -174,7 +174,7 @@ class _WorldCard extends StatelessWidget {
                       ),
                       if (!stage.comingSoon)
                         Text(
-                          waiting ? '🎁 ¡Cofre listo!' : '🎁 $opened/${worldChests.length} cofres',
+                          waiting ? context.l10n.campaignCofreListo : context.l10n.campaignCofres(opened, worldChests.length),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,

@@ -6,6 +6,7 @@ import '../../features/game/domain/game_state.dart';
 import 'candy.dart';
 import 'game_modal_card.dart';
 import 'gameplay_overlay_guard.dart';
+import '../../l10n/l10n.dart';
 
 enum GameExitAction { save, abandon, cancel }
 
@@ -46,11 +47,11 @@ Future<bool?> showSavedGameDialog(
         child: _GameResumeBody(
           icon: Icons.save,
           iconColor: Colors.amber.shade300,
-          title: 'PARTIDA GUARDADA',
+          title: context.l10n.sharedPartidaGuardada,
           titleColor: Colors.amber.shade200,
-          subtitle: 'Tienes una partida guardada en '
-              '${(modeLabel ?? difficulty).toUpperCase()}'
-              '${savedAt != null ? ' del ${_fmtDate(savedAt)}' : ''}.',
+          subtitle: savedAt != null
+              ? context.l10n.sharedTienesUnaPartidaGuardadaDel((modeLabel ?? difficulty).toUpperCase(), _fmtDate(savedAt))
+              : context.l10n.sharedTienesUnaPartidaGuardada((modeLabel ?? difficulty).toUpperCase()),
         ),
       ),
     ),
@@ -70,10 +71,9 @@ Future<bool?> showUnsavedGameDialog(
         child: _GameResumeBody(
           icon: Icons.autorenew,
           iconColor: Colors.blue.shade300,
-          title: 'PARTIDA ENCONTRADA',
+          title: context.l10n.sharedPartidaEncontrada,
           titleColor: Colors.blue.shade200,
-          subtitle: 'Tienes una partida sin terminar en '
-              '${(modeLabel ?? difficulty).toUpperCase()}.',
+          subtitle: context.l10n.sharedTienesUnaPartidaSin((modeLabel ?? difficulty).toUpperCase()),
         ),
       ),
     ),
@@ -122,7 +122,7 @@ class _GameExitBody extends StatelessWidget {
         Icon(Icons.exit_to_app, size: 40, color: Colors.amber.shade300)
             .animate().fade(duration: 300.ms).scale(begin: const Offset(0, 0), duration: 300.ms),
         const SizedBox(height: 16),
-        Text('SALIR DE PARTIDA',
+        Text(context.l10n.sharedSalirDePartida,
             style: TextStyle(
                 fontFamily: CandyFonts.display,
                 fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: 1,
@@ -140,28 +140,28 @@ class _GameExitBody extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _StatItem(label: diff.toUpperCase(), icon: Icons.dashboard, value: ''),
-              _StatItem(label: 'Tiempo', icon: Icons.timer_outlined, value: timeStr),
-              _StatItem(label: 'Progreso', icon: Icons.pie_chart, value: '$pct%'),
-              _StatItem(label: 'Errores', icon: Icons.cancel_outlined, value: '$errors'),
-              _StatItem(label: 'Pistas', icon: Icons.lightbulb_outline, value: '$hintsUsed'),
+              _StatItem(label: context.l10n.campaignTiempo, icon: Icons.timer_outlined, value: timeStr),
+              _StatItem(label: context.l10n.sharedProgreso, icon: Icons.pie_chart, value: '$pct%'),
+              _StatItem(label: context.l10n.campaignErrores, icon: Icons.cancel_outlined, value: '$errors'),
+              _StatItem(label: context.l10n.sharedPistas, icon: Icons.lightbulb_outline, value: '$hintsUsed'),
             ],
           ),
         ).animate().fade(delay: 200.ms, duration: 300.ms).slideY(begin: 0.15, duration: 300.ms),
         const SizedBox(height: 16),
-        Text('Puedes guardar tu progreso antes de salir',
+        Text(context.l10n.sharedPuedesGuardarTuProgreso,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.6)))
             .animate().fade(delay: 300.ms, duration: 300.ms),
         const SizedBox(height: 24),
         CandyButton(
-          label: 'GUARDAR PARTIDA',
+          label: context.l10n.sharedGuardarPartida,
           icon: Icons.save,
           expand: true,
           onPressed: onSave,
         ).animate().fade(delay: 350.ms, duration: 300.ms).slideX(begin: -0.1),
         const SizedBox(height: 10),
         CandyButton(
-          label: 'ABANDONAR',
+          label: context.l10n.campaignAbandonar,
           icon: Icons.delete_outline,
           color: CandyColors.red,
           expand: true,
@@ -169,7 +169,7 @@ class _GameExitBody extends StatelessWidget {
         ).animate().fade(delay: 400.ms, duration: 300.ms).slideX(begin: 0.1),
         const SizedBox(height: 10),
         CandyButton(
-          label: 'CONTINUAR JUGANDO',
+          label: context.l10n.sharedContinuarJugando,
           color: CandyColors.blue,
           expand: true,
           height: 46,
@@ -214,14 +214,14 @@ class _GameResumeBody extends StatelessWidget {
             style: const TextStyle(fontSize: 13, color: Colors.white70)),
         const SizedBox(height: 24),
         CandyButton(
-          label: 'CONTINUAR',
+          label: context.l10n.menuContinuar,
           icon: Icons.play_arrow_rounded,
           expand: true,
           onPressed: () => Navigator.pop(context, true),
         ),
         const SizedBox(height: 10),
         CandyButton(
-          label: 'NUEVA PARTIDA',
+          label: context.l10n.sharedNuevaPartida,
           color: CandyColors.orange,
           expand: true,
           height: 46,

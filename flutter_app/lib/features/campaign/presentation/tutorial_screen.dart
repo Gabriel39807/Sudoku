@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../domain/sudoku_variant.dart';
 import '../../../shared/widgets/candy.dart';
+import '../../../l10n/l10n.dart';
 
 class TutorialScreen extends StatefulWidget {
   final int level;
@@ -31,28 +32,25 @@ class _TutorialScreenState extends State<TutorialScreen> {
     final size = widget.variant.boardSize;
     _pages = [
       _TutorialPage(
-        title: 'FILAS',
-        subtitle: 'Cada fila tiene los números del 1 al $size sin repetir',
-        description: 'En Sudoku, cada FILA debe contener todos los números exactamente una vez.\n\n'
-            'Si ves un número repetido en la misma fila, es un error.',
+        title: currentL10n.campaignFilas,
+        subtitle: currentL10n.campaignCadaFilaTieneLos(size),
+        description: currentL10n.campaignEnSudokuCadaFila,
         highlight: _buildRowHighlight(size),
         icon: Icons.view_column_outlined,
         gradientColors: [const Color(0xFF6C63FF), const Color(0xFF3F3D9E)],
       ),
       _TutorialPage(
-        title: 'COLUMNAS',
-        subtitle: 'Cada columna también tiene los números del 1 al $size sin repetir',
-        description: 'Lo mismo aplica para cada COLUMNA.\n\n'
-            'No podés repetir el mismo número en una columna.',
+        title: currentL10n.campaignColumnas,
+        subtitle: currentL10n.campaignCadaColumnaTambienTiene(size),
+        description: currentL10n.campaignLoMismoAplicaPara,
         highlight: _buildColumnHighlight(size),
         icon: Icons.view_column_outlined,
         gradientColors: [const Color(0xFFFF6B6B), const Color(0xFFC0392B)],
       ),
       _TutorialPage(
-        title: 'BLOQUES',
-        subtitle: 'Los bloques de ${widget.variant.config.subgridWidth}x${widget.variant.config.subgridHeight} también',
-        description: 'Cada BLOQUE (subgrid) debe tener los números del 1 al $size sin repetir.\n\n'
-            'Es la regla más importante del Sudoku.',
+        title: currentL10n.campaignBloques,
+        subtitle: currentL10n.campaignLosBloquesDeX(widget.variant.config.subgridWidth, widget.variant.config.subgridHeight),
+        description: currentL10n.campaignCadaBloqueSubgridDebe(size),
         highlight: _buildBlockHighlight(size, widget.variant.config.subgridWidth, widget.variant.config.subgridHeight),
         icon: Icons.grid_view_outlined,
         gradientColors: [const Color(0xFF00B894), const Color(0xFF00695C)],
@@ -224,7 +222,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
       child: SizedBox(
         width: 320,
         child: CandyButton(
-          label: isLast ? '¡A JUGAR!' : 'SIGUIENTE',
+          label: isLast ? context.l10n.campaignAJugar : context.l10n.campaignSiguiente,
           color: isLast ? CandyColors.green : CandyColors.pink,
           height: 58,
           fontSize: 20,

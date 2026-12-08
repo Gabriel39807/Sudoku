@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/achievement.dart';
+import '../../../l10n/l10n.dart';
 
 class AchievementsScreen extends ConsumerWidget {
   const AchievementsScreen({super.key});
@@ -24,7 +25,7 @@ class AchievementsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => Navigator.of(context).pop()),
-        title: const Text('LOGROS'),
+        title: Text(context.l10n.statsLogros),
         centerTitle: true,
       ),
       body: CandySheet(
@@ -90,7 +91,7 @@ class _Summary extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('$unlocked / $total',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: CandyFonts.display,
                         fontSize: 28,
                         fontWeight: FontWeight.w800,
@@ -109,7 +110,7 @@ class _Summary extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Text('${(ratio * 100).toStringAsFixed(0)}%',
-              style: const TextStyle(
+              style: TextStyle(
                   fontFamily: CandyFonts.display,
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
@@ -137,9 +138,9 @@ class _AchievementTile extends StatelessWidget {
 
   Color _rarityColor() => switch (achievement.rarity) {
         'legendario' => CandyColors.orange,
-        'épico' => CandyColors.purple,
+         'épico' => CandyColors.purple,
         'raro' => CandyColors.blue,
-        'poco común' => CandyColors.green,
+         'poco común' => CandyColors.green,
         _ => CandyColors.disabled,
       };
 
@@ -188,13 +189,13 @@ class _AchievementTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(isHidden ? '???' : achievement.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: CandyFonts.display,
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
                         color: Colors.white)),
                 Text(
-                  isHidden ? 'Sigue jugando para descubrir este logro...' : achievement.description,
+                  isHidden ? context.l10n.statsSigueJugandoParaDescubrir : achievement.description,
                   style: const TextStyle(fontSize: 12, color: Colors.white),
                 ),
                 const SizedBox(height: 6),

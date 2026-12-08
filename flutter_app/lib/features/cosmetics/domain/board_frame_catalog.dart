@@ -3,6 +3,7 @@ import 'package:flutter/painting.dart';
 import '../../../shared/rarity.dart';
 import '../presentation/widgets/scene_art.dart';
 import 'collection_board_frames.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// What decorates the band of a board frame.
 enum BoardMotif {
@@ -90,7 +91,8 @@ extension BoardMotifScene on BoardMotif {
 /// A board frame drawn in code, so it fits the grid exactly at any size.
 class GemFrameStyle {
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final Color light;
   final Color base;
   final Color dark;
@@ -104,8 +106,8 @@ class GemFrameStyle {
   final bool moving;
 
   const GemFrameStyle(
-      this.id, this.name, this.light, this.base, this.dark, this.well, this.motif, this.rarity,
-      {this.moving = false});
+      this.id, String name, this.light, this.base, this.dark, this.well, this.motif, this.rarity,
+      {this.moving = false}) : _name = name;
 
   BoardFrameGroup get group => switch (motif) {
         BoardMotif.forged || BoardMotif.bastion => BoardFrameGroup.crystal,

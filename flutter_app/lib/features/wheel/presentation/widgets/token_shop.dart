@@ -5,6 +5,7 @@ import '../../../../ui/currency/currency_assets.dart';
 import '../../../../ui/currency/currency_type.dart';
 import '../../../economy/domain/economy_config.dart';
 import '../../../economy/domain/wallet.dart';
+import '../../../../l10n/l10n.dart';
 
 // ── Token Shop ──────────────────────────────────────────────────────────
 
@@ -19,7 +20,7 @@ class TokenShop extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text('COMPRAR CON FICHAS',
+        Text(context.l10n.wheelComprarConFichas,
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 3, color: Colors.white)),
         const SizedBox(height: 10),
         Row(
@@ -84,8 +85,8 @@ class TokenCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('+$spins Giro${spins > 1 ? 's' : ''}',
-                style: const TextStyle(
+            Text(context.l10n.wheelGiro(spins),
+                style: TextStyle(
                     fontFamily: CandyFonts.display,
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
@@ -105,7 +106,7 @@ class TokenCard extends StatelessWidget {
             SizedBox(
               height: 18,
               child: spins > 1
-                  ? Text('Ahorras $saving%',
+                  ? Text(context.l10n.wheelAhorras(saving),
                       style: const TextStyle(
                           fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white))
                   : null,

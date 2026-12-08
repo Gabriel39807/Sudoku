@@ -3,6 +3,7 @@ import '../domain/streak_milestone_grant.dart';
 import '../domain/streak_progress.dart';
 import '../domain/streak_tier.dart';
 import 'streak_reward_pill.dart';
+import '../../../l10n/l10n.dart';
 
 /// Progress toward the next milestone of the daily streak: the bar from the
 /// last milestone reached to the next one, the days left and what it pays.
@@ -40,8 +41,7 @@ class StreakTimeline extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                'PRÓXIMO HITO',
+              Text(context.l10n.challengeProximoHito,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -51,7 +51,7 @@ class StreakTimeline extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                left == 1 ? 'Falta 1 día' : 'Faltan $left días',
+                left == 1 ? context.l10n.challengeFalta1Dia : context.l10n.challengeFaltanDias2(left),
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: nextTier.textColor),
               ),
             ],
@@ -63,11 +63,10 @@ class StreakTimeline extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                progress.previousDays > 0 ? '${progress.previousDays} días' : 'Inicio',
+                progress.previousDays > 0 ? context.l10n.challengeDias3(progress.previousDays) : context.l10n.challengeInicio,
                 style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.92)),
               ),
-              Text(
-                '${next.days} días',
+              Text(context.l10n.challengeDias(next.days),
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: nextTier.textColor),
               ),
             ],
@@ -139,8 +138,7 @@ class _AllDone extends StatelessWidget {
           const Text('👑', style: TextStyle(fontSize: 22)),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              'Completaste todos los hitos de la racha diaria',
+            child: Text(context.l10n.challengeCompletasteTodosLosHitos,
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: tier.textColor),
             ),
           ),

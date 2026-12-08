@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/candy.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Gems and tokens for real money. Nothing is sold or granted here until the
 /// store billing is set up, so no price is promised either.
 class GemStore extends StatelessWidget {
   const GemStore({super.key});
 
-  static const _packs = [
-    ('Puñado de gemas', '300 gemas', Icons.diamond, CandyColors.pink),
-    ('Cofre de gemas', '1500 gemas', Icons.diamond, CandyColors.purple),
-    ('Montaña de gemas', '5000 gemas', Icons.diamond, CandyColors.orange),
-    ('Bolsa de fichas', '500 fichas', Icons.water_drop, CandyColors.blue),
-    ('Pack inicial', '500 gemas + 200 fichas', Icons.redeem, CandyColors.green),
+  static List<(String, String, IconData, Color)> get _packs => [
+    ( currentL10n.economyPunadoDeGemas,  currentL10n.economyT300Gemas, Icons.diamond, CandyColors.pink),
+    ( currentL10n.economyCofreDeGemas,  currentL10n.economyT1500Gemas, Icons.diamond, CandyColors.purple),
+    ( currentL10n.economyMontanaDeGemas,  currentL10n.economyT5000Gemas, Icons.diamond, CandyColors.orange),
+    ( currentL10n.economyBolsaDeFichas,  currentL10n.economyT500Fichas, Icons.water_drop, CandyColors.blue),
+    ( currentL10n.economyPackInicial,  currentL10n.economyT500Gemas200Fichas, Icons.redeem, CandyColors.green),
   ];
 
   @override
@@ -36,7 +37,7 @@ class GemStore extends StatelessWidget {
                       Icon(icon, size: 48, color: Colors.white),
                       FittedBox(
                           child: Text(name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontFamily: CandyFonts.display, fontSize: 15, color: Colors.white))),
                       FittedBox(
                           child: Text(content,
@@ -45,13 +46,13 @@ class GemStore extends StatelessWidget {
                       GestureDetector(
                         onTap: () => ScaffoldMessenger.of(context)
                           ..hideCurrentSnackBar()
-                          ..showSnackBar(const SnackBar(
-                              content: Text('Las compras con dinero real todavía no están activas'))),
+                          ..showSnackBar(SnackBar(
+                              content: Text(context.l10n.economyLasComprasConDinero))),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(color: Colors.black38, borderRadius: BorderRadius.circular(99)),
-                          child: const FittedBox(
-                              child: Text('PRÓXIMAMENTE',
+                          child: FittedBox(
+                              child: Text(context.l10n.campaignProximamente,
                                   style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900))),
                         ),
                       ),

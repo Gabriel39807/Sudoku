@@ -1,16 +1,18 @@
 import 'package:flutter/painting.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// The colours of a collection. [main] is the bright one, [dark] the deep one.
 class CollectionTheme {
   final String id;
 
   /// Goes after the name of a piece: "Michi de Fresa".
-  final String phrase;
+  final String _phrase;
+  String get phrase => tr(_phrase);
   final Color main;
   final Color dark;
   final Color accent;
 
-  const CollectionTheme(this.id, this.phrase, this.main, this.dark, this.accent);
+  const CollectionTheme(this.id, String phrase, this.main, this.dark, this.accent) : _phrase = phrase;
 }
 
 const collectionThemes = <CollectionTheme>[

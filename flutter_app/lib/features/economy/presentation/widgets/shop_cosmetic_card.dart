@@ -5,6 +5,7 @@ import '../../../../shared/widgets/candy.dart';
 import '../../../../ui/currency/currency_type.dart';
 import 'price_button.dart';
 import 'rarity_chip.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Tile of a cosmetic sold for gems (background, frame, avatar, avatar frame).
 class ShopCosmeticCard extends StatelessWidget {
@@ -68,14 +69,14 @@ class ShopCosmeticCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           if (owned)
-            const SizedBox(
+            SizedBox(
               height: 44,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.check_circle, size: 18, color: Colors.white),
                   SizedBox(width: 6),
-                  Text('PROPIEDAD',
+                  Text(context.l10n.economyPropiedad,
                       style: TextStyle(
                           fontSize: 13, fontWeight: FontWeight.w900, color: Colors.white)),
                 ],

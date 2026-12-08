@@ -9,6 +9,7 @@ import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/player_level.dart';
 import '../../cosmetics/application/avatar_inventory_provider.dart';
 import '../../cosmetics/presentation/widgets/player_profile_avatar.dart';
+import '../../../l10n/l10n.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -21,14 +22,14 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => Navigator.of(context).pop()),
-        title: const Text('PERFIL', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
+        title: Text(context.l10n.profilePerfil, style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
         centerTitle: true,
       ),
       body: CandySheet(
         colors: const [Color(0xFF2A7BD6), Color(0xFF6B3FC4), Color(0xFFB83B7E)],
         child: statsAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Error: $e')),
+          error: (e, _) => Center(child: Text(context.l10n.profileError(e))),
           data: (stats) => SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Center(
@@ -87,14 +88,14 @@ class _PlayerHeader extends ConsumerWidget {
             const SizedBox(height: 10),
             CandyBanner(playerLevel.title, fontSize: 16),
             const SizedBox(height: 10),
-            Text('NIVEL ${playerLevel.level}',
-                style: const TextStyle(
+            Text(context.l10n.profileNivel(playerLevel.level),
+                style: TextStyle(
                     fontFamily: CandyFonts.display,
                     fontSize: 34,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
                     shadows: candyTextShadow)),
-            Text('${playerLevel.totalXp} XP total',
+            Text(context.l10n.profileXpTotal(playerLevel.totalXp),
                 style: const TextStyle(fontSize: 14, color: CandyColors.gold)),
             const SizedBox(height: 10),
             ClipRRect(
@@ -111,7 +112,7 @@ class _PlayerHeader extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text('${playerLevel.currentXp} / ${playerLevel.xpForNext} XP',
+            Text(context.l10n.profileXp(playerLevel.currentXp, playerLevel.xpForNext),
                 style: const TextStyle(fontSize: 12, color: Colors.white)),
           ],
         ),
@@ -166,7 +167,7 @@ class _Figure extends StatelessWidget {
         children: [
           Icon(icon, color: Colors.white, size: 26, shadows: candyTextShadow),
           Text(value,
-              style: const TextStyle(
+              style: TextStyle(
                   fontFamily: CandyFonts.display,
                   fontSize: 26,
                   fontWeight: FontWeight.w800,
@@ -191,20 +192,20 @@ class _StatsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const CandyBanner('ESTADÍSTICAS', color: CandyColors.blue, fontSize: 16),
-        const SizedBox(height: 14),
+        CandyBanner(context.l10n.profileEstadisticas, color: CandyColors.blue, fontSize: 16),
+        SizedBox(height: 14),
         _Grid(children: [
-          _Figure('Victorias', '${stats.gamesWon}', Icons.emoji_events, CandyColors.green),
-          _Figure('Derrotas', '${stats.gamesLost}', Icons.heart_broken, CandyColors.red),
-          _Figure('Winrate', '${(stats.winRate * 100).toStringAsFixed(1)}%', Icons.pie_chart,
+          _Figure( context.l10n.statsVictorias, '${stats.gamesWon}', Icons.emoji_events, CandyColors.green),
+          _Figure( context.l10n.statsDerrotas, '${stats.gamesLost}', Icons.heart_broken, CandyColors.red),
+          _Figure( context.l10n.profileWinrate, '${(stats.winRate * 100).toStringAsFixed(1)}%', Icons.pie_chart,
               CandyColors.blue),
-          _Figure('Racha máxima', '${stats.bestWinStreak}', Icons.local_fire_department,
+          _Figure( context.l10n.gameRachaMaxima, '${stats.bestWinStreak}', Icons.local_fire_department,
               CandyColors.orange),
-          _Figure('Victorias perfectas', '${stats.perfectVictories}', Icons.auto_awesome,
+          _Figure( context.l10n.statsVictoriasPerfectas, '${stats.perfectVictories}', Icons.auto_awesome,
               CandyColors.purple),
-          _Figure('Pistas usadas', '${stats.hintsUsed}', Icons.lightbulb, const Color(0xFFD99A00)),
-          _Figure('Combo máximo', '${stats.maxCombo}', Icons.bolt, CandyColors.pink),
-          _Figure('Notas usadas', '${stats.totalNoteUsage}', Icons.edit, const Color(0xFF12A3A3)),
+          _Figure( context.l10n.statsPistasUsadas, '${stats.hintsUsed}', Icons.lightbulb, Color(0xFFD99A00)),
+          _Figure( context.l10n.statsComboMaximo, '${stats.maxCombo}', Icons.bolt, CandyColors.pink),
+          _Figure( context.l10n.statsNotasUsadas, '${stats.totalNoteUsage}', Icons.edit, Color(0xFF12A3A3)),
         ]),
       ],
     );
@@ -216,23 +217,23 @@ class _StatsSection extends StatelessWidget {
 class _ProgressSection extends StatelessWidget {
   final GameStats stats;
   final PlayerLevel playerLevel;
-  const _ProgressSection({required this.stats, required this.playerLevel});
+  _ProgressSection({required this.stats, required this.playerLevel});
 
   @override
   Widget build(BuildContext context) {
-    const rows = [
-      ('easy', 'Fácil', CandyColors.green),
-      ('intermediate', 'Medio', CandyColors.blue),
-      ('hard', 'Difícil', Color(0xFFD99A00)),
-      ('expert', 'Experto', CandyColors.orange),
-      ('evil', 'Malvado', CandyColors.red),
+    final rows = [
+      ('easy',  context.l10n.profileFacil, CandyColors.green),
+      ('intermediate',  context.l10n.profileMedio, CandyColors.blue),
+      ('hard',  context.l10n.profileDificil, Color(0xFFD99A00)),
+      ('expert',  context.l10n.settingsExperto, CandyColors.orange),
+      ('evil',  context.l10n.profileMalvado, CandyColors.red),
     ];
 
     return Column(
       children: [
-        const CandyBanner('PROGRESIÓN', color: CandyColors.green, fontSize: 16),
+        CandyBanner(context.l10n.profileProgresion, color: CandyColors.green, fontSize: 16),
         const SizedBox(height: 10),
-        const Text('Victorias en clásico y desafío diario',
+        Text(context.l10n.profileVictoriasEnClasicoY,
             style: TextStyle(fontSize: 12, color: Colors.white)),
         const SizedBox(height: 10),
         _Grid(children: [

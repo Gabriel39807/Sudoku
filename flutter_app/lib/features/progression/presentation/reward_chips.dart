@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../ui/currency/currency_assets.dart';
 import '../../../ui/currency/currency_type.dart';
+import '../../../l10n/l10n.dart';
 
 /// Compact row with what something pays: XP, gems and tokens. A zero amount is
 /// not shown. Shared by the daily missions and the victory screen.
@@ -26,8 +27,7 @@ class RewardChips extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (xp > 0)
-          Text(
-            '+$xp XP',
+          Text(context.l10n.progressionXp(xp),
             style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.bold, color: Colors.greenAccent.shade200),
           ),
         if (gems > 0) _currency(CurrencyType.gems, gems),

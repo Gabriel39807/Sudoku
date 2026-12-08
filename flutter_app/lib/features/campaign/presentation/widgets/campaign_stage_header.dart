@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../domain/campaign_level.dart';
+import '../../../../l10n/l10n.dart';
 
 class CampaignStageHeader extends StatelessWidget {
   final CampaignStage stage;
@@ -120,13 +121,12 @@ class _ComingSoonBadge extends StatelessWidget {
         color: Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(99),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.lock_outline, size: 12, color: Colors.white54),
           SizedBox(width: 4),
-          Text(
-            'PRÓXIMAMENTE',
+          Text(context.l10n.campaignProximamente,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,

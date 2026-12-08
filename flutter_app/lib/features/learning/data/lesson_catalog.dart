@@ -1,3 +1,4 @@
+import '../../../l10n/l10n.dart';
 import '../domain/lesson.dart';
 import '../domain/lesson_category.dart';
 import '../domain/technique_finder.dart';
@@ -31,25 +32,20 @@ class _BoardDef {
 class _GeneratedTechnique extends LessonTechnique {
   final TechniqueKind kind;
 
-  _GeneratedTechnique(LessonTechnique base, this.kind)
-      : super(
-          id: base.id,
-          name: base.name,
-          description: base.description,
-          whatItSolves: base.whatItSolves,
-          whenToUse: base.whenToUse,
-          category: base.category,
-          orderInCategory: base.orderInCategory,
-          explanation: base.explanation,
-          conceptCards: base.conceptCards,
-          masteryThreshold: base.masteryThreshold,
-        );
+  _GeneratedTechnique(LessonTechnique base, this.kind) : super.from(base);
+
+  // The texts are written for the language of the moment, so each language has
+  // its own copy; building one is slow (it searches real positions), so it is kept.
+  final _steps = <String, List<LessonStep>>{};
+  final _exercises = <String, List<LessonExercise>>{};
 
   @override
-  late final List<LessonStep> demonstration = LessonBuilder.demonstration(kind);
+  List<LessonStep> get demonstration =>
+      _steps.putIfAbsent(currentL10n.localeName, () => LessonBuilder.demonstration(kind));
 
   @override
-  late final List<LessonExercise> exercises = LessonBuilder.exercises(kind);
+  List<LessonExercise> get exercises =>
+      _exercises.putIfAbsent(currentL10n.localeName, () => LessonBuilder.exercises(kind));
 
   @override
   bool get hasInteractiveBoard => true;
@@ -76,10 +72,12 @@ class LessonTechniqueRegistry {
     String correct = '',
     String incorrect = '',
     List<int>? allowed,
+    Map<String, String> args = const {},
   }) =>
       LessonExercise(
         type: type,
         question: question,
+        questionArgs: args,
         boardValues: board,
         candidates: candidates,
         highlights: highlights,
@@ -230,7 +228,8 @@ class LessonTechniqueRegistry {
   static List<LessonExercise> _practiceExs(_BoardDef b, String name) => [
     _ex(
       type: PracticeType.tapCells,
-      question: 'Toca las celdas que forman el patrón de $name.',
+      question: 'Toca las celdas que forman el patrón de {name}.',
+      args: {'name': name},
       board: b.board, candidates: b.cand, highlights: b.hl,
       answer: b.cells, allowed: b.cells,
       correct: '¡Correcto! Has identificado las celdas del patrón.',
@@ -238,10 +237,15 @@ class LessonTechniqueRegistry {
     ),
     _ex(
       type: PracticeType.tapCandidate,
-      question: '¿Qué número${b.values.length > 1 ? 's' : ''} se elimina${b.values.length > 1 ? 'n' : ''} con $name? Tócalo${b.values.length > 1 ? 's' : ''}.',
+      question: b.values.length > 1
+          ? '¿Qué números se eliminan con {name}? Tócalos.'
+          : '¿Qué número se elimina con {name}? Tócalo.',
+      args: {'name': name},
       board: b.board, candidates: b.cand, highlights: b.hl,
       answer: b.values,
-      correct: '¡Correcto! El${b.values.length > 1 ? 's' : ''} número${b.values.length > 1 ? 's' : ''} se elimina${b.values.length > 1 ? 'n' : ''} correctamente.',
+      correct: b.values.length > 1
+          ? '¡Correcto! Los números se eliminan correctamente.'
+          : '¡Correcto! El número se elimina correctamente.',
       incorrect: 'Revisa qué candidatos elimina esta técnica.',
     ),
   ];
@@ -420,7 +424,7 @@ class LessonTechniqueRegistry {
     name: 'Celda Visible (Naked Single)',
     description: 'Cuando una celda tiene un solo candidato, ese número debe ir ahí.',
     whatItSolves: 'Determina el único valor posible de una celda.',
-    whenToUse: 'Apenas completas pencil marks. Si ves un solo candidato, colócalo.',
+    whenToUse: 'Apenas completas las notas. Si ves un solo candidato, colócalo.',
     category: LessonCategory.beginner,
     orderInCategory: 1,
     explanation:
@@ -499,7 +503,7 @@ class LessonTechniqueRegistry {
     category: LessonCategory.beginner,
     orderInCategory: 3,
     explanation:
-        'La técnica más obvia: 8 números colocados → el noveno es el que falta. No requiere pencil marks.',
+        'La técnica más obvia: 8 números colocados → el noveno es el que falta. No requiere notas.',
     demonstration: _demoFullHouse(),
     exercises: _practiceFrom('naked_single', 'Celda Visible'),
   );
@@ -547,8 +551,8 @@ class LessonTechniqueRegistry {
     id: 'lone_number',
     name: 'Número Solitario',
     description: 'Cuando un número aparece como único candidato de ese valor en una unidad.',
-    whatItSolves: 'Variante del Oculto con pencil marks parciales.',
-    whenToUse: 'Útil con pencil marks parciales.',
+    whatItSolves: 'Variante del Oculto con notas parciales.',
+    whenToUse: 'Útil con notas parciales.',
     category: LessonCategory.beginner,
     orderInCategory: 7,
     explanation: 'Similar al Oculto: si un número solo puede ir en una celda, esa celda lo contiene.',
@@ -558,13 +562,13 @@ class LessonTechniqueRegistry {
 
   static final _pencilMarksIntro = LessonTechnique(
     id: 'pencil_marks_intro',
-    name: 'Introducción a Pencil Marks',
+    name: 'Introducción a las notas',
     description: 'Anotaciones de todos los candidatos posibles para cada celda vacía.',
     whatItSolves: 'Base para todas las técnicas avanzadas.',
     whenToUse: 'Siempre que estés bloqueado.',
     category: LessonCategory.beginner,
     orderInCategory: 8,
-    explanation: 'Sin pencil marks no puedes ver patrones como pares, triples o X-Wing.',
+    explanation: 'Sin notas no puedes ver patrones como pares, triples o X-Wing.',
     demonstration: _demo3(_bdNakedSingle),
     exercises: _practiceFrom('naked_single', 'Celda Visible'),
   );
@@ -587,7 +591,7 @@ class LessonTechniqueRegistry {
     name: 'Reducción Caja-Línea Básica',
     description: 'Si un número solo puede estar en una línea dentro de una caja, se elimina del resto.',
     whatItSolves: 'Elimina candidatos en una línea basado en la posición en la caja.',
-    whenToUse: 'Después de tener pencil marks básicos.',
+    whenToUse: 'Después de tener notas básicas.',
     category: LessonCategory.beginner,
     orderInCategory: 10,
     explanation: 'Cuando un número en una caja solo aparece en una fila, no puede estar en el resto de esa fila.',
@@ -604,7 +608,7 @@ class LessonTechniqueRegistry {
     name: 'Pareja Visible (Naked Pair)',
     description: 'Dos celdas comparten los mismos DOS candidatos. Se eliminan del resto.',
     whatItSolves: 'Reduce candidatos al descubrir dos celdas que acaparan dos números.',
-    whenToUse: 'Cuando dos celdas tienen pencil marks idénticos en la misma unidad.',
+    whenToUse: 'Cuando dos celdas tienen notas idénticas en la misma unidad.',
     category: LessonCategory.intermediate,
     orderInCategory: 1,
     explanation: 'Si dos celdas tienen {1,4}, esos números deben ir ahí. Se eliminan del resto de la unidad.',
@@ -657,7 +661,7 @@ class LessonTechniqueRegistry {
     name: 'Pares Apuntadores (Pointing Pairs)',
     description: 'Si en una caja un número solo aparece en una fila, se elimina del resto.',
     whatItSolves: 'Elimina candidatos en toda una línea fuera de la caja.',
-    whenToUse: 'Inmediatamente después de pencil marks básicos.',
+    whenToUse: 'Inmediatamente después de notas básicas.',
     category: LessonCategory.intermediate,
     orderInCategory: 3,
     explanation: 'Un candidato confinado a una fila dentro de una caja no puede estar fuera de la caja en esa fila.',
@@ -847,7 +851,7 @@ class LessonTechniqueRegistry {
     name: 'Cuarteto Oculto (Hidden Quad)',
     description: 'Cuatro números aparecen solo en las mismas cuatro celdas.',
     whatItSolves: 'Determina qué números van en esas cuatro celdas.',
-    whenToUse: 'Cuando hay muchos pencil marks y nada funciona.',
+    whenToUse: 'Cuando hay muchas notas y nada funciona.',
     category: LessonCategory.intermediate,
     orderInCategory: 12,
     explanation: 'El más difícil de detectar. Requiere escanear toda la unidad.',
@@ -926,7 +930,7 @@ class LessonTechniqueRegistry {
         ],
         answer: [3, 7],
         correct: '¡Correcto! {3,7} en toda la cadena.',
-        incorrect: 'Mira los pencil marks de las celdas destacadas.',
+        incorrect: 'Mira las notas de las celdas destacadas.',
       ),
     ],
   );
@@ -1452,7 +1456,7 @@ class LessonTechniqueRegistry {
   static List<LessonStep> _demoNakedSingle() => [
     const LessonStep(
       title: 'Observa la celda central',
-      description: 'Celda (4,4) tiene pencil marks: {3, 6}. ¿Cuál va?',
+      description: 'Celda (4,4) tiene notas: {3, 6}. ¿Cuál va?',
       boardValues: _cb,
       candidates: {40: {3, 6}},
       highlights: [CellHighlight(cellIndex: 40, color: 'warning')],

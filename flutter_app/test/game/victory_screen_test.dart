@@ -1,4 +1,5 @@
 import 'package:flutter_app/shared/widgets/candy.dart';
+import 'package:flutter_app/shared/widgets/candy_kitty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app/features/game/application/game_provider.dart';
 import 'package:flutter_app/features/game/presentation/victory_screen.dart';
@@ -34,6 +35,7 @@ void main() {
 
     expect(find.byType(RewardSummaryCard), findsOneWidget);
     expect(find.byType(CandyButton), findsWidgets);
+    expect(tester.widget<CandyKitty>(find.byType(CandyKitty)).mood, KittyMood.cheer);
     expect(find.text('RECOMPENSAS'), findsOneWidget);
     expect(find.text('+${reward.gems}'), findsOneWidget);
     expect(find.text('+${reward.tokens}'), findsOneWidget);

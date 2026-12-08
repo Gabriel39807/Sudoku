@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../../ui/currency/currency_assets.dart';
 import '../../../../../ui/currency/currency_type.dart';
 import '../../../../progression/domain/player_level.dart';
+import '../../../../../l10n/l10n.dart';
 
 class RewardCards extends StatelessWidget {
   final int gems;
@@ -18,7 +19,7 @@ class RewardCards extends StatelessWidget {
         Expanded(child: RewardCard(
           icon: CurrencyAssets.iconFor(CurrencyType.gems),
           amount: gems,
-          label: 'GEMAS',
+          label: context.l10n.campaignGemas,
           color: CurrencyAssets.colorFor(CurrencyType.gems),
           delay: 200,
         )),
@@ -26,7 +27,7 @@ class RewardCards extends StatelessWidget {
         Expanded(child: RewardCard(
           icon: CurrencyAssets.iconFor(CurrencyType.tokens),
           amount: tokens,
-          label: 'FICHAS',
+          label: context.l10n.campaignFichas,
           color: CurrencyAssets.colorFor(CurrencyType.tokens),
           delay: 300,
         )),
@@ -34,7 +35,7 @@ class RewardCards extends StatelessWidget {
         Expanded(child: RewardCard(
           icon: Icons.auto_awesome,
           amount: xp,
-          label: 'XP',
+          label: context.l10n.campaignXp,
           color: Colors.amber,
           delay: 400,
         )),
@@ -111,10 +112,10 @@ class XpBar extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('NIVEL ${playerLevel.level}',
+              Text(context.l10n.campaignNivel(playerLevel.level),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white)),
               const Spacer(),
-              Text('+$xpEarned XP',
+              Text(context.l10n.campaignXp2(xpEarned),
                   style: const TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 13)),
             ],
           ),
@@ -135,7 +136,7 @@ class XpBar extends StatelessWidget {
           ),
           if (remaining > 0) ...[
             const SizedBox(height: 6),
-            Text('$pct% · $remaining XP para nivel ${playerLevel.level + 1}',
+            Text(context.l10n.campaignXpParaNivel(pct, remaining, playerLevel.level + 1),
                 style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.85))),
           ],
         ],

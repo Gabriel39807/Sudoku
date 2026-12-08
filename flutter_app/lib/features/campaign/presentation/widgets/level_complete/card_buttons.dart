@@ -1,6 +1,7 @@
 import '../../../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import '../../../../../l10n/l10n.dart';
 
 class ButtonSection extends StatelessWidget {
   final int stars;
@@ -41,7 +42,7 @@ class ButtonSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         PrimaryButton(
-          label: 'REINTENTAR',
+          label: currentL10n.campaignReintentar,
           glowCtrl: glowCtrl,
           color: Colors.redAccent,
           onPressed: onRepeat,
@@ -49,7 +50,7 @@ class ButtonSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         SecondaryRow(buttons: [
-          SecondaryButton(label: 'MAPA', onPressed: onHome, delay: 1100),
+          SecondaryButton(label: currentL10n.campaignMapa, onPressed: onHome, delay: 1100),
           const SizedBox(width: 10),
           SecondaryButton(label: '', onPressed: null, delay: 0, invisible: true),
         ]),
@@ -63,7 +64,7 @@ class ButtonSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         PrimaryButton(
-          label: canContinue ? 'CONTINUAR' : 'VOLVER AL MAPA',
+          label: canContinue ? currentL10n.menuContinuar : currentL10n.campaignVolverAlMapa,
           glowCtrl: glowCtrl,
           color: isBoss ? Colors.amber.shade700 : null,
           onPressed: canContinue ? onContinue : onHome,
@@ -71,14 +72,14 @@ class ButtonSection extends StatelessWidget {
         ),
         if (canContinue) ...[
           const SizedBox(height: 4),
-          Text('Abrir siguiente nivel',
+          Text(currentL10n.campaignAbrirSiguienteNivel,
               style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.3))),
         ],
         const SizedBox(height: 10),
         SecondaryRow(buttons: [
-          SecondaryButton(label: 'REINTENTAR', onPressed: onRepeat, delay: 1100),
+          SecondaryButton(label: currentL10n.campaignReintentar, onPressed: onRepeat, delay: 1100),
           const SizedBox(width: 10),
-          SecondaryButton(label: 'MAPA', onPressed: onHome, delay: 1100),
+          SecondaryButton(label: currentL10n.campaignMapa, onPressed: onHome, delay: 1100),
         ]),
       ],
     );
@@ -90,7 +91,7 @@ class ButtonSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         PrimaryButton(
-          label: canContinue ? 'SIGUIENTE NIVEL' : 'VOLVER AL MAPA',
+          label: canContinue ? currentL10n.campaignSiguienteNivel : currentL10n.campaignVolverAlMapa,
           glowCtrl: glowCtrl,
           color: null,
           onPressed: canContinue ? onContinue : onHome,
@@ -99,9 +100,9 @@ class ButtonSection extends StatelessWidget {
         const SizedBox(height: 10),
         SecondaryRow(buttons: [
           if (showPlatinum)
-            SecondaryButton(label: 'PLATINAR', onPressed: onPlatinum, delay: 1100, strong: true),
+            SecondaryButton(label: currentL10n.campaignPlatinar, onPressed: onPlatinum, delay: 1100, strong: true),
           const SizedBox(width: 10),
-          SecondaryButton(label: 'MAPA', onPressed: onHome, delay: 1100),
+          SecondaryButton(label: currentL10n.campaignMapa, onPressed: onHome, delay: 1100),
         ]),
       ],
     );
@@ -113,7 +114,7 @@ class ButtonSection extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         PrimaryButton(
-          label: canContinue ? 'SIGUIENTE NIVEL' : 'VOLVER AL MAPA',
+          label: canContinue ? currentL10n.campaignSiguienteNivel : currentL10n.campaignVolverAlMapa,
           glowCtrl: glowCtrl,
           color: null,
           onPressed: canContinue ? onContinue : onHome,
@@ -121,9 +122,9 @@ class ButtonSection extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         SecondaryRow(buttons: [
-          SecondaryButton(label: 'REINTENTAR', onPressed: onRepeat, delay: 1100),
+          SecondaryButton(label: currentL10n.campaignReintentar, onPressed: onRepeat, delay: 1100),
           const SizedBox(width: 10),
-          SecondaryButton(label: 'MAPA', onPressed: onHome, delay: 1100),
+          SecondaryButton(label: currentL10n.campaignMapa, onPressed: onHome, delay: 1100),
         ]),
       ],
     );

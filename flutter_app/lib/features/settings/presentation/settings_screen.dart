@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import '../../legal/domain/legal_info.dart';
 import '../../../shared/vibration_helper.dart';
 import '../../../shared/widgets/candy.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +9,11 @@ import '../../settings/domain/settings_model.dart';
 import '../../stats/data/stats_storage.dart';
 import '../../stats/application/stats_provider.dart';
 import '../../../core/audio/audio_settings.dart';
+import '../../../l10n/l10n.dart';
+import '../application/locale_provider.dart';
+import '../../notifications/application/notification_controller.dart';
+import '../../notifications/domain/notification_plan.dart';
+import '../../notifications/domain/notification_prefs.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -20,7 +27,7 @@ class SettingsScreen extends ConsumerWidget {
     final audioNotifier = ref.read(audioSettingsProvider.notifier);
 
     final modePanel = _Section(
-      title: 'MODO DE ASISTENCIA',
+      title: context.l10n.settingsModoDeAsistencia,
       color: CandyColors.pink,
       children: [
         _AssistModeSelector(
@@ -30,22 +37,20 @@ class SettingsScreen extends ConsumerWidget {
         const SizedBox(height: 10),
         _assistModeDescription(settings.assistMode),
         const SizedBox(height: 6),
-        const Text(
-          'El bono usa el modo más fácil que tuviste durante la partida. '
-          'En la campaña mandan las reglas del nivel.',
+        Text(context.l10n.settingsElBonoUsaEl,
           style: TextStyle(fontSize: 11, color: Colors.white70),
         ),
       ],
     );
     final soundPanel = _Section(
-      title: 'SONIDO Y VIBRACIÓN',
+      title: context.l10n.settingsSonidoYVibracion,
       color: CandyColors.blue,
       children: [
         _SettingsSwitch(
           icon: Icons.volume_up_rounded,
           iconColor: CandyColors.blue,
-          title: 'Sonido',
-          subtitle: 'Efectos al jugar',
+          title: context.l10n.settingsSonido,
+          subtitle: context.l10n.settingsEfectosAlJugar,
           value: !audio.muted,
           onChanged: (v) => audioNotifier.setMuted(!v),
         ),
@@ -67,8 +72,8 @@ class SettingsScreen extends ConsumerWidget {
         _SettingsSwitch(
           icon: Icons.music_note_rounded,
           iconColor: CandyColors.pink,
-          title: 'Música',
-          subtitle: 'Melodías del menú y de la partida',
+          title: context.l10n.settingsMusica,
+          subtitle: context.l10n.settingsMelodiasDelMenuY,
           value: audio.musicOn,
           onChanged: audioNotifier.setMusicOn,
         ),
@@ -90,10 +95,10 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsSwitch(
             icon: Icons.vibration,
             iconColor: Colors.blueAccent,
-            title: 'Vibrar al error',
+            title: context.l10n.settingsVibrarAlError,
             subtitle: ref.watch(vibrationMotorProvider).asData?.value == false
-                ? 'Este dispositivo no tiene motor de vibración'
-                : 'Al errar un número (en modo Experto no vibra)',
+                ? context.l10n.settingsEsteDispositivoNoTiene
+                :  context.l10n.settingsAlErrarUnNumero,
             value: settings.vibrateOnError,
             onChanged: (v) {
               notifier.setVibrateOnError(v);
@@ -104,14 +109,14 @@ class SettingsScreen extends ConsumerWidget {
       ],
     );
     final boardPanel = _Section(
-      title: 'TABLERO Y AYUDAS',
+      title: context.l10n.settingsTableroYAyudas,
       color: CandyColors.green,
       children: [
           _SettingsSwitch(
             icon: Icons.center_focus_strong,
             iconColor: Colors.purpleAccent,
-            title: 'Resaltar región seleccionada',
-            subtitle: 'Iluminar fila, columna y bloque de la celda activa',
+            title: context.l10n.settingsResaltarRegionSeleccionada,
+            subtitle: context.l10n.settingsIluminarFilaColumnaY,
             value: settings.highlightRegion,
             onChanged: (v) => notifier.setHighlightRegion(v),
           ),
@@ -119,8 +124,8 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsSwitch(
             icon: Icons.numbers,
             iconColor: Colors.tealAccent,
-            title: 'Resaltar iguales',
-            subtitle: 'Iluminar todas las celdas con el mismo número',
+            title: context.l10n.settingsResaltarIguales,
+            subtitle: context.l10n.settingsIluminarTodasLasCeldas,
             value: settings.highlightSameNumbers,
             onChanged: (v) => notifier.setHighlightSameNumbers(v),
           ),
@@ -136,8 +141,8 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsSwitch(
             icon: Icons.animation,
             iconColor: Colors.orangeAccent,
-            title: 'Animaciones tablero',
-            subtitle: 'Efectos visuales al completar filas, columnas y bloques',
+            title: context.l10n.settingsAnimacionesTablero,
+            subtitle: context.l10n.settingsEfectosVisualesAlCompletar,
             value: settings.boardAnimations,
             onChanged: (v) => notifier.setBoardAnimations(v),
           ),
@@ -145,8 +150,8 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsSwitch(
             icon: Icons.grid_on,
             iconColor: Colors.amberAccent,
-            title: 'Subgrids intensos',
-            subtitle: 'Mayor contraste en bordes de bloques para mejor legibilidad',
+            title: context.l10n.settingsSubcuadrosIntensos,
+            subtitle: context.l10n.settingsMayorContrasteEnBordes,
             value: settings.intenseSubgrids,
             onChanged: (v) => notifier.setIntenseSubgrids(v),
           ),
@@ -154,8 +159,8 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsSwitch(
             icon: Icons.auto_fix_high,
             iconColor: Colors.greenAccent,
-            title: 'Mostrar autocompletar',
-            subtitle: 'Botón para completar automáticamente las celdas restantes',
+            title: context.l10n.settingsMostrarAutocompletar,
+            subtitle: context.l10n.settingsBotonParaCompletarAutomaticamente,
             value: settings.showAutoComplete,
             onChanged: (v) => notifier.setShowAutoComplete(v),
           ),
@@ -163,8 +168,8 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsSwitch(
             icon: Icons.auto_awesome,
             iconColor: Colors.cyanAccent,
-            title: 'Auto candidatos',
-            subtitle: 'Con las notas avanzadas activas, las mantiene al día',
+            title: context.l10n.settingsAutoCandidatos,
+            subtitle: context.l10n.settingsConLasNotasAvanzadas,
             value: settings.autoCandidates,
             onChanged: (v) => notifier.setAutoCandidates(v),
           ),
@@ -172,23 +177,23 @@ class SettingsScreen extends ConsumerWidget {
       ],
     );
     final dataPanel = _Section(
-      title: 'DATOS',
+      title: context.l10n.settingsDatos,
       color: CandyColors.red,
       children: [
           _SettingsTile(
             icon: Icons.history,
             iconColor: Colors.orangeAccent,
-            title: 'Reset tableros jugados',
-            subtitle: 'Permite volver a jugar tableros ya completados',
+            title: context.l10n.settingsResetTablerosJugados,
+            subtitle: context.l10n.settingsPermiteVolverAJugar,
             onTap: () => _confirmAction(
               context,
-              title: 'Resetear historial de tableros',
-              content: 'Se borrará el registro de tableros jugados. Las estadísticas no se modificarán.',
+              title: context.l10n.settingsResetearHistorialDeTableros,
+              content: context.l10n.settingsSeBorraraElRegistro,
               onConfirm: () async {
                 await StatsStorage.resetPlayedBoards();
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Historial de tableros reseteado')),
+                    SnackBar(content: Text(context.l10n.settingsHistorialDeTablerosReseteado)),
                   );
                 }
               },
@@ -198,18 +203,18 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsTile(
             icon: Icons.delete_outline,
             iconColor: Colors.redAccent,
-            title: 'Reset de estadísticas',
-            subtitle: 'Borra tableros jugados, estadísticas y caché de partidas',
+            title: context.l10n.settingsResetDeEstadisticas,
+            subtitle: context.l10n.settingsBorraTablerosJugadosEstadisticas,
             onTap: () => _confirmAction(
               context,
-              title: 'Resetear estadísticas',
-              content: 'Se borrarán estadísticas y tableros jugados. Tu nivel, monedas y compras se conservan. No se puede deshacer.',
+              title: context.l10n.settingsResetearEstadisticas,
+              content: context.l10n.settingsSeBorraranEstadisticasY,
               onConfirm: () async {
                 await StatsStorage.resetAllGameData();
                 ref.invalidate(statsProvider);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Estadísticas reseteadas')),
+                    SnackBar(content: Text(context.l10n.settingsEstadisticasReseteadas)),
                   );
                 }
               },
@@ -218,10 +223,138 @@ class SettingsScreen extends ConsumerWidget {
       ],
     );
 
+    final notices = ref.watch(notificationControllerProvider);
+    final noticeController = ref.read(notificationControllerProvider.notifier);
+    final on = notices.decision == NoticeDecision.enabled;
+    final noticesPanel = _Section(
+      title: context.l10n.settingsAvisos,
+      color: CandyColors.orange,
+      children: [
+        _SettingsSwitch(
+          icon: Icons.notifications_active_outlined,
+          iconColor: Colors.amberAccent,
+          title: context.l10n.settingsRecordatorios,
+          subtitle: context.l10n.settingsPocosAvisosNuncaMas,
+          value: on,
+          onChanged: (v) => v ? noticeController.enable() : noticeController.turnOff(),
+        ),
+        if (on) ...[
+          const Divider(color: Colors.white12),
+          _SettingsSwitch(
+            icon: Icons.casino_outlined,
+            iconColor: Colors.pinkAccent,
+            title: context.l10n.settingsGiroGratisDeLa,
+            subtitle: context.l10n.settingsCuandoVuelveAEstar,
+            value: notices.freeSpin,
+            onChanged: (v) => noticeController.setNotice(NoticeKind.freeSpin, v),
+          ),
+          const Divider(color: Colors.white12),
+          _SettingsSwitch(
+            icon: Icons.today_outlined,
+            iconColor: Colors.lightBlueAccent,
+            title: context.l10n.settingsDesafioDiario,
+            subtitle: context.l10n.settingsSiTodaviaNoHas,
+            value: notices.dailyChallenge,
+            onChanged: (v) => noticeController.setNotice(NoticeKind.dailyChallenge, v),
+          ),
+          const Divider(color: Colors.white12),
+          _SettingsSwitch(
+            icon: Icons.local_fire_department_outlined,
+            iconColor: Colors.orangeAccent,
+            title: context.l10n.settingsRachaEnRiesgo,
+            subtitle: context.l10n.settingsAntesDeQueSe,
+            value: notices.streakRisk,
+            onChanged: (v) => noticeController.setNotice(NoticeKind.streakRisk, v),
+          ),
+        ],
+      ],
+    );
+
+    final chosen = ref.watch(localeProvider);
+    final languagePanel = _Section(
+      title: context.l10n.settingsLanguageTitle,
+      color: CandyColors.green,
+      children: [
+        _LanguageChoice(
+          label: context.l10n.languageAutomatic,
+          hint: context.l10n.languageAutomaticHint,
+          selected: chosen == null,
+          onTap: () => ref.read(localeProvider.notifier).choose(null),
+        ),
+        for (final locale in supportedLocales) ...[
+          const Divider(color: Colors.white12),
+          _LanguageChoice(
+            label: languageNames[locale.languageCode]!,
+            selected: chosen == locale,
+            onTap: () => ref.read(localeProvider.notifier).choose(locale),
+          ),
+        ],
+      ],
+    );
+
+    final legalPanel = _Section(
+      title: context.l10n.settingsLegalYAyuda,
+      color: CandyColors.blue,
+      children: [
+          _SettingsTile(
+            icon: Icons.privacy_tip_outlined,
+            iconColor: Colors.lightBlueAccent,
+            title: context.l10n.settingsPoliticaDePrivacidad,
+            subtitle: context.l10n.settingsQueDatosUsaEl,
+            onTap: () => context.push('/legal/privacy'),
+          ),
+          const Divider(color: Colors.white12),
+          _SettingsTile(
+            icon: Icons.gavel,
+            iconColor: Colors.amberAccent,
+            title: context.l10n.settingsTerminosDeUso,
+            subtitle: context.l10n.settingsReglasDelJuegoY,
+            onTap: () => context.push('/legal/terms'),
+          ),
+          const Divider(color: Colors.white12),
+          _SettingsTile(
+            icon: Icons.casino_outlined,
+            iconColor: Colors.pinkAccent,
+            title: context.l10n.settingsProbabilidades,
+            subtitle: context.l10n.settingsQuePuedeSalirEn,
+            onTap: () => context.push('/legal/odds'),
+          ),
+          const Divider(color: Colors.white12),
+          _SettingsTile(
+            icon: Icons.shopping_bag_outlined,
+            iconColor: Colors.orangeAccent,
+            title: context.l10n.settingsComprasYReembolsos,
+            subtitle: context.l10n.settingsPagosRetractoYReversion,
+            onTap: () => context.push('/legal/purchases'),
+          ),
+          const Divider(color: Colors.white12),
+          _SettingsTile(
+            icon: Icons.ondemand_video,
+            iconColor: Colors.purpleAccent,
+            title: context.l10n.settingsAnuncios,
+            subtitle: context.l10n.settingsAnunciosConRecompensaY,
+            onTap: () => context.push('/legal/ads'),
+          ),
+          const Divider(color: Colors.white12),
+          _SettingsTile(
+            icon: Icons.description_outlined,
+            iconColor: Colors.greenAccent,
+            title: context.l10n.settingsLicencias,
+            subtitle: context.l10n.settingsFuentesYBibliotecasDe,
+            onTap: () => context.push('/legal/licenses'),
+          ),
+          const Divider(color: Colors.white12),
+          Text(context.l10n.settingsContacto(LegalInfo.appName, LegalInfo.version, LegalInfo.contact),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+      ],
+    );
+
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => Navigator.of(context).pop()),
-        title: const CandyBanner('AJUSTES', color: CandyColors.purple, fontSize: 20),
+        title: CandyBanner(context.l10n.settingsAjustes, color: CandyColors.purple, fontSize: 20),
         centerTitle: true,
       ),
       body: CandySheet(
@@ -244,12 +377,12 @@ class SettingsScreen extends ConsumerWidget {
                       ? Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(child: column([modePanel, soundPanel, dataPanel])),
+                            Expanded(child: column([modePanel, soundPanel, noticesPanel, languagePanel, dataPanel])),
                             const SizedBox(width: 14),
-                            Expanded(child: column([boardPanel])),
+                            Expanded(child: column([boardPanel, legalPanel])),
                           ],
                         )
-                      : column([modePanel, soundPanel, boardPanel, dataPanel]),
+                      : column([modePanel, soundPanel, noticesPanel, languagePanel, boardPanel, dataPanel, legalPanel]),
                 ),
               ),
             );
@@ -261,15 +394,15 @@ class SettingsScreen extends ConsumerWidget {
 
   Widget _assistModeDescription(AssistMode mode) {
     final text = switch (mode) {
-      AssistMode.classic => 'Errores ilimitados y pistas. Con 6 o más errores, gemas y fichas a la mitad.',
-      AssistMode.casual => 'Máximo 3 errores, con pistas y autocompletar. Recompensa normal.',
-      AssistMode.expert => '3 errores, sin pistas, autocompletar ni vibración. Bono: +10 % XP.',
-      AssistMode.extreme => '1 vida, sin pausa, pistas ni autocompletar. Bono: +25 % XP y +20 % gemas.',
+      AssistMode.classic => currentL10n.settingsErroresIlimitadosYPistas,
+      AssistMode.casual => currentL10n.settingsMaximo3ErroresCon,
+      AssistMode.expert => currentL10n.settingsT3ErroresSinPistas,
+      AssistMode.extreme => currentL10n.settingsT1VidaSinPausa,
     };
 
     return Padding(
-      padding: const EdgeInsets.only(left: 8),
-      child: Text(text, style: const TextStyle(fontSize: 12, color: Colors.white70, fontStyle: FontStyle.italic)),
+      padding: EdgeInsets.only(left: 8),
+      child: Text(text, style: TextStyle(fontSize: 12, color: Colors.white70, fontStyle: FontStyle.italic)),
     );
   }
 
@@ -287,11 +420,11 @@ class SettingsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.settingsCancelar),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Continuar', style: TextStyle(color: Colors.redAccent)),
+            child: Text(context.l10n.settingsContinuar, style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -306,16 +439,16 @@ class _AssistModeSelector extends StatelessWidget {
   final AssistMode value;
   final ValueChanged<AssistMode> onChanged;
 
-  const _AssistModeSelector({required this.value, required this.onChanged});
+  _AssistModeSelector({required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
     return SegmentedButton<AssistMode>(
-      segments: const [
-        ButtonSegment(value: AssistMode.classic, label: Text('Clásico', style: TextStyle(fontSize: 10))),
-        ButtonSegment(value: AssistMode.casual, label: Text('Casual', style: TextStyle(fontSize: 10))),
-        ButtonSegment(value: AssistMode.expert, label: Text('Experto', style: TextStyle(fontSize: 10))),
-        ButtonSegment(value: AssistMode.extreme, label: Text('Extremo', style: TextStyle(fontSize: 10))),
+      segments: [
+        ButtonSegment(value: AssistMode.classic, label: Text(context.l10n.settingsClasico, style: TextStyle(fontSize: 10))),
+        ButtonSegment(value: AssistMode.casual, label: Text(context.l10n.settingsCasual, style: TextStyle(fontSize: 10))),
+        ButtonSegment(value: AssistMode.expert, label: Text(context.l10n.settingsExperto, style: TextStyle(fontSize: 10))),
+        ButtonSegment(value: AssistMode.extreme, label: Text(context.l10n.settingsExtremo, style: TextStyle(fontSize: 10))),
       ],
       selected: {value},
       onSelectionChanged: (s) => onChanged(s.first),
@@ -417,8 +550,7 @@ class _OpacitySlider extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        'Intensidad',
+                      child: Text(context.l10n.settingsIntensidad,
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.white.withValues(alpha: 0.6),
@@ -491,6 +623,30 @@ class _SettingsSwitch extends StatelessWidget {
         activeThumbColor: Colors.white,
       ),
       onTap: () => onChanged(!value),
+    );
+  }
+}
+
+class _LanguageChoice extends StatelessWidget {
+  final String label;
+  final String? hint;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _LanguageChoice({required this.label, this.hint, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(vertical: 2),
+      title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: hint == null ? null : Text(hint!, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+      trailing: Icon(
+        selected ? Icons.radio_button_checked : Icons.radio_button_off,
+        color: selected ? CandyColors.gold : Colors.white54,
+      ),
+      selected: selected,
+      onTap: onTap,
     );
   }
 }

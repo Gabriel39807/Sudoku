@@ -5,6 +5,7 @@ import 'package:flutter_app/features/game/presentation/widgets/game_cheer.dart';
 import 'package:flutter_app/features/game/presentation/widgets/game_controls.dart';
 import 'package:flutter_app/features/game/presentation/widgets/keypad_widget.dart';
 import 'package:flutter_app/features/game/presentation/widgets/sudoku_board.dart';
+import 'package:flutter_app/shared/widgets/candy_kitty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,6 +55,9 @@ void main() {
     await _completeColumn(tester);
     final cheer = tester.getRect(find.byKey(const Key('game-cheer')));
     expect(find.text('¡Columna completada!'), findsOneWidget);
+    // Gomi celebrates with it, inside the card.
+    expect(find.descendant(of: find.byKey(const Key('game-cheer')), matching: find.byType(CandyKitty)), findsOneWidget);
+    expect(tester.widget<CandyKitty>(find.byType(CandyKitty)).mood, KittyMood.happy);
     expect(cheer.bottom, lessThanOrEqualTo(tester.getRect(find.byKey(_header)).bottom + 0.5));
     expect(cheer.overlaps(tester.getRect(find.byKey(SudokuBoardWidget.canvasKey))), isFalse);
     // It takes the place of the scoreboard instead of sitting on top of it.

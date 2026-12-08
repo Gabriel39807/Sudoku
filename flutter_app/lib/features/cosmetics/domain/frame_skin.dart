@@ -1,3 +1,4 @@
+import '../../../l10n/catalog/catalog.dart';
 enum FrameType {
   staticImage,
   premiumVideo,
@@ -19,7 +20,8 @@ class FrameOrnaments {
 
 class FrameSkin {
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final String framePath;
   final String? previewPath;
   final String? thumbnailPath;
@@ -30,7 +32,7 @@ class FrameSkin {
 
   const FrameSkin({
     required this.id,
-    required this.name,
+    required String name,
     required this.framePath,
     this.previewPath,
     this.thumbnailPath,
@@ -38,7 +40,7 @@ class FrameSkin {
     this.locked = false,
     this.rarity = 'common',
     this.type = FrameType.staticImage,
-  });
+  }) : _name = name;
 
   /// Friendly name from a folder id.
   /// e.g. "crystal_reference_v2" -> "Crystal Reference V2"

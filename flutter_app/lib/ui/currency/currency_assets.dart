@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'currency_type.dart';
+import '../../l10n/l10n.dart';
 
 class CurrencyAssets {
   CurrencyAssets._();
@@ -25,8 +26,8 @@ class CurrencyAssets {
 
   static String labelFor(CurrencyType type) {
     return switch (type) {
-      CurrencyType.gems => 'GEMAS',
-      CurrencyType.tokens => 'FICHAS',
+      CurrencyType.gems => currentL10n.campaignGemas,
+      CurrencyType.tokens => currentL10n.campaignFichas,
     };
   }
 

@@ -10,6 +10,7 @@ import '../../cosmetics/domain/board_frame_catalog.dart';
 import '../../customization/domain/game_background_theme.dart';
 import 'quests.dart';
 import 'shop_catalog.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// Everything that can be worn.
 enum LookKind { avatar, avatarFrame, boardFrame, background, sky, palette }
@@ -29,9 +30,9 @@ class LookUnlock {
   bool get free => level == null && gems == null && !chest && quest == null;
 
   String get label {
-    if (level != null) return 'Nivel $level';
-    if (gems != null) return '$gems gemas';
-    if (chest) return 'En cofres';
+    if (level != null) return trf('Nivel {level}', {'level': level});
+    if (gems != null) return trf('{gems} gemas', {'gems': gems});
+    if (chest) return tr('En cofres');
     return quest?.label ?? '';
   }
 }
@@ -64,12 +65,12 @@ class LookUnlocks {
   static Rarity rarityOf(LookKind kind, String id) => _pieces[kind]!.firstWhere((p) => p.id == id).rarity;
 
   static String kindLabel(LookKind kind) => switch (kind) {
-        LookKind.avatar => 'Avatar',
-        LookKind.avatarFrame => 'Marco de avatar',
-        LookKind.boardFrame => 'Marco de tablero',
-        LookKind.background => 'Fondo',
-        LookKind.sky => 'Pantalla',
-        LookKind.palette => 'Paleta',
+        LookKind.avatar => tr('Avatar'),
+        LookKind.avatarFrame => tr('Marco de avatar'),
+        LookKind.boardFrame => tr('Marco de tablero'),
+        LookKind.background => tr('Fondo'),
+        LookKind.sky => tr('Pantalla'),
+        LookKind.palette => tr('Paleta'),
       };
 
   /// What the level up card says about the prizes of [level].

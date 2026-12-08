@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../cosmetics/application/avatar_inventory_provider.dart';
 import '../../cosmetics/application/cosmetic_inventory_provider.dart';
 import '../../cosmetics/domain/unlock_reward.dart';
+import '../../../l10n/l10n.dart';
 
 /// Full screen with everything earned at once, one card per reward.
 class RewardSummaryDialog extends StatelessWidget {
@@ -38,7 +39,7 @@ class RewardSummaryDialog extends StatelessWidget {
               children: [
                 const SizedBox(height: 8),
                 CandyBanner(
-                  rewards.length == 1 ? '¡NUEVO DESBLOQUEO!' : '¡${rewards.length} DESBLOQUEOS!',
+                  rewards.length == 1 ? context.l10n.rewardsNuevoDesbloqueo : context.l10n.rewardsDesbloqueos(rewards.length),
                   fontSize: 24,
                 ).animate().fade(duration: 300.ms).slideY(begin: 0.3, end: 0),
                 Expanded(
@@ -64,15 +65,15 @@ class RewardSummaryDialog extends StatelessWidget {
                   ),
                 ),
                 if (rewards.length > top.length) ...[
-                  Text('+${rewards.length - top.length} más en tu armario',
-                      style: const TextStyle(
+                  Text(context.l10n.rewardsMasEnTuArmario(rewards.length - top.length),
+                      style: TextStyle(
                           fontFamily: CandyFonts.display, fontSize: 18, color: Colors.white, shadows: candyTextShadow)),
                   const SizedBox(height: 10),
                 ],
                 SizedBox(
                   width: 320,
                   child: CandyButton(
-                    label: 'CONTINUAR',
+                    label: context.l10n.menuContinuar,
                     height: 60,
                     fontSize: 22,
                     expand: true,
@@ -245,7 +246,7 @@ class _RewardTileState extends ConsumerState<_RewardTile> {
           if (equip != null) ...[
             const SizedBox(height: 12),
             CandyButton(
-              label: _equipped ? 'EQUIPADO' : 'EQUIPAR',
+              label: _equipped ? context.l10n.rewardsEquipado : context.l10n.rewardsEquipar,
               color: CandyColors.blue,
               height: 46,
               fontSize: 16,

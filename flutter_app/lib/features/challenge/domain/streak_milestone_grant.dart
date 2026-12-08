@@ -1,6 +1,7 @@
 import '../../economy/domain/economy_config.dart';
 import '../../progression/domain/level_rewards.dart';
 import '../../progression/domain/level_up_grant.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// Everything the player received for reaching a daily-streak milestone, as it
 /// really happened (a full shield inventory or an owned cosmetic change it).
@@ -48,27 +49,27 @@ class StreakMilestoneGrant {
 
   /// Everything received, one entry per thing, with its Spanish text.
   List<StreakRewardItem> get items => [
-        if (totalTokens > 0) StreakRewardItem(StreakRewardKind.tokens, '+$totalTokens fichas'),
-        if (totalGems > 0) StreakRewardItem(StreakRewardKind.gems, '+$totalGems gemas'),
-        if (shieldsAdded > 0) StreakRewardItem(StreakRewardKind.shield, '+$shieldsAdded protector de racha'),
+        if (totalTokens > 0) StreakRewardItem(StreakRewardKind.tokens, trf('+{totalTokens} fichas', {'totalTokens': totalTokens})),
+        if (totalGems > 0) StreakRewardItem(StreakRewardKind.gems, trf('+{totalGems} gemas', {'totalGems': totalGems})),
+        if (shieldsAdded > 0) StreakRewardItem(StreakRewardKind.shield, trf('+{shieldsAdded} protector de racha', {'shieldsAdded': shieldsAdded})),
         if (shieldCompensationTokens > 0)
           StreakRewardItem(
             StreakRewardKind.shield,
-            'Protector de racha: inventario lleno, +$shieldCompensationTokens fichas a cambio',
+            trf('Protector de racha: inventario lleno, +{shieldCompensationTokens} fichas a cambio', {'shieldCompensationTokens': shieldCompensationTokens}),
           ),
         if (wheelSpins > 0)
-          StreakRewardItem(StreakRewardKind.wheelSpin, '+$wheelSpins ${wheelSpins == 1 ? 'giro' : 'giros'} de ruleta'),
+          StreakRewardItem(StreakRewardKind.wheelSpin, wheelSpins == 1 ? tr('+1 giro de ruleta') : trf('+{n} giros de ruleta', {'n': wheelSpins})),
         if (cosmetic != null)
           StreakRewardItem(
             cosmetic!.kind == MilestoneCosmeticKind.frame ? StreakRewardKind.frame : StreakRewardKind.chest,
-            '${_cosmeticKindLabel(cosmetic!)}: ${cosmetic!.name} (${cosmetic!.rarity.label})',
+            trf('{a0}: {a1} ({a2})', {'a0': _cosmeticKindLabel(cosmetic!), 'a1': cosmetic!.name, 'a2': cosmetic!.rarity.label}),
           ),
         if (refundGems > 0)
-          StreakRewardItem(StreakRewardKind.gems, 'Ya tenías el cosmético: +$refundGems gemas'),
+          StreakRewardItem(StreakRewardKind.gems, trf('Ya tenías el cosmético: +{refundGems} gemas', {'refundGems': refundGems})),
         if (gemBonus > 0)
-          StreakRewardItem(StreakRewardKind.gemBonus, '+${_percent(gemBonus)} % de gemas en cada partida'),
+          StreakRewardItem(StreakRewardKind.gemBonus, trf('+{a0} % de gemas en cada partida', {'a0': _percent(gemBonus)})),
         if (xpBonus > 0)
-          StreakRewardItem(StreakRewardKind.xpBonus, '+${_percent(xpBonus)} % de XP en cada partida'),
+          StreakRewardItem(StreakRewardKind.xpBonus, trf('+{a0} % de XP en cada partida', {'a0': _percent(xpBonus)})),
       ];
 
   /// Player-visible lines, one per thing received (Spanish).
@@ -77,9 +78,9 @@ class StreakMilestoneGrant {
   static String _percent(double fraction) => (fraction * 100).round().toString();
 
   static String _cosmeticKindLabel(GrantedCosmetic c) => switch (c.kind) {
-        MilestoneCosmeticKind.avatar => 'Avatar',
-        MilestoneCosmeticKind.frame => 'Marco',
-        MilestoneCosmeticKind.background => 'Fondo',
+        MilestoneCosmeticKind.avatar => tr('Avatar'),
+        MilestoneCosmeticKind.frame => tr('Marco'),
+        MilestoneCosmeticKind.background => tr('Fondo'),
       };
 }
 
@@ -98,22 +99,22 @@ class StreakRewardItem {
 extension DailyStreakMilestoneText on DailyStreakMilestone {
   /// What the milestone hands out once, in the order it is shown.
   List<StreakRewardItem> get rewardItems => [
-        if (tokens > 0) StreakRewardItem(StreakRewardKind.tokens, '$tokens fichas'),
-        if (gems > 0) StreakRewardItem(StreakRewardKind.gems, '$gems gemas'),
-        if (shields > 0) StreakRewardItem(StreakRewardKind.shield, '$shields protector de racha'),
+        if (tokens > 0) StreakRewardItem(StreakRewardKind.tokens, trf('{tokens} fichas', {'tokens': tokens})),
+        if (gems > 0) StreakRewardItem(StreakRewardKind.gems, trf('{gems} gemas', {'gems': gems})),
+        if (shields > 0) StreakRewardItem(StreakRewardKind.shield, trf('{shields} protector de racha', {'shields': shields})),
         if (wheelSpins > 0)
-          StreakRewardItem(StreakRewardKind.wheelSpin, '$wheelSpins ${wheelSpins == 1 ? 'giro' : 'giros'} de ruleta'),
+          StreakRewardItem(StreakRewardKind.wheelSpin, wheelSpins == 1 ? tr('1 giro de ruleta') : trf('{n} giros de ruleta', {'n': wheelSpins})),
         if (cosmetic == StreakCosmeticReward.rareChest)
-          const StreakRewardItem(StreakRewardKind.chest, 'Cofre con cosmético Raro o mejor'),
+          StreakRewardItem(StreakRewardKind.chest, tr('Cofre con cosmético Raro o mejor')),
         if (cosmetic == StreakCosmeticReward.legendaryFrame)
-          const StreakRewardItem(StreakRewardKind.frame, 'Marco Legendario'),
+          StreakRewardItem(StreakRewardKind.frame, tr('Marco Legendario')),
       ];
 
   /// The passive bonuses the milestone switches on.
   List<StreakRewardItem> get bonusItems => [
         if (gemBonus > 0)
-          StreakRewardItem(StreakRewardKind.gemBonus, '+${(gemBonus * 100).round()} % de gemas por partida'),
+          StreakRewardItem(StreakRewardKind.gemBonus, trf('+{a0} % de gemas por partida', {'a0': (gemBonus * 100).round()})),
         if (xpBonus > 0)
-          StreakRewardItem(StreakRewardKind.xpBonus, '+${(xpBonus * 100).round()} % de XP por partida'),
+          StreakRewardItem(StreakRewardKind.xpBonus, trf('+{a0} % de XP por partida', {'a0': (xpBonus * 100).round()})),
       ];
 }

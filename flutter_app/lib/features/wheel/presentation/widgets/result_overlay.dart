@@ -4,6 +4,7 @@ import '../../../campaign/presentation/widgets/chest_show.dart' show CandyBurst;
 import '../../../menu/presentation/widgets/sunburst.dart';
 import '../../domain/wheel_claim.dart';
 import '../../domain/wheel_reward.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Colors of each prize tier, shared by the modal and the full-screen wheel.
 Color rewardTierColor(RewardRarity tier) => switch (tier) {
@@ -15,10 +16,10 @@ Color rewardTierColor(RewardRarity tier) => switch (tier) {
 
 /// Player-visible name of a prize tier.
 String rewardTierLabel(RewardRarity tier) => switch (tier) {
-      RewardRarity.common => 'RECOMPENSA',
-      RewardRarity.medium => 'BUEN PREMIO',
-      RewardRarity.rare => 'PREMIO RARO',
-      RewardRarity.jackpot => '¡JACKPOT!',
+      RewardRarity.common => currentL10n.wheelRecompensa,
+      RewardRarity.medium => currentL10n.wheelBuenPremio,
+      RewardRarity.rare => currentL10n.wheelPremioRaro,
+      RewardRarity.jackpot => currentL10n.campaignJackpot,
     };
 
 /// Big number shown for a prize: "+20", "x2", or nothing for "try again".
@@ -86,7 +87,7 @@ class ResultOverlay extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       FittedBox(
-                        child: CandyBanner(reward.isEmpty ? '¡CASI!' : rewardTierLabel(reward.rarity),
+                        child: CandyBanner(reward.isEmpty ? context.l10n.wheelCasi : rewardTierLabel(reward.rarity),
                             color: reward.isEmpty ? CandyColors.blue : CandyColors.pink),
                       ),
                       const SizedBox(height: 18),
@@ -97,7 +98,7 @@ class ResultOverlay extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       if (shownMultiplier > 1 && reward.canBeDoubled)
-                        Text('✨ x$shownMultiplier ACTIVO',
+                        Text(context.l10n.wheelXActivo(shownMultiplier),
                             style: TextStyle(fontFamily: CandyFonts.display, fontSize: 14, color: CandyColors.gold)),
                       if (amountText.isNotEmpty)
                         Text(amountText,
@@ -115,7 +116,7 @@ class ResultOverlay extends StatelessWidget {
                               color: Colors.white)),
                       if (reward.isX2Reward) ...[
                         const SizedBox(height: 6),
-                        const Text('Tu próximo premio se duplica',
+                        Text(context.l10n.wheelTuProximoPremioSe,
                             style: TextStyle(fontSize: 12, color: Colors.white70)),
                       ],
                       if (notice != null) ...[
@@ -124,7 +125,7 @@ class ResultOverlay extends StatelessWidget {
                       ],
                       const SizedBox(height: 20),
                       CandyButton(
-                        label: reward.isEmpty ? 'CONTINUAR' : '¡RECOGER!',
+                        label: reward.isEmpty ? context.l10n.menuContinuar : context.l10n.wheelRecoger,
                         color: reward.isEmpty ? CandyColors.blue : CandyColors.green,
                         expand: true,
                         height: 58,

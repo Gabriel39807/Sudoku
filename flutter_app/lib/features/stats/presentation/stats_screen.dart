@@ -12,6 +12,7 @@ import '../data/stats_storage.dart';
 import '../domain/difficulty_stats.dart';
 import '../domain/stats_model.dart';
 import '../domain/unlock_progress.dart';
+import '../../../l10n/l10n.dart';
 
 class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
@@ -24,17 +25,17 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   final _pageController = PageController(initialPage: 0);
   int _currentPage = 0;
 
-  static const _tabLabels = [
-    'General',
-    'Fácil',
-    'Intermedio',
-    'Difícil',
-    'Experto',
-    'Malvado',
+  static List<String> get _tabLabels => [
+     currentL10n.statsGeneral,
+     currentL10n.profileFacil,
+     currentL10n.onboardingIntermedio,
+     currentL10n.profileDificil,
+     currentL10n.settingsExperto,
+     currentL10n.profileMalvado,
     '???',
-    'CAMPAÑA',
-    'DIARIO',
-    'Progreso',
+     currentL10n.statsCampana,
+     currentL10n.gameDiario,
+     currentL10n.sharedProgreso,
   ];
 
   static const _difficulties = [
@@ -77,7 +78,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         leading: BackButton(onPressed: () => Navigator.of(context).pop()),
         title: Text(
           _titleForPage(statsAsync.asData?.value),
-          style: const TextStyle(
+          style: TextStyle(
               fontFamily: CandyFonts.display, fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 22),
         ),
         centerTitle: true,
@@ -90,7 +91,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         ],
         child: statsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) => Center(child: Text(context.l10n.statsError(e))),
         data: (stats) => Column(
           children: [
             _TabBar(
@@ -116,16 +117,16 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
   }
 
   String _titleForPage(GameStats? stats) {
-    if (_currentPage == 0) return 'ESTADÍSTICAS';
+    if (_currentPage == 0) return  context.l10n.profileEstadisticas;
     if (_currentPage >= 1 && _currentPage <= 6) {
       if (_currentPage == 6 && stats != null && !UnlockService.isUnlocked('mythic', stats)) {
         return '???';
       }
       return _tabLabels[_currentPage].toUpperCase();
     }
-    if (_currentPage == 7) return 'CAMPANA';
-    if (_currentPage == 8) return 'DIARIO';
-    return 'PROGRESO';
+    if (_currentPage == 7) return  context.l10n.statsCampana2;
+    if (_currentPage == 8) return  context.l10n.gameDiario;
+    return  context.l10n.statsProgreso;
   }
 
   Widget _buildPage(int index, GameStats stats) {
@@ -174,7 +175,7 @@ class _TabBar extends StatelessWidget {
             final isActive = i == current;
             String label;
             if (i == 6) {
-              label = mythicUnlocked ? 'MÍTICO' : '???';
+              label = mythicUnlocked ? context.l10n.statsMitico : '???';
             } else {
               label = _StatsScreenState._tabLabels[i];
             }
@@ -230,33 +231,33 @@ class _GeneralPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _HeroMetric(
-            label: 'Partidas jugadas',
+            label: context.l10n.statsPartidasJugadas,
             value: '${stats.gamesPlayed}',
             icon: Icons.play_circle_outline,
           ),
           const SizedBox(height: 12),
-          _StatRow(label: 'Partidas iniciadas', value: '${stats.gamesPlayed}'),
-          _StatRow(label: 'Victorias', value: '${stats.gamesWon}'),
-          _StatRow(label: 'Derrotas', value: '${stats.gamesLost}'),
-          _StatRow(label: 'Abandonadas', value: '${stats.gamesAbandoned}'),
+          _StatRow(label: context.l10n.statsPartidasIniciadas, value: '${stats.gamesPlayed}'),
+          _StatRow(label: context.l10n.statsVictorias, value: '${stats.gamesWon}'),
+          _StatRow(label: context.l10n.statsDerrotas, value: '${stats.gamesLost}'),
+          _StatRow(label: context.l10n.statsAbandonadas, value: '${stats.gamesAbandoned}'),
           _DividerLine(),
           _StatRow(
-            label: 'Victorias %',
+            label: context.l10n.statsVictorias2,
             value: '${(stats.winRate * 100).toStringAsFixed(1)}%',
           ),
-          _StatRow(label: 'Tiempo total jugado', value: _fmtTime(stats.totalPlayTime)),
-          _StatRow(label: 'Mejor tiempo global', value: _fmtTime(_bestGlobalTime(stats))),
+          _StatRow(label: context.l10n.statsTiempoTotalJugado, value: _fmtTime(stats.totalPlayTime)),
+          _StatRow(label: context.l10n.statsMejorTiempoGlobal, value: _fmtTime(_bestGlobalTime(stats))),
           _DividerLine(),
-          _StatRow(label: 'Racha actual', value: '${stats.winStreak}'),
-          _StatRow(label: 'Racha maxima', value: '${stats.bestWinStreak}'),
+          _StatRow(label: context.l10n.statsRachaActual, value: '${stats.winStreak}'),
+          _StatRow(label: context.l10n.statsRachaMaxima, value: '${stats.bestWinStreak}'),
           _DividerLine(),
-          _StatRow(label: 'Victorias con pistas', value: '${stats.victoriesWithHints}'),
-          _StatRow(label: 'Victorias perfectas', value: '${stats.perfectVictories}'),
-          _StatRow(label: 'Completadas con autocomplete', value: '${stats.completedWithAutocomplete}'),
-          _StatRow(label: 'Completadas con pistas', value: '${stats.completedWithHints}'),
-          _StatRow(label: 'Total pistas usadas', value: '${stats.hintsUsed}'),
-          _StatRow(label: 'Combo máximo', value: '${stats.maxCombo}'),
-          _StatRow(label: 'Notas usadas', value: '${stats.totalNoteUsage}'),
+          _StatRow(label: context.l10n.statsVictoriasConPistas, value: '${stats.victoriesWithHints}'),
+          _StatRow(label: context.l10n.statsVictoriasPerfectas, value: '${stats.perfectVictories}'),
+          _StatRow(label: context.l10n.statsCompletadasConAutocomplete, value: '${stats.completedWithAutocomplete}'),
+          _StatRow(label: context.l10n.statsCompletadasConPistas, value: '${stats.completedWithHints}'),
+          _StatRow(label: context.l10n.statsTotalPistasUsadas, value: '${stats.hintsUsed}'),
+          _StatRow(label: context.l10n.statsComboMaximo, value: '${stats.maxCombo}'),
+          _StatRow(label: context.l10n.statsNotasUsadas, value: '${stats.totalNoteUsage}'),
           const SizedBox(height: 24),
           _ResetButton(stats: stats),
         ],
@@ -320,7 +321,7 @@ class _HeroMetric extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     value,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: CandyFonts.display,
                         fontSize: 52,
                         fontWeight: FontWeight.w800,
@@ -371,7 +372,7 @@ class _ResetButton extends ConsumerWidget {
       width: double.infinity,
       child: OutlinedButton.icon(
         icon: const Icon(Icons.refresh, color: Colors.orangeAccent),
-        label: const Text('RESET ESTADÍSTICAS', style: TextStyle(color: Colors.orangeAccent)),
+        label: Text(context.l10n.statsResetEstadisticas, style: TextStyle(color: Colors.orangeAccent)),
         style: OutlinedButton.styleFrom(
           side: const BorderSide(color: Colors.orangeAccent),
           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -380,13 +381,13 @@ class _ResetButton extends ConsumerWidget {
           final confirm = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
-              title: const Text('Resetear estadisticas'),
-              content: const Text('Se borraran todas las estadisticas.'),
+              title: Text(context.l10n.statsResetearEstadisticas),
+              content: Text(context.l10n.statsSeBorraranTodasLas),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.settingsCancelar)),
                 TextButton(
                   onPressed: () => Navigator.pop(ctx, true),
-                  child: const Text('Resetear', style: TextStyle(color: Colors.redAccent)),
+                  child: Text(context.l10n.statsResetear, style: TextStyle(color: Colors.redAccent)),
                 ),
               ],
             ),
@@ -437,8 +438,7 @@ class _DifficultyPage extends StatelessWidget {
             style: TextStyle(fontSize: 48, fontWeight: FontWeight.bold, letterSpacing: 8),
           ),
           const SizedBox(height: 12),
-          Text(
-            'Completa los requisitos para desbloquear',
+          Text(context.l10n.statsCompletaLosRequisitosPara,
             style: TextStyle(fontSize: 14, color: Colors.white.withValues(alpha: 0.4)),
           ),
           if (unlockProgress != null) ...[
@@ -446,7 +446,7 @@ class _DifficultyPage extends StatelessWidget {
             _ProgressBar(
               current: unlockProgress!.current,
               required: unlockProgress!.required,
-              label: 'victorias en ${difficultyLabel(unlockProgress!.sourceDifficulty)}',
+              label: context.l10n.statsVictoriasEn(difficultyLabel(unlockProgress!.sourceDifficulty)),
             ),
           ],
         ],
@@ -480,10 +480,10 @@ class _DifficultyPage extends StatelessWidget {
         _Card(
           child: Column(
             children: [
-              _MetricItem(label: 'Partidas jugadas', value: '${stats.gamesStarted}'),
-              _MetricItem(label: 'Victorias', value: '${stats.victories}'),
-              _MetricItem(label: 'Derrotas', value: '${stats.losses}'),
-              _MetricItem(label: 'Abandonadas', value: '${stats.abandons}'),
+              _MetricItem(label: context.l10n.statsPartidasJugadas, value: '${stats.gamesStarted}'),
+              _MetricItem(label: context.l10n.statsVictorias, value: '${stats.victories}'),
+              _MetricItem(label: context.l10n.statsDerrotas, value: '${stats.losses}'),
+              _MetricItem(label: context.l10n.statsAbandonadas, value: '${stats.abandons}'),
             ],
           ),
         ),
@@ -491,10 +491,10 @@ class _DifficultyPage extends StatelessWidget {
         _Card(
           child: Column(
             children: [
-              _MetricItem(label: 'Victorias %', value: '${winRate.toStringAsFixed(1)}%'),
-              _MetricItem(label: 'Mejor tiempo', value: _fmtTime(stats.bestTime)),
-              _MetricItem(label: 'Tiempo total', value: _fmtTime(stats.totalWinTime)),
-              _MetricItem(label: 'Tiempo promedio', value: _fmtTime(stats.averageTime)),
+              _MetricItem(label: context.l10n.statsVictorias2, value: '${winRate.toStringAsFixed(1)}%'),
+              _MetricItem(label: context.l10n.statsMejorTiempo, value: _fmtTime(stats.bestTime)),
+              _MetricItem(label: context.l10n.statsTiempoTotal, value: _fmtTime(stats.totalWinTime)),
+              _MetricItem(label: context.l10n.statsTiempoPromedio, value: _fmtTime(stats.averageTime)),
             ],
           ),
         ),
@@ -502,12 +502,12 @@ class _DifficultyPage extends StatelessWidget {
         _Card(
           child: Column(
             children: [
-              _MetricItem(label: 'Pistas usadas', value: '${stats.hintsUsed}'),
-              _MetricItem(label: 'Victorias perfectas', value: '${stats.perfectVictories}'),
-              _MetricItem(label: 'Autocomplete', value: '${stats.completedWithAutocomplete}'),
-              _MetricItem(label: 'Con pistas', value: '${stats.completedWithHints}'),
-              _MetricItem(label: 'Combo máximo', value: '${stats.maxCombo}'),
-              _MetricItem(label: 'Notas usadas', value: '${stats.totalNoteUsage}'),
+              _MetricItem(label: context.l10n.statsPistasUsadas, value: '${stats.hintsUsed}'),
+              _MetricItem(label: context.l10n.statsVictoriasPerfectas, value: '${stats.perfectVictories}'),
+              _MetricItem(label: context.l10n.statsAutocomplete, value: '${stats.completedWithAutocomplete}'),
+              _MetricItem(label: context.l10n.statsConPistas, value: '${stats.completedWithHints}'),
+              _MetricItem(label: context.l10n.statsComboMaximo, value: '${stats.maxCombo}'),
+              _MetricItem(label: context.l10n.statsNotasUsadas, value: '${stats.totalNoteUsage}'),
             ],
           ),
         ),
@@ -516,7 +516,7 @@ class _DifficultyPage extends StatelessWidget {
           _ProgressBar(
             current: unlockProgress!.current,
             required: unlockProgress!.required,
-            label: 'Progreso desbloqueo siguiente',
+            label: context.l10n.statsProgresoDesbloqueoSiguiente,
           ),
         ],
         const SizedBox(height: 16),
@@ -536,8 +536,8 @@ class _DifficultyPage extends StatelessWidget {
                 Expanded(
                   child: Text(
                     unlockProgress?.sourceDifficulty != null
-                        ? 'Gana ${unlockProgress!.required - unlockProgress!.current} más en ${difficultyLabel(unlockProgress!.sourceDifficulty)}'
-                        : 'Bloqueado',
+                        ? context.l10n.statsGanaMasEn(unlockProgress!.required - unlockProgress!.current, difficultyLabel(unlockProgress!.sourceDifficulty))
+                        :  context.l10n.statsBloqueado,
                     style: const TextStyle(color: Colors.orangeAccent, fontSize: 13),
                   ),
                 ),
@@ -639,8 +639,7 @@ class _ProgressPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'PROGRESO DE DESBLOQUEO',
+          Text(context.l10n.statsProgresoDeDesbloqueo,
             style: TextStyle(fontSize: 12, letterSpacing: 2, color: Colors.white60),
           ),
           const SizedBox(height: 16),
@@ -696,8 +695,7 @@ class _ProgressCard extends StatelessWidget {
                     color: Colors.greenAccent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(99),
                   ),
-                  child: const Text(
-                    'DESBLOQUEADO',
+                  child: Text(context.l10n.onboardingDesbloqueado,
                     style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.greenAccent),
                   ),
                 ),
@@ -707,8 +705,7 @@ class _ProgressCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'victorias en ${difficultyLabel(progress.sourceDifficulty)}',
+              Text(context.l10n.statsVictoriasEn(difficultyLabel(progress.sourceDifficulty)),
                 style: const TextStyle(fontSize: 12, color: Colors.white60),
               ),
               Text(
@@ -766,13 +763,13 @@ class _DailyPageState extends ConsumerState<_DailyPage> {
     final streak = ref.watch(streakProvider);
     final streakDays = ref.watch(effectiveDailyStreakProvider);
 
-    final gamesPlayed = _dailyStore['gamesPlayed'] ?? 0;
+    final gamesPlayed = _dailyStore[ 'gamesPlayed'] ?? 0;
     final wins = _dailyStore['wins'] ?? 0;
     final losses = _dailyStore['losses'] ?? 0;
-    final bestTime = _dailyStore['bestTime'] ?? 0;
-    final totalTime = _dailyStore['totalTime'] ?? 0;
-    final totalMistakes = _dailyStore['totalMistakes'] ?? 0;
-    final hintsUsed = _dailyStore['hintsUsed'] ?? 0;
+    final bestTime = _dailyStore[ 'bestTime'] ?? 0;
+    final totalTime = _dailyStore[ 'totalTime'] ?? 0;
+    final totalMistakes = _dailyStore[ 'totalMistakes'] ?? 0;
+    final hintsUsed = _dailyStore[ 'hintsUsed'] ?? 0;
     final perfect = _dailyStore['perfect'] ?? 0;
     final winRate = gamesPlayed > 0 ? (wins / gamesPlayed * 100) : 0.0;
 
@@ -782,23 +779,23 @@ class _DailyPageState extends ConsumerState<_DailyPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _HeroMetric(
-            label: 'Racha diaria',
+            label: context.l10n.statsRachaDiaria,
             value: '$streakDays',
             icon: Icons.local_fire_department,
           ),
           const SizedBox(height: 12),
-          _StatRow(label: 'Mejor racha diaria', value: '${streak.bestStreak}'),
+          _StatRow(label: context.l10n.statsMejorRachaDiaria, value: '${streak.bestStreak}'),
           _DividerLine(),
-          _StatRow(label: 'Partidas jugadas', value: '$gamesPlayed'),
-          _StatRow(label: 'Victorias', value: '$wins'),
-          _StatRow(label: 'Derrotas', value: '$losses'),
-          _StatRow(label: 'Victorias %', value: '${winRate.toStringAsFixed(1)}%'),
+          _StatRow(label: context.l10n.statsPartidasJugadas, value: '$gamesPlayed'),
+          _StatRow(label: context.l10n.statsVictorias, value: '$wins'),
+          _StatRow(label: context.l10n.statsDerrotas, value: '$losses'),
+          _StatRow(label: context.l10n.statsVictorias2, value: '${winRate.toStringAsFixed(1)}%'),
           _DividerLine(),
-          _StatRow(label: 'Mejor tiempo', value: _fmtTime(bestTime)),
-          _StatRow(label: 'Tiempo total', value: _fmtTime(totalTime)),
-          _StatRow(label: 'Errores totales', value: '$totalMistakes'),
-          _StatRow(label: 'Pistas usadas', value: '$hintsUsed'),
-          _StatRow(label: 'Perfectas', value: '$perfect'),
+          _StatRow(label: context.l10n.statsMejorTiempo, value: _fmtTime(bestTime)),
+          _StatRow(label: context.l10n.statsTiempoTotal, value: _fmtTime(totalTime)),
+          _StatRow(label: context.l10n.statsErroresTotales, value: '$totalMistakes'),
+          _StatRow(label: context.l10n.statsPistasUsadas, value: '$hintsUsed'),
+          _StatRow(label: context.l10n.statsPerfectas, value: '$perfect'),
         ],
       ),
     );
@@ -845,10 +842,10 @@ class _CampaignPageState extends ConsumerState<_CampaignPage> {
     final storedWins = _campaignStore['wins'] ?? 0;
     final storedLosses = _campaignStore['losses'] ?? 0;
     final storedStreak = _campaignStore['streak'] ?? 0;
-    final storedBestStreak = _campaignStore['bestStreak'] ?? 0;
-    final storedMistakes = _campaignStore['totalMistakes'] ?? 0;
-    final storedBosses = _campaignStore['bossesDefeated'] ?? 0;
-    final storedBossPerfect = _campaignStore['bossPerfectWins'] ?? 0;
+    final storedBestStreak = _campaignStore[ 'bestStreak'] ?? 0;
+    final storedMistakes = _campaignStore[ 'totalMistakes'] ?? 0;
+    final storedBosses = _campaignStore[ 'bossesDefeated'] ?? 0;
+    final storedBossPerfect = _campaignStore[ 'bossPerfectWins'] ?? 0;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
@@ -861,37 +858,37 @@ class _CampaignPageState extends ConsumerState<_CampaignPage> {
           maxStars: maxStars,
         ),
         const SizedBox(height: 16),
-        _CampaignSectionTitle(title: 'PROGRESO'),
+        _CampaignSectionTitle(title: context.l10n.statsProgreso),
         const SizedBox(height: 8),
-        _CampaignStatRow(icon: Icons.auto_awesome, label: 'Completados', value: '$completed / $totalLevels'),
-        _CampaignStatRow(icon: Icons.star, label: 'Estrellas', value: '$totalStars / $maxStars'),
-        _CampaignStatRow(icon: Icons.military_tech, label: 'Platinados (★★★)', value: '$perfectCount'),
+        _CampaignStatRow(icon: Icons.auto_awesome, label: context.l10n.statsCompletados, value: '$completed / $totalLevels'),
+        _CampaignStatRow(icon: Icons.star, label: context.l10n.statsEstrellas, value: '$totalStars / $maxStars'),
+        _CampaignStatRow(icon: Icons.military_tech, label: context.l10n.statsPlatinados, value: '$perfectCount'),
         _CampaignStatRow(icon: Icons.star_half, label: '★★', value: '$twoStarCount'),
         _CampaignStatRow(icon: Icons.star_border, label: '★', value: '$oneStarCount'),
-        _CampaignStatRow(icon: Icons.flag, label: '% Completado', value: '$completionPercent%'),
+        _CampaignStatRow(icon: Icons.flag, label: context.l10n.statsCompletado, value: '$completionPercent%'),
         const SizedBox(height: 16),
-        _CampaignSectionTitle(title: 'BATALLA'),
+        _CampaignSectionTitle(title: context.l10n.statsBatalla),
         const SizedBox(height: 8),
-        _CampaignStatRow(icon: Icons.shield, label: 'Jefes Derrotados', value: '$bossesDefeated'),
-        _CampaignStatRow(icon: Icons.workspace_premium, label: 'Jefes Perfectos', value: '$bossPerfects'),
-        _CampaignStatRow(icon: Icons.emoji_events, label: 'Victorias', value: '$storedWins'),
+        _CampaignStatRow(icon: Icons.shield, label: context.l10n.statsJefesDerrotados, value: '$bossesDefeated'),
+        _CampaignStatRow(icon: Icons.workspace_premium, label: context.l10n.statsJefesPerfectos, value: '$bossPerfects'),
+        _CampaignStatRow(icon: Icons.emoji_events, label: context.l10n.statsVictorias, value: '$storedWins'),
         _CampaignStatRow(
           icon: Icons.cancel_outlined,
-          label: 'Derrotas',
+          label: context.l10n.statsDerrotas,
           value: '$storedLosses',
           color: Colors.redAccent,
         ),
-        _CampaignStatRow(icon: Icons.local_fire_department, label: 'Racha Actual', value: '$storedStreak'),
-        _CampaignStatRow(icon: Icons.whatshot, label: 'Mejor Racha', value: '$storedBestStreak'),
-        _CampaignStatRow(icon: Icons.error_outline, label: 'Errores Totales', value: '$storedMistakes'),
+        _CampaignStatRow(icon: Icons.local_fire_department, label: context.l10n.statsRachaActual2, value: '$storedStreak'),
+        _CampaignStatRow(icon: Icons.whatshot, label: context.l10n.statsMejorRacha, value: '$storedBestStreak'),
+        _CampaignStatRow(icon: Icons.error_outline, label: context.l10n.statsErroresTotales2, value: '$storedMistakes'),
         if (storedBosses > 0)
           _CampaignStatRow(
             icon: Icons.auto_awesome,
-            label: 'Stats Boss (guardadas)',
-            value: '$storedBosses derrotados / $storedBossPerfect perfectos',
+            label: context.l10n.statsStatsBossGuardadas,
+            value:  context.l10n.statsDerrotadosPerfectos(storedBosses, storedBossPerfect),
           ),
         const SizedBox(height: 16),
-        _CampaignSectionTitle(title: 'RECOMPENSAS'),
+        _CampaignSectionTitle(title: context.l10n.gameRecompensas),
         const SizedBox(height: 8),
         _CampaignRewardSummary(results: results),
       ],
@@ -933,8 +930,7 @@ class _CampaignHeroCard extends StatelessWidget {
             children: [
               Icon(Icons.map, color: Colors.amber.shade300, size: 28),
               const SizedBox(width: 10),
-              const Text(
-                'CAMPAÑA',
+              Text(context.l10n.statsCampana,
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
@@ -956,8 +952,7 @@ class _CampaignHeroCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            '$completed / $totalLevels niveles completados',
+          Text(context.l10n.statsNivelesCompletados(completed, totalLevels),
             style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.6)),
           ),
           const SizedBox(height: 12),
@@ -1084,11 +1079,11 @@ class _CampaignRewardSummary extends StatelessWidget {
         children: [
           Row(
             children: [
-              _RewardBadge(icon: Icons.stars, label: 'XP', value: '$totalXp'),
+              _RewardBadge(icon: Icons.stars, label: context.l10n.campaignXp, value: '$totalXp'),
               const SizedBox(width: 8),
-              _RewardBadge(icon: Icons.monetization_on, label: 'Tokens', value: '$totalTokens'),
+              _RewardBadge(icon: Icons.monetization_on, label: context.l10n.statsTokens, value: '$totalTokens'),
               const SizedBox(width: 8),
-              _RewardBadge(icon: Icons.diamond, label: 'Gemas', value: '$totalGems'),
+              _RewardBadge(icon: Icons.diamond, label: context.l10n.statsGemas, value: '$totalGems'),
             ],
           ),
         ],

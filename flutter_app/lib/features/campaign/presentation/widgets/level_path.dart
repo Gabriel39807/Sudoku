@@ -6,6 +6,7 @@ import '../../../../shared/widgets/candy.dart';
 import '../../../menu/presentation/widgets/sunburst.dart';
 import 'bouncy.dart';
 import 'chest_show.dart' show starPath;
+import '../../../../l10n/l10n.dart';
 
 /// The piece of road that crosses one row of the path: it comes from the node
 /// above and goes to the node below. Offsets are horizontal, from the left.
@@ -158,7 +159,7 @@ class LevelBadge extends StatelessWidget {
                 borderRadius: BorderRadius.circular(99),
                 border: Border.all(color: CandyColors.pink, width: 2.5),
               ),
-              child: Text('¡JUGÁ!',
+              child: Text(context.l10n.campaignJuga,
                   style: TextStyle(fontFamily: CandyFonts.display, fontSize: 12, color: CandyColors.pink)),
             ),
           ),

@@ -1,8 +1,11 @@
 import '../../features/cosmetics/domain/collection_themes.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/catalog/catalog.dart';
 
 class AppPalette {
-  final String label;
+  final String _label;
+
+  String get label => tr(_label);
   final Color primary;
   final Color secondary;
   final Color accent;
@@ -34,7 +37,7 @@ class AppPalette {
   final Color campaignAccent;
 
   const AppPalette({
-    required this.label,
+    required String label,
     required this.primary,
     required this.secondary,
     required this.accent,
@@ -58,7 +61,7 @@ class AppPalette {
     required this.rewardToken,
     required this.wheelAccent,
     required this.campaignAccent,
-  });
+  }) : _label = label;
 
   AppPalette copyWith({
     Color? primary,

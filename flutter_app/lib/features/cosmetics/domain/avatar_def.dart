@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../shared/rarity.dart';
 import 'collection_avatars.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 /// What an avatar shows.
 enum AvatarKind { character, landscape, food, thing }
@@ -15,14 +16,16 @@ enum AvatarSource {
 
 class AvatarDef {
   final String id;
-  final String name;
+  final String _name;
+  String get name => tr(_name);
   final int gemCost;
   final Rarity rarity;
   final AvatarSource source;
   final AvatarKind kind;
   final Color color1;
   final Color color2;
-  final String description;
+  final String _description;
+  String get description => tr(_description);
   final String? unlockHint;
   final String? assetPath;
 
@@ -32,19 +35,19 @@ class AvatarDef {
 
   const AvatarDef({
     required this.id,
-    required this.name,
+    required String name,
     required this.gemCost,
     required this.rarity,
     this.source = AvatarSource.generated,
     this.kind = AvatarKind.character,
     required this.color1,
     required this.color2,
-    required this.description,
+    required String description,
     this.unlockHint,
     this.assetPath,
     this.art,
     this.accessory,
-  });
+  }) : _name = name, _description = description;
 
   String? get displayAssetPath {
     if (source != AvatarSource.asset) return null;

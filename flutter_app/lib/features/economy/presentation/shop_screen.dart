@@ -23,6 +23,7 @@ import 'widgets/pack_carousel.dart';
 import 'widgets/shop_cosmetic_card.dart';
 import 'widgets/shop_header.dart';
 import 'widgets/shop_section_title.dart';
+import '../../../l10n/l10n.dart';
 
 class ShopScreen extends ConsumerWidget {
   const ShopScreen({super.key});
@@ -46,7 +47,7 @@ class ShopScreen extends ConsumerWidget {
                     child: TabBarView(
                       children: [
                         _page([
-                      const ShopSectionTitle(title: 'PACKS', color: CandyColors.orange),
+                      ShopSectionTitle(title: context.l10n.economyPacks, color: CandyColors.orange),
                       const SizedBox(height: 14),
                       PackCarousel(
                         wallet: wallet,
@@ -55,31 +56,31 @@ class ShopScreen extends ConsumerWidget {
                       const SizedBox(height: 24),
                           const DealsPanel(),
                           const SizedBox(height: 24),
-                      const ShopSectionTitle(title: 'GEMAS Y FICHAS', color: CandyColors.pink),
+                      ShopSectionTitle(title: context.l10n.economyGemasYFichas, color: CandyColors.pink),
                       const SizedBox(height: 14),
                       const GemStore(),
                         ]),
                         _page([
-                      const ShopSectionTitle(title: 'COLECCIONES', color: CandyColors.purple),
+                      ShopSectionTitle(title: context.l10n.economyColecciones, color: CandyColors.purple),
                       const SizedBox(height: 14),
                       const CollectionsPanel(),
                         ]),
                         _page([
-                      const ShopSectionTitle(title: 'FONDOS PREMIUM'),
+                      ShopSectionTitle(title: context.l10n.economyFondosPremium),
                       const SizedBox(height: 14),
                       _CosmeticGrid([
                         for (final item in ShopCatalog.premiumBackgrounds)
                           _cosmeticCard(context, ref, wallet, item),
                       ]),
                       const SizedBox(height: 24),
-                      const ShopSectionTitle(title: 'MARCOS PREMIUM', color: CandyColors.blue),
+                      ShopSectionTitle(title: context.l10n.economyMarcosPremium, color: CandyColors.blue),
                       const SizedBox(height: 14),
                       _CosmeticGrid([
                         for (final item in ShopCatalog.premiumFrames)
                           _cosmeticCard(context, ref, wallet, item),
                       ]),
                       const SizedBox(height: 24),
-                      const ShopSectionTitle(title: 'AVATARES'),
+                      ShopSectionTitle(title: context.l10n.economyAvatares),
                       const SizedBox(height: 14),
                       _CosmeticGrid([
                         for (final item in ShopCatalog.premiumAvatars)
@@ -87,7 +88,7 @@ class ShopScreen extends ConsumerWidget {
                           _avatarCard(context, ref, wallet, item, isFrame: false),
                       ]),
                       const SizedBox(height: 24),
-                      const ShopSectionTitle(title: 'MARCOS DE AVATAR', color: CandyColors.blue),
+                      ShopSectionTitle(title: context.l10n.economyMarcosDeAvatar, color: CandyColors.blue),
                       const SizedBox(height: 14),
                       _CosmeticGrid([
                         for (final item in ShopCatalog.premiumAvatarFrames)
@@ -99,15 +100,15 @@ class ShopScreen extends ConsumerWidget {
                         _page([
                           const InventoryPanel(),
                           const SizedBox(height: 24),
-                      const ShopSectionTitle(title: 'CONSUMIBLES', color: CandyColors.green),
+                      ShopSectionTitle(title: context.l10n.economyConsumibles, color: CandyColors.green),
                       const SizedBox(height: 14),
                       _ConsumableGrid(_consumableCards(context, ref, wallet, ShopCatalog.consumables)),
                       const SizedBox(height: 24),
-                      const ShopSectionTitle(title: 'PROTECTORES DE RACHA'),
+                      ShopSectionTitle(title: context.l10n.economyProtectoresDeRacha),
                       const SizedBox(height: 14),
                       _ConsumableGrid(_consumableCards(context, ref, wallet, ShopCatalog.streakShields)),
                       const SizedBox(height: 24),
-                      const ShopSectionTitle(title: 'CONSUMIBLES PREMIUM', color: CandyColors.orange),
+                      ShopSectionTitle(title: context.l10n.economyConsumiblesPremium, color: CandyColors.orange),
                       const SizedBox(height: 14),
                       _ConsumableGrid(_consumableCards(context, ref, wallet, ShopCatalog.gemConsumables)),
                         ]),
@@ -162,7 +163,7 @@ class ShopScreen extends ConsumerWidget {
           : SizedBox.square(dimension: 84, child: GemFrame(style: GemFrameStyle.of(item.id)!)),
       name: item.name,
       rarity: rarity,
-      kind: item.type == 'background' ? 'Fondo' : 'Marco',
+      kind: item.type == 'background' ? context.l10n.economyFondo : context.l10n.economyMarco,
       owned: item.type == 'background'
           ? ref.watch(cosmeticInventoryProvider).isUnlocked(item.id)
           : ref.watch(lookOwnershipProvider).owns(LookKind.boardFrame, item.id),
@@ -217,8 +218,8 @@ class _ShopTabs extends StatelessWidget {
               border: Border.all(color: Colors.white, width: 2)),
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
-          labelStyle: const TextStyle(fontFamily: CandyFonts.display, fontSize: 15),
-          tabs: const [Tab(text: 'DESTACADOS'), Tab(text: 'SETS'), Tab(text: 'ESTILO'), Tab(text: 'OBJETOS')],
+          labelStyle: TextStyle(fontFamily: CandyFonts.display, fontSize: 15),
+          tabs: [Tab(text: context.l10n.economyDestacados), Tab(text: context.l10n.economySets), Tab(text: context.l10n.economyEstilo), Tab(text: context.l10n.economyObjetos)],
         ),
       );
 }

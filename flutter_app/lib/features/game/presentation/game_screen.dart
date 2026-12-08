@@ -32,6 +32,7 @@ import '../../../shared/widgets/pause_dialog.dart';
 import '../../smart_hints/domain/hint_target_keys.dart';
 import '../../smart_hints/application/hint_engine.dart';
 import '../../smart_hints/presentation/hint_overlay_manager.dart';
+import '../../../l10n/l10n.dart';
 
 class GameScreen extends ConsumerStatefulWidget {
   final String difficulty;
@@ -410,7 +411,7 @@ class AutoCompleteButtonWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: CandyButton(
-        label: 'AUTO COMPLETAR',
+        label: context.l10n.gameAutoCompletar,
         icon: Icons.auto_fix_high,
         color: CandyColors.orange,
         height: 46,
@@ -433,7 +434,7 @@ class GameHeaderWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return GameHud(
-      eyebrow: 'PARTIDA',
+      eyebrow:  context.l10n.gamePartida,
       title: difficultyLabel(state.difficulty),
       color: CandyColors.pink,
       clock: GameClock(text: _fmtTime(state.elapsedSeconds)),
@@ -465,11 +466,11 @@ class SessionStatsBarWidget extends StatelessWidget {
 
     final errors = maxErrors > 99 ? '✕ ${stats.errors}' : '✕ ${stats.errors}/$maxErrors';
     return GameStatsRow([
-      GameStat('CELDAS', '${stats.remainingCells}', color: CandyColors.purple),
-      GameStat('ERRORES', errors, color: CandyColors.red),
+      GameStat( context.l10n.campaignCeldas, '${stats.remainingCells}', color: CandyColors.purple),
+      GameStat( context.l10n.campaignErrores2, errors, color: CandyColors.red),
       if (stats.currentCombo > 1)
-        GameStat('COMBO', 'x${stats.currentCombo}', color: CandyColors.orange),
-      GameStat('PRECISIÓN', accuracyStr, color: CandyColors.green),
+        GameStat( context.l10n.campaignCombo, 'x${stats.currentCombo}', color: CandyColors.orange),
+      GameStat( context.l10n.campaignPrecision, accuracyStr, color: CandyColors.green),
     ]);
   }
 }

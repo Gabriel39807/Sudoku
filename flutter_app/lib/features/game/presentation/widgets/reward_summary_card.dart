@@ -8,6 +8,7 @@ import '../../../economy/domain/game_reward_calculator.dart';
 import '../../../progression/domain/daily_mission.dart';
 import '../../../progression/domain/level_up_grant.dart';
 import '../../../progression/presentation/reward_chips.dart';
+import '../../../../l10n/l10n.dart';
 
 /// What a won game paid, for the victory screen: the XP, gems and tokens of the
 /// game itself, then the levels it gained and the missions it completed (each
@@ -41,8 +42,7 @@ class RewardSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'RECOMPENSAS',
+          Text(context.l10n.gameRecompensas,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Colors.white),
           ),
@@ -53,7 +53,7 @@ class RewardSummaryCard extends StatelessWidget {
                 child: _RewardTile(
                   icon: Icons.bolt,
                   color: Colors.greenAccent.shade200,
-                  label: 'XP',
+                  label: context.l10n.campaignXp,
                   amount: reward.xp,
                 ),
               ),
@@ -62,7 +62,7 @@ class RewardSummaryCard extends StatelessWidget {
                 child: _RewardTile(
                   icon: CurrencyAssets.iconFor(CurrencyType.gems),
                   color: CurrencyAssets.colorFor(CurrencyType.gems),
-                  label: 'GEMAS',
+                  label: context.l10n.campaignGemas,
                   amount: reward.gems,
                 ),
               ),
@@ -71,7 +71,7 @@ class RewardSummaryCard extends StatelessWidget {
                 child: _RewardTile(
                   icon: CurrencyAssets.iconFor(CurrencyType.tokens),
                   color: CurrencyAssets.colorFor(CurrencyType.tokens),
-                  label: 'FICHAS',
+                  label: context.l10n.campaignFichas,
                   amount: reward.tokens,
                 ),
               ),
@@ -80,8 +80,7 @@ class RewardSummaryCard extends StatelessWidget {
           if (reward.perfect) ...[
             const SizedBox(height: 12),
             _BonusNote(
-              text: 'Partida perfecta: +${(EconomyConfig.gamePerfectGemBonus * 100).round()}% gemas y '
-                  '+${EconomyConfig.gamePerfectBonusTokens} ficha',
+              text: context.l10n.gamePartidaPerfectaGemasY((EconomyConfig.gamePerfectGemBonus * 100).round(), EconomyConfig.gamePerfectBonusTokens),
               color: accentColor,
             ),
           ],
@@ -107,11 +106,11 @@ class RewardSummaryCard extends StatelessWidget {
 /// Text about the perfect-win streak, or null when there is nothing to say.
 String? _streakNote(PerfectStreakResult? result) {
   if (result == null) return null;
-  if (result.broken) return 'Racha perfecta rota (llevabas ${result.streakBefore})';
+  if (result.broken) return  currentL10n.gameRachaPerfectaRotaLlevabas(result.streakBefore);
   if (result.streakAfter == 0) return null;
   final multiplier = result.gemMultiplierApplied;
-  final bonus = multiplier > 1 ? ' · gemas x${multiplier.toStringAsFixed(2)}' : '';
-  return 'Racha perfecta: ${result.streakAfter}$bonus';
+  final bonus = multiplier > 1 ? currentL10n.gameGemasX(multiplier.toStringAsFixed(2)) : '';
+  return  currentL10n.gameRachaPerfecta(result.streakAfter, bonus);
 }
 
 class _RewardTile extends StatelessWidget {
@@ -207,8 +206,7 @@ class _LevelUpRow extends StatelessWidget {
             children: [
               Icon(Icons.arrow_circle_up, size: 20, color: accentColor),
               const SizedBox(width: 8),
-              Text(
-                '¡NIVEL ${grant.level}!',
+              Text(context.l10n.gameNivel2(grant.level),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 1.5, color: accentColor),
               ),
             ],
@@ -222,8 +220,7 @@ class _LevelUpRow extends StatelessWidget {
           for (final cosmetic in grant.cosmetics)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 1),
-              child: Text(
-                'Desbloqueaste: ${cosmetic.name} (${cosmetic.rarity.label})',
+              child: Text(context.l10n.gameDesbloqueaste(cosmetic.name, cosmetic.rarity.label),
                 style: TextStyle(fontSize: 12, color: cosmetic.rarity.color),
               ),
             ),
@@ -245,8 +242,7 @@ class _MissionRow extends StatelessWidget {
         const Icon(Icons.check_circle, size: 16, color: Colors.greenAccent),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            'Misión: ${mission.title}',
+          child: Text(context.l10n.gameMision(mission.title),
             style: const TextStyle(fontSize: 12, color: Colors.white70),
             overflow: TextOverflow.ellipsis,
           ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../application/campaign_provider.dart';
+import '../../../../../l10n/l10n.dart';
 
 /// Shown on a replay: the best result the level has and, when this play paid
 /// nothing, why the reward cards are empty.
@@ -19,15 +20,13 @@ class ReplayNote extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showBest)
-          Text(
-            'Mejor: ${'★' * result.bestStars}${'☆' * (3 - result.bestStars)}',
+          Text(context.l10n.campaignMejor('★' * result.bestStars, '☆' * (3 - result.bestStars)),
             style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amber),
           ),
         if (nothingPaid)
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              'Sin recompensa nueva: solo pagan las estrellas que mejoras',
+            child: Text(context.l10n.campaignSinRecompensaNuevaSolo,
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 11, color: Colors.white.withValues(alpha: 0.5)),
             ),

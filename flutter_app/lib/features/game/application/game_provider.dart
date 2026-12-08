@@ -1,4 +1,5 @@
 import '../../../core/audio/audio_catalog.dart';
+import '../../../l10n/catalog/catalog.dart';
 import 'dart:async';
 import 'dart:math' as dart_math;
 import 'dart:developer' as dev;
@@ -17,6 +18,7 @@ import '../../settings/domain/settings_model.dart';
 import '../../settings/application/settings_provider.dart';
 import '../../stats/application/stats_provider.dart';
 import '../../stats/data/stats_service.dart';
+import '../../stats/data/stats_storage.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/achievement.dart';
 import '../../progression/domain/level_rewards.dart';
@@ -322,7 +324,7 @@ class GameNotifier extends Notifier<GameState> {
     } catch (e, st) {
       dev.log('[GameProvider] restoreCampaign ERROR: $e\n$st');
       _currentContext = null;
-      state = GameState(isLoading: false, errorMessage: 'No se pudo recuperar la partida guardada.');
+      state = GameState(isLoading: false, errorMessage: tr('No se pudo recuperar la partida guardada.'));
     }
   }
 
@@ -539,6 +541,19 @@ class GameNotifier extends Notifier<GameState> {
           state = state.copyWith(revivesUsed: state.revivesUsed + 1);
         },
       );
+
+  /// The revive a rewarded ad pays for: same limit per game, no stock spent.
+  bool reviveForAd() {
+    if (_spendingBooster ||
+        state.status != GameStatus.lost ||
+        state.revivesUsed >= EconomyConfig.maxRevivesPerGame) {
+      return false;
+    }
+    revive();
+    state = state.copyWith(revivesUsed: state.revivesUsed + 1);
+    _autosave();
+    return true;
+  }
 
   /// Takes one unit from the wallet and applies it. Nothing is spent when the
   /// effect cannot be applied or another one is still being spent.
@@ -841,7 +856,8 @@ class GameNotifier extends Notifier<GameState> {
         if (newMistakes >= _maxMistakes) {
           _endGame(
             session.copyWith(mistakes: newMistakes, status: GameStatus.lost, currentBoard: newBoard),
-            oldState,
+            // The fatal mistake is a move too: it counts against the accuracy.
+            oldState.copyWith(correctStreak: newStreak, maxCombo: newMaxCombo, totalMoves: newTotal, correctMoves: newCorrect),
             reason: DefeatReason.mistakes,
             move: _makeMove(r, c, oldValue, newValue, oldState.session!, {}),
           );
@@ -1251,7 +1267,6 @@ class GameNotifier extends Notifier<GameState> {
       _enqueueBackgroundUnlocks(newBgIds);
       for (final id in newBgIds) _backgroundUnlockEvent.add(id);
     }
-    await _checkAchievements();
     await _updateMissions(state);
     unawaited(GlobalSaveStorage.delete());
     ref.invalidate(globalSavedGameProvider);
@@ -1270,6 +1285,8 @@ class GameNotifier extends Notifier<GameState> {
       boardId: session.boardId,
     );
     await StatsService.recordGameResult(winResult);
+    // After recording, so this win and its missions already count.
+    await _checkAchievements();
     _gameOverEvent.add(true);
   }
 
@@ -1300,7 +1317,6 @@ class GameNotifier extends Notifier<GameState> {
       _enqueueBackgroundUnlocks(campaignResult.unlockedBgIds);
     }
 
-    await _checkAchievements();
     await _updateMissions(state);
     unawaited(GlobalSaveStorage.delete());
     ref.invalidate(globalSavedGameProvider);
@@ -1323,6 +1339,7 @@ class GameNotifier extends Notifier<GameState> {
       isCampaignBoss: campaignResult.isBoss,
     );
     await StatsService.recordGameResult(campResult);
+    await _checkAchievements();
 
     _gameOverEvent.add(true);
   }
@@ -1348,7 +1365,7 @@ class GameNotifier extends Notifier<GameState> {
                 : level >= 5
                     ? Rarity.rare
                     : Rarity.common,
-        title: '¡Nivel $level!',
+        title: trf('¡Nivel {level}!', {'level': level}),
         cosmeticId: 'level_up_$level',
         metadata: {'level': level, 'lines': [...grant.summaryLines, ...LookUnlocks.announcementsAt(level)]},
       ));
@@ -1424,24 +1441,26 @@ class GameNotifier extends Notifier<GameState> {
   }
 
   Future<Map<String, int>> _computeAchievements(GameState state) async {
-    final stats = ref.read(statsProvider).asData?.value;
-    final wins = stats?.gamesWon ?? 0;
-    final diffWins = Map<String, int>.from(stats?.winsByDifficulty ?? {});
+    // Read from storage: the provider may not have loaded (or be reloading),
+    // which counted zero wins.
+    final stats = await StatsStorage.loadStats();
+    final wins = stats.gamesWon;
+    final diffWins = Map<String, int>.from(stats.winsByDifficulty);
     final easyWins = diffWins['easy'] ?? 0;
     final interWins = diffWins['intermediate'] ?? 0;
     final hardWins = diffWins['hard'] ?? 0;
     final expertWins = diffWins['expert'] ?? 0;
     final evilWins = diffWins['evil'] ?? 0;
     final mythicWins = diffWins['mythic'] ?? 0;
-    final perfects = stats?.perfectVictories ?? 0;
+    final perfects = stats.perfectVictories;
     final combos = state.maxCombo;
-    final hintsTotal = stats?.hintsUsed ?? 0;
-    final winsNoHints = wins - (stats?.victoriesWithHints ?? 0);
-    final bestStreak = stats?.bestWinStreak ?? 0;
+    final hintsTotal = stats.hintsUsed;
+    final winsNoHints = wins - (stats.victoriesWithHints);
+    final bestStreak = stats.bestWinStreak;
     final errorsState = state.errors;
     final diff = state.difficulty;
     final elapsed = state.elapsedSeconds;
-    final lost = stats?.gamesLost ?? 0;
+    final lost = stats.gamesLost;
     final totalMissions = await ProgressionStorage.loadTotalMissionsCompleted();
     final modesPlayed = [easyWins, interWins, hardWins, expertWins, evilWins, mythicWins].where((c) => c > 0).length;
     final achievementsMap = ref.read(achievementsProvider);

@@ -13,6 +13,7 @@ import '../../../shared/widgets/candy.dart';
 import '../../../shared/widgets/game_modal_card.dart';
 import '../../progression/application/progression_provider.dart';
 import '../../progression/domain/achievement.dart';
+import '../../../l10n/l10n.dart';
 
 enum _LessonPhase { explanation, demonstration, practice }
 
@@ -255,7 +256,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              firstTime ? '¡Técnica Dominada!' : 'Técnica Practicada',
+              firstTime ? context.l10n.learningTecnicaDominada : context.l10n.learningTecnicaPracticada,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
@@ -276,8 +277,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   color: Colors.greenAccent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: Text(
-                  '+$xp XP',
+                child: Text(context.l10n.learningXp(xp),
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -288,8 +288,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             ],
             if (!firstTime) ...[
               const SizedBox(height: 8),
-              Text(
-                'Repetición de práctica — sin XP adicional',
+              Text(context.l10n.learningRepeticionDePracticaSin,
                 style: TextStyle(
                   fontSize: 11,
                   color: Colors.white.withValues(alpha: 0.4),
@@ -323,7 +322,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             SizedBox(
               width: double.infinity,
               child: CandyButton(
-                label: 'VOLVER A LA ACADEMIA',
+                label: context.l10n.learningVolverALaAcademia,
                 expand: true,
                 onPressed: () {
                   Navigator.pop(ctx);
@@ -343,8 +342,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   Widget build(BuildContext context) {
     if (_lesson == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Academia')),
-        body: const Center(child: Text('Lección no encontrada')),
+        appBar: AppBar(title: Text(context.l10n.menuAcademia)),
+        body: Center(child: Text(context.l10n.learningLeccionNoEncontrada)),
       );
     }
 
@@ -354,7 +353,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(lesson.name,
-            style: const TextStyle(
+            style: TextStyle(
                 fontFamily: CandyFonts.display,
                 fontSize: 20,
                 fontWeight: FontWeight.w800)),
@@ -379,16 +378,35 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     );
   }
 
-  /// Scrollable column of a phase, kept readable on wide screens.
-  Widget _phasePage(List<Widget> children) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(10, 16, 10, 32),
-      child: Center(
+  /// Scrollable column of a phase, kept readable on wide screens. A short one
+  /// is centred, and the [footer] stays on screen however long the page is.
+  Widget _phasePage(List<Widget> children, {Widget? footer}) {
+    const maxWidth = BoxConstraints(maxWidth: 720);
+    final padding = EdgeInsets.fromLTRB(10, 16, 10, footer == null ? 32 : 12);
+    final page = LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+        padding: padding,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: Column(children: children),
+          constraints: BoxConstraints(
+              minHeight: (box.maxHeight - padding.vertical).clamp(0, double.infinity)),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: maxWidth,
+              child: Column(mainAxisSize: MainAxisSize.min, children: children),
+            ),
+          ),
         ),
       ),
+    );
+    if (footer == null) return page;
+    return Column(
+      children: [
+        Expanded(child: page),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(10, 4, 10, 12),
+          child: Center(child: ConstrainedBox(constraints: maxWidth, child: footer)),
+        ),
+      ],
     );
   }
 
@@ -417,7 +435,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       Text(
         lesson.name,
         textAlign: TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: CandyFonts.display,
           fontSize: 32,
           height: 1.15,
@@ -436,7 +454,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       ),
       const SizedBox(height: 24),
       CandyButton(
-        label: 'VER DEMOSTRACIÓN',
+        label: context.l10n.learningVerDemostracion,
         icon: Icons.play_arrow,
         height: 58,
         onPressed: _goToDemonstration,
@@ -453,9 +471,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     final step = steps[_demoStep.clamp(0, steps.length - 1)];
     final isLast = _demoStep >= steps.length - 1;
 
-    return _phasePage([
-      CandyBanner(
-        'DEMOSTRACIÓN · ${_demoStep + 1}/${steps.length}',
+    // The board gives up height so the banner, the step text and the buttons fit.
+    return LayoutBuilder(builder: (context, box) => _phasePage([
+      CandyBanner(context.l10n.learningDemostracion(_demoStep + 1, steps.length),
         color: catColor,
         fontSize: 16,
       ),
@@ -466,7 +484,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         highlights: step.highlights,
         eliminations: step.eliminations,
         arrows: step.arrows,
-        size: LessonBoardWidget.sizeFor(MediaQuery.sizeOf(context)),
+        size: math.min(LessonBoardWidget.sizeFor(MediaQuery.sizeOf(context)),
+            math.max(240, box.maxHeight - 260)),
       ),
       const SizedBox(height: 14),
       _panel(
@@ -476,7 +495,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
             Text(
               step.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: CandyFonts.display,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
@@ -488,13 +507,12 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           ],
         ),
       ),
-      const SizedBox(height: 18),
-      Row(
+    ], footer: Row(
         children: [
           if (_demoStep > 0) ...[
             Expanded(
               child: CandyButton(
-                label: 'ANTERIOR',
+                label: context.l10n.learningAnterior,
                 icon: Icons.arrow_back,
                 color: CandyColors.blue,
                 expand: true,
@@ -505,15 +523,14 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           ],
           Expanded(
             child: CandyButton(
-              label: isLast ? 'IR A LA PRÁCTICA' : 'SIGUIENTE',
+              label: isLast ? context.l10n.learningIrALaPractica : context.l10n.campaignSiguiente,
               icon: isLast ? Icons.check : Icons.arrow_forward,
               expand: true,
               onPressed: isLast ? _onDemoComplete : _onDemoNext,
             ),
           ),
         ],
-      ),
-    ]);
+      )));
   }
 
   // ── Phase 3: Practice ───────────────────────────────────────────
@@ -521,7 +538,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
   Widget _buildPracticePhase(LessonTechnique lesson, Color catColor) {
     final ex = _currentExercise;
     if (ex == null) {
-      return const Center(child: Text('No hay ejercicios disponibles'));
+      return Center(child: Text(context.l10n.learningNoHayEjerciciosDisponibles));
     }
     final hasBoard = ex.type == PracticeType.tapCell ||
         ex.type == PracticeType.tapCells ||
@@ -529,7 +546,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         ex.candidates.isNotEmpty;
 
     return _phasePage([
-      CandyBanner('PRÁCTICA', color: catColor, fontSize: 16),
+      CandyBanner(context.l10n.learningPractica, color: catColor, fontSize: 16),
       const SizedBox(height: 14),
 
       // Question
@@ -568,7 +585,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
       if (ex.type == PracticeType.tapCells ||
           ex.type == PracticeType.tapCandidate)
         CandyButton(
-          label: 'CONFIRMAR',
+          label: context.l10n.learningConfirmar,
           icon: Icons.check,
           onPressed: (ex.type == PracticeType.tapCells
                       ? _selectedCells
@@ -595,8 +612,8 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    _feedbackIsCorrect ? '¡Correcto!' : 'Incorrecto',
-                    style: const TextStyle(
+                    _feedbackIsCorrect ? context.l10n.learningCorrecto : context.l10n.learningIncorrecto,
+                    style: TextStyle(
                       fontFamily: CandyFonts.display,
                       fontSize: 22,
                       fontWeight: FontWeight.w900,
@@ -612,7 +629,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               if (!_feedbackIsCorrect) ...[
                 const SizedBox(height: 10),
                 CandyButton(
-                  label: 'INTENTAR DE NUEVO',
+                  label: context.l10n.learningIntentarDeNuevo,
                   icon: Icons.refresh,
                   color: CandyColors.orange,
                   onPressed: _resetPractice,
@@ -644,7 +661,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
         child: Center(
           child: Text(
             '$value',
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: CandyFonts.display,
               fontSize: 24,
               fontWeight: FontWeight.w900,

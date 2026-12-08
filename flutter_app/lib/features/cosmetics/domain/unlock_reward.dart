@@ -11,6 +11,7 @@ import 'background_cosmetic.dart';
 import 'background_catalog.dart';
 import '../../game/presentation/widgets/gem_frame.dart';
 import '../presentation/widgets/player_profile_avatar.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 // ── Reward Model ──────────────────────────────────────────────────────────
 
@@ -27,8 +28,10 @@ class UnlockReward {
   final String id;
   final RewardType type;
   final Rarity rarity;
-  final String title;
-  final String description;
+  final String _title;
+  String get title => tr(_title);
+  final String _description;
+  String get description => tr(_description);
   final String cosmeticId;
   final Map<String, dynamic>? metadata;
 
@@ -36,11 +39,11 @@ class UnlockReward {
     required this.id,
     required this.type,
     required this.rarity,
-    required this.title,
-    this.description = '',
+    required String title,
+    String description = '',
     required this.cosmeticId,
     this.metadata,
-  });
+  }) : _title = title, _description = description;
 
   static UnlockReward fromBackground(BackgroundCosmetic bg) {
     return UnlockReward(

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../../../shared/widgets/candy.dart';
+import '../../../../../l10n/l10n.dart';
 
 /// The result of a level: three big candy stars that slam in one by one, with
 /// rays and sparks as good as the result deserves.
@@ -22,10 +23,10 @@ class StarsRow extends StatefulWidget {
 class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
   /// Entrance, once.
   late final AnimationController _drop =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1900));
+      AnimationController(vsync: this, duration: Duration(milliseconds: 1900));
 
   /// Rays and twinkles, while the card is up.
-  late final AnimationController _idle = AnimationController(vsync: this, duration: const Duration(seconds: 6));
+  late final AnimationController _idle = AnimationController(vsync: this, duration: Duration(seconds: 6));
 
   int _rung = 0;
 
@@ -41,7 +42,7 @@ class _StarsRowState extends State<StarsRow> with TickerProviderStateMixin {
     });
   }
 
-  static const _words = ['¡CASI!', '¡SUPERADO!', '¡MUY BIEN!', '¡INCREÍBLE!'];
+  static List<String> get _words => [ currentL10n.wheelCasi,  currentL10n.gameSuperado,  currentL10n.campaignMuyBien,  currentL10n.campaignIncreible];
 
   @override
   void didChangeDependencies() {
@@ -278,7 +279,7 @@ class PlatinumBadge extends StatelessWidget {
         children: [
           const Icon(Icons.auto_awesome, size: 12, color: Colors.black87),
           const SizedBox(width: 6),
-          const Text('PLATINADO',
+          Text(context.l10n.campaignPlatinado,
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w900,

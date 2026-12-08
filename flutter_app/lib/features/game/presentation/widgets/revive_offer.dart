@@ -6,6 +6,7 @@ import '../../../economy/application/wallet_provider.dart';
 import '../../../economy/domain/economy_config.dart';
 import '../../../economy/domain/shop_catalog.dart';
 import '../../application/game_provider.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Returns true when the player wants to revive. With no stock the button buys
 /// one with gems ([gems] is what the player has).
@@ -30,20 +31,20 @@ Future<bool> showReviveDialog(BuildContext context, {required int stock, int gem
                 children: [
                   const Icon(Icons.favorite_rounded, size: 72, color: Color(0xFFFF4D6D)),
                   const SizedBox(height: 8),
-                  const CandyBanner('¿REVIVIR?', color: CandyColors.red, fontSize: 22),
+                  CandyBanner(context.l10n.gameRevivir, color: CandyColors.red, fontSize: 22),
                   const SizedBox(height: 12),
                   Text(
                     stock > 0
-                        ? 'Seguí esta partida donde la dejaste.'
+                        ? context.l10n.gameSeguiEstaPartidaDonde
                         : canPay
-                            ? 'No te quedan. Comprá uno y seguí la partida. Tenés $gems gemas.'
-                            : 'No te quedan y te faltan gemas ($gems de $price).',
+                            ? context.l10n.gameNoTeQuedanCompra(gems)
+                            :  context.l10n.gameNoTeQuedanY(gems, price),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 14, color: Colors.white),
                   ),
                   const SizedBox(height: 18),
                   CandyButton(
-                    label: stock > 0 ? 'REVIVIR ($stock)' : 'COMPRAR Y REVIVIR · $price',
+                    label: stock > 0 ? context.l10n.gameRevivir2(stock) : context.l10n.gameComprarYRevivir(price),
                     icon: stock > 0 ? Icons.favorite_rounded : Icons.diamond_rounded,
                     color: CandyColors.green,
                     expand: true,
@@ -52,7 +53,7 @@ Future<bool> showReviveDialog(BuildContext context, {required int stock, int gem
                   ),
                   const SizedBox(height: 10),
                   CandyButton(
-                    label: 'NO, GRACIAS',
+                    label: context.l10n.gameNoGracias,
                     color: CandyColors.purple,
                     expand: true,
                     fontSize: 15,

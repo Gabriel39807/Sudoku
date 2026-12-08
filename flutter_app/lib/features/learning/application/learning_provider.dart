@@ -13,9 +13,13 @@ final unlockAllLessonsProvider = Provider<bool>(
 );
 
 class LearningNotifier extends Notifier<Map<String, LessonProgress>> {
+  /// Completes when the save has been read; updates wait for it so they never
+  /// overwrite the stored progress with an empty map.
+  late Future<void> _ready;
+
   @override
   Map<String, LessonProgress> build() {
-    _load();
+    _ready = _load();
     return {};
   }
 
@@ -56,6 +60,7 @@ class LearningNotifier extends Notifier<Map<String, LessonProgress>> {
   }
 
   Future<void> markViewed(String lessonId) async {
+    await _ready;
     final current = state[lessonId];
     state = {
       ...state,
@@ -73,6 +78,7 @@ class LearningNotifier extends Notifier<Map<String, LessonProgress>> {
 
   /// Marks lesson as practiced (increments counter).
   Future<void> markPracticed(String lessonId) async {
+    await _ready;
     final current = state[lessonId];
     state = {
       ...state,
@@ -90,6 +96,7 @@ class LearningNotifier extends Notifier<Map<String, LessonProgress>> {
 
   /// Completes lesson. Does NOT award XP — caller must check [xpAwarded].
   Future<void> completeLesson(String lessonId, {bool awardXp = false}) async {
+    await _ready;
     final current = state[lessonId];
     state = {
       ...state,

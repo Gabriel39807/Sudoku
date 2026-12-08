@@ -128,9 +128,9 @@ void main() {
       for (final pack in EconomyConfig.wheelTokenSpinPacks) {
         expect(find.text('${pack.tokenCost}'), findsOneWidget);
       }
-      expect(find.text('+1 Giro'), findsOneWidget);
-      expect(find.text('+4 Giros'), findsOneWidget);
-      expect(find.text('+10 Giros'), findsOneWidget);
+      expect(find.text('+1 giro'), findsOneWidget);
+      expect(find.text('+4 giros'), findsOneWidget);
+      expect(find.text('+10 giros'), findsOneWidget);
       expect(find.text('Ahorras 17%'), findsOneWidget); // 50 vs 4 x 15
       expect(find.text('Ahorras 27%'), findsOneWidget); // 110 vs 10 x 15
     });

@@ -23,6 +23,7 @@ import 'widgets/next_chest_banner.dart';
 import 'widgets/wiggle.dart';
 import 'world_background.dart';
 import 'world_completion_screen.dart';
+import '../../../l10n/l10n.dart';
 
 const _rowHeight = 104.0;
 
@@ -151,7 +152,7 @@ class _WorldScreenState extends ConsumerState<WorldScreen> {
                   onTap: () => play(sheet),
                 ),
                 const SizedBox(height: 14),
-                CandyButton(label: 'JUGAR', icon: Icons.play_arrow, expand: true, onPressed: () => play(sheet)),
+                CandyButton(label: context.l10n.campaignJugar, icon: Icons.play_arrow, expand: true, onPressed: () => play(sheet)),
               ],
             ),
           ),
@@ -197,8 +198,7 @@ class _WorldScreenState extends ConsumerState<WorldScreen> {
                   ],
                 ),
               ),
-              Text(
-                '$done/${stage.levelCount} niveles',
+              Text(context.l10n.campaignNiveles(done, stage.levelCount),
                 style: TextStyle(fontFamily: CandyFonts.body, fontWeight: FontWeight.w800, color: Colors.white, shadows: candyTextShadow),
               ),
               _banner(progress, chests),
@@ -357,12 +357,12 @@ class _ChestNode extends StatelessWidget {
     final canOpen = ready && !opened;
     final size = crown ? 80.0 : 74.0;
     final label = opened
-        ? 'ABIERTO'
+        ? context.l10n.campaignAbierto
         : canOpen
-            ? '¡ABRIR!'
+            ? context.l10n.campaignAbrir
             : left != null
-                ? (left == 1 ? '¡FALTA 1!' : '¡FALTAN $left!')
-                : (crown ? 'GRAN COFRE' : 'COFRE');
+                ? (left == 1 ? context.l10n.campaignFalta1 : context.l10n.campaignFaltan(left!))
+                : (crown ? context.l10n.campaignGranCofre : context.l10n.campaignCofre);
 
     Widget art = ChestArt(
       type: chest.type,

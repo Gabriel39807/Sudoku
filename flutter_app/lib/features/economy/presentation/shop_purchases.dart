@@ -11,6 +11,8 @@ import '../../cosmetics/application/cosmetics_provider.dart';
 import '../domain/look_unlocks.dart';
 import '../domain/consumable_purchase.dart';
 import '../domain/shop_catalog.dart';
+import '../../../ui/currency/currency_type.dart';
+import 'not_enough_dialog.dart';
 import 'shop_messages.dart';
 import 'widgets/consumable_visuals.dart';
 
@@ -45,8 +47,14 @@ class ShopPurchases {
       _snack(context, ShopMessages.packPurchased(pack),
           icon: Icons.card_giftcard, color: Colors.greenAccent);
     } else {
-      _snack(context, ShopMessages.packRefused(pack, ref.read(walletProvider)),
-          icon: Icons.info_outline_rounded, color: Colors.orangeAccent);
+      final wallet = ref.read(walletProvider);
+      final message = ShopMessages.packRefused(pack, wallet);
+      final missing = pack.price - (pack.currency == CurrencyType.gems ? wallet.gems : wallet.tokens);
+      if (outcome == PurchaseOutcome.insufficientFunds) {
+        showNotEnough(context, currency: pack.currency, missing: missing, message: message);
+      } else {
+        _snack(context, message, icon: Icons.info_outline_rounded, color: Colors.orangeAccent);
+      }
     }
   }
 
@@ -59,10 +67,15 @@ class ShopPurchases {
   ) {
     Sfx.play(AudioEvent.purchaseFail);
     final wallet = ref.read(walletProvider);
-    final message = outcome == PurchaseOutcome.inventoryFull
-        ? ShopMessages.inventoryFull(item, wallet)
-        : ShopMessages.insufficientFunds(item, wallet);
-    _snack(context, message, icon: Icons.info_outline_rounded, color: Colors.orangeAccent);
+    if (outcome == PurchaseOutcome.inventoryFull) {
+      _snack(context, ShopMessages.inventoryFull(item, wallet),
+          icon: Icons.info_outline_rounded, color: Colors.orangeAccent);
+      return;
+    }
+    showNotEnough(context,
+        currency: item.currency,
+        missing: item.price - (item.currency == CurrencyType.gems ? wallet.gems : wallet.tokens),
+        message: ShopMessages.insufficientFunds(item, wallet));
   }
 
   /// Premium backgrounds and frames (the "cosmetic" lists of the catalog).
@@ -140,8 +153,7 @@ class ShopPurchases {
     final ok = await ref.read(walletProvider.notifier).buyPremiumCosmetic(id, cost);
     Sfx.play(ok ? AudioEvent.purchaseSuccess : AudioEvent.purchaseFail);
     if (!ok && context.mounted) {
-      _snack(context, ShopMessages.insufficientGems,
-          icon: Icons.info_outline_rounded, color: Colors.orangeAccent);
+      showNotEnough(context, currency: CurrencyType.gems, missing: cost - ref.read(walletProvider).gems);
     }
     return ok;
   }

@@ -11,6 +11,7 @@ import '../../../core/audio/audio_service.dart';
 import '../domain/streak_milestone_grant.dart';
 import '../domain/streak_tier.dart';
 import 'streak_reward_pill.dart';
+import '../../../l10n/l10n.dart';
 
 /// Full-screen celebration of a daily-streak milestone: the flame, the day and
 /// exactly what was paid. The rewards are already in the wallet when this is
@@ -96,8 +97,7 @@ class _StreakMilestoneCelebrationState extends ConsumerState<StreakMilestoneCele
                       children: [
                         _Flame(tier: tier, glow: _glow),
                         const SizedBox(height: 10),
-                        Text(
-                          'HITO DE LA RACHA DIARIA',
+                        Text(context.l10n.challengeHitoDeLaRacha,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w900,
@@ -106,8 +106,7 @@ class _StreakMilestoneCelebrationState extends ConsumerState<StreakMilestoneCele
                           ),
                         ).animate().fadeIn(delay: 250.ms, duration: 400.ms),
                         const SizedBox(height: 6),
-                        Text(
-                          '¡RACHA DE ${grant.days} DÍAS!',
+                        Text(context.l10n.challengeRachaDeDias(grant.days),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 28,
@@ -124,8 +123,7 @@ class _StreakMilestoneCelebrationState extends ConsumerState<StreakMilestoneCele
                             .fadeIn(delay: 300.ms, duration: 400.ms)
                             .scale(begin: const Offset(0.6, 0.6), duration: 500.ms, curve: Curves.easeOutBack),
                         const SizedBox(height: 4),
-                        Text(
-                          'Recibiste',
+                        Text(context.l10n.challengeRecibiste,
                           style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.5)),
                         ).animate().fadeIn(delay: 450.ms, duration: 300.ms),
                         const SizedBox(height: 14),
@@ -148,8 +146,7 @@ class _StreakMilestoneCelebrationState extends ConsumerState<StreakMilestoneCele
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
-                            child: const Text(
-                              '¡GENIAL!',
+                            child: Text(context.l10n.challengeGenial,
                               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 2),
                             ),
                           ),

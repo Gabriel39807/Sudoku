@@ -1,31 +1,35 @@
 import '../domain/campaign_level.dart';
+import '../../../l10n/catalog/catalog.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // F10 — Boss Identity
 // ═══════════════════════════════════════════════════════════════════════════
 
 class BossIdentity {
-  final String name;
-  final String title;
+  final String _name;
+
+  String get name => tr(_name);
+  final String _title;
+  String get title => tr(_title);
   final String introQuote;
   final String entryAnimation;
   final String victoryQuote;
 
   const BossIdentity({
-    required this.name,
-    required this.title,
+    required String name,
+    required String title,
     required this.introQuote,
     required this.entryAnimation,
     required this.victoryQuote,
-  });
+  }) : _name = name, _title = title;
 
   static final Map<String, BossIdentity> registry = {
     'guardian_of_logic': BossIdentity(
       name: 'Guardian of Logic',
       title: 'El Guardián',
-      introQuote: 'Demostrame que entendés las reglas básicas.',
+      introQuote: 'Demostrame que entiendes las reglas básicas.',
       entryAnimation: 'guardian',
-      victoryQuote: 'Bien. Tenés fundamentos sólidos.',
+      victoryQuote: 'Bien. Tienes fundamentos sólidos.',
     ),
     'master_of_time': BossIdentity(
       name: 'Master of Time',
@@ -37,7 +41,7 @@ class BossIdentity {
     'silent_solver': BossIdentity(
       name: 'Silent Solver',
       title: 'El Solitario',
-      introQuote: 'Sin pistas. Sin ayuda. Solo vos.',
+      introQuote: 'Sin pistas. Sin ayuda. Solo tú.',
       entryAnimation: 'silent',
       victoryQuote: 'Resolviste en silencio. Respeto.',
     ),
@@ -120,8 +124,10 @@ enum MissionType {
 class WorldMission {
   final String id;
   final MissionType type;
-  final String title;
-  final String description;
+  final String _title;
+  String get title => tr(_title);
+  final String _description;
+  String get description => tr(_description);
   final int target;
   final int gemsReward;
   final int tokensReward;
@@ -130,13 +136,13 @@ class WorldMission {
   const WorldMission({
     required this.id,
     required this.type,
-    required this.title,
-    required this.description,
+    required String title,
+    required String description,
     required this.target,
     this.gemsReward = 0,
     this.tokensReward = 0,
     this.cosmeticRewardId,
-  });
+  }) : _title = title, _description = description;
 }
 
 class WorldMissionProgress {
@@ -182,7 +188,7 @@ List<WorldMission> worldMissionsForStage(CampaignStage stage) {
       id: '${baseId}_complete',
       type: MissionType.completeLevels,
       title: 'Completador',
-      description: 'Completá ${stage.levelCount} niveles',
+      description: 'Completa ${stage.levelCount} niveles',
       target: stage.levelCount,
       gemsReward: stage.datasetStage * 2,
       tokensReward: stage.datasetStage * 5,
@@ -191,7 +197,7 @@ List<WorldMission> worldMissionsForStage(CampaignStage stage) {
       id: '${baseId}_perfect',
       type: MissionType.perfectLevels,
       title: 'Perfecto',
-      description: 'Conseguí 5 niveles sin errores',
+      description: 'Consigue 5 niveles sin errores',
       target: 5,
       gemsReward: stage.datasetStage * 3,
       tokensReward: stage.datasetStage * 3,
@@ -200,7 +206,7 @@ List<WorldMission> worldMissionsForStage(CampaignStage stage) {
       id: '${baseId}_stars',
       type: MissionType.totalStars,
       title: 'Coleccionista de Estrellas',
-      description: 'Acumulá 60 estrellas en este mundo',
+      description: 'Acumula 60 estrellas en este mundo',
       target: 60,
       gemsReward: stage.datasetStage * 5,
       tokensReward: stage.datasetStage * 8,
@@ -209,7 +215,7 @@ List<WorldMission> worldMissionsForStage(CampaignStage stage) {
       id: '${baseId}_speed',
       type: MissionType.speedLevels,
       title: 'Rayo',
-      description: 'Completá 3 niveles en tiempo récord',
+      description: 'Completa 3 niveles en tiempo récord',
       target: 3,
       gemsReward: stage.datasetStage * 2,
       tokensReward: stage.datasetStage * 4,
@@ -219,7 +225,7 @@ List<WorldMission> worldMissionsForStage(CampaignStage stage) {
         id: '${baseId}_boss',
         type: MissionType.bossNoHelp,
         title: 'Sin Miedo',
-        description: 'Derrotá al boss sin pistas',
+        description: 'Derrota al boss sin pistas',
         target: 1,
         gemsReward: stage.datasetStage * 10,
         tokensReward: stage.datasetStage * 10,
@@ -370,20 +376,22 @@ class PerfectStreakResult {
 
 class CodexEntry {
   final String techniqueId;
-  final String name;
-  final String description;
+  final String _name;
+  String get name => tr(_name);
+  final String _description;
+  String get description => tr(_description);
   final String icon;
   final int unlockLevel;
   final int tier;
 
   const CodexEntry({
     required this.techniqueId,
-    required this.name,
-    required this.description,
+    required String name,
+    required String description,
     required this.icon,
     required this.unlockLevel,
     required this.tier,
-  });
+  }) : _name = name, _description = description;
 
   static final List<CodexEntry> registry = [
     CodexEntry(techniqueId: 'last_blank_cell', name: 'Última Celda', description: 'Si solo queda una celda vacía en una unidad, esa celda debe contener el número faltante.', icon: '🔲', unlockLevel: 1, tier: 1),
@@ -442,12 +450,12 @@ class MentorMessage {
 }
 
 final List<MentorMessage> mentorMessages = [
-  MentorMessage(id: 'welcome', triggerLevel: 1, message: 'Bienvenido al Sudoku. Colocá números sin repetir en filas, columnas y bloques.', techniqueId: null),
-  MentorMessage(id: 'naked_single_intro', triggerLevel: 5, message: 'Buscá celdas con UNA sola opción posible — es la técnica más básica.', techniqueId: 'naked_single'),
+  MentorMessage(id: 'welcome', triggerLevel: 1, message: 'Bienvenido al Sudoku. Coloca números sin repetir en filas, columnas y bloques.', techniqueId: null),
+  MentorMessage(id: 'naked_single_intro', triggerLevel: 5, message: 'Busca celdas con UNA sola opción posible — es la técnica más básica.', techniqueId: 'naked_single'),
   MentorMessage(id: 'hidden_single_intro', triggerLevel: 10, message: 'Si un número solo puede ir en una celda de una unidad, es un Single Oculto.', techniqueId: 'hidden_single'),
   MentorMessage(id: 'pointing_intro', triggerLevel: 25, message: 'Hoy aprenderás Pointing Pair. Un par en un bloque apunta a toda una línea.', techniqueId: 'pointing_pair'),
   MentorMessage(id: 'pairs_intro', triggerLevel: 75, message: 'Pares Desnudos: dos celdas, dos opciones. Eliminalos del resto de la unidad.', techniqueId: 'naked_pair'),
-  MentorMessage(id: 'xwing_intro', triggerLevel: 250, message: 'X-Wing — buscá dos filas donde un número solo aparezca en las mismas dos columnas.', techniqueId: 'xwing'),
+  MentorMessage(id: 'xwing_intro', triggerLevel: 250, message: 'X-Wing — busca dos filas donde un número solo aparezca en las mismas dos columnas.', techniqueId: 'xwing'),
   MentorMessage(id: 'swordfish_intro', triggerLevel: 400, message: 'Swordfish: como X-Wing pero con tres filas y tres columnas.', techniqueId: 'swordfish'),
   MentorMessage(id: 'mythic_hint', triggerLevel: 826, message: 'Estás en territorio mítico. Cada movimiento cuenta.', techniqueId: null),
 ];
@@ -457,8 +465,11 @@ final List<MentorMessage> mentorMessages = [
 // ═══════════════════════════════════════════════════════════════════════════
 
 class BiomeConfig {
-  final String name;
-  final String subtitle;
+  final String _name;
+
+  String get name => tr(_name);
+  final String _subtitle;
+  String get subtitle => tr(_subtitle);
   final int primaryColor;
   final int secondaryColor;
   final int accentColor;
@@ -467,18 +478,18 @@ class BiomeConfig {
   final String icon;
 
   const BiomeConfig({
-    required this.name,
-    required this.subtitle,
+    required String name,
+    required String subtitle,
     required this.primaryColor,
     required this.secondaryColor,
     required this.accentColor,
     required this.backgroundColor,
     this.particleType = 'sparkle',
     this.icon = '🌍',
-  });
+  }) : _name = name, _subtitle = subtitle;
 
   static final Map<int, BiomeConfig> forStage = {
-    1: const BiomeConfig(name: 'Bosque Inicial', subtitle: '4×4 — Aprendé las bases', primaryColor: 0xFF2D5016, secondaryColor: 0xFF1A3A0A, accentColor: 0xFF7CB342, backgroundColor: 0xFF0D1F08, particleType: 'leaf', icon: '🌳'),
+    1: const BiomeConfig(name: 'Bosque Inicial', subtitle: '4×4 — Aprende las bases', primaryColor: 0xFF2D5016, secondaryColor: 0xFF1A3A0A, accentColor: 0xFF7CB342, backgroundColor: 0xFF0D1F08, particleType: 'leaf', icon: '🌳'),
     2: const BiomeConfig(name: 'Academia', subtitle: '6×6 — Crece el desafío', primaryColor: 0xFF1A237E, secondaryColor: 0xFF0D1442, accentColor: 0xFF5C6BC0, backgroundColor: 0xFF0A0D2E, particleType: 'book', icon: '📚'),
     3: const BiomeConfig(name: 'Templo', subtitle: '8×8 — Concentración', primaryColor: 0xFF8D6E63, secondaryColor: 0xFF4E342E, accentColor: 0xFFD4A574, backgroundColor: 0xFF2C1B0E, particleType: 'ember', icon: '🏛️'),
     4: const BiomeConfig(name: 'Praderas del Saber', subtitle: '9×9 — Primeros pasos', primaryColor: 0xFF4A7C59, secondaryColor: 0xFF2E5C3E, accentColor: 0xFF81C784, backgroundColor: 0xFF1B2E1A, particleType: 'leaf', icon: '🌾'),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../shared/widgets/candy.dart';
+import '../../../../l10n/l10n.dart';
 
 class SpinButton extends StatelessWidget {
   final bool canSpin;
@@ -18,7 +19,7 @@ class SpinButton extends StatelessWidget {
     return SizedBox(
       width: 220,
       child: CandyButton(
-        label: spinning ? 'GIRANDO...' : '¡GIRAR!',
+        label: spinning ? context.l10n.wheelGirando : context.l10n.wheelGirar2,
         color: CandyColors.green,
         height: 60,
         fontSize: 24,

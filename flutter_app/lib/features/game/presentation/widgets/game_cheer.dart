@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/widgets/candy.dart';
+import '../../../../shared/widgets/candy_kitty.dart';
 import '../../application/game_provider.dart';
+import '../../../../l10n/l10n.dart';
 
 /// What is being celebrated, the most important last.
 enum _Cheer { combo, digit, block, column, row }
@@ -70,13 +72,13 @@ class _GameCheerState extends ConsumerState<GameCheer> with SingleTickerProvider
 
   (String, IconData, Color) get _message {
     final lines = [_Cheer.row, _Cheer.column, _Cheer.block].where(_done.containsKey).length;
-    if (lines > 1) return ('¡COMBINACIÓN x$lines!', Icons.auto_awesome, CandyColors.pink);
+    if (lines > 1) return ( context.l10n.gameCombinacionX(lines), Icons.auto_awesome, CandyColors.pink);
     return switch (_done.keys.reduce((a, b) => a.index > b.index ? a : b)) {
-      _Cheer.row => ('¡Fila completada!', Icons.auto_awesome, CandyColors.green),
-      _Cheer.column => ('¡Columna completada!', Icons.auto_awesome, CandyColors.blue),
-      _Cheer.block => ('¡Bloque completado!', Icons.grid_view_rounded, CandyColors.purple),
-      _Cheer.digit => ('¡Todos los ${_done[_Cheer.digit]}!', Icons.star_rounded, CandyColors.pink),
-      _Cheer.combo => ('¡Combo x$_combo!', Icons.local_fire_department, CandyColors.orange),
+      _Cheer.row => ( context.l10n.gameFilaCompletada, Icons.auto_awesome, CandyColors.green),
+      _Cheer.column => ( context.l10n.gameColumnaCompletada, Icons.auto_awesome, CandyColors.blue),
+      _Cheer.block => ( context.l10n.gameBloqueCompletado, Icons.grid_view_rounded, CandyColors.purple),
+      _Cheer.digit => ( context.l10n.gameTodosLos(_done[_Cheer.digit]!), Icons.star_rounded, CandyColors.pink),
+      _Cheer.combo => ( context.l10n.gameComboX(_combo), Icons.local_fire_department, CandyColors.orange),
     };
   }
 
@@ -107,7 +109,7 @@ class _GameCheerState extends ConsumerState<GameCheer> with SingleTickerProvider
       );
 
   Widget _card() {
-    final (text, icon, color) = _message;
+    final (text, _, color) = _message;
     final pop = Curves.elasticOut.transform((_show.value * 3).clamp(0.0, 1.0));
     return Container(
       key: const Key('game-cheer'),
@@ -129,7 +131,7 @@ class _GameCheerState extends ConsumerState<GameCheer> with SingleTickerProvider
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: Colors.white, size: 40),
+              const CandyKitty(mood: KittyMood.happy, size: 60),
               Text(text,
                   style: TextStyle(
                       fontFamily: CandyFonts.display,

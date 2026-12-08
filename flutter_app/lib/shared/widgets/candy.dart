@@ -383,7 +383,7 @@ class CandyStatTile extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: CandyFonts.display,
               fontSize: 22,
               fontWeight: FontWeight.w800,

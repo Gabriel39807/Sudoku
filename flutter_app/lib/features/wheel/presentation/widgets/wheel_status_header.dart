@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../application/wheel_provider.dart';
+import '../../../../l10n/l10n.dart';
 
 // ── Status message (replaces lock) ───────────────────────────────────────
 
@@ -63,7 +64,7 @@ class HeaderText extends StatelessWidget {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('SIN TIRADAS',
+          Text(context.l10n.wheelSinTiradas,
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
@@ -88,15 +89,15 @@ class HeaderText extends StatelessWidget {
     late final String subtext;
     late final Color color;
     if (offline) {
-      text = 'SIN CONEXIÓN'; subtext = ''; color = Colors.white38;
+      text =  context.l10n.wheelSinConexion2; subtext = ''; color = Colors.white38;
     } else if (ready && state.hasFreeSpin) {
-      text = 'TIRADA GRATIS'; subtext = state.timeUntilReset; color = Colors.greenAccent;
+      text =  context.l10n.wheelTiradaGratis; subtext = state.timeUntilReset; color = Colors.greenAccent;
     } else if (ready && state.extraSpins > 0) {
-      text = 'GIROS DISPONIBLES'; subtext = '${state.extraSpins} restantes'; color = Colors.orangeAccent;
+      text =  context.l10n.wheelGirosDisponibles; subtext =  context.l10n.wheelRestantes(state.extraSpins); color = Colors.orangeAccent;
     } else if (ready && state.adSpins > 0) {
-      text = 'GIRO PUBLICITARIO'; subtext = '${state.adSpins} disponible'; color = Colors.cyanAccent;
+      text =  context.l10n.wheelGiroPublicitario; subtext =  context.l10n.wheelDisponible(state.adSpins); color = Colors.cyanAccent;
     } else {
-      text = 'SIN TIRADAS'; subtext = ''; color = Colors.white38;
+      text =  context.l10n.wheelSinTiradas; subtext = ''; color = Colors.white38;
     }
 
     return Column(

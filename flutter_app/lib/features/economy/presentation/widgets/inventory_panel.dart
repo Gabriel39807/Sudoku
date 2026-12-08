@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../shared/widgets/candy.dart';
 import '../../application/wallet_provider.dart';
 import '../../domain/consumable_type.dart';
+import '../../../../l10n/l10n.dart';
 
 /// The backpack: every consumable the player holds.
 class InventoryPanel extends ConsumerWidget {
@@ -26,7 +27,7 @@ class InventoryPanel extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       child: Column(
         children: [
-          const CandyBanner('MI MOCHILA', fontSize: 16),
+          CandyBanner(context.l10n.economyMiMochila, fontSize: 16),
           const SizedBox(height: 12),
           LayoutBuilder(
             builder: (context, box) {
@@ -60,7 +61,7 @@ class InventoryPanel extends ConsumerWidget {
         children: [
           Icon(icon, size: 32, color: count > 0 ? color : Colors.white30),
           Text('x$count',
-              style: const TextStyle(
+              style: TextStyle(
                   fontFamily: CandyFonts.display, fontSize: 24, color: Colors.white, shadows: candyTextShadow)),
           Text(type.pluralLabel,
               maxLines: 1,

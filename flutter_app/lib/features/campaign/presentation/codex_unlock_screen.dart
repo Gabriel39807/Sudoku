@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../domain/adventure_content.dart';
+import '../../../l10n/l10n.dart';
 
 class CodexUnlockScreen extends StatefulWidget {
   final CodexEntry entry;
@@ -90,7 +91,7 @@ class _CodexUnlockScreenState extends State<CodexUnlockScreen>
                     ),
                   ).animate().scale(duration: 600.ms, curve: Curves.easeOutBack),
                   const SizedBox(height: 16),
-                  Text('TÉCNICA DESCUBIERTA',
+                  Text(context.l10n.campaignTecnicaDescubierta,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
@@ -118,7 +119,7 @@ class _CodexUnlockScreenState extends State<CodexUnlockScreen>
                           style: const TextStyle(fontSize: 13, color: Colors.white70, height: 1.4)),
                     ).animate().fade(duration: 400.ms).slideY(begin: 0.2),
                     const SizedBox(height: 8),
-                    Text('Tier ${widget.entry.tier} · $widget.totalSeen/${CodexEntry.registry.length}',
+                    Text(context.l10n.campaignTierTotalseen(widget.entry.tier, widget.totalSeen, CodexEntry.registry.length),
                         style: const TextStyle(fontSize: 11, color: Colors.white38)),
                     const SizedBox(height: 24),
                     SizedBox(
@@ -130,7 +131,7 @@ class _CodexUnlockScreenState extends State<CodexUnlockScreen>
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
-                        child: const Text('CONTINUAR', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, letterSpacing: 2)),
+                        child: Text(context.l10n.menuContinuar, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, letterSpacing: 2)),
                       ),
                     ).animate().fade(duration: 400.ms, delay: 600.ms).slideY(begin: 0.3),
                   ],
