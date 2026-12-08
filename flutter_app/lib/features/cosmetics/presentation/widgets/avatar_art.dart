@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -88,6 +89,18 @@ class _AvatarPainter extends CustomPainter {
       canvas.translate(50, 52);
       canvas.scale(0.88);
       canvas.translate(-50, -50);
+      // The character casts a soft shadow on its backdrop, so it stands out.
+      if (avatar.kind != AvatarKind.landscape) {
+        canvas.saveLayer(
+          const Rect.fromLTWH(-20, -20, 140, 140),
+          Paint()
+            ..colorFilter = const ColorFilter.mode(Color(0x66180638), BlendMode.srcIn)
+            ..imageFilter = ImageFilter.blur(sigmaX: 2.6, sigmaY: 2.6),
+        );
+        canvas.translate(2.5, 5);
+        draw(art);
+        canvas.restore();
+      }
       draw(art);
       canvas.restore();
     }
@@ -213,16 +226,26 @@ class _Art {
 
   /// The shine of a glass dome and a shade at the bottom.
   void gloss() {
+    const cap = Rect.fromLTWH(16, 7, 68, 34);
+    c.drawOval(
+      cap,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x59FFFFFF), Color(0x00FFFFFF)],
+        ).createShader(cap),
+    );
     c.drawArc(const Rect.fromLTWH(10, 10, 80, 80), math.pi * 1.08, math.pi * 0.3, false,
-        line(const Color(0x73FFFFFF), 5));
-    c.drawCircle(const Offset(13, 53), 2.4, fill(const Color(0x73FFFFFF)));
+        line(const Color(0xA6FFFFFF), 4));
+    c.drawCircle(const Offset(13, 53), 2.4, fill(const Color(0xA6FFFFFF)));
     c.drawRect(
       const Rect.fromLTWH(0, 0, 100, 100),
       Paint()
         ..shader = const RadialGradient(
           radius: 0.5,
-          colors: [Color(0x00000000), Color(0x00000000), Color(0x38000000)],
-          stops: [0, 0.78, 1],
+          colors: [Color(0x00000000), Color(0x00000000), Color(0x70140433)],
+          stops: [0, 0.66, 1],
         ).createShader(const Rect.fromLTWH(0, 0, 100, 100)),
     );
   }
@@ -241,12 +264,16 @@ class _Art {
         ],
     };
     final spin = rarity == Rarity.legendary || rarity == Rarity.mythic ? t * math.pi * 2 : math.pi / 4;
+    c.drawCircle(const Offset(50, 50), 47.2, line(const Color(0xFF1B0B3D), 6.8));
     c.drawCircle(
       const Offset(50, 50),
-      47,
-      line(Colors.white, 6)..shader = SweepGradient(colors: colors, transform: GradientRotation(spin)).createShader(bounds),
+      47.2,
+      line(Colors.white, 5.6)..shader = SweepGradient(colors: colors, transform: GradientRotation(spin)).createShader(bounds),
     );
-    c.drawCircle(const Offset(50, 50), 44, line(const Color(0x66000000), 1.2));
+    const outer = Rect.fromLTWH(2, 2, 96, 96);
+    c.drawArc(outer, math.pi * 0.95, math.pi * 0.6, false, line(const Color(0xD9FFFFFF), 1.6));
+    c.drawArc(outer, math.pi * 0.05, math.pi * 0.75, false, line(const Color(0x661B0B3D), 1.8));
+    c.drawCircle(const Offset(50, 50), 44, line(const Color(0x80140433), 1.4));
     if (rarity.index < Rarity.epic.index) return;
     // Studs on the richer rings.
     for (var i = 0; i < 4; i++) {
@@ -297,32 +324,45 @@ class _Art {
     }
   }
 
-  /// A solid shape lit from above, with its shine and a tinted outline.
+  /// A solid shape modelled by light: a key light from the top left, shade that
+  /// wraps the far side, a wet highlight and a cool light bouncing back.
   void shape(Path path, Color color) {
     final bounds = path.getBounds();
     c.drawPath(
       path,
       Paint()
-        ..shader = LinearGradient(
-          begin: const Alignment(-0.4, -1),
-          end: const Alignment(0.3, 1),
-          colors: [CandyColors.lighten(color, 0.2), color, CandyColors.darken(color, 0.2)],
-          stops: const [0, 0.5, 1],
+        ..shader = RadialGradient(
+          center: const Alignment(-0.35, -0.5),
+          radius: 0.95,
+          colors: [CandyColors.lighten(color, 0.42), color, CandyColors.darken(color, 0.34)],
+          stops: const [0, 0.52, 1],
         ).createShader(bounds),
     );
-    if (bounds.shortestSide > 22) {
-      c.save();
-      c.clipPath(path);
+    c.save();
+    c.clipPath(path);
+    final side = bounds.shortestSide;
+    // Shade hugging the lower edge: what makes it read as round.
+    c.drawPath(
+      path.shift(Offset(-side * 0.05, -side * 0.09)),
+      line(CandyColors.darken(color, 0.55).withValues(alpha: 0.38), side * 0.13)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, side * 0.06),
+    );
+    if (side > 22) {
       c.drawOval(
-        Rect.fromLTWH(bounds.left + bounds.width * 0.12, bounds.top + bounds.height * 0.07, bounds.width * 0.36,
+        Rect.fromLTWH(bounds.left + bounds.width * 0.16, bounds.top + bounds.height * 0.08, bounds.width * 0.34,
             bounds.height * 0.2),
-        fill(const Color(0x4DFFFFFF)),
+        fill(const Color(0x80FFFFFF))..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.6),
+      );
+      c.drawCircle(
+        Offset(bounds.left + bounds.width * 0.24, bounds.top + bounds.height * 0.15),
+        math.min(side * 0.035, 2.2),
+        fill(const Color(0xE6FFFFFF)),
       );
       // Light bouncing back on the lower edge.
-      c.drawPath(path.shift(const Offset(-2.2, -2.8)), line(const Color(0x40FFFFFF), 2));
-      c.restore();
+      c.drawPath(path.shift(const Offset(-1.8, -2.4)), line(const Color(0x66CFE4FF), 1.6));
     }
-    c.drawPath(path, line(Color.lerp(color, _ink, 0.72)!, 2.4));
+    c.restore();
+    c.drawPath(path, line(Color.lerp(color, _ink, 0.68)!, 1.8));
   }
 
   void oval(double x, double y, double w, double h, Color color, {bool outline = true}) {

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
@@ -74,7 +75,18 @@ class _FramePainter extends CustomPainter {
     // The avatar is a circle of radius 50 around the origin.
     canvas.translate(size.width / 2, size.height / 2);
     canvas.scale(size.width / (100 * frameBleed));
-    _Frame(canvas, clock?.value ?? 0.2, frame.primaryColor, frame.secondaryColor).draw(frame.style);
+    final art = _Frame(canvas, clock?.value ?? 0.2, frame.primaryColor, frame.secondaryColor);
+    // The frame floats over the picture and casts its shadow on it.
+    canvas.saveLayer(
+      Rect.fromCircle(center: Offset.zero, radius: 80),
+      Paint()
+        ..colorFilter = const ColorFilter.mode(Color(0x80120530), BlendMode.srcIn)
+        ..imageFilter = ImageFilter.blur(sigmaX: 2.4, sigmaY: 2.4),
+    );
+    canvas.translate(0, 4);
+    art.draw(frame.style);
+    canvas.restore();
+    art.draw(frame.style);
     canvas.restore();
   }
 

@@ -1,5 +1,7 @@
 import '../../core/audio/audio_events.dart';
 import '../../core/audio/sfx.dart';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Shared "candy" look: vivid bevelled panels, glossy 3D buttons and ribbons.
@@ -38,6 +40,71 @@ const candyTextShadow = [
   Shadow(color: Color(0x99200A52), offset: Offset(0, 2)),
 ];
 
+/// The wet shine of a hard candy: a bright cap on top, a spark in the corner and
+/// a shaded underside. Painted over a surface so it reads as a solid object.
+class CandyGlossPainter extends CustomPainter {
+  final double radius;
+
+  /// 0 to 1: large surfaces with text on them take a softer shine.
+  final double strength;
+
+  const CandyGlossPainter({required this.radius, this.strength = 1});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final r = math.min(radius, size.shortestSide / 2);
+    canvas.save();
+    canvas.clipRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(r)));
+
+    final depth = math.min(size.height * 0.44, 46.0);
+    final cap = Rect.fromLTWH(r * 0.35, 3, size.width - r * 0.7, depth);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(cap, Radius.circular(depth / 2)),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white.withValues(alpha: 0.68 * strength), Colors.white.withValues(alpha: 0.10 * strength)],
+        ).createShader(cap),
+    );
+
+    final shade = Rect.fromLTWH(0, size.height - depth * 0.7, size.width, depth * 0.7);
+    canvas.drawRect(
+      shade,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [const Color(0x001B0B4B), Color.fromRGBO(27, 11, 75, 0.42 * strength)],
+        ).createShader(shade),
+    );
+
+    // Light bouncing back along the bottom edge rounds the shape.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius((Offset.zero & size).deflate(3.5), Radius.circular(math.max(r - 3.5, 0))),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0), Colors.white.withValues(alpha: 0.55 * strength)],
+          stops: const [0, 0.6, 1],
+        ).createShader(Offset.zero & size),
+    );
+
+    final spark = Paint()..color = Colors.white.withValues(alpha: 0.85 * strength);
+    final at = Offset(math.max(r * 0.55, 8), math.min(depth * 0.45, 12));
+    canvas.drawOval(Rect.fromCenter(center: at, width: 13, height: 8), spark);
+    canvas.drawCircle(at + const Offset(11, -1), 2.4, spark);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(CandyGlossPainter old) => old.radius != radius || old.strength != strength;
+}
+
 class CandyPanel extends StatelessWidget {
   final Widget child;
   final Color accent;
@@ -58,7 +125,9 @@ class CandyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return CustomPaint(
+      foregroundPainter: CandyGlossPainter(radius: radius, strength: 0.55),
+      child: Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(radius),
@@ -86,6 +155,7 @@ class CandyPanel extends StatelessWidget {
         ),
         // Material so ink effects and default text styles work inside.
         child: Material(type: MaterialType.transparency, child: child),
+      ),
       ),
     );
   }
@@ -120,7 +190,7 @@ class CandyButton extends StatefulWidget {
 }
 
 class _CandyButtonState extends State<CandyButton> {
-  static const _lip = 5.0;
+  static const _lip = 7.0;
   bool _down = false;
 
   void _press(bool value) {
@@ -149,9 +219,13 @@ class _CandyButtonState extends State<CandyButton> {
         child: SizedBox(
           height: widget.height,
           width: widget.expand ? double.infinity : null,
-          child: AnimatedContainer(
+          child: AnimatedPadding(
             duration: const Duration(milliseconds: 70),
-            margin: EdgeInsets.only(top: _down ? _lip - 1 : 0, bottom: _down ? 1 : _lip),
+            padding: EdgeInsets.only(top: _down ? _lip - 1 : 0, bottom: _down ? 1 : _lip),
+            child: CustomPaint(
+            foregroundPainter: CandyGlossPainter(radius: widget.height * 0.34),
+            child: AnimatedContainer(
+            duration: const Duration(milliseconds: 70),
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               borderRadius: radius,
@@ -165,6 +239,12 @@ class _CandyButtonState extends State<CandyButton> {
                 BoxShadow(
                   color: CandyColors.darken(color),
                   offset: Offset(0, _down ? 1 : _lip),
+                ),
+                // The shadow it casts on the table lifts it off the screen.
+                BoxShadow(
+                  color: const Color(0x80120633),
+                  offset: Offset(0, _down ? 3 : _lip + 4),
+                  blurRadius: _down ? 4 : 10,
                 ),
               ],
             ),
@@ -194,6 +274,8 @@ class _CandyButtonState extends State<CandyButton> {
               ],
             ),
           ),
+          ),
+          ),
         ),
       ),
     );
@@ -210,7 +292,9 @@ class CandyBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return CustomPaint(
+      foregroundPainter: const CandyGlossPainter(radius: 99, strength: 0.95),
+      child: Container(
       padding: EdgeInsets.symmetric(horizontal: fontSize * 1.2, vertical: fontSize * 0.4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(99),
@@ -234,6 +318,7 @@ class CandyBanner extends StatelessWidget {
           color: Colors.white,
           shadows: candyTextShadow,
         ),
+      ),
       ),
     );
   }

@@ -76,6 +76,12 @@ class GemFramePainter extends CustomPainter {
 
     // Soft coloured halo around the whole board.
     canvas.drawRRect(
+      outer.shift(Offset(0, band * 0.32)),
+      Paint()
+        ..color = const Color(0x99100428)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, band * 0.3),
+    );
+    canvas.drawRRect(
       outer,
       Paint()
         ..color = style.base.withValues(alpha: 0.55)
@@ -102,6 +108,8 @@ class GemFramePainter extends CustomPainter {
     );
 
     // Travelling light on the ring.
+    _moulding(canvas, rect, outer, band);
+
     if (style.moving) {
       canvas.drawRRect(
         outer.deflate(band * 0.45),
@@ -136,6 +144,18 @@ class GemFramePainter extends CustomPainter {
         ).createShader(rect),
     );
 
+    canvas.save();
+    canvas.clipRRect(inner);
+    canvas.drawRRect(
+      inner.shift(Offset(0, band * 0.22)).inflate(band * 0.2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = band * 0.5
+        ..color = const Color(0xA6080214)
+        ..maskFilter = style.moving ? null : MaskFilter.blur(BlurStyle.normal, band * 0.22),
+    );
+    canvas.restore();
+
     _Motifs(canvas, size, band, style, style.moving ? shine.value : 0.2).draw();
 
     // The crystal series and the scenes own their corners.
@@ -161,6 +181,32 @@ class GemFramePainter extends CustomPainter {
   }
 
   /// A four pointed sparkle.
+  /// Light on the upper side of a convex band and shade under it.
+  void _moulding(Canvas canvas, Rect rect, RRect outer, double band) {
+    Paint stroke(double width, List<Color> colors) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      // Moving frames repaint every tick during a game: no blur there.
+      ..maskFilter = style.moving ? null : MaskFilter.blur(BlurStyle.normal, width * 0.3)
+      ..shader = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors).createShader(rect);
+
+    canvas.drawRRect(
+      outer.deflate(band * 0.3),
+      stroke(band * 0.26, [Colors.white.withValues(alpha: 0.9), Colors.white.withValues(alpha: 0.15)]),
+    );
+    canvas.drawRRect(
+      outer.deflate(band * 0.66),
+      stroke(band * 0.26, [style.dark.withValues(alpha: 0.2), style.dark.withValues(alpha: 0.95)]),
+    );
+    canvas.drawRRect(
+      outer,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = band * 0.1
+        ..color = Color.lerp(style.dark, Colors.black, 0.45)!,
+    );
+  }
+
   void _glint(Canvas canvas, Offset at, double r, double turn) {
     final path = Path();
     for (var i = 0; i < 8; i++) {

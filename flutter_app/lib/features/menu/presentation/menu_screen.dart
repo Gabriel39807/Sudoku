@@ -513,7 +513,9 @@ class _HeroButtonState extends State<_HeroButton>
     return SizedBox(
       width: 280,
       height: 72,
-      child: AnimatedBuilder(
+      child: CustomPaint(
+        foregroundPainter: const CandyGlossPainter(radius: 18, strength: 0.95),
+        child: AnimatedBuilder(
         animation: _shineCtrl,
         builder: (context, child) => Container(
           decoration: BoxDecoration(
@@ -525,7 +527,8 @@ class _HeroButtonState extends State<_HeroButton>
             ),
             border: Border.all(color: Colors.white, width: 2.5),
             boxShadow: [
-              BoxShadow(color: CandyColors.darken(widget.color), offset: const Offset(0, 5)),
+              BoxShadow(color: CandyColors.darken(widget.color), offset: const Offset(0, 8)),
+              const BoxShadow(color: Color(0x80120633), offset: Offset(0, 11), blurRadius: 10),
               BoxShadow(
                 color: widget.glowColor.withValues(alpha: 0.5 * _shineCtrl.value),
                 blurRadius: 28,
@@ -603,6 +606,7 @@ class _HeroButtonState extends State<_HeroButton>
             ),
           ),
         ),
+      ),
       ),
     ).animate(onPlay: (c) => c.repeat()).shimmer(
       duration: 4000.ms,
@@ -761,7 +765,9 @@ class _CircleBtn extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(size),
-        child: Container(
+        child: CustomPaint(
+          foregroundPainter: CandyGlossPainter(radius: size / 2),
+          child: Container(
           width: size, height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
@@ -771,9 +777,13 @@ class _CircleBtn extends StatelessWidget {
               colors: [CandyColors.lighten(color), color, CandyColors.darken(color, 0.25)],
             ),
             border: Border.all(color: Colors.white, width: 2),
-            boxShadow: const [BoxShadow(color: Color(0x66200A52), offset: Offset(0, 3))],
+            boxShadow: [
+              BoxShadow(color: CandyColors.darken(color, 0.5), offset: const Offset(0, 6)),
+              const BoxShadow(color: Color(0x80120633), offset: Offset(0, 12), blurRadius: 14),
+            ],
           ),
           child: Icon(icon, size: size * 0.48, color: Colors.white),
+        ),
         ),
       ),
     );
@@ -861,9 +871,17 @@ class _DailyTrophyCard extends ConsumerWidget {
             width: 260,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: CandyColors.wellBottom,
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [CandyColors.wellTop, CandyColors.wellBottom],
+              ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: CandyColors.gold, width: 2),
+              boxShadow: const [
+                BoxShadow(color: Color(0xFF221266), offset: Offset(0, 4)),
+                BoxShadow(color: Color(0x66120633), offset: Offset(0, 9), blurRadius: 12),
+              ],
             ),
             child: Row(
               children: [

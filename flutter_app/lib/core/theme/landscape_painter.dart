@@ -47,6 +47,18 @@ class LandscapePainter extends CustomPainter {
         ).createShader(rect),
     );
 
+    // Light falls from the top: a wide, soft glow behind the title.
+    final top = Offset(size.width * 0.5, size.height * 0.3);
+    final reach = size.longestSide * 0.5;
+    canvas.drawCircle(
+      top,
+      reach,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0x40FFFFFF), Color(0x00FFFFFF)],
+        ).createShader(Rect.fromCircle(center: top, radius: reach)),
+    );
+
     final star = Paint()..color = Colors.white.withValues(alpha: 0.55);
     for (final (x, y, r) in _stars) {
       canvas.drawCircle(Offset(x * size.width, y * size.height), r, star);
@@ -64,6 +76,11 @@ class LandscapePainter extends CustomPainter {
     );
     canvas.drawCircle(sun, radius, Paint()..color = const Color(0xFFFFF0C2));
 
+    // Clouds sit between the sky and the mountains.
+    for (final (x, y, w) in _clouds) {
+      _cloud(canvas, Offset(x * size.width, y * size.height), w * size.shortestSide);
+    }
+
     for (final ridge in _ridges) {
       final base = ridge.base * size.height;
       final path = Path()..moveTo(0, size.height);
@@ -73,11 +90,55 @@ class LandscapePainter extends CustomPainter {
       path
         ..lineTo(size.width, size.height)
         ..close();
+      final color = Color.lerp(horizon, const Color(0xFF0B1020), ridge.shade)!;
+      final slope = Rect.fromLTRB(0, base - size.height * 0.14, size.width, size.height);
       canvas.drawPath(
         path,
-        Paint()..color = Color.lerp(horizon, const Color(0xFF0B1020), ridge.shade)!,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color.lerp(color, Colors.white, 0.18)!, color, Color.lerp(color, const Color(0xFF0B1020), 0.3)!],
+            stops: const [0.0, 0.35, 1.0],
+          ).createShader(slope),
+      );
+      // A lit edge separates each ridge from the one behind it.
+      final edge = Path()..moveTo(0, base - ridge.peaks.first.$2 * size.height);
+      for (final (x, height) in ridge.peaks.skip(1)) {
+        edge.lineTo(x * size.width, base - height * size.height);
+      }
+      canvas.drawPath(
+        edge,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = Colors.white.withValues(alpha: 0.22),
       );
     }
+  }
+
+  static const _clouds = [(0.12, 0.40, 0.16), (0.86, 0.30, 0.13), (0.66, 0.50, 0.09)];
+
+  void _cloud(Canvas canvas, Offset at, double w) {
+    final puffs = Path()
+      ..addOval(Rect.fromCircle(center: at, radius: w * 0.28))
+      ..addOval(Rect.fromCircle(center: at + Offset(-w * 0.32, w * 0.08), radius: w * 0.19))
+      ..addOval(Rect.fromCircle(center: at + Offset(w * 0.33, w * 0.07), radius: w * 0.21))
+      ..addRRect(RRect.fromRectAndRadius(
+          Rect.fromLTRB(at.dx - w * 0.5, at.dy + w * 0.08, at.dx + w * 0.53, at.dy + w * 0.28), Radius.circular(w * 0.1)));
+    final bounds = puffs.getBounds();
+    // Overlapping ovals are merged by painting the group once.
+    canvas.saveLayer(bounds, Paint()..color = const Color(0x59FFFFFF));
+    canvas.drawPath(
+      puffs,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Colors.white, Color(0xFFD9C8FF)],
+        ).createShader(bounds),
+    );
+    canvas.restore();
   }
 
   @override
