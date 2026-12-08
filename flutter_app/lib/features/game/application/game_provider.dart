@@ -5,7 +5,6 @@ import 'dart:math' as dart_math;
 import 'dart:developer' as dev;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../economy/domain/look_unlocks.dart';
 import '../../economy/domain/consumable_type.dart';
 import '../../campaign/domain/campaign_star_rules.dart';
 import '../domain/game_state.dart';
@@ -1344,55 +1343,18 @@ class GameNotifier extends Notifier<GameState> {
     _gameOverEvent.add(true);
   }
 
-  /// Shows what each level gained really paid (the grants the player-level
-  /// notifier saved) and the cosmetics of the milestones.
+  /// Keeps what each level gained paid for the result screen and raises its
+  /// events. The reward cards are queued by the player-level notifier.
   void _enqueueLevelUpRewards(int levelUps) {
     if (levelUps <= 0) return;
     final grants = ref.read(playerLevelProvider.notifier).lastGrants;
     _lastLevelUps.addAll(grants);
-    final queue = ref.read(rewardQueueProvider.notifier);
     for (final grant in grants) {
-      final level = grant.level;
-      _levelUpEvent.add(level);
-
-      queue.enqueue(UnlockReward(
-        id: 'level_up_$level',
-        type: RewardType.levelUp,
-        rarity: level >= 25
-            ? Rarity.legendary
-            : level >= 15
-                ? Rarity.epic
-                : level >= 5
-                    ? Rarity.rare
-                    : Rarity.common,
-        title: trf('¡Nivel {level}!', {'level': level}),
-        cosmeticId: 'level_up_$level',
-        metadata: {'level': level, 'lines': [...grant.summaryLines, ...LookUnlocks.announcementsAt(level)]},
-      ));
-
-      for (final milestone in LevelRewardRegistry.unlockedAt(level)) {
+      _levelUpEvent.add(grant.level);
+      for (final milestone in LevelRewardRegistry.unlockedAt(grant.level)) {
         _levelRewardEvent.add(milestone.id);
       }
-      for (final cosmetic in grant.cosmetics) {
-        queue.enqueue(_cosmeticReward(cosmetic, level));
-      }
     }
-  }
-
-  UnlockReward _cosmeticReward(GrantedCosmetic cosmetic, int level) {
-    return UnlockReward(
-      id: 'level_reward_${cosmetic.id}',
-      type: switch (cosmetic.kind) {
-        MilestoneCosmeticKind.avatar => RewardType.avatar,
-        MilestoneCosmeticKind.frame => RewardType.frame,
-        MilestoneCosmeticKind.background => RewardType.background,
-      },
-      rarity: cosmetic.rarity,
-      title: cosmetic.name,
-      description: 'Recompensa del nivel $level',
-      cosmeticId: cosmetic.id,
-      metadata: cosmetic.assetPath == null ? null : {'assetPath': cosmetic.assetPath},
-    );
   }
 
   void _enqueueBackgroundUnlocks(List<String> bgIds) {

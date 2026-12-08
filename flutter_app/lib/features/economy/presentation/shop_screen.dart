@@ -219,7 +219,16 @@ class _ShopTabs extends StatelessWidget {
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
           labelStyle: TextStyle(fontFamily: CandyFonts.display, fontSize: 15),
-          tabs: [Tab(text: context.l10n.economyDestacados), Tab(text: context.l10n.economySets), Tab(text: context.l10n.economyEstilo), Tab(text: context.l10n.economyObjetos)],
+          labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+          tabs: [
+            for (final name in [
+              context.l10n.economyDestacados,
+              context.l10n.economySets,
+              context.l10n.economyEstilo,
+              context.l10n.economyObjetos,
+            ])
+              Tab(child: FittedBox(fit: BoxFit.scaleDown, child: Text(name, maxLines: 1, softWrap: false))),
+          ],
         ),
       );
 }

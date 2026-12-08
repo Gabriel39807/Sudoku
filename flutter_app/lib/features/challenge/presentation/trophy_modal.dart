@@ -246,7 +246,7 @@ class _TrophyContentState extends ConsumerState<_TrophyContent>
   Future<bool?> _showRecoveryModal(DateTime date, bool isFree) async {
     final diff = DailyChallengeService.difficultyForDate(date);
     if (!mounted) return null;
-    final reward = DailyChallengeService.rewardForDifficulty(diff ?? 'easy');
+    final reward = DailyChallengeService.reward;
     final dateStr = '${date.day.toString().padLeft(2, '0')}/'
         '${date.month.toString().padLeft(2, '0')}/${date.year}';
     final diffLabel = (diff ?? 'easy').toUpperCase();

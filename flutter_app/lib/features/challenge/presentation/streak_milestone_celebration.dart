@@ -12,6 +12,7 @@ import '../domain/streak_milestone_grant.dart';
 import '../domain/streak_tier.dart';
 import 'streak_reward_pill.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/widgets/candy.dart';
 
 /// Full-screen celebration of a daily-streak milestone: the flame, the day and
 /// exactly what was paid. The rewards are already in the wallet when this is
@@ -74,12 +75,6 @@ class _StreakMilestoneCelebrationState extends ConsumerState<StreakMilestoneCele
                   builder: (_, child) => DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(28),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF3D1A00), Color(0xFF261D57), Color(0xFF2A0A0A)],
-                      ),
-                      border: Border.all(color: tier.flameColor.withValues(alpha: 0.5 + _glow.value * 0.3), width: 1.5),
                       boxShadow: [
                         BoxShadow(
                           color: tier.glowColor.withValues(alpha: 0.25 + _glow.value * 0.2),
@@ -90,41 +85,40 @@ class _StreakMilestoneCelebrationState extends ConsumerState<StreakMilestoneCele
                     ),
                     child: child,
                   ),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                  child: CandyPanel(
+                    accent: tier.flameColor,
+                    radius: 28,
+                    padding: EdgeInsets.zero,
+                    child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _Flame(tier: tier, glow: _glow),
                         const SizedBox(height: 10),
                         Text(context.l10n.challengeHitoDeLaRacha,
-                          style: TextStyle(
-                            fontSize: 10,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: CandyFonts.display,
+                            fontSize: 13,
                             fontWeight: FontWeight.w900,
-                            letterSpacing: 3,
-                            color: Colors.white.withValues(alpha: 0.55),
+                            letterSpacing: 2,
+                            color: CandyColors.gold,
+                            shadows: candyTextShadow,
                           ),
                         ).animate().fadeIn(delay: 250.ms, duration: 400.ms),
-                        const SizedBox(height: 6),
-                        Text(context.l10n.challengeRachaDeDias(grant.days),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
-                            color: tier.textColor,
-                            shadows: [
-                              Shadow(color: tier.glowColor.withValues(alpha: 0.7), blurRadius: 24),
-                              Shadow(color: tier.flameColor.withValues(alpha: 0.4), blurRadius: 48),
-                            ],
-                          ),
+                        const SizedBox(height: 10),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: CandyBanner(context.l10n.challengeRachaDeDias(grant.days),
+                              color: tier.flameColor, fontSize: 24),
                         )
                             .animate()
                             .fadeIn(delay: 300.ms, duration: 400.ms)
                             .scale(begin: const Offset(0.6, 0.6), duration: 500.ms, curve: Curves.easeOutBack),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 12),
                         Text(context.l10n.challengeRecibiste,
-                          style: TextStyle(fontSize: 12, color: Colors.white.withValues(alpha: 0.5)),
+                          style: const TextStyle(fontSize: 13, color: Colors.white70),
                         ).animate().fadeIn(delay: 450.ms, duration: 300.ms),
                         const SizedBox(height: 14),
                         for (var i = 0; i < items.length; i++)
@@ -136,22 +130,15 @@ class _StreakMilestoneCelebrationState extends ConsumerState<StreakMilestoneCele
                                 .slideX(begin: 0.15, end: 0, delay: (500 + i * 140).ms, duration: 350.ms, curve: Curves.easeOutCubic),
                           ),
                         const SizedBox(height: 14),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton(
-                            onPressed: widget.onClose,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: tier.flameColor,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            ),
-                            child: Text(context.l10n.challengeGenial,
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, letterSpacing: 2),
-                            ),
-                          ),
+                        CandyButton(
+                          label: context.l10n.challengeGenial,
+                          expand: true,
+                          height: 58,
+                          fontSize: 20,
+                          onPressed: widget.onClose,
                         ).animate().fadeIn(delay: (600 + items.length * 140).ms, duration: 300.ms),
                       ],
+                    ),
                     ),
                   ),
                 ),
@@ -230,9 +217,9 @@ class _RewardRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: style.color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: style.color.withValues(alpha: 0.30)),
+        gradient: LinearGradient(colors: [style.color, CandyColors.darken(style.color, 0.4)]),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 1.5),
       ),
       child: Row(
         children: [
@@ -241,9 +228,9 @@ class _RewardRow extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: style.color.withValues(alpha: 0.18),
+              color: Colors.white,
             ),
-            child: Icon(style.icon, size: 18, color: style.color),
+            child: Icon(style.icon, size: 18, color: CandyColors.darken(style.color, 0.15)),
           ),
           const SizedBox(width: 12),
           Expanded(

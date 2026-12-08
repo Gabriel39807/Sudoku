@@ -193,7 +193,8 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   border: _buildBorder(r, c, size, sw, sh),
                 ),
                 child: Center(
-                  child: Text('${r * size + c + 1}',
+                  // Shifted rows: no number repeats in a row, column or block.
+                  child: Text('${(sw * (r % sh) + r ~/ sh + c) % size + 1}',
                       style: TextStyle(fontSize: cellSize * 0.3,
                           color: isHighlighted ? Colors.white : Colors.white38)),
                 ),

@@ -815,13 +815,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingT25Fichas => '25 Tokens';
 
   @override
-  String get onboardingFondoHorizonteCelestial =>
-      'Background: Celestial Horizon';
-
-  @override
-  String get onboardingInsigniaIniciado => 'Badge: Beginner';
-
-  @override
   String get onboardingIrAlInicio => 'GO TO START';
 
   @override
@@ -2333,6 +2326,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingXywingCadaMovimientoCuenta =>
       'XY-Wing. Every move counts. One mistake and the board turns against you.';
+
+  @override
+  String get onboardingPorCadaVictoria => 'For every win';
 
   @override
   String get onboardingCadenasForzadasSoloLos =>

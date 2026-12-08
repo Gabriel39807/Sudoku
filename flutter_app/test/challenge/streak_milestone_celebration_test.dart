@@ -10,6 +10,7 @@ import 'package:flutter_app/features/economy/application/wallet_provider.dart';
 import 'package:flutter_app/features/progression/domain/level_rewards.dart';
 import 'package:flutter_app/features/progression/domain/level_up_grant.dart';
 import 'package:flutter_app/shared/rarity.dart';
+import 'package:flutter_app/shared/widgets/candy.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -75,6 +76,12 @@ void main() {
       );
       expect(find.text('+90 fichas'), findsOneWidget);
       expect(find.text('Protector de racha: inventario lleno, +60 fichas a cambio'), findsOneWidget);
+    });
+
+    testWidgets('wears the candy style', (tester) async {
+      await pumpCelebration(tester, _day7);
+      expect(find.byType(CandyPanel), findsOneWidget);
+      expect(find.widgetWithText(CandyButton, '¡GENIAL!'), findsOneWidget);
     });
 
     testWidgets('the button closes it', (tester) async {

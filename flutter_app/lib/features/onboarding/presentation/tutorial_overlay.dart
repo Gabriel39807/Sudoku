@@ -48,22 +48,6 @@ class TutorialOverlay extends StatelessWidget {
         color: Colors.black.withValues(alpha: 0.55),
         child: Stack(
           children: [
-            // Spotlight hole
-            Center(
-              child: Container(
-                width: 200, height: 200,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.95),
-                      blurRadius: 80,
-                      spreadRadius: 40,
-                    ),
-                  ],
-                ),
-              ),
-            ),
             // Lesson card at bottom
             Positioned(
               left: 0, right: 0, bottom: 140,

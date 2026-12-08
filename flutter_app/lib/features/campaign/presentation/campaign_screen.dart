@@ -115,18 +115,26 @@ class _WorldCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (open) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(18),
+            // Locked worlds tease their art, drained of colour.
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: ColorFiltered(
+                colorFilter: open
+                    ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
+                    : const ColorFilter.matrix(_drained),
                 child: WorldScenery(stageNum: stage.datasetStage, animate: false),
               ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  gradient: const LinearGradient(colors: [Color(0xB31B0F3D), Color(0x401B0F3D)]),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: LinearGradient(
+                  colors: open
+                      ? const [Color(0xB31B0F3D), Color(0x401B0F3D)]
+                      : const [Color(0xC71B0F3D), Color(0x591B0F3D)],
                 ),
               ),
-            ],
+            ),
             Padding(
               padding: const EdgeInsets.all(12),
               child: Row(
@@ -196,6 +204,14 @@ class _WorldCard extends StatelessWidget {
     );
   }
 }
+
+/// Keeps a third of the colour.
+const _drained = <double>[
+  0.46, 0.48, 0.06, 0, 0,
+  0.14, 0.80, 0.06, 0, 0,
+  0.14, 0.48, 0.38, 0, 0,
+  0, 0, 0, 1, 0,
+];
 
 /// Cards arrive one after another, growing into place.
 class _PopIn extends StatelessWidget {

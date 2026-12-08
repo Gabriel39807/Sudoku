@@ -28,18 +28,21 @@ class AcademyScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-                child: Stack(
+                child: Column(
                   children: [
-                    _AcademyHeader(completed: completed, total: total, ratio: ratio)
+                    // The only way out was the system back gesture.
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: IconButton(
+                        tooltip: context.l10n.learningVolver,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                      ),
+                    ),
+                    _AcademyHeader(key: const Key('academy-title'), completed: completed, total: total, ratio: ratio)
                         .animate()
                         .fade(duration: 300.ms)
                         .slideY(begin: -0.1),
-                    // The only way out was the system back gesture.
-                    IconButton(
-                      tooltip: context.l10n.learningVolver,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                    ),
                   ],
                 ),
               ),
@@ -71,7 +74,7 @@ class _AcademyHeader extends StatelessWidget {
   final int total;
   final double ratio;
 
-  const _AcademyHeader({
+  const _AcademyHeader({super.key, 
     required this.completed,
     required this.total,
     required this.ratio,

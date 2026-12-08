@@ -73,7 +73,7 @@ class DifficultyScreen extends ConsumerWidget {
                       crossAxisCount: crossAxisCount,
                       crossAxisSpacing: 24,
                       mainAxisSpacing: 24,
-                      mainAxisExtent: 280,
+                      mainAxisExtent: 244,
                     ),
                     itemCount: difficulties.length,
                     itemBuilder: (context, index) {

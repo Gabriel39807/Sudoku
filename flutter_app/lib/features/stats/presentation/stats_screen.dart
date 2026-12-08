@@ -76,11 +76,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => Navigator.of(context).pop()),
-        title: Text(
-          _titleForPage(statsAsync.asData?.value),
-          style: TextStyle(
-              fontFamily: CandyFonts.display, fontWeight: FontWeight.w800, letterSpacing: 2, fontSize: 22),
-        ),
+        title: FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(_titleForPage(statsAsync.asData?.value), color: CandyColors.blue, fontSize: 18)),
         centerTitle: true,
       ),
       body: CandySheet(

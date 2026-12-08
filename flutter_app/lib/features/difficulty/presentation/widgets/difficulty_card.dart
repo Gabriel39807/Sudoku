@@ -72,33 +72,43 @@ class _DifficultyCardState extends State<DifficultyCard>
             scale: _scaleAnim.value,
             child: child,
           ),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              boxShadow: [
-                BoxShadow(
-                  color: _accent.withValues(alpha: _isHovered ? 0.3 : 0.12),
-                  blurRadius: _isHovered ? 24 : 12,
-                  spreadRadius: _isHovered ? 2 : 0,
-                  offset: const Offset(0, 4),
+          child: CustomPaint(
+            foregroundPainter: const CandyGlossPainter(radius: 24, strength: 0.5),
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [CandyColors.lighten(_rim, 0.4), _rim, CandyColors.darken(_rim)],
                 ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: _accent.withValues(alpha: _isHovered ? 0.6 : 0.25),
-                    width: 1.5,
+                border: Border.all(color: Colors.white.withValues(alpha: _isHovered ? 1 : 0.75), width: 2),
+                boxShadow: [
+                  BoxShadow(color: CandyColors.darken(_rim, 0.4), offset: const Offset(0, 6)),
+                  const BoxShadow(color: Color(0x66190A38), blurRadius: 12, offset: Offset(0, 10)),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(0, -0.35),
+                      radius: 0.95,
+                      colors: [
+                        Color.lerp(_rim, Colors.white, 0.25)!,
+                        Color.lerp(_rim, const Color(0xFF2E2463), 0.55)!,
+                        const Color(0xFF2E2463),
+                      ],
+                    ),
                   ),
-                  color: const Color(0xFF2E2463),
-                ),
-                child: Column(
-                  children: [
-                    Expanded(flex: 68, child: _buildImageSection()),
-                    Expanded(flex: 32, child: _buildFooter()),
-                  ],
+                  child: Column(
+                    children: [
+                      Expanded(child: _buildImageSection()),
+                      SizedBox(width: double.infinity, child: _buildFooter()),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -108,32 +118,19 @@ class _DifficultyCardState extends State<DifficultyCard>
     );
   }
 
+  Color get _rim => _isBlocked ? CandyColors.disabled : _accent;
+
   Widget _buildImageSection() {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          'assets/ui/difficulties/${widget.model.id}.webp',
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => Container(
-            color: const Color(0xFF342A6E),
-          ),
-        ),
-        // Gradient overlay bottom to top
-        Positioned(
-          left: 0, right: 0, bottom: 0,
-          child: Container(
-            height: 80,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [
-                  const Color(0xFF2E2463).withValues(alpha: 0.85),
-                  Colors.transparent,
-                ],
-              ),
-            ),
+        // The art has a wide empty margin of its own.
+        Transform.scale(
+          scale: 1.4,
+          child: Image.asset(
+            'assets/ui/difficulties/${widget.model.id}.webp',
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
           ),
         ),
         // Full overlay for locked/hidden
@@ -203,9 +200,9 @@ class _DifficultyCardState extends State<DifficultyCard>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: _accent.withValues(alpha: 0.25),
+                color: CandyColors.darken(_accent, 0.15),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: _accent.withValues(alpha: 0.5)),
+                border: Border.all(color: Colors.white, width: 2),
               ),
               child: Text(
                 widget.model.name,
@@ -214,7 +211,8 @@ class _DifficultyCardState extends State<DifficultyCard>
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,
-                  color: _accent,
+                  color: Colors.white,
+                  shadows: candyTextShadow,
                 ),
               ),
             ),
@@ -263,18 +261,18 @@ class _DifficultyCardState extends State<DifficultyCard>
               fontSize: 12,
               fontWeight: FontWeight.w600,
               letterSpacing: 1,
-              color: _accent.withValues(alpha: 0.85),
+              color: Color.lerp(_accent, Colors.white, 0.55),
             ),
           ),
           if (!_isHidden) ...[
             const SizedBox(height: 6),
             ClipRRect(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: BorderRadius.circular(99),
               child: LinearProgressIndicator(
                 value: progress,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                backgroundColor: Colors.black38,
                 valueColor: AlwaysStoppedAnimation<Color>(_accent),
-                minHeight: 3,
+                minHeight: 9,
               ),
             ),
             const SizedBox(height: 2),

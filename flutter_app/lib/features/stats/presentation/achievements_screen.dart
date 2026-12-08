@@ -25,7 +25,7 @@ class AchievementsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => Navigator.of(context).pop()),
-        title: Text(context.l10n.statsLogros),
+        title: FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(context.l10n.statsLogros, color: CandyColors.orange, fontSize: 18)),
         centerTitle: true,
       ),
       body: CandySheet(

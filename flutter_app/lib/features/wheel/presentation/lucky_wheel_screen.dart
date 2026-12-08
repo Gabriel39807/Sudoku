@@ -1,3 +1,4 @@
+import '../../../shared/widgets/candy.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -104,7 +105,8 @@ class _LuckyWheelScreenState extends ConsumerState<LuckyWheelScreen>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.pop()),
-        title: Text(context.l10n.wheelRuletaDeLaSuerte, style: TextStyle(fontFamily: 'Baloo2', fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 3)),
+        centerTitle: true,
+        title: FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(context.l10n.wheelRuletaDeLaSuerte, color: CandyColors.pink, fontSize: 18)),
       ),
       body: Center(
         child: Column(
@@ -124,24 +126,13 @@ class _LuckyWheelScreenState extends ConsumerState<LuckyWheelScreen>
             // The wheel takes what is left, so the button never leaves the screen.
             Flexible(child: _WheelWidget(currentAngle: _currentAngle, spinning: _spinning)),
             const SizedBox(height: 20),
-            SizedBox(
-              width: 200, height: 56,
-              child: ElevatedButton(
-                onPressed: state.canSpin && !_spinning ? _spin : null,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.amber,
-                  foregroundColor: Colors.black,
-                  disabledBackgroundColor: Colors.grey.shade800,
-                  disabledForegroundColor: Colors.white38,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  elevation: 8,
-                  shadowColor: Colors.amber.withValues(alpha: 0.4),
-                ),
-                child: Text(
-                  _spinning ? context.l10n.wheelGirando : (state.canSpin ? context.l10n.wheelGirar : context.l10n.wheelListo),
-                  style: TextStyle(fontFamily: 'Baloo2', fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 2),
-                ),
-              ),
+            CandyButton(
+              label: _spinning ? context.l10n.wheelGirando : (state.canSpin ? context.l10n.wheelGirar : context.l10n.wheelListo),
+              icon: Icons.casino,
+              color: CandyColors.orange,
+              height: 60,
+              fontSize: 22,
+              onPressed: state.canSpin && !_spinning ? _spin : null,
             ),
             const SizedBox(height: 16),
           ],
@@ -178,15 +169,34 @@ class _WheelWidget extends StatelessWidget {
                 ),
               ),
               Container(
-                width: size + 8, height: size + 8,
-                decoration: const BoxDecoration(
+                width: size + 26, height: size + 26,
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: SweepGradient(
-                    colors: [Color(0xFF8B7355), Color(0xFFD4AF37), Color(0xFF8B7355), Color(0xFFD4AF37), Color(0xFF8B7355)],
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFF9CCB), Color(0xFFE0368C), Color(0xFF8E1F66)],
+                  ),
+                  border: Border.all(color: Colors.white, width: 3),
+                  boxShadow: const [BoxShadow(color: Color(0x73190A38), blurRadius: 14, offset: Offset(0, 10))],
+                ),
+              ),
+              CustomPaint(size: Size(size + 12, size + 12), painter: const _BulbsPainter()),
+              CustomPaint(size: Size(size - 4, size - 4), painter: WheelPainter(angle: currentAngle)),
+              IgnorePointer(
+                child: Container(
+                  width: size - 4, height: size - 4,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      center: Alignment(-0.35, -0.55),
+                      radius: 0.9,
+                      colors: [Color(0x59FFFFFF), Color(0x00FFFFFF), Color(0x40190A38)],
+                      stops: [0.0, 0.55, 1.0],
+                    ),
                   ),
                 ),
               ),
-              CustomPaint(size: Size(size - 4, size - 4), painter: WheelPainter(angle: currentAngle)),
               Container(
                 width: 32, height: 32,
                 decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF2E2463)),
@@ -213,6 +223,25 @@ class _WheelWidget extends StatelessWidget {
       },
     );
   }
+}
+
+/// Show lights around the rim.
+class _BulbsPainter extends CustomPainter {
+  const _BulbsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    for (var i = 0; i < 20; i++) {
+      final a = i * math.pi / 10;
+      final at = centre + Offset(math.cos(a), math.sin(a)) * (size.width / 2);
+      canvas.drawCircle(at, 4.5, Paint()..color = i.isEven ? const Color(0xFFFFF3B0) : Colors.white);
+      canvas.drawCircle(at, 7, Paint()..color = const Color(0x40FFF3B0));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BulbsPainter old) => false;
 }
 
 // ── Result Dialog ───────────────────────────────────────────────────────────
@@ -261,74 +290,69 @@ class _WheelResultDialogState extends State<_WheelResultDialog>
             opacity: _ctrl,
             child: ScaleTransition(
               scale: _scaleAnim,
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(32),
-                child: Container(
+                child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 360),
-                  padding: const EdgeInsets.all(28),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF2E2463), Color(0xFF342A6E)],
-                    ),
-                    border: Border.all(color: rc.withValues(alpha: 0.4), width: 1.5),
-                    boxShadow: [BoxShadow(color: rc.withValues(alpha: 0.2), blurRadius: 30, spreadRadius: 2)],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!reward.isEmpty)
+                  child: CandyPanel(
+                    accent: rc,
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (!reward.isEmpty)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: CandyBanner(rewardTierLabel(reward.rarity), color: rc, fontSize: 18),
+                          ),
+                        const SizedBox(height: 18),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          width: 104,
+                          height: 104,
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: rc.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: rc.withValues(alpha: 0.4)),
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            border: Border.all(color: CandyColors.gold, width: 5),
                           ),
-                          child: Text(
-                            rewardTierLabel(reward.rarity),
-                            style: TextStyle(fontFamily: 'Baloo2', fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2, color: rc),
-                          ),
+                          child: Text(reward.icon, style: const TextStyle(fontSize: 52)),
                         ),
-                      const SizedBox(height: 20),
-                      Text(reward.icon, style: const TextStyle(fontSize: 56)),
-                      const SizedBox(height: 12),
-                      if (amountText.isNotEmpty)
+                        const SizedBox(height: 12),
+                        if (amountText.isNotEmpty)
+                          Text(
+                            amountText,
+                            style: const TextStyle(
+                                fontFamily: CandyFonts.display,
+                                fontSize: 44,
+                                fontWeight: FontWeight.w900,
+                                color: CandyColors.gold,
+                                shadows: candyTextShadow),
+                          ),
                         Text(
-                          amountText,
-                          style: TextStyle(fontFamily: 'Baloo2', fontSize: 40, fontWeight: FontWeight.bold, color: Colors.white),
+                          reward.label,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontFamily: CandyFonts.display,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white),
                         ),
-                      const SizedBox(height: 4),
-                      Text(
-                        reward.label,
-                        style: TextStyle(fontFamily: 'Baloo2', fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white54),
-                      ),
-                      if (notice != null) ...[
-                        const SizedBox(height: 14),
-                        Text(notice,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 13, height: 1.3, color: Colors.amberAccent)),
-                      ],
-                      const SizedBox(height: 24),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
+                        if (notice != null) ...[
+                          const SizedBox(height: 14),
+                          Text(notice,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(fontSize: 13, height: 1.3, color: CandyColors.gold)),
+                        ],
+                        const SizedBox(height: 22),
+                        CandyButton(
+                          label: reward.isEmpty ? context.l10n.menuContinuar : context.l10n.wheelAceptar,
+                          expand: true,
+                          height: 58,
+                          fontSize: 20,
                           onPressed: widget.onClaim,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: rc,
-                            foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                            elevation: 8,
-                            shadowColor: rc.withValues(alpha: 0.5),
-                          ),
-                          child: Text(reward.isEmpty ? context.l10n.menuContinuar : context.l10n.wheelAceptar,
-                              style: TextStyle(fontFamily: 'Baloo2', fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 3)),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -119,9 +119,6 @@ class AdventureNotifier extends Notifier<AdventureState> {
     );
     await ref.read(walletProvider.notifier).addTokens(mission.tokensReward);
     await ref.read(walletProvider.notifier).addGems(mission.gemsReward);
-    if (mission.cosmeticRewardId != null) {
-      // Future: unlock cosmetic
-    }
     state = state.copyWith(missions: updated);
     await AdventureStorage.saveMissions(updated);
   }

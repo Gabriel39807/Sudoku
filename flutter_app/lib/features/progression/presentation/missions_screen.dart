@@ -31,7 +31,7 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
     final done = missions.where((m) => m.completed).length;
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.progressionMisiones), centerTitle: true),
+      appBar: AppBar(title: FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(context.l10n.progressionMisiones, color: CandyColors.orange, fontSize: 18)), centerTitle: true),
       body: CandySheet(
         colors: const [Color(0xFFE8663D), Color(0xFFB03A8C), Color(0xFF4A3FB8)],
         child: missions.isEmpty

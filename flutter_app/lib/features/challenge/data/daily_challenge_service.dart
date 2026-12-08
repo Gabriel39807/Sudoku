@@ -1,3 +1,4 @@
+import '../../economy/domain/economy_config.dart';
 import 'dart:math';
 import '../../game/data/board_repository.dart';
 
@@ -36,15 +37,10 @@ class DailyChallengeService {
     return BoardRepository.pickDailyDifficulty(rng);
   }
 
-  static String rewardForDifficulty(String difficulty) {
-    return switch (difficulty) {
-      'easy' => '6-8',
-      'intermediate' => '8-10',
-      'hard' => '10-14',
-      'expert' => '12-18',
-      'evil' => '14-22',
-      'mythic' => '16-25',
-      _ => '?',
-    };
+  /// The gems a daily win pays: the same on any board, because the game is
+  /// settled as 'daily' whatever its difficulty.
+  static String get reward {
+    final range = EconomyConfig.gameGemRanges['daily']!;
+    return '${range.min}-${range.max}';
   }
 }

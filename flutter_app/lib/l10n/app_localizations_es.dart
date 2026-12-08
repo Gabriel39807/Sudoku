@@ -819,12 +819,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingT25Fichas => '25 Fichas';
 
   @override
-  String get onboardingFondoHorizonteCelestial => 'Fondo: Horizonte Celestial';
-
-  @override
-  String get onboardingInsigniaIniciado => 'Insignia: Iniciado';
-
-  @override
   String get onboardingIrAlInicio => 'IR AL INICIO';
 
   @override
@@ -2344,8 +2338,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'XYWing. Cada movimiento cuenta. Un error y el tablero se vuelve contra ti.';
 
   @override
+  String get onboardingPorCadaVictoria => 'Por cada victoria';
+
+  @override
   String get onboardingCadenasForzadasSoloLos =>
-      'Cadenas forzadas. Solo los mejores leyendarios superan este desafío.';
+      'Cadenas forzadas. Solo los mejores legendarios superan este desafío.';
 
   @override
   String get onboardingHasCompletadoElTutorial =>

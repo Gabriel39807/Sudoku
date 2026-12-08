@@ -7,6 +7,8 @@ import '../domain/achievement.dart';
 import '../domain/daily_mission.dart';
 import '../data/progression_storage.dart';
 import '../../economy/application/wallet_provider.dart';
+import '../../rewards/application/level_up_rewards.dart';
+import '../../rewards/application/reward_queue_provider.dart';
 
 /// Notifier for player level & XP.
 class PlayerLevelNotifier extends Notifier<PlayerLevel> {
@@ -47,6 +49,11 @@ class PlayerLevelNotifier extends Notifier<PlayerLevel> {
     _lastGrants = levelsGained > 0
         ? await ref.read(levelRewardGranterProvider).grantLevels(oldLevel + 1, state.level)
         : const [];
+    // Announced here so every source of XP says it: games, missions, lessons.
+    final queue = ref.read(rewardQueueProvider.notifier);
+    for (final reward in levelUpRewards(_lastGrants)) {
+      queue.enqueue(reward);
+    }
     return levelsGained;
   }
 

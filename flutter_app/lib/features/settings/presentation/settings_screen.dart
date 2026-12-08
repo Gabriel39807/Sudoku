@@ -445,11 +445,12 @@ class _AssistModeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return SegmentedButton<AssistMode>(
       segments: [
-        ButtonSegment(value: AssistMode.classic, label: Text(context.l10n.settingsClasico, style: TextStyle(fontSize: 10))),
-        ButtonSegment(value: AssistMode.casual, label: Text(context.l10n.settingsCasual, style: TextStyle(fontSize: 10))),
-        ButtonSegment(value: AssistMode.expert, label: Text(context.l10n.settingsExperto, style: TextStyle(fontSize: 10))),
-        ButtonSegment(value: AssistMode.extreme, label: Text(context.l10n.settingsExtremo, style: TextStyle(fontSize: 10))),
+        ButtonSegment(value: AssistMode.classic, label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.l10n.settingsClasico, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 12)))),
+        ButtonSegment(value: AssistMode.casual, label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.l10n.settingsCasual, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 12)))),
+        ButtonSegment(value: AssistMode.expert, label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.l10n.settingsExperto, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 12)))),
+        ButtonSegment(value: AssistMode.extreme, label: FittedBox(fit: BoxFit.scaleDown, child: Text(context.l10n.settingsExtremo, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 12)))),
       ],
+      showSelectedIcon: false,
       selected: {value},
       onSelectionChanged: (s) => onChanged(s.first),
       style: ButtonStyle(

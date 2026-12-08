@@ -1,4 +1,6 @@
 import '../../economy/application/quest_granter.dart';
+import '../../rewards/application/reward_queue_provider.dart';
+import '../../rewards/presentation/reward_overlay_widget.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -182,6 +184,9 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
     if (_lesson == null) return;
     setState(() => _practiceDone = true);
 
+    // What the lesson unlocks waits until its result is closed.
+    final gate = ref.read(rewardGateProvider.notifier)..hold();
+
     final alreadyDone = ref.read(learningProvider.notifier).isCompleted(_lesson!.id);
     final xpAlreadyAwarded = ref.read(learningProvider.notifier).isXpAwarded(_lesson!.id);
     final firstTime = !alreadyDone;
@@ -231,21 +236,28 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
           .checkBatch(achievementsToCheck);
     }
 
-    if (!mounted) return;
-    _showCompletionDialog(firstTime, xpEarned, newlyUnlocked);
+    if (!mounted) {
+      gate.release();
+      return;
+    }
+    final leave = await _showCompletionDialog(firstTime, xpEarned, newlyUnlocked);
+    if (leave != true || !mounted) {
+      gate.release();
+      return;
+    }
+    await showHeldRewards(context, ref);
+    if (mounted) Navigator.pop(context);
   }
 
-  void _showCompletionDialog(
+  /// True when the player asks to go back to the Academy.
+  Future<bool?> _showCompletionDialog(
       bool firstTime, int xp, List<String> newAchievements) {
     final lesson = _lesson!;
-    showDialog(
+    return showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => GameModalCard(
-        onClose: () {
-          Navigator.pop(ctx);
-          Navigator.pop(context);
-        },
+        onClose: () => Navigator.pop(ctx, true),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -324,10 +336,7 @@ class _LessonScreenState extends ConsumerState<LessonScreen> {
               child: CandyButton(
                 label: context.l10n.learningVolverALaAcademia,
                 expand: true,
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  Navigator.pop(context);
-                },
+                onPressed: () => Navigator.pop(ctx, true),
               ),
             ),
           ],

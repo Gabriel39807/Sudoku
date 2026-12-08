@@ -239,7 +239,6 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         onPlay: () {},
         onBack: () {
           if (mounted) context.pop();
-          if (mounted) context.pop();
         },
       ),
     );

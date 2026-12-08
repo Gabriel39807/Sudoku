@@ -42,6 +42,8 @@ class BackgroundCatalog {
       'bg_09': 'abyss_core',
       'bg_10': 'shadow_veil',
       'bg_11': 'pagoda',
+      // The tutorial used to give a background that never existed.
+      'celestial_horizon': 'lighthouse',
     };
     return map[oldId] ?? oldId;
   }

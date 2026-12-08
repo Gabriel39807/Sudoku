@@ -218,7 +218,15 @@ class LevelRewardGranter {
         final candidates = _backgroundsOfRarityOrCloser(wanted.rarity);
         if (candidates.isEmpty) return const _Skipped();
         final owned = _ref.read(cosmeticInventoryProvider).unlockedBackgrounds;
-        final next = candidates.where((b) => !owned.contains(b.id)).firstOrNull;
+        // Those earned by level may all be the player's already by the time the
+        // milestone pays: then one of the same rarity sold or kept in a chest.
+        final next = candidates.where((b) => !owned.contains(b.id)).firstOrNull ??
+            BackgroundCatalog.all
+                .where((b) =>
+                    b.rarity == wanted.rarity &&
+                    !owned.contains(b.id) &&
+                    LookUnlocks.of(LookKind.background, b.id).quest == null)
+                .firstOrNull;
         // Backgrounds have no price, so an owned one pays nothing back.
         if (next == null) return const _Skipped();
         await inventory.unlockBackground(next.id);

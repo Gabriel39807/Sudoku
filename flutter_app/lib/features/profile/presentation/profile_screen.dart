@@ -22,7 +22,7 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => Navigator.of(context).pop()),
-        title: Text(context.l10n.profilePerfil, style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
+        title: FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(context.l10n.profilePerfil, color: CandyColors.blue, fontSize: 18)),
         centerTitle: true,
       ),
       body: CandySheet(

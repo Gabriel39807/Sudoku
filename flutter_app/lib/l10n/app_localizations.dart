@@ -1461,18 +1461,6 @@ abstract class AppLocalizations {
   /// **'25 Fichas'**
   String get onboardingT25Fichas;
 
-  /// No description provided for @onboardingFondoHorizonteCelestial.
-  ///
-  /// In es, this message translates to:
-  /// **'Fondo: Horizonte Celestial'**
-  String get onboardingFondoHorizonteCelestial;
-
-  /// No description provided for @onboardingInsigniaIniciado.
-  ///
-  /// In es, this message translates to:
-  /// **'Insignia: Iniciado'**
-  String get onboardingInsigniaIniciado;
-
   /// No description provided for @onboardingIrAlInicio.
   ///
   /// In es, this message translates to:
@@ -4080,10 +4068,16 @@ abstract class AppLocalizations {
   /// **'XYWing. Cada movimiento cuenta. Un error y el tablero se vuelve contra ti.'**
   String get onboardingXywingCadaMovimientoCuenta;
 
+  /// No description provided for @onboardingPorCadaVictoria.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cada victoria'**
+  String get onboardingPorCadaVictoria;
+
   /// No description provided for @onboardingCadenasForzadasSoloLos.
   ///
   /// In es, this message translates to:
-  /// **'Cadenas forzadas. Solo los mejores leyendarios superan este desafío.'**
+  /// **'Cadenas forzadas. Solo los mejores legendarios superan este desafío.'**
   String get onboardingCadenasForzadasSoloLos;
 
   /// No description provided for @onboardingHasCompletadoElTutorial.

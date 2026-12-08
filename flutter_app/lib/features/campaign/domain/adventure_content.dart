@@ -131,7 +131,6 @@ class WorldMission {
   final int target;
   final int gemsReward;
   final int tokensReward;
-  final String? cosmeticRewardId;
 
   const WorldMission({
     required this.id,
@@ -141,7 +140,6 @@ class WorldMission {
     required this.target,
     this.gemsReward = 0,
     this.tokensReward = 0,
-    this.cosmeticRewardId,
   }) : _title = title, _description = description;
 }
 
@@ -229,7 +227,6 @@ List<WorldMission> worldMissionsForStage(CampaignStage stage) {
         target: 1,
         gemsReward: stage.datasetStage * 10,
         tokensReward: stage.datasetStage * 10,
-        cosmeticRewardId: 'boss_${stage.datasetStage}',
       ),
   ];
 }

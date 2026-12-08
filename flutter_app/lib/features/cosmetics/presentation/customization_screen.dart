@@ -110,7 +110,7 @@ class _CustomizationScreenState extends ConsumerState<CustomizationScreen>
           icon: Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
-        title: Text(context.l10n.cosmeticsPersonalizar),
+        title: FittedBox(fit: BoxFit.scaleDown, child: CandyBanner(context.l10n.cosmeticsPersonalizar, color: CandyColors.purple, fontSize: 18)),
         centerTitle: true,
       ),
       body: CandySheet(

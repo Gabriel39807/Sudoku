@@ -820,12 +820,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingT25Fichas => '25 Fichas';
 
   @override
-  String get onboardingFondoHorizonteCelestial => 'Fundo: Horizonte Celestial';
-
-  @override
-  String get onboardingInsigniaIniciado => 'Insígnia: Iniciado';
-
-  @override
   String get onboardingIrAlInicio => 'IR PARA O INÍCIO';
 
   @override
@@ -2343,6 +2337,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get onboardingXywingCadaMovimientoCuenta =>
       'XY-Wing. Cada movimento conta. Um erro e o tabuleiro se volta contra você.';
+
+  @override
+  String get onboardingPorCadaVictoria => 'A cada vitória';
 
   @override
   String get onboardingCadenasForzadasSoloLos =>
