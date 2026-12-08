@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'widgets/chest_show.dart' show starPath;
 
 /// What floats in the air of a world.
-enum _Float { leaf, page, spark, petal }
+enum _Float { leaf, page, spark, petal, snow }
 
 /// What grows on the hills of a world.
 enum _Prop { tree, books, column, flower }
@@ -32,7 +32,30 @@ const _looks = <_Look>[
   // Meadow
   _Look([Color(0xFF29B6F6), Color(0xFFFFF59D)], Color(0xFF9CCC65), Color(0xFF558B2F), Color(0xFFFF8A65),
       _Float.petal, _Prop.flower),
+  // Candy beach
+  _Look([Color(0xFF00BCD4), Color(0xFFFFE0A3)], Color(0xFFF6C467), Color(0xFFE39B3D), Color(0xFFFFF176),
+      _Float.spark, _Prop.flower),
+  // Snowy peaks
+  _Look([Color(0xFF5C9CE6), Color(0xFFE3F4FF)], Color(0xFFBBDEF5), Color(0xFF6FA8D6), Color(0xFFFFFFFF),
+      _Float.snow, _Prop.tree),
+  // Cookie desert
+  _Look([Color(0xFFFF8A50), Color(0xFFFFE29A)], Color(0xFFEBA24C), Color(0xFFB4672A), Color(0xFFFFF3C4),
+      _Float.petal, _Prop.column),
+  // Crystal cave
+  _Look([Color(0xFF1B1145), Color(0xFF5B3FA8)], Color(0xFF3E2C80), Color(0xFF241757), Color(0xFF6FF0E8),
+      _Float.spark, _Prop.column),
+  // Chocolate volcano
+  _Look([Color(0xFF3B140C), Color(0xFFD9541E)], Color(0xFF6B2F1A), Color(0xFF3F1A0E), Color(0xFFFFB02E),
+      _Float.spark, _Prop.column),
+  // Cloud kingdom
+  _Look([Color(0xFF6FB7F5), Color(0xFFFFD9F0)], Color(0xFFE8E2FF), Color(0xFFB9A8F0), Color(0xFFFFE066),
+      _Float.petal, _Prop.flower),
 ];
+
+_Look _lookOf(int stageNum) => _looks[(stageNum - 1) % _looks.length];
+
+/// Sky colours of a world, top to bottom.
+List<Color> worldSky(int stageNum) => _lookOf(stageNum).sky;
 
 /// Illustration of a world (a top-down map).
 String worldArt(int stageNum) => 'assets/worlds/world_$stageNum.jpg';
@@ -74,7 +97,7 @@ class _WorldSceneryState extends State<WorldScenery> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final look = _looks[(widget.stageNum - 1) % _looks.length];
+    final look = _lookOf(widget.stageNum);
     final hills = RepaintBoundary(child: CustomPaint(painter: _HillsPainter(look), size: Size.infinite));
 
     return ClipRect(
@@ -88,7 +111,7 @@ class _WorldSceneryState extends State<WorldScenery> with SingleTickerProviderSt
           ),
           RepaintBoundary(child: CustomPaint(painter: _SkyPainter(look, _clock))),
           hills,
-          _ArtStrip(art: worldArt(widget.stageNum), scroll: widget.scroll),
+          _ArtStrip(art: worldArt(widget.stageNum), mirror: widget.stageNum <= 4, scroll: widget.scroll),
           RepaintBoundary(child: CustomPaint(painter: _FloatPainter(look, _clock))),
         ],
       ),
@@ -96,13 +119,15 @@ class _WorldSceneryState extends State<WorldScenery> with SingleTickerProviderSt
   }
 }
 
-/// The illustration at full width, repeated downwards. Every other copy is
-/// upside down so the joins match.
+/// The illustration at full width, repeated downwards. Painted worlds (1 to 4)
+/// turn every other copy upside down so the joins match; the rendered ones are
+/// seamless and stay upright, since their trees and towers stand up.
 class _ArtStrip extends StatelessWidget {
   final String art;
+  final bool mirror;
   final ScrollController? scroll;
 
-  const _ArtStrip({required this.art, required this.scroll});
+  const _ArtStrip({required this.art, required this.mirror, required this.scroll});
 
   /// Height of the art for each unit of width (2:3 images).
   static const _tall = 1.5;
@@ -124,7 +149,7 @@ class _ArtStrip extends StatelessWidget {
                     width: box.maxWidth,
                     height: height,
                     child: Transform.flip(
-                      flipY: i.isOdd,
+                      flipY: mirror && i.isOdd,
                       child: Image.asset(
                         art,
                         fit: BoxFit.cover,
@@ -251,7 +276,7 @@ class _HillsPainter extends CustomPainter {
   bool shouldRepaint(_HillsPainter old) => old.look != look;
 }
 
-/// Leaves, pages, sparks or petals drifting across the screen.
+/// Leaves, pages, sparks, petals or snow drifting across the screen.
 class _FloatPainter extends CustomPainter {
   final _Look look;
   final Animation<double> clock;
@@ -286,6 +311,8 @@ class _FloatPainter extends CustomPainter {
         case _Float.petal:
           canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: s * 1.6, height: s),
               Paint()..color = (i.isEven ? const Color(0xFFFFB3C7) : Colors.white).withValues(alpha: 0.9));
+        case _Float.snow:
+          canvas.drawCircle(Offset.zero, s * 0.45, Paint()..color = Colors.white.withValues(alpha: 0.95));
       }
       canvas.restore();
     }

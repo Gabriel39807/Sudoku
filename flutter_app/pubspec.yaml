@@ -61,5 +61,6 @@ flutter:
     - assets/boards/campaign/stage_03/
     - assets/boards/campaign/stage_04/
     - assets/worlds/
+    - assets/scenery/
     - assets/chests/
     - assets/gomi/

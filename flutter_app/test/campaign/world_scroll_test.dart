@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_app/features/campaign/presentation/world_background.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +25,17 @@ void main() {
   test('each world has its own illustration', () {
     expect(worldArt(1), 'assets/worlds/world_1.jpg');
     expect(worldArt(4), 'assets/worlds/world_4.jpg');
+  });
+
+  test('all ten worlds ship their illustration', () {
+    for (var stage = 1; stage <= 10; stage++) {
+      expect(File(worldArt(stage)).existsSync(), isTrue, reason: worldArt(stage));
+    }
+  });
+
+  test('no two worlds share a sky', () {
+    final skies = {for (var stage = 1; stage <= 10; stage++) worldSky(stage).join()};
+    expect(skies, hasLength(10));
   });
 
   for (final size in [const Size(400, 850), const Size(1280, 800)]) {
@@ -52,4 +65,20 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('seamless worlds repeat upright, painted ones mirror to hide the join', (tester) async {
+    tester.view.physicalSize = const Size(400, 850);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<bool> mirrored(int stage) async {
+      await tester.pumpWidget(MaterialApp(home: WorldScenery(stageNum: stage, animate: false)));
+      final flip = tester.widget<Transform>(
+          find.descendant(of: find.byKey(const Key('scenery-tile-1')), matching: find.byType(Transform)).first);
+      return flip.transform.entry(1, 1) < 0;
+    }
+
+    for (var stage = 1; stage <= 10; stage++) {
+      expect(await mirrored(stage), stage <= 4, reason: 'world $stage');
+    }
+  });
 }

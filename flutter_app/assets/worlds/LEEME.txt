@@ -1,1 +1,1 @@
-Fondos de mundos (2:3): world_1.jpg Bosque, world_2.jpg Academia, world_3.jpg Templo, world_4.jpg Praderas.
+Fondos de mundos (2:3): world_1.jpg Bosque, world_2.jpg Academia, world_3.jpg Templo, world_4.jpg Praderas. world_5.jpg Playa, world_6.jpg Nieve, world_7.jpg Galletas, world_8.jpg Cueva, world_9.jpg Volcan, world_10.jpg Nubes. Los mundos 5-10 se generan con tool/worlds (Blender + paint.py).
