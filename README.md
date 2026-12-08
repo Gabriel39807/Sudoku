@@ -1,19 +1,81 @@
-# Sudoku
+# 🍬 Sugardoku
 
-App de Sudoku con Flutter y un pipeline en Python que genera y audita los tableros
-según las técnicas humanas necesarias para resolverlos.
+**Un Sudoku que enseña a jugar.** Juego móvil hecho en Flutter, con tableros clasificados según las técnicas humanas necesarias para resolverlos, campaña, academia, economía interna y tres idiomas.
 
-## Estructura
+![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-0175C2?logo=dart&logoColor=white)
+![Riverpod](https://img.shields.io/badge/Riverpod-3-5B4DB1)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Blender](https://img.shields.io/badge/Blender-E87D0D?logo=blender&logoColor=white)
+
+> Autor: **Gabriel Santiago Pico Santos** · [@Gabriel39807](https://github.com/Gabriel39807)
+> Estado: en desarrollo, preparando su publicación en Google Play.
+
+<p align="center">
+  <img src="docs/capturas/menu.png" width="19%" alt="Menú principal">
+  <img src="docs/capturas/dificultad.png" width="19%" alt="Selección de dificultad">
+  <img src="docs/capturas/partida.png" width="19%" alt="Partida">
+  <img src="docs/capturas/academia.png" width="19%" alt="Academia de técnicas">
+  <img src="docs/capturas/estilo.png" width="19%" alt="Personalización">
+</p>
+
+## Qué tiene
+
+- **5.500 tableros** en seis dificultades, además de los de campaña.
+- **Academia** con 65 técnicas, desde *Naked Single* en adelante, con demostración y práctica.
+- **Campaña** por mundos, con tableros de distintos tamaños y jefes (los primeros 4 mundos son jugables).
+- **Desafío diario**, rachas, misiones, logros, cofres y ruleta.
+- **Personalización**: avatares, marcos, fondos y temas.
+- **Español, inglés y portugués**.
+- Notificaciones locales y documentos legales dentro de la app.
+
+## El problema interesante: medir la dificultad
+
+Contar casillas vacías no dice qué tan difícil es un Sudoku. Lo que importa es **qué razonamiento exige**. Por eso el proyecto incluye en Python un *solver* que resuelve como una persona, y un generador que clasifica cada tablero por las técnicas que necesita.
+
+| Dificultad | Técnicas requeridas |
+|---|---|
+| Easy | Naked / Hidden Singles |
+| Intermediate | Naked / Hidden Pairs y Triples |
+| Hard | Pointing Pairs, Box-Line Reduction |
+| Expert | X-Wing, Swordfish |
+| Evil | XY-Wing, Forcing Chains |
+| Mythic | Forcing Chains, Nishio |
+
+## Arquitectura
+
+La app está organizada **por funcionalidad** (`game`, `campaign`, `economy`, `learning`…), y cada una separa sus capas según lo que necesita:
 
 ```
-flutter_app/    → App Flutter (UI, partida, campaña, economía, estadísticas)
-tools/          → Pipeline Python (generación, solver humano, auditoría)
-docs/           → Informes, arquitectura y economía
+flutter_app/lib/
+├── features/<funcionalidad>/
+│   ├── domain/         reglas y modelos
+│   ├── application/    estado y casos de uso (Riverpod)
+│   ├── data/           persistencia
+│   └── presentation/   pantallas y widgets
+├── shared/             componentes reutilizables
+└── core/               tema y audio
+tools/                  generador, solver humano y auditorías (Python)
 ```
 
-Estado y decisiones del trabajo de limpieza: `docs/informe-limpieza.md`.
+| Área | Herramientas |
+|---|---|
+| App | Flutter, Dart, Riverpod, go_router, gen-l10n |
+| Persistencia | shared_preferences (funciona sin servidor) |
+| Datos | Python: generación, solver y auditoría de tableros y economía |
+| Arte | Blender con scripts en Python (mascota, cofres, mundos, escenarios) |
 
-## Ejecutar la app
+## Calidad
+
+- **Más de 1.200 tests** automatizados (unitarios y de widgets).
+- Tests de integridad: cada premio anunciado tiene que existir y quedar guardado.
+- Auditorías que validan los tableros y comprueban el balance de la economía leyendo el código real.
+
+## Historia
+
+El proyecto empezó en mayo de 2026 como un juego en **Java con LibGDX** y se migró a **Flutter**.
+
+## Ejecutar
 
 ```bash
 cd flutter_app
@@ -21,78 +83,9 @@ flutter pub get
 flutter run
 ```
 
-## Verificar todo
-
-Desde la raíz del repositorio (aún no existe el script único; se añade en la Fase 5):
-
 ```bash
-cd flutter_app && flutter analyze && flutter test
-python tools/economy/audit_boards.py
-python tools/economy/audit_economy.py
-python -m unittest tools/economy/test_economy_model.py
-python tools/check_duplicates.py
+flutter analyze
+flutter test
 ```
 
-## Tableros
-
-Los tableros viven en `flutter_app/assets/boards/{difficulty}/` (easy, intermediate, hard,
-expert, evil, mythic) y en `flutter_app/assets/boards/campaign/stage_XX/`. Cada carpeta debe
-estar declarada en `flutter_app/pubspec.yaml`; hay un test que lo comprueba.
-
-### Generar (`tools/master_generator`)
-
-Cada script genera un dataset completo y escribe en `flutter_app/assets/boards/`.
-Se ejecutan desde la raíz del repositorio.
-
-> **Cuidado, sobrescriben.** `generate_easy/intermediate/hard/expert/evil` solo se saltan los
-> tableros listados en su checkpoint (`tools/master_generator/checkpoints/`); sin checkpoint
-> regeneran el dataset entero y pisan los archivos con el mismo id. Solo `generate_mythic`
-> omite los tableros que ya existen en disco. Para reemplazar un único tablero usa
-> `replace_board.py` (más abajo).
-
-```bash
-python tools/master_generator/scripts/generate_easy.py
-python tools/master_generator/scripts/generate_mythic.py
-python tools/master_generator/scripts/generate_campaign_stage5.py   # mundos 5 a 10: stage5 ... stage10
-```
-
-Regenerar un solo tablero evil o mythic (conserva id y posición, exige un puzzle único):
-
-```bash
-python tools/master_generator/scripts/replace_board.py evil 912
-python tools/master_generator/scripts/replace_board.py mythic 442
-```
-
-> `tools/generator/generate.py` **borra** las carpetas de dificultad antes de regenerar.
-> No lo ejecutes sobre los tableros actuales.
-
-### Auditar
-
-```bash
-python tools/check_duplicates.py            # puzzles duplicados entre dificultades
-python tools/economy/audit_boards.py        # solución válida, pistas, duplicados, pubspec
-python tools/dead_code_report.py            # archivos y símbolos Dart sin referencias
-```
-
-Los informes históricos del generador están en `tools/generator/reports/`.
-
-## Clasificación por técnicas
-
-| Dificultad | Técnicas requeridas |
-|---|---|
-| Easy | Naked/Hidden Singles |
-| Intermediate | Naked/Hidden Pairs, Triples |
-| Hard | Pointing Pairs, Box-Line Reduction |
-| Expert | X-Wing, Swordfish |
-| Evil | XY-Wing, Forcing Chains |
-| Mythic | Forcing Chains, Nishio |
-
-## Campaña
-
-10 mundos definidos en código (875 niveles). Los mundos 1 a 4 tienen tableros; los mundos 5 a 10
-se muestran como «Próximamente» hasta que se generen sus tableros.
-
-## Legacy
-
-El frontend original (LibGDX/Java) está archivado en `legacy_archive/` (ignorado por git).
-Flutter es la UI definitiva.
+Generación y auditoría de tableros: [guía de desarrollo](docs/DESARROLLO.md).
