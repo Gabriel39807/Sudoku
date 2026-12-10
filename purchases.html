@@ -3,60 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a62ac">
 <title>Compras y reembolsos — Sugardoku</title>
-<style>*{box-sizing:border-box}
-body{margin:0;background:#2a1466 linear-gradient(#6a3fd0,#3a1b7a 340px,#1b0b45) no-repeat;min-height:100vh;
-color:#fff;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:760px;margin:0 auto;padding:20px 18px 48px}
-a{color:#ffd23f}
-header{text-align:center;margin:18px 0 26px}
-h1{display:inline-block;margin:0 0 6px;padding:8px 26px;border-radius:999px;background:#ff4fa3;border:3px solid #fff;
-box-shadow:0 6px 0 #b0306f;font-size:1.5rem;line-height:1.3}
-header p{margin:14px 0 0;color:#e4daff}
-section,.card{background:#4a2ea8;border:2px solid #8e5bff;border-radius:18px;padding:16px 20px;margin:0 0 14px}
-h2{margin:0 0 6px;color:#ffd23f;font-size:1.1rem}
-section p{margin:0;overflow-wrap:anywhere}
-.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.card{display:flex;flex-direction:column;gap:6px;margin:0;text-decoration:none;color:#fff}
-.card:hover,.card:focus-visible{border-color:#ffd23f}
-.card span{color:#ffd23f}
-.languages{display:flex;gap:16px;justify-content:flex-end;font-size:.9rem}
-.back{text-decoration:none}
-footer{margin-top:30px;text-align:center;color:#c9bbf5;font-size:.85rem;overflow-wrap:anywhere}
-</style>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<main>
+<body class="reading">
+<div class="top">
+<a class="brand" href="index.html">Sugardoku</a>
 <nav class="languages">
 <b>Español</b>
 <a href="en/purchases.html" lang="en">English</a>
 <a href="pt/purchases.html" lang="pt">Português</a>
 </nav>
-<p><a class="back" href="index.html">← Todos los documentos</a></p>
-<header><h1>Compras y reembolsos</h1><p>Sugardoku · Vigente desde el 5 de diciembre de 2026.</p></header>
-<section><h2>Estado actual</h2>
+</div>
+<main>
+<header class="title">
+<picture class="gomi"><source srcset="assets/gomi_still.webp" media="(prefers-reduced-motion: reduce)"><img src="assets/gomi.webp" alt="Gomi" width="360" height="360"></picture>
+<div><h1>Compras y reembolsos</h1>
+<p>Vigente desde el 5 de diciembre de 2026.</p></div>
+</header>
+<article class="sheet">
+<details class="contents"><summary>En esta página</summary><ol>
+<li><a href="#s1">Estado actual</a></li>
+<li><a href="#s2">Cómo se paga</a></li>
+<li><a href="#s3">Qué compras</a></li>
+<li><a href="#s4">Compras con azar</a></li>
+<li><a href="#s5">Menores</a></li>
+<li><a href="#s6">Reembolsos</a></li>
+<li><a href="#s7">Derecho de retracto</a></li>
+<li><a href="#s8">Retracto en otros países</a></li>
+<li><a href="#s9">Reversión del pago</a></li>
+<li><a href="#s10">Tus derechos</a></li>
+<li><a href="#s11">Contacto</a></li>
+</ol></details>
+<section id="s1"><h2>Estado actual</h2>
 <p>Hoy no se vende nada por dinero real: las gemas, fichas y objetos se ganan jugando. Lo que sigue se aplicará cuando activemos las compras dentro del juego.</p></section>
-<section><h2>Cómo se paga</h2>
+<section id="s2"><h2>Cómo se paga</h2>
 <p>Las compras se harán únicamente con el sistema de facturación de Google Play. Verás el precio, con los impuestos que correspondan, y lo que recibes antes de confirmar. No recibimos ni guardamos los datos de tu tarjeta: los trata Google según sus propias condiciones.</p></section>
-<section><h2>Qué compras</h2>
+<section id="s3"><h2>Qué compras</h2>
 <p>Monedas y objetos para usar solo dentro de Sugardoku. Son una licencia de uso: no tienen valor en dinero y no se pueden canjear, revender ni transferir. Se guardan en tu dispositivo; como no hay cuenta, borrar los datos o desinstalar puede hacer que se pierdan las monedas ya entregadas.</p></section>
-<section><h2>Compras con azar</h2>
+<section id="s4"><h2>Compras con azar</h2>
 <p>Si alguna compra entrega premios al azar, o monedas que sirvan para obtenerlos, las probabilidades se mostrarán antes de comprar y estarán en Ajustes, apartado Probabilidades.</p></section>
-<section><h2>Menores</h2>
+<section id="s5"><h2>Menores</h2>
 <p>Si eres menor de edad, no compres sin permiso de tu madre, padre o representante. Google Play permite exigir autenticación antes de cada compra: actívala en los ajustes de la tienda.</p></section>
-<section><h2>Reembolsos</h2>
+<section id="s6"><h2>Reembolsos</h2>
 <p>Si algo que pagaste no llega o falla, escríbenos a [PENDIENTE: correo de contacto] con el número de pedido de Google Play. También puedes pedir el reembolso a Google Play según su política de reembolsos.</p></section>
-<section><h2>Derecho de retracto</h2>
+<section id="s7"><h2>Derecho de retracto</h2>
 <p>En las ventas a distancia, el artículo 47 de la Ley 1480 de 2011 reconoce el derecho de retracto, que se ejerce dentro de los 5 días hábiles siguientes a la compra, con las excepciones de la misma ley; entre ellas, los servicios que ya empezaron a prestarse con tu acuerdo. Cuando proceda, devolvemos el dinero sin descuentos y dentro del plazo legal vigente.</p></section>
-<section><h2>Retracto en otros países</h2>
+<section id="s8"><h2>Retracto en otros países</h2>
 <p>Cuando actives las compras, respetaremos el derecho de arrepentimiento de tu país. En Brasil, el Código de Defensa del Consumidor (artículo 49) da 7 días para arrepentirse de una compra a distancia. En la Unión Europea y el Reino Unido hay 14 días de desistimiento, que se pierden en el contenido digital cuando empiezas a usarlo con tu consentimiento expreso y reconoces esa pérdida.</p></section>
-<section><h2>Reversión del pago</h2>
+<section id="s9"><h2>Reversión del pago</h2>
 <p>El artículo 51 de la Ley 1480 permite pedir la reversión del pago hecho por medios electrónicos si hubo fraude, no pediste la operación, no recibiste el producto, o llegó defectuoso o distinto. Tienes 5 días hábiles desde que lo supiste o debiste recibirlo para reclamarnos y avisar al emisor de tu medio de pago.</p></section>
-<section><h2>Tus derechos</h2>
+<section id="s10"><h2>Tus derechos</h2>
 <p>Nada de este texto limita los derechos que te dan las normas de protección al consumidor de tu país. En Colombia puedes acudir a la Superintendencia de Industria y Comercio.</p></section>
-<section><h2>Contacto</h2>
+<section id="s11"><h2>Contacto</h2>
 <p>[PENDIENTE: correo de contacto]</p></section>
-<footer>Sugardoku · [PENDIENTE: nombre del responsable] · [PENDIENTE: correo de contacto]</footer>
+</article>
+<p class="again"><a class="candy purple" href="index.html"><strong>Todos los documentos</strong></a></p>
 </main>
+<div class="land"><img src="assets/land.webp" alt=""></div>
+<footer>Sugardoku</footer>
 </body>
 </html>
